@@ -260,8 +260,8 @@ class EHentaiUpdateWorker(private val context: Context, workerParams: WorkerPara
             val result = updateMangaFromRemote(
                 source,
                 manga,
-                fetchDetails = true,
-                fetchChapters = true,
+                updateDetails = true,
+                updateChapters = true,
                 manualFetch = false,
             ).getOrThrow()
             return result.newChapters to getChaptersByMangaId.await(manga.id)

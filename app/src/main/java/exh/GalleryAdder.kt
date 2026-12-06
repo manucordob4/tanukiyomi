@@ -167,8 +167,8 @@ class GalleryAdder(
             manga = retry(retry) {
                 updateMangaFromRemote(
                     manga,
-                    fetchDetails = true,
-                    fetchChapters = true,
+                    updateDetails = true,
+                    updateChapters = true,
                     manualFetch = false,
                     throttleFunc = throttleFunc,
                 ).getOrThrow().manga

@@ -149,8 +149,8 @@ class MergedSource(
                                     val results = updateMangaFromRemote(
                                         source,
                                         loadedManga,
-                                        fetchDetails = false,
-                                        fetchChapters = true,
+                                        updateDetails = false,
+                                        updateChapters = true,
                                     ).getOrThrow().newChapters
 
                                     if (downloadChapters && entry.downloadChapters) {

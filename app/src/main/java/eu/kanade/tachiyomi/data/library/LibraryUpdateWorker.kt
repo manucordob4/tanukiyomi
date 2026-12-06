@@ -389,6 +389,7 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         val hasDownloads = AtomicBoolean(false)
         val timeZone = TimeZone.currentSystemDefault()
         val fetchWindow = fetchInterval.getWindow(Clock.System.now().toLocalDateTime(timeZone).date, timeZone)
+        val updateDetails = libraryPreferences.autoUpdateMetadata.get()
         // SY -->
         val mdlistLogged = mdList.isLoggedIn
         // SY <--
@@ -442,7 +443,7 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                     manga,
                                 ) {
                                     try {
-                                        val newChapters = updateManga(manga, fetchWindow)
+                                        val newChapters = updateManga(manga, updateDetails, fetchWindow)
                                             .sortedByDescending { it.sourceOrder }
 
                                         if (newChapters.isNotEmpty()) {
@@ -528,14 +529,18 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
      * @param manga the manga to update.
      * @return a pair of the inserted and removed chapters.
      */
-    private suspend fun updateManga(manga: Manga, fetchWindow: ClosedRange<Instant>): List<Chapter> {
+    private suspend fun updateManga(
+        manga: Manga,
+        updateDetails: Boolean,
+        fetchWindow: ClosedRange<Instant>,
+    ): List<Chapter> {
         val source = sourceManager.getOrStub(manga.source)
 
         val update = updateMangaFromRemote(
             source = source,
             manga = manga,
-            fetchDetails = libraryPreferences.autoUpdateMetadata.get(),
-            fetchChapters = true,
+            updateDetails = updateDetails,
+            updateChapters = true,
             fetchWindow = fetchWindow,
         )
             .getOrThrow()
@@ -587,8 +592,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
                 updateMangaFromRemote(
                     dbManga,
-                    fetchDetails = false,
-                    fetchChapters = false,
+                    updateDetails = false,
+                    updateChapters = false,
                 )
 
                 mangaRepository.update(

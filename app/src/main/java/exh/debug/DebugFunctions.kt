@@ -108,8 +108,8 @@ class DebugFunctions(
                         else -> return@forEach
                     },
                     manga,
-                    fetchDetails = true,
-                    fetchChapters = false,
+                    updateDetails = true,
+                    updateChapters = false,
                 )
             }
         }

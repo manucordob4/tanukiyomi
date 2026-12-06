@@ -39,8 +39,8 @@ class UpdateMangaFromRemote(
 ) {
     suspend operator fun invoke(
         manga: Manga,
-        fetchDetails: Boolean = false,
-        fetchChapters: Boolean = false,
+        updateDetails: Boolean = false,
+        updateChapters: Boolean = false,
         manualFetch: Boolean = false,
         fetchWindow: ClosedRange<Instant>? = null,
         // SY -->
@@ -51,9 +51,10 @@ class UpdateMangaFromRemote(
         return invoke(
             source = source,
             manga = manga,
-            fetchDetails = fetchDetails,
-            fetchChapters = fetchChapters,
+            updateDetails = updateDetails,
+            updateChapters = updateChapters,
             manualFetch = manualFetch,
+            fetchWindow = fetchWindow,
             // SY -->
             throttleFunc = throttleFunc,
             // SY <--
@@ -63,8 +64,8 @@ class UpdateMangaFromRemote(
     suspend operator fun invoke(
         source: Source,
         manga: Manga,
-        fetchDetails: Boolean = false,
-        fetchChapters: Boolean = false,
+        updateDetails: Boolean = false,
+        updateChapters: Boolean = false,
         manualFetch: Boolean = false,
         fetchWindow: ClosedRange<Instant>? = null,
         // SY -->
@@ -79,20 +80,25 @@ class UpdateMangaFromRemote(
                 source.getMangaUpdate(
                     manga = manga.toSManga(),
                     chapters = chapters.map(Chapter::toSChapter),
-                    fetchDetails = fetchDetails,
-                    fetchChapters = fetchChapters,
+                    fetchDetails = true,
+                    fetchChapters = updateChapters,
                     throttleFunc = throttleFunc,
                 )
             } else {
                 source.getMangaUpdate(
                     manga = manga.toSManga(),
                     chapters = chapters.map(Chapter::toSChapter),
-                    fetchDetails = fetchDetails,
-                    fetchChapters = fetchChapters,
+                    fetchDetails = true,
+                    fetchChapters = updateChapters,
                 )
             }
             // SY <--
-            awaitUpdateFromSource(manga, update.manga, manualFetch)
+            val remoteManga = if (updateDetails) {
+                update.manga
+            } else {
+                manga.toSManga().apply { memo = update.manga.memo }
+            }
+            awaitUpdateFromSource(manga, remoteManga, manualFetch)
             // SY -->
             val newChapters = if (source is MergedSource) {
                 source.fetchChaptersAndSync(manga, downloadChapters = manualFetch)
