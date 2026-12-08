@@ -59,6 +59,13 @@ class TrackPreferences(
         AutoTrackState.ALWAYS,
     )
 
+    // TNK -->
+    val autoSyncProgressFromTrackers: Preference<Boolean> = preferenceStore.getBoolean(
+        "pref_auto_sync_progress_from_trackers_key",
+        true,
+    )
+    // TNK <--
+
     // SY -->
     val resolveUsingSourceMetadata: Preference<Boolean> = preferenceStore.getBoolean(
         "pref_resolve_using_source_metadata_key",

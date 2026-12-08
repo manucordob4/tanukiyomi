@@ -65,6 +65,7 @@ import mihon.icons.materialsymbols.roundedfilled.Visibility
 import mihon.icons.materialsymbols.roundedfilled.VisibilityOff
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -139,6 +140,13 @@ data object SettingsTrackingScreen : SearchableSettings {
                     .associateWith { stringResource(it.titleRes) },
                 title = stringResource(MR.strings.pref_auto_update_manga_on_mark_read),
             ),
+            // TNK -->
+            Preference.PreferenceItem.SwitchPreference(
+                preference = trackPreferences.autoSyncProgressFromTrackers,
+                title = stringResource(TNKMR.strings.pref_auto_sync_progress_from_trackers),
+                subtitle = stringResource(TNKMR.strings.pref_auto_sync_progress_from_trackers_summary),
+            ),
+            // TNK <--
             // SY -->
             Preference.PreferenceItem.SwitchPreference(
                 preference = trackPreferences.resolveUsingSourceMetadata,

@@ -5,4 +5,7 @@
     <string name="manga_removed_library">Removed from library</string>
     <string name="pref_remove_articles">Ignore articles when sorting</string>
     <string name="pref_remove_articles_summary">Sort titles alphabetically without a leading "A", "An" or "The"</string>
+    <string name="pref_auto_sync_progress_from_trackers">Sync progress from trackers</string>
+    <string name="pref_auto_sync_progress_from_trackers_summary">Mark chapters read up to the trackers\' progress when an entry opens or refreshes</string>
+    <string name="sync_progress_from_trackers_up_to_chapter">Synced progress from trackers up to chapter %d</string>
 </resources>

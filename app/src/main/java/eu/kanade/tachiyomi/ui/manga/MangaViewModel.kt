@@ -237,6 +237,10 @@ class MangaViewModel(
     val chapterSwipeEndAction = libraryPreferences.swipeToStartAction.get()
     var autoTrackState = trackPreferences.autoUpdateTrackOnMarkRead.get()
 
+    // TNK -->
+    private val autoSyncProgressFromTrackers = trackPreferences.autoSyncProgressFromTrackers
+    // TNK <--
+
     private val skipFiltered by readerPreferences.skipFiltered.asState(viewModelScope)
 
     val isUpdateIntervalEnabled =
@@ -530,6 +534,9 @@ class MangaViewModel(
                 )
                 isRefreshingData.value = false
             }
+            // TNK -->
+            syncProgressFromTrackers()
+            // TNK <--
         }
     }
 
@@ -566,6 +573,9 @@ class MangaViewModel(
                 updateChapters = true,
             )
             isRefreshingData.value = false
+            // TNK -->
+            syncProgressFromTrackers()
+            // TNK <--
         }
     }
 
@@ -1179,8 +1189,15 @@ class MangaViewModel(
         }
     }
 
-    private suspend fun refreshTrackers() {
-        refreshTracks.await(mangaId)
+    // TNK -->
+    private suspend fun syncProgressFromTrackers() {
+        if (!autoSyncProgressFromTrackers.get()) return
+        refreshTrackers(syncFromTrackers = true)
+    }
+    // TNK <--
+
+    private suspend fun refreshTrackers(/* TNK --> */ syncFromTrackers: Boolean = false /* TNK <-- */) {
+        refreshTracks.await(mangaId, /* TNK --> */ syncFromTrackers /* TNK <-- */)
             .filter { it.first != null }
             .forEach { (track, e) ->
                 logcat(LogPriority.ERROR, e) {

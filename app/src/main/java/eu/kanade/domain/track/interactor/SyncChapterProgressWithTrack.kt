@@ -52,4 +52,33 @@ class SyncChapterProgressWithTrack(
             logcat(LogPriority.WARN, e)
         }
     }
+
+    // TNK -->
+    /**
+     * Marks chapters read up to [remoteTrack]'s last read chapter, for any tracker.
+     *
+     * @return the tracker's last read chapter, or null when no chapter changed.
+     */
+    suspend fun syncFromTracker(mangaId: Long, remoteTrack: Track): Int? {
+        // A tracker without progress would otherwise mark a chapter 0 read
+        if (remoteTrack.lastChapterRead <= 0) return null
+
+        var previousNumber = Double.NEGATIVE_INFINITY
+        val chapterUpdates = getChaptersByMangaId.await(mangaId)
+            .filter { it.isRecognizedNumber }
+            // Oldest first by source order: chapter numbers can restart, e.g. in a new volume, and stop the sync there
+            .sortedByDescending { it.sourceOrder }
+            .takeWhile { chapter ->
+                val inOrder = chapter.chapterNumber >= previousNumber
+                previousNumber = chapter.chapterNumber
+                inOrder && chapter.chapterNumber <= remoteTrack.lastChapterRead
+            }
+            .filterNot { it.read }
+            .map { ChapterUpdate(it.id) { read = true } }
+        if (chapterUpdates.isEmpty()) return null
+
+        updateChapter.awaitAll(chapterUpdates)
+        return remoteTrack.lastChapterRead.toInt()
+    }
+    // TNK <--
 }
