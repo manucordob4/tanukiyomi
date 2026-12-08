@@ -75,6 +75,7 @@ import eu.kanade.presentation.more.settings.screen.about.WhatsNewDialog
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -163,6 +164,10 @@ class MainActivity : BaseActivity() {
     @Inject private lateinit var chapterCache: ChapterCache
 
     @Inject private lateinit var databaseRepository: DatabaseRepository
+
+    // TNK -->
+    @Inject private lateinit var appJobProgress: AppJobProgress
+    // TNK <--
 
     private val isAppMigrating = MutableStateFlow(Migrator.isRunning)
 
@@ -274,10 +279,16 @@ class MainActivity : BaseActivity() {
             var incognito by remember { mutableStateOf(false) }
             val downloadOnly by preferences.downloadedOnly.collectAsState()
             val indexing by downloadCache.isInitializing.collectAsState()
+            // TNK -->
+            val libraryUpdateProgress by appJobProgress.libraryUpdate.collectAsState()
+            val restoreProgress by appJobProgress.restore.collectAsState()
+            val syncProgress by appJobProgress.sync.collectAsState()
+            val isJobRunning = libraryUpdateProgress != null || restoreProgress != null || syncProgress != null
+            // TNK <--
 
             val isSystemInDarkTheme = isSystemInDarkTheme()
             val statusBarBackgroundColor = when {
-                indexing -> IndexingBannerBackgroundColor
+                indexing /* TNK --> */ || isJobRunning /* TNK <-- */ -> IndexingBannerBackgroundColor
                 downloadOnly -> DownloadedOnlyBannerBackgroundColor
                 incognito -> IncognitoModeBannerBackgroundColor
                 else -> MaterialTheme.colorScheme.surface
@@ -345,6 +356,11 @@ class MainActivity : BaseActivity() {
                             incognitoMode = incognito,
                             indexing = indexing,
                             modifier = Modifier.windowInsetsPadding(scaffoldInsets),
+                            // TNK -->
+                            libraryUpdateProgress = libraryUpdateProgress,
+                            restoreProgress = restoreProgress,
+                            syncProgress = syncProgress,
+                            // TNK <--
                         )
                     },
                     contentWindowInsets = scaffoldInsets,

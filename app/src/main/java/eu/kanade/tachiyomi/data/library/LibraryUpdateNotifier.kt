@@ -19,10 +19,12 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.download.Downloader
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.data.updateProgress
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.util.lang.chop
@@ -47,6 +49,9 @@ class LibraryUpdateNotifier(
     private val context: Context,
     private val securityPreferences: SecurityPreferences,
     private val sourceManager: SourceManager,
+    // TNK -->
+    private val appJobProgress: AppJobProgress,
+    // TNK <--
 ) {
 
     private val percentFormatter = NumberFormat.getPercentInstance().apply {
@@ -100,6 +105,9 @@ class LibraryUpdateNotifier(
      */
     @Synchronized
     fun showProgressNotification(manga: List<Manga>, current: Int, total: Int) {
+        // TNK -->
+        appJobProgress.libraryUpdate.updateProgress(current, total)
+        // TNK <--
         val now = SystemClock.elapsedRealtime()
         if (current < total && now - lastProgressNotificationTime < NOTIF_PROGRESS_INTERVAL_MS) return
         lastProgressNotificationTime = now

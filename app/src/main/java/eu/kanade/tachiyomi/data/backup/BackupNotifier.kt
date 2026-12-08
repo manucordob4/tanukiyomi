@@ -7,8 +7,10 @@ import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.data.updateProgress
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notificationBuilder
@@ -25,6 +27,9 @@ import mihon.icons.materialsymbols.R as MaterialSymbolsR
 class BackupNotifier(
     private val context: Context,
     private val preferences: SecurityPreferences,
+    // TNK -->
+    private val appJobProgress: AppJobProgress,
+    // TNK <--
 ) {
     private val progressNotificationBuilder = context.notificationBuilder(
         Notifications.CHANNEL_BACKUP_RESTORE_PROGRESS,
@@ -96,6 +101,9 @@ class BackupNotifier(
         maxAmount: Int = 100,
         sync: Boolean = false,
     ): NotificationCompat.Builder {
+        // TNK -->
+        appJobProgress.restore.updateProgress(progress, maxAmount)
+        // TNK <--
         val builder = with(progressNotificationBuilder) {
             val contentTitle = if (sync) {
                 context.stringResource(MR.strings.syncing_library)

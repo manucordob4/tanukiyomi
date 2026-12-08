@@ -25,6 +25,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
+import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
@@ -158,6 +159,10 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
     @Inject private lateinit var notifier: LibraryUpdateNotifier
 
+    // TNK -->
+    @Inject private lateinit var appJobProgress: AppJobProgress
+    // TNK <--
+
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
 
     override suspend fun doWork(): Result {
@@ -178,6 +183,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         }
 
         setForegroundSafely()
+        // TNK -->
+        appJobProgress.libraryUpdate.value = 0f
+        // TNK <--
 
         // SY -->
         val target = inputData.getString(KEY_TARGET)?.let { Target.valueOf(it) }
@@ -216,6 +224,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 }
             } finally {
                 notifier.cancelProgressNotification()
+                // TNK -->
+                appJobProgress.libraryUpdate.value = null
+                // TNK <--
             }
         }
     }

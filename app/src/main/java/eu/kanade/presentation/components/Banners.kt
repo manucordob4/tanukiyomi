@@ -33,6 +33,8 @@ import androidx.compose.ui.util.fastMaxBy
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import java.math.RoundingMode
+import java.text.NumberFormat
 
 val DownloadedOnlyBannerBackgroundColor
     @Composable get() = MaterialTheme.colorScheme.tertiary
@@ -58,25 +60,52 @@ fun WarningBanner(
     )
 }
 
+// TNK -->
+private val percentFormatter = NumberFormat.getPercentInstance().apply {
+    roundingMode = RoundingMode.DOWN
+    maximumFractionDigits = 0
+}
+// TNK <--
+
 @Composable
 fun AppStateBanners(
     downloadedOnlyMode: Boolean,
     incognitoMode: Boolean,
     indexing: Boolean,
     modifier: Modifier = Modifier,
+    // TNK -->
+    libraryUpdateProgress: Float? = null,
+    restoreProgress: Float? = null,
+    syncProgress: Float? = null,
+    // TNK <--
 ) {
     val density = LocalDensity.current
     val mainInsets = WindowInsets.statusBars
     val mainInsetsTop = mainInsets.getTop(density)
     SubcomposeLayout(modifier = modifier) { constraints ->
         val indexingPlaceable = subcompose(0) {
+            // TNK -->
+            val jobText = when {
+                libraryUpdateProgress != null -> stringResource(
+                    MR.strings.notification_updating_progress,
+                    percentFormatter.format(libraryUpdateProgress),
+                )
+                syncProgress != null -> stringResource(MR.strings.syncing_library)
+                restoreProgress != null ->
+                    stringResource(MR.strings.restoring_backup) + " (${percentFormatter.format(restoreProgress)})"
+                else -> null
+            }
+            // TNK <--
             AnimatedVisibility(
-                visible = indexing,
+                visible = indexing /* TNK --> */ || jobText != null, /* TNK <-- */
                 enter = expandVertically(),
                 exit = shrinkVertically(),
             ) {
                 IndexingDownloadBanner(
                     modifier = Modifier.windowInsetsPadding(mainInsets),
+                    // TNK -->
+                    text = jobText ?: stringResource(MR.strings.download_notifier_cache_renewal),
+                    // TNK <--
                 )
             }
         }.fastMap { it.measure(constraints) }
@@ -155,7 +184,12 @@ private fun IncognitoModeBanner(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun IndexingDownloadBanner(modifier: Modifier = Modifier) {
+private fun IndexingDownloadBanner(
+    // TNK -->
+    text: String,
+    // TNK <--
+    modifier: Modifier = Modifier,
+) {
     val density = LocalDensity.current
     Row(
         modifier = Modifier
@@ -173,7 +207,7 @@ private fun IndexingDownloadBanner(modifier: Modifier = Modifier) {
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = stringResource(MR.strings.download_notifier_cache_renewal),
+            text = /* TNK --> */ text, /* TNK <-- */
             color = MaterialTheme.colorScheme.onSecondary,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.labelMedium,

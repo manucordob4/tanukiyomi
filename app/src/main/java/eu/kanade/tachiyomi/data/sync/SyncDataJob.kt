@@ -19,6 +19,7 @@ import androidx.work.WorkRequest
 import androidx.work.WorkerParameters
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.sync.SyncPreferences
+import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.restore.restorers.MangaRestorer
 import eu.kanade.tachiyomi.data.notification.Notifications
@@ -84,6 +85,10 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
 
     @Inject private lateinit var chapterActions: SyncChapterActions
 
+    // TNK -->
+    @Inject private lateinit var appJobProgress: AppJobProgress
+    // TNK <--
+
     override suspend fun doWork(): Result {
         graph.inject(this)
 
@@ -99,6 +104,9 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         }
 
         setForegroundSafely()
+        // TNK -->
+        appJobProgress.sync.value = 0f
+        // TNK <--
 
         return try {
             val outcome = SyncManager(context, mangaRepository, chapterRepository, historyRepository, categoryRepository, syncRepository, syncPreferences, json, protoBuf, getCategories, backupCreatorFactory, notifier, mangaRestorerFactory, sourceCategoryRepository, pendingTombstones, chapterActions).syncData()
@@ -115,6 +123,9 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             Result.success()
         } finally {
             context.cancelNotification(Notifications.ID_RESTORE_PROGRESS)
+            // TNK -->
+            appJobProgress.sync.value = null
+            // TNK <--
         }
     }
 
