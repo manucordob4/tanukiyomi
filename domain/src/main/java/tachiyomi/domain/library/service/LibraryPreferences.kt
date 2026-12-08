@@ -109,6 +109,20 @@ class LibraryPreferences(
     )
     // SY <--
 
+    // TNK -->
+    val filterCategories: Preference<Boolean> = preferenceStore.getBoolean("pref_filter_library_categories", false)
+
+    val filterCategoriesInclude: Preference<Set<String>> = preferenceStore.getStringSet(
+        FILTER_LIBRARY_CATEGORIES_INCLUDE_PREF_KEY,
+        emptySet(),
+    )
+
+    val filterCategoriesExclude: Preference<Set<String>> = preferenceStore.getStringSet(
+        FILTER_LIBRARY_CATEGORIES_EXCLUDE_PREF_KEY,
+        emptySet(),
+    )
+    // TNK <--
+
     fun filterTracking(id: Int): Preference<TriState> = preferenceStore.getEnum(
         "pref_filter_library_tracked_${id}_v2",
         TriState.DISABLED,
@@ -304,6 +318,8 @@ class LibraryPreferences(
 
         // TNK -->
         private const val HIDDEN_CATEGORIES_PREF_KEY = "library_hidden_categories"
+        private const val FILTER_LIBRARY_CATEGORIES_INCLUDE_PREF_KEY = "pref_filter_library_categories_include"
+        private const val FILTER_LIBRARY_CATEGORIES_EXCLUDE_PREF_KEY = "pref_filter_library_categories_exclude"
         // TNK <--
         val categoryPreferenceKeys = setOf(
             DEFAULT_CATEGORY_PREF_KEY,
@@ -311,6 +327,8 @@ class LibraryPreferences(
             LIBRARY_UPDATE_CATEGORIES_EXCLUDE_PREF_KEY,
             // TNK -->
             HIDDEN_CATEGORIES_PREF_KEY,
+            FILTER_LIBRARY_CATEGORIES_INCLUDE_PREF_KEY,
+            FILTER_LIBRARY_CATEGORIES_EXCLUDE_PREF_KEY,
             // TNK <--
         )
     }

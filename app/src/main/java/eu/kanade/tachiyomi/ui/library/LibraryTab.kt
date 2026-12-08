@@ -304,6 +304,9 @@ fun LibraryTab() {
                 // SY -->
                 hasCategories = state.libraryData.categories.fastAny { !it.isSystemCategory },
                 // SY <--
+                // TNK -->
+                categories = state.libraryData.categories.filterNot { it.isSystemCategory },
+                // TNK <--
             )
         }
         is LibraryViewModel.Dialog.ChangeCategory -> {

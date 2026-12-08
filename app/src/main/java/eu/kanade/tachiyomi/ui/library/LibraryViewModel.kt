@@ -198,7 +198,10 @@ class LibraryViewModel(
             // SY <--
             *trackFilters.values.toTypedArray(),
         )
-            .any { it != TriState.DISABLED }
+            .any { it != TriState.DISABLED } ||
+            // TNK -->
+            prefs.filterCategories
+        // TNK <--
     }
         .distinctUntilChanged()
 
@@ -452,6 +455,22 @@ class LibraryViewModel(
         }
         // SY <--
 
+        // TNK -->
+        val filterFnCategories: (LibraryItem) -> Boolean = categories@{ item ->
+            if (!preferences.filterCategories) return@categories true
+
+            // The library reports no category as 0
+            val mangaCategories = item.libraryManga.categories.filterTo(mutableSetOf()) { it != 0L }
+            val includedCategories = preferences.filterCategoriesInclude
+            val excludedCategories = preferences.filterCategoriesExclude
+
+            val isExcluded = excludedCategories.any { it in mangaCategories }
+            val isIncluded = includedCategories.all { it in mangaCategories }
+
+            !isExcluded && isIncluded
+        }
+        // TNK <--
+
         val filterFnTracking: (LibraryItem) -> Boolean = tracking@{ item ->
             if (isNotLoggedInAnyTrack || trackFiltersIsIgnored) return@tracking true
 
@@ -472,8 +491,11 @@ class LibraryViewModel(
                 filterFnIntervalCustom(it) &&
                 filterFnTracking(it) &&
                 // SY -->
-                filterFnLewd(it)
-            // SY <--
+                filterFnLewd(it) &&
+                // SY <--
+                // TNK -->
+                filterFnCategories(it)
+            // TNK <--
         }
     }
 
@@ -682,6 +704,9 @@ class LibraryViewModel(
             libraryPreferences.unreadBadgeDot.changes(),
             libraryPreferences.sourceBadge.changes(),
             libraryPreferences.useLangIcon.changes(),
+            libraryPreferences.filterCategories.changes(),
+            libraryPreferences.filterCategoriesInclude.changes(),
+            libraryPreferences.filterCategoriesExclude.changes(),
             // TNK <--
         ) {
             ItemPreferences(
@@ -704,6 +729,13 @@ class LibraryViewModel(
                 unreadBadgeDot = it[13] as Boolean,
                 sourceBadge = it[14] as Boolean,
                 useLangIcon = it[15] as Boolean,
+                filterCategories = it[16] as Boolean,
+                filterCategoriesInclude = (it[17] as Set<*>).mapNotNullTo(mutableSetOf()) { id ->
+                    (id as String).toLongOrNull()
+                },
+                filterCategoriesExclude = (it[18] as Set<*>).mapNotNullTo(mutableSetOf()) { id ->
+                    (id as String).toLongOrNull()
+                },
                 // TNK <--
             )
         }
@@ -1510,6 +1542,9 @@ class LibraryViewModel(
         val unreadBadgeDot: Boolean,
         val sourceBadge: Boolean,
         val useLangIcon: Boolean,
+        val filterCategories: Boolean,
+        val filterCategoriesInclude: Set<Long>,
+        val filterCategoriesExclude: Set<Long>,
         // TNK <--
     )
 
