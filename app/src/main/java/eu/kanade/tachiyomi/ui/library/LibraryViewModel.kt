@@ -1162,6 +1162,16 @@ class LibraryViewModel(
         return state.getItemsForCategoryId(state.activeCategory?.id).randomOrNull()
     }
 
+    // TNK -->
+    fun getRandomLibraryItem(): LibraryItem? {
+        val state = state.value
+        return state.displayedCategories
+            .flatMap(state::getItemsForCategory)
+            .distinctBy { it.id }
+            .randomOrNull()
+    }
+    // TNK <--
+
     fun showSettingsDialog() {
         dialog.update { Dialog.SettingsSheet }
     }

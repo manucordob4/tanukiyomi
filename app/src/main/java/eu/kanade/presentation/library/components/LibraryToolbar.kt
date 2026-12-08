@@ -21,6 +21,7 @@ import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
@@ -37,6 +38,9 @@ fun LibraryToolbar(
     onClickRefresh: () -> Unit,
     onClickGlobalUpdate: () -> Unit,
     onClickOpenRandomManga: () -> Unit,
+    // TNK -->
+    onClickOpenRandomMangaFromLibrary: () -> Unit,
+    // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
     onClickSyncExh: (() -> Unit)?,
@@ -61,6 +65,9 @@ fun LibraryToolbar(
         onClickRefresh = onClickRefresh,
         onClickGlobalUpdate = onClickGlobalUpdate,
         onClickOpenRandomManga = onClickOpenRandomManga,
+        // TNK -->
+        onClickOpenRandomMangaFromLibrary = onClickOpenRandomMangaFromLibrary,
+        // TNK <--
         // SY -->
         onClickSyncNow = onClickSyncNow,
         onClickSyncExh = onClickSyncExh,
@@ -80,6 +87,9 @@ private fun LibraryRegularToolbar(
     onClickRefresh: () -> Unit,
     onClickGlobalUpdate: () -> Unit,
     onClickOpenRandomManga: () -> Unit,
+    // TNK -->
+    onClickOpenRandomMangaFromLibrary: () -> Unit,
+    // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
     onClickSyncExh: (() -> Unit)?,
@@ -130,6 +140,12 @@ private fun LibraryRegularToolbar(
                         title = stringResource(MR.strings.action_open_random_manga),
                         onClick = onClickOpenRandomManga,
                     ),
+                    // TNK -->
+                    AppBar.OverflowAction(
+                        title = stringResource(TNKMR.strings.action_open_random_manga_library),
+                        onClick = onClickOpenRandomMangaFromLibrary,
+                    ),
+                    // TNK <--
                 )./* SY --> */toMutableList().apply {
                     /* SY <-- */
                     // SY -->

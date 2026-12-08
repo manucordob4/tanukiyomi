@@ -149,6 +149,20 @@ fun LibraryTab() {
                         }
                     }
                 },
+                // TNK -->
+                onClickOpenRandomMangaFromLibrary = {
+                    scope.launch {
+                        val randomItem = viewModel.getRandomLibraryItem()
+                        if (randomItem != null) {
+                            navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
+                        } else {
+                            snackbarHostState.showSnackbar(
+                                context.stringResource(MR.strings.information_no_entries_found),
+                            )
+                        }
+                    }
+                },
+                // TNK <--
                 // SY -->
                 onClickSyncNow = {
                     scope.launch {

@@ -87,4 +87,5 @@
     <string name="information_nothing_to_update">The next library update won\'t check any entry</string>
     <string name="action_filter_unfinished_entry">Unfinished entry</string>
     <string name="action_filter_unfinished_chapter">Unfinished chapter</string>
+    <string name="action_open_random_manga_library">Open random entry from library</string>
 </resources>
