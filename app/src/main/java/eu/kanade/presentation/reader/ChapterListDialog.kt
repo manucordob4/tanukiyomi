@@ -41,6 +41,9 @@ fun ChapterListDialog(
     chapters: List<ReaderChapterItem>,
     onClickChapter: (Chapter) -> Unit,
     onBookmark: (Chapter) -> Unit,
+    // TNK -->
+    onToggleRead: (Chapter) -> Unit,
+    // TNK <--
     dateRelativeTime: Boolean,
     downloadManager: DownloadManager,
 ) {
@@ -110,7 +113,7 @@ fun ChapterListDialog(
                     downloadProgressProvider = { progress },
                     chapterSwipeStartAction = LibraryPreferences.ChapterSwipeAction.ToggleBookmark,
                     chapterSwipeEndAction = LibraryPreferences.ChapterSwipeAction.ToggleBookmark,
-                    onLongClick = { /*TODO*/ },
+                    onLongClick = { /* TNK --> */ onToggleRead(chapterItem.chapter) /* TNK <-- */ },
                     onClick = { onClickChapter(chapterItem.chapter) },
                     onDownloadClick = null,
                     onChapterSwipe = {

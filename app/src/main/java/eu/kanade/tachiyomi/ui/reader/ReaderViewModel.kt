@@ -1063,6 +1063,23 @@ class ReaderViewModel(
     }
     // SY <--
 
+    // TNK -->
+    fun toggleRead(chapterId: Long, read: Boolean) {
+        val readerChapter = chapterList.find { it.chapter.id == chapterId } ?: return
+        val lastPageRead = if (read) readerChapter.chapter.lastPageRead else 0
+        readerChapter.update { it.copy(read = read, lastPageRead = lastPageRead) }
+        // On Main so quick toggles are saved in order
+        viewModelScope.launch {
+            updateChapter.await(
+                ChapterUpdate(chapterId) {
+                    this.read = read
+                    this.lastPageRead = lastPageRead
+                },
+            )
+        }
+    }
+    // TNK <--
+
     /**
      * Returns the viewer position used by this manga or the default one.
      */

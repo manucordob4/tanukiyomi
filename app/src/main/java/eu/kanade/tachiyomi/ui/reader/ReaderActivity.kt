@@ -438,6 +438,18 @@ class ReaderActivity : BaseActivity() {
                                 }
                             }
                         },
+                        // TNK -->
+                        onToggleRead = { chapter ->
+                            viewModel.toggleRead(chapter.id, !chapter.read)
+                            chapters = chapters.map {
+                                if (it.chapter.id == chapter.id) {
+                                    it.copy(chapter = chapter.copy(read = !chapter.read))
+                                } else {
+                                    it
+                                }
+                            }
+                        },
+                        // TNK <--
                         state.dateRelativeTime,
                         downloadManager = downloadManager,
                     )
