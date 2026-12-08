@@ -9,9 +9,7 @@ class SMangaImpl : SManga {
 
     override lateinit var url: String
 
-    // SY -->
     override var title: String = ""
-    // SY <--
 
     override var thumbnail_url: String? = null
 
