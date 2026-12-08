@@ -77,6 +77,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.rounded.QrCodeScanner
+import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.core.common.util.system.logcat
@@ -358,7 +359,9 @@ data object SettingsDataScreen : SearchableSettings {
                         /* SY --> */ context.appGraph.appScope.launch(Dispatchers.Main) /* SY <-- */ {
                             try {
                                 val deletedFiles = chapterCache.clear()
-                                context.toast(context.stringResource(MR.strings.cache_deleted, deletedFiles))
+                                context.toast(
+                                    context.pluralStringResource(MR.plurals.cache_deleted, deletedFiles, deletedFiles),
+                                )
                                 cacheReadableSizeSema++
                             } catch (e: Exception) {
                                 if (e is CancellationException) throw e
@@ -377,7 +380,9 @@ data object SettingsDataScreen : SearchableSettings {
                         context.appGraph.appScope.launch(Dispatchers.Main) {
                             try {
                                 val deletedFiles = pagePreviewCache.clear()
-                                context.toast(context.stringResource(MR.strings.cache_deleted, deletedFiles))
+                                context.toast(
+                                    context.pluralStringResource(MR.plurals.cache_deleted, deletedFiles, deletedFiles),
+                                )
                                 pagePreviewReadableSizeSema++
                             } catch (e: Exception) {
                                 if (e is CancellationException) throw e
