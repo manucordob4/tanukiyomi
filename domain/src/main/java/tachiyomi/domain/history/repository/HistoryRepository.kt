@@ -56,6 +56,7 @@ interface HistoryRepository {
     // SY <--
 
     // TNK -->
+
     /** Read state of each chapter in the history, by chapter id. */
     fun getReadStates(): Flow<Map<Long, HistoryReadState>>
     // TNK <--

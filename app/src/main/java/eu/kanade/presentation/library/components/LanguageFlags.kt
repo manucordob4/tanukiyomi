@@ -2,8 +2,8 @@
 // Copyright Cuong-Tran, Apache-2.0
 package eu.kanade.presentation.library.components
 
-import com.murgupluoglu.flagkit.R as FlagkitR
 import eu.kanade.tachiyomi.R
+import com.murgupluoglu.flagkit.R as FlagkitR
 
 /**
  * Tanukiyomi-specific file

@@ -6,6 +6,7 @@ sealed interface LibraryDisplayMode {
     data object ComfortableGrid : LibraryDisplayMode
 
     // TNK -->
+
     /** Comfortable grid that fits wide covers in the frame instead of cropping them. */
     data object ComfortableGridPanorama : LibraryDisplayMode
 

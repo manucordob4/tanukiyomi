@@ -57,6 +57,7 @@ class DownloadPreferences(
     val parallelPageLimit: Preference<Int> = preferenceStore.getInt("download_parallel_page_limit", 5)
 
     // TNK -->
+
     /** Hours between download cache renewals, or -1 to renew only on request. */
     val downloadCacheRenewInterval: Preference<Int> = preferenceStore.getInt("download_cache_renew_interval", 1)
     // TNK <--
