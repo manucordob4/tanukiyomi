@@ -164,6 +164,15 @@ baselineProfile {
     mergeIntoMain = true
 }
 
+// TNK -->
+// Adds libraries bundled as source, such as the flagkit module, to the licences screen
+aboutLibraries {
+    collect {
+        configPath = file("aboutlibraries")
+    }
+}
+// TNK <--
+
 dependencies {
     baselineProfile(projects.baselineProfile)
 

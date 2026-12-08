@@ -1,0 +1,12 @@
+{
+  "uniqueId": "com.murgupluoglu:flagkit-android",
+  "developers": [
+    { "name": "Bowtie AB" },
+    { "name": "Mustafa Ürgüplüoğlu" }
+  ],
+  "artifactVersion": "",
+  "description": "Country flag drawables, used for source language flags in the library.",
+  "name": "FlagKit",
+  "website": "https://github.com/murgupluoglu/flagkit-android",
+  "licenses": ["MIT"]
+}
