@@ -1,9 +1,13 @@
 package eu.kanade.tachiyomi.ui.reader
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import androidx.annotation.ColorInt
 import androidx.compose.runtime.Immutable
+import androidx.core.content.pm.ShortcutInfoCompat
+import androidx.core.content.pm.ShortcutManagerCompat
+import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
@@ -30,6 +34,8 @@ import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.domain.track.interactor.TrackChapter
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
@@ -44,6 +50,7 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
+import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.chapter.ReaderChapterItem
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
@@ -101,6 +108,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
+import tachiyomi.core.common.Constants
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
@@ -165,6 +173,9 @@ class ReaderViewModel(
     private val sourcePreferences: SourcePreferences,
     private val cbzCrypto: CbzCrypto,
     // SY <--
+    // TNK -->
+    private val securityPreferences: SecurityPreferences,
+    // TNK <--
 ) : ViewModel() {
 
     @AssistedFactory
@@ -948,8 +959,32 @@ class ReaderViewModel(
             chapterReadStartTime = null
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
+            // TNK -->
+            manga?.let { pushRecentMangaShortcut(it) }
+            // TNK <--
         }
     }
+
+    // TNK -->
+
+    /** From J2K: a launcher long-press shortcut to the manga last read; the launcher caps the list. */
+    private fun pushRecentMangaShortcut(manga: Manga) {
+        // The launcher shows the title even while the app is locked
+        if (securityPreferences.useAuthenticator.get() || securityPreferences.hideNotificationContent.get()) return
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(Constants.SHORTCUT_MANGA)
+            .putExtra(Constants.MANGA_EXTRA, manga.id)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        val shortcut = ShortcutInfoCompat.Builder(context, "manga-${manga.id}")
+            .setShortLabel(manga.title.take(24).ifBlank { "?" })
+            .setLongLabel(manga.title.ifBlank { "?" })
+            .setIcon(IconCompat.createWithResource(context, R.mipmap.ic_launcher))
+            .setIntent(intent)
+            .build()
+        runCatching { ShortcutManagerCompat.pushDynamicShortcut(context, shortcut) }
+            .onFailure { logcat(LogPriority.ERROR, it) { "Failed to push manga shortcut" } }
+    }
+    // TNK <--
 
     /**
      * Called from the activity to load and set the next chapter as active.
