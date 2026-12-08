@@ -33,6 +33,9 @@ fun UpdatesTab() {
     val viewModel = metroViewModel<UpdatesViewModel>()
     val settingsViewModel = metroViewModel<UpdatesSettingsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // TNK -->
+    val expandedGroups by viewModel.expandedGroups.collectAsStateWithLifecycle()
+    // TNK <--
 
     UpdateScreen(
         state = state,
@@ -57,6 +60,10 @@ fun UpdatesTab() {
         onCalendarClicked = { navigator.push(UpcomingRoute) },
         onFilterClicked = viewModel::showFilterDialog,
         hasActiveFilters = state.hasActiveFilters,
+        // TNK -->
+        expandedGroups = expandedGroups,
+        onToggleExpanded = viewModel::toggleExpanded,
+        // TNK <--
     )
 
     val onDismissDialog = { viewModel.setDialog(null) }

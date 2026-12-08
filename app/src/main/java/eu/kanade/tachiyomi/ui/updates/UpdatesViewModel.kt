@@ -109,6 +109,11 @@ class UpdatesViewModel(
 
     private val dialog = MutableStateFlow<Dialog?>(null)
 
+    // TNK -->
+    private val _expandedGroups = MutableStateFlow(emptySet<String>())
+    val expandedGroups: StateFlow<Set<String>> = _expandedGroups
+    // TNK <--
+
     private val downloadStates = MutableStateFlow(emptyMap<Long, Download.State>())
 
     // Progress ticks often, so only the download indicators that read it recompose instead of every tick rebuilding
@@ -196,6 +201,9 @@ class UpdatesViewModel(
         updates
             .toUpdateItems()
             .applyFilters(itemPreferences)
+            // TNK -->
+            .groupedByDayAndEntry()
+        // TNK <--
     }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope + subscriberGate, SharingStarted.Eagerly, null)
@@ -403,6 +411,17 @@ class UpdatesViewModel(
         val newSelection = currentSelection.toHashSet()
         newSelection.addOrRemove(item.update.chapterId, selected)
 
+        // TNK -->
+        // A collapsed group shows only its first chapter, which stands for the whole group
+        val groupKey = item.update.groupKey()
+        if (groupKey !in _expandedGroups.value) {
+            val group = items.filter { it.update.groupKey() == groupKey }
+            if (group.first().update.chapterId == item.update.chapterId) {
+                group.forEach { newSelection.addOrRemove(it.update.chapterId, selected) }
+            }
+        }
+        // TNK <--
+
         if (selected && fromLongPress) {
             if (firstSelection) {
                 selectedPositions[0] = selectedIndex
@@ -466,6 +485,13 @@ class UpdatesViewModel(
         this.dialog.update { dialog }
     }
 
+    // TNK -->
+    fun toggleExpanded(item: UpdatesItem) {
+        val groupKey = item.update.groupKey()
+        _expandedGroups.update { if (groupKey in it) it - groupKey else it + groupKey }
+    }
+    // TNK <--
+
     fun resetNewUpdatesCount() {
         libraryPreferences.newUpdatesCount.set(0)
     }
@@ -518,9 +544,17 @@ class UpdatesViewModel(
         val selected = items.filter { it.selected }
         val selectionMode = selected.isNotEmpty()
 
-        fun getUiModel(): List<UpdatesUiModel> {
+        fun getUiModel(/* TNK --> */ expandedGroups: Set<String> /* TNK <-- */): List<UpdatesUiModel> {
             return items
-                .map { UpdatesUiModel.Item(it) }
+                // TNK -->
+                .groupBy { it.update.groupKey() }
+                .flatMap { (groupKey, group) ->
+                    val expanded = groupKey in expandedGroups
+                    val leader = UpdatesUiModel.Item(group.first(), groupSize = group.size, expanded = expanded)
+                    val followers = group.drop(1).map { UpdatesUiModel.Item(it, isLeader = false) }
+                    if (expanded) listOf(leader) + followers else listOf(leader)
+                }
+                // TNK <--
                 .insertSeparators { before, after ->
                     val beforeDate = before?.item?.update?.dateFetch?.toLocalDate()
                     val afterDate = after?.item?.update?.dateFetch?.toLocalDate()
@@ -543,6 +577,18 @@ class UpdatesViewModel(
         data class LibraryUpdateTriggered(val started: Boolean) : Event
     }
 }
+
+// TNK -->
+/** Identifies the chapters of one entry fetched on the same day, which the list groups into one row. */
+private fun UpdatesWithRelations.groupKey() = "${dateFetch.toLocalDate()}-$mangaId"
+
+/** Keeps each day's chapters of one entry next to each other, so selection ranges follow the grouped list. */
+private fun List<UpdatesItem>.groupedByDayAndEntry(): List<UpdatesItem> {
+    return groupBy { it.update.dateFetch.toLocalDate() }
+        .values
+        .flatMap { day -> day.groupBy { it.update.mangaId }.values.flatten() }
+}
+// TNK <--
 
 private fun TriState.toBooleanOrNull(): Boolean? {
     return when (this) {

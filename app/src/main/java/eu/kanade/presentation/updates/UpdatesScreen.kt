@@ -66,6 +66,10 @@ fun UpdateScreen(
     onOpenChapter: (UpdatesItem) -> Unit,
     onFilterClicked: () -> Unit,
     hasActiveFilters: Boolean,
+    // TNK -->
+    expandedGroups: Set<String>,
+    onToggleExpanded: (UpdatesItem) -> Unit,
+    // TNK <--
 ) {
     BackHandler(enabled = state.selectionMode) {
         onSelectAll(false)
@@ -140,7 +144,7 @@ fun UpdateScreen(
                             updatesLastUpdatedItem(lastUpdated)
 
                             updatesUiItems(
-                                uiModels = state.getUiModel(),
+                                uiModels = state.getUiModel(/* TNK --> */ expandedGroups /* TNK <-- */),
                                 selectionMode = state.selectionMode,
                                 // SY -->
                                 preserveReadingPosition = preserveReadingPosition,
@@ -149,6 +153,9 @@ fun UpdateScreen(
                                 onClickCover = onClickCover,
                                 onClickUpdate = onOpenChapter,
                                 onDownloadChapter = onDownloadChapter,
+                                // TNK -->
+                                onToggleExpanded = onToggleExpanded,
+                                // TNK <--
                             )
                         }
                     }
@@ -255,5 +262,12 @@ private fun UpdatesBottomBar(
 
 sealed interface UpdatesUiModel {
     data class Header(val date: LocalDate) : UpdatesUiModel
-    data class Item(val item: UpdatesItem) : UpdatesUiModel
+    data class Item(
+        val item: UpdatesItem,
+        // TNK -->
+        val isLeader: Boolean = true,
+        val groupSize: Int = 1,
+        val expanded: Boolean = false,
+        // TNK <--
+    ) : UpdatesUiModel
 }
