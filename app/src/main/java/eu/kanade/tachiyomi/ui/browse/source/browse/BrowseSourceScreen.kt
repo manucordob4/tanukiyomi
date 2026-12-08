@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.FloatingToolbarExitDirection
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -24,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -151,9 +155,13 @@ fun BrowseSourceScreen(
     val bulkFavoriteState by bulkFavoriteViewModel.state.collectAsState()
     val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
     val loadedManga = { mangaList.itemSnapshotList.items.map { it.value.first } }
+    val floatingToolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
+        exitDirection = FloatingToolbarExitDirection.Bottom,
+    )
     // TNK <--
 
     Scaffold(
+        /* TNK --> */ modifier = Modifier.nestedScroll(floatingToolbarScrollBehavior), /* TNK <-- */
         topBar = {
             Column(
                 modifier = Modifier
@@ -190,7 +198,15 @@ fun BrowseSourceScreen(
                     // TNK -->
                 }
                 // TNK <--
-
+            }
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        // TNK -->
+        floatingActionButton = {
+            HorizontalFloatingToolbar(
+                expanded = true,
+                scrollBehavior = floatingToolbarScrollBehavior,
+            ) {
                 Row(
                     modifier = Modifier
                         .horizontalScroll(rememberScrollState())
@@ -261,11 +277,10 @@ fun BrowseSourceScreen(
                         )
                     }
                 }
-
-                HorizontalDivider()
             }
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        floatingActionButtonPosition = FabPosition.Center,
+        // TNK <--
     ) { paddingValues ->
         BrowseSourceContent(
             source = source,
