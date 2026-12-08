@@ -45,7 +45,7 @@ class SyncChapterProgressWithTrack(
 
         try {
             // Trackers apply changes such as the status to this track; some return a search result
-            val _ = tracker.update(updatedTrack)
+            tracker.update(updatedTrack)
             updateChapter.awaitAll(chapterUpdates)
             upsertTrack.await(updatedTrack.toDomainTrack(idRequired = false)!!)
         } catch (e: Throwable) {

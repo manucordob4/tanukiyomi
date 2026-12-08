@@ -49,7 +49,7 @@ class TrackChapter(
                                 .copy(lastChapterRead = chapterNumber)
                                 .toDbTrack()
                             // Trackers apply changes such as the status to this track; some return a search result
-                            val _ = service.update(updatedTrack, true)
+                            service.update(updatedTrack, true)
                             upsertTrack.await(updatedTrack.toDomainTrack(idRequired = true)!!)
                             delayedTrackingStore.remove(track.id)
                         } catch (e: Exception) {
