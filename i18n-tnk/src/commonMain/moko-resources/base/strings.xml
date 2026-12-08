@@ -49,4 +49,6 @@
     <string name="custom_theme_palette_springfield">Springfield</string>
     <string name="custom_theme_palette_lcd">LCD</string>
     <string name="custom_theme_palette_pico">PICO-8</string>
+    <string name="action_show_nsfw_sources_only">Show only 18+ sources</string>
+    <string name="action_show_all_sources">Show all sources</string>
 </resources>

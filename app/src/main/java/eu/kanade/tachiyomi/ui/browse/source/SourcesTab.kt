@@ -26,6 +26,7 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.TravelExplore
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -44,6 +45,7 @@ fun sourcesTab(
     val state by viewModel.state.collectAsStateWithLifecycle()
     // TNK -->
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val nsfwOnly by viewModel.nsfwOnly.collectAsStateWithLifecycle()
     // TNK <--
 
     return TabContent(
@@ -63,6 +65,14 @@ fun sourcesTab(
                 icon = MaterialSymbols.Rounded.TravelExplore,
                 onClick = { navigator.push(GlobalSearchRoute(smartSearchConfig?.origTitle ?: "")) },
             ),
+            // TNK -->
+            AppBar.OverflowAction(
+                title = stringResource(
+                    if (nsfwOnly) TNKMR.strings.action_show_all_sources else TNKMR.strings.action_show_nsfw_sources_only,
+                ),
+                onClick = viewModel::toggleNsfwOnly,
+            ),
+            // TNK <--
         ).let {
             when (smartSearchConfig) {
                 null -> {

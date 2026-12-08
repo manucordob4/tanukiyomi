@@ -41,6 +41,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.core.navigation.SmartSearchConfig
+import mihon.domain.extension.model.ContentWarning
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.Pin
 import tachiyomi.domain.source.model.Source
@@ -77,6 +78,9 @@ class SourcesViewModel(
     val searchQuery: StateFlow<String?>
         field = MutableStateFlow(null)
 
+    val nsfwOnly: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+
     private val extensionsBySourceId = extensionManager.loadedExtensionsFlow
         .map { extensions ->
             extensions
@@ -87,8 +91,13 @@ class SourcesViewModel(
 
     private val enabledSources = getEnabledSources.subscribe()
         // TNK -->
-        .combine(combine(searchQuery, extensionsBySourceId, ::Pair)) { sources, (query, extensions) ->
-            sources.filter { it.matches(query, extensions[it.id]) }
+        .combine(combine(searchQuery, nsfwOnly, extensionsBySourceId, ::Triple)) { sources, (query, nsfw, extensions) ->
+            sources.filter {
+                val extension = extensions[it.id]
+                // Sources without an extension, like the built-in ones, can't be told apart, so they stay
+                val shownForNsfw = !nsfw || extension?.contentWarning != ContentWarning.SAFE
+                shownForNsfw && it.matches(query, extension)
+            }
         }
         // TNK <--
         .catch {
@@ -214,6 +223,10 @@ class SourcesViewModel(
     // TNK -->
     fun search(query: String?) {
         searchQuery.update { query }
+    }
+
+    fun toggleNsfwOnly() {
+        nsfwOnly.update { !it }
     }
 
     /** Matches any of the comma-separated [query] parts against the name, its extension's name or the ID. */
