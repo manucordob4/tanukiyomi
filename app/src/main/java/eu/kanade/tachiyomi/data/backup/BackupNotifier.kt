@@ -117,7 +117,7 @@ class BackupNotifier(
     }
     // TNK <--
 
-    /* SY --> */ @Synchronized /* SY <-- */
+    @Synchronized
     fun showRestoreProgress(
         content: String = "",
         progress: Int = 0,
