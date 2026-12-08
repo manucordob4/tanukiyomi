@@ -981,7 +981,7 @@ class LibraryViewModel(
             if (deleteFromLibrary) {
                 val toDelete = mangas.map {
                     // TNK -->
-                    // shortcut: kept covers for an undo that never comes stay until the next cache cleanup
+                    // Kept for undo; [dropKeptCovers] removes them once the undo is no longer offered
                     if (!keepCovers) it.removeCovers(coverCache)
                     // TNK <--
                     MangaUpdate(it.id) {
@@ -1020,6 +1020,12 @@ class LibraryViewModel(
     fun undoRemoveMangas(mangas: List<Manga>) {
         appScope.launch {
             updateManga.awaitAll(mangas.map { manga -> MangaUpdate(manga.id) { favoriteAt = manga.favoriteAt } })
+        }
+    }
+
+    fun dropKeptCovers(mangas: List<Manga>) {
+        appScope.launch {
+            mangas.forEach { it.removeCovers(coverCache) }
         }
     }
     // TNK <--

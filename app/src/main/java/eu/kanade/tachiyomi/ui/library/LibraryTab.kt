@@ -347,8 +347,12 @@ fun LibraryTab() {
                                 withDismissAction = true,
                                 duration = SnackbarDuration.Long,
                             )
+                            // shortcut: leaving the library while the snackbar shows cancels this and keeps the
+                            // covers on disk; fine for now, move the timeout into the view model if it piles up
                             if (result == SnackbarResult.ActionPerformed) {
                                 viewModel.undoRemoveMangas(dialog.manga)
+                            } else {
+                                viewModel.dropKeptCovers(dialog.manga)
                             }
                         }
                     }
