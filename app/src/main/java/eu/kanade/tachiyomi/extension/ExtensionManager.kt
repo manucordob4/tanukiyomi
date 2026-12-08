@@ -446,13 +446,17 @@ class ExtensionManager(
      */
     private fun refreshStatuses() {
         val available = availableExtensionListFlow.value
+        // TNK -->
+        val disabledRepos = preferences.disabledRepos.get()
+        // TNK <--
         if (available.isNotEmpty()) {
             loadedExtensionMapFlow.update { current ->
                 current.mapValues { (_, extension) ->
                     val listing = extension.findListing(available)
                     extension.copy(
                         hasUpdate = extension.findUpdate(available) != null,
-                        isObsolete = listing == null,
+                        // A disabled store's listings are filtered out, which isn't the extension going away
+                        isObsolete = listing == null /* TNK --> */ && extension.store?.indexUrl !in disabledRepos /* TNK <-- */,
                         store = if (stores.isEmpty()) extension.store else extension.pickStore(),
                         // SY -->
                         isRedundant = extension.isBlacklisted(),
