@@ -126,3 +126,23 @@ AND pending_history_deletion.manga_url = manga.remote_url
 AND pending_history_deletion.chapter_url = chapter.remote_url
 WHERE chapter.manga_id = :mangaId;
 -- SY <--
+
+-- TNK -->
+readState:
+SELECT
+    chapter.id AS chapterId,
+    chapter.user_read AS chapterRead,
+    count(unread.id) AS entryUnreadCount
+FROM history
+JOIN chapter ON chapter.id = history.chapter_id
+LEFT JOIN chapter AS unread
+ON unread.manga_id = chapter.manga_id
+AND unread.user_read = 0
+AND NOT EXISTS (
+    SELECT 1
+    FROM excluded_scanlator
+    WHERE excluded_scanlator.manga_id = unread.manga_id
+    AND excluded_scanlator.scanlator = unread.remote_scanlator
+)
+GROUP BY chapter.id;
+-- TNK <--

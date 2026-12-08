@@ -3,6 +3,7 @@ package tachiyomi.domain.history.interactor
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.history.model.History
+import tachiyomi.domain.history.model.HistoryReadState
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.repository.HistoryRepository
 
@@ -18,4 +19,10 @@ class GetHistory(
     fun subscribe(query: String): Flow<List<HistoryWithRelations>> {
         return repository.getHistory(query)
     }
+
+    // TNK -->
+    fun subscribeReadStates(): Flow<Map<Long, HistoryReadState>> {
+        return repository.getReadStates()
+    }
+    // TNK <--
 }

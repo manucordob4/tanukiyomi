@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.history.HistoryFilterDialog
 import eu.kanade.presentation.history.HistoryScreen
 import eu.kanade.presentation.history.components.HistoryDeleteAllDialog
 import eu.kanade.presentation.history.components.HistoryDeleteDialog
@@ -94,6 +95,14 @@ fun HistoryTab() {
                 onDismissRequest = onDismissRequest,
             )
         }
+        // TNK -->
+        is HistoryViewModel.Dialog.FilterSheet -> {
+            HistoryFilterDialog(
+                onDismissRequest = onDismissRequest,
+                historyPreferences = viewModel.historyPreferences,
+            )
+        }
+        // TNK <--
         null -> {}
     }
 

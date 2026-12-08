@@ -3,6 +3,8 @@ package eu.kanade.presentation.history
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import kotlinx.datetime.LocalDate
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DeleteSweep
+import mihon.icons.materialsymbols.rounded.FilterList
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -35,6 +38,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.active
 import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
@@ -56,6 +60,18 @@ fun HistoryScreen(
                 actions = {
                     AppBarActions(
                         listOf(
+                            // TNK -->
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_filter),
+                                icon = MaterialSymbols.Rounded.FilterList,
+                                iconTint = if (state.hasActiveFilters) {
+                                    MaterialTheme.colorScheme.active
+                                } else {
+                                    LocalContentColor.current
+                                },
+                                onClick = { onDialogChange(HistoryViewModel.Dialog.FilterSheet) },
+                            ),
+                            // TNK <--
                             AppBar.Action(
                                 title = stringResource(MR.strings.pref_clear_history),
                                 icon = MaterialSymbols.Rounded.DeleteSweep,
@@ -77,6 +93,10 @@ fun HistoryScreen(
             } else if (it.isEmpty()) {
                 val msg = if (!state.searchQuery.isNullOrEmpty()) {
                     MR.strings.no_results_found
+                    // TNK -->
+                } else if (state.hasActiveFilters) {
+                    MR.strings.error_no_match
+                    // TNK <--
                 } else {
                     MR.strings.information_no_recent_manga
                 }

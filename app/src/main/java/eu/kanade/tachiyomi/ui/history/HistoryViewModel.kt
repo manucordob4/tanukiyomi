@@ -35,6 +35,7 @@ import kotlinx.coroutines.plus
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import tachiyomi.core.common.preference.CheckboxState
+import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.core.common.util.system.logcat
@@ -46,11 +47,13 @@ import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.history.interactor.RemoveHistory
 import tachiyomi.domain.history.model.HistoryWithRelations
+import tachiyomi.domain.history.service.HistoryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaWithChapterCount
+import tachiyomi.domain.manga.model.applyFilter
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Duration.Companion.seconds
 
@@ -70,6 +73,9 @@ class HistoryViewModel(
     private val setMangaCategories: SetMangaCategories,
     private val updateManga: UpdateManga,
     private val sourceManager: SourceManager,
+    // TNK -->
+    val historyPreferences: HistoryPreferences,
+    // TNK <--
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -83,10 +89,21 @@ class HistoryViewModel(
 
     private val dialog = MutableStateFlow<Dialog?>(null)
 
+    // TNK -->
+    private val filters = combine(
+        historyPreferences.filterUnfinishedEntry.changes(),
+        historyPreferences.filterUnfinishedChapter.changes(),
+    ) { unfinishedEntry, unfinishedChapter -> unfinishedEntry to unfinishedChapter }
+        .distinctUntilChanged()
+    // TNK <--
+
     private val history = searchQuery
         .flatMapLatest { query ->
             getHistory.subscribe(query ?: "")
                 .distinctUntilChanged()
+                // TNK -->
+                .applyFilters()
+                // TNK <--
                 .catch { error ->
                     logcat(LogPriority.ERROR, error)
                     _events.send(Event.InternalError)
@@ -100,10 +117,39 @@ class HistoryViewModel(
         searchQuery,
         history,
         dialog,
-    ) { searchQuery, history, dialog ->
-        State(searchQuery = searchQuery, list = history, dialog = dialog)
+        // TNK -->
+        filters,
+        // TNK <--
+    ) { searchQuery, history, dialog, /* TNK --> */ activeFilters /* TNK <-- */ ->
+        State(
+            searchQuery = searchQuery,
+            list = history,
+            dialog = dialog,
+            // TNK -->
+            hasActiveFilters = activeFilters.first != TriState.DISABLED || activeFilters.second != TriState.DISABLED,
+            // TNK <--
+        )
     }
         .stateIn(viewModelScope + subscriberGate, subscriberGate.whileSubscribed(5.seconds), State())
+
+    // TNK -->
+    private fun Flow<List<HistoryWithRelations>>.applyFilters(): Flow<List<HistoryWithRelations>> {
+        val unfiltered = this
+        return filters.flatMapLatest { (unfinishedEntry, unfinishedChapter) ->
+            // Read states change with every chapter read, so they are only watched while a filter needs them
+            if (unfinishedEntry == TriState.DISABLED && unfinishedChapter == TriState.DISABLED) {
+                return@flatMapLatest unfiltered
+            }
+            combine(unfiltered, getHistory.subscribeReadStates()) { items, readStates ->
+                items.filter { item ->
+                    val readState = readStates[item.chapterId] ?: return@filter true
+                    applyFilter(unfinishedEntry) { !readState.entryFinished } &&
+                        applyFilter(unfinishedChapter) { !readState.chapterRead }
+                }
+            }
+        }
+    }
+    // TNK <--
 
     private fun List<HistoryWithRelations>.toHistoryUiModels(): List<HistoryUiModel> {
         return map { HistoryUiModel.Item(it) }
@@ -262,6 +308,9 @@ class HistoryViewModel(
         val searchQuery: String? = null,
         val list: List<HistoryUiModel>? = null,
         val dialog: Dialog? = null,
+        // TNK -->
+        val hasActiveFilters: Boolean = false,
+        // TNK <--
     )
 
     sealed interface Dialog {
@@ -273,6 +322,10 @@ class HistoryViewModel(
             val initialSelection: List<CheckboxState<Category>>,
         ) : Dialog
         data class Migrate(val target: Manga, val current: Manga) : Dialog
+
+        // TNK -->
+        data object FilterSheet : Dialog
+        // TNK <--
     }
 
     sealed interface Event {

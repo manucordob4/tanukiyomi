@@ -8,11 +8,13 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.Database
 import tachiyomi.data.subscribeToList
 import tachiyomi.domain.history.model.History
+import tachiyomi.domain.history.model.HistoryReadState
 import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.model.PendingHistoryDeletion
@@ -30,6 +32,17 @@ class HistoryRepositoryImpl(
             .history(query, HistoryMapper::mapHistoryWithRelations)
             .subscribeToList()
     }
+
+    // TNK -->
+    override fun getReadStates(): Flow<Map<Long, HistoryReadState>> {
+        return database.historyQueries
+            .readState { chapterId, chapterRead, entryUnreadCount ->
+                chapterId to HistoryReadState(chapterRead = chapterRead, entryFinished = entryUnreadCount == 0L)
+            }
+            .subscribeToList()
+            .map { it.toMap() }
+    }
+    // TNK <--
 
     override suspend fun getLastHistory(): HistoryWithRelations? {
         return database.historyViewQueries

@@ -1,0 +1,29 @@
+package tachiyomi.domain.history.service
+
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.preference.PreferenceStore
+import tachiyomi.core.common.preference.TriState
+import tachiyomi.core.common.preference.getEnum
+
+/**
+ * Tanukiyomi-specific file
+ */
+@Inject
+@SingleIn(AppScope::class)
+class HistoryPreferences(
+    preferenceStore: PreferenceStore,
+) {
+
+    val filterUnfinishedEntry: Preference<TriState> = preferenceStore.getEnum(
+        "pref_filter_history_unfinished_entry",
+        TriState.DISABLED,
+    )
+
+    val filterUnfinishedChapter: Preference<TriState> = preferenceStore.getEnum(
+        "pref_filter_history_unfinished_chapter",
+        TriState.DISABLED,
+    )
+}
