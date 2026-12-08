@@ -1342,6 +1342,36 @@ class LibraryViewModel(
                 }
             }
 
+            // TNK -->
+            LibraryGroup.BY_TAG, LibraryGroup.BY_AUTHOR, LibraryGroup.BY_LANGUAGE -> {
+                // Keyed by lowercase so "Action" and "action" from two sources are one group
+                val itemsByKey = mutableMapOf<String, MutableList<LibraryItem>>()
+                val displayNames = mutableMapOf<String, String>()
+                forEach { item ->
+                    item.libraryManga.manga.libraryGroupKeys(groupType, context, sourceManager).forEach { key ->
+                        val lowerKey = key.lowercase()
+                        displayNames.putIfAbsent(lowerKey, key)
+                        itemsByKey.getOrPut(lowerKey) { mutableListOf() }.add(item)
+                    }
+                }
+                val unknown = context.stringResource(MR.strings.unknown).lowercase()
+                itemsByKey.keys
+                    // "Unknown" goes last, the rest alphabetically
+                    .sortedWith(compareBy<String> { it == unknown }.thenComparator { a, b -> a.compareToWithCollator(b) })
+                    .withIndex()
+                    .associate { (index, key) ->
+                        Category(
+                            // Stable id from the key, so the active tab survives groups appearing or going.
+                            // Kept above 0, the system "Default" category.
+                            id = (key.hashCode().toLong() and 0xFFFFFFFFL) + 1,
+                            name = displayNames.getValue(key),
+                            order = index.toLong(),
+                            flags = 0,
+                        ) to itemsByKey.getValue(key)
+                    }
+            }
+            // TNK <--
+
             else -> emptyMap()
         }.toSortedMap(compareBy { it.order })
             .mapValues { (_, libraryItem) -> libraryItem.fastMap { it.id } }

@@ -32,6 +32,7 @@ import eu.kanade.tachiyomi.data.track.TrackStatus
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
+import eu.kanade.tachiyomi.ui.library.libraryGroupKeys
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
 import eu.kanade.tachiyomi.util.system.isConnectedToWifi
@@ -292,6 +293,18 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 }
 
                 LibraryGroup.UNGROUPED -> libraryManga
+                // TNK -->
+                LibraryGroup.BY_TAG, LibraryGroup.BY_AUTHOR, LibraryGroup.BY_LANGUAGE -> {
+                    if (groupExtra == null) {
+                        libraryManga
+                    } else {
+                        libraryManga.filter { (manga) ->
+                            val keys = manga.libraryGroupKeys(group, context, sourceManager)
+                            keys.any { it.equals(groupExtra, ignoreCase = true) }
+                        }
+                    }
+                }
+                // TNK <--
                 else -> libraryManga
             }
             // SY <--

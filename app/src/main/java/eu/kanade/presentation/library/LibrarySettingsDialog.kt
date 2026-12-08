@@ -27,12 +27,14 @@ import eu.kanade.tachiyomi.util.system.isPreviewBuildType
 import kotlinx.coroutines.flow.map
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Label
+import mihon.icons.materialsymbols.rounded.Person
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Sync
 import mihon.icons.sy.custommaterialsymbols.SYCustomMaterialSymbols
 import mihon.icons.sy.custommaterialsymbols.rounded.Ungroup
 import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.rounded.Timelapse
+import mihon.icons.sy.materialsymbols.rounded.Translate
 import mihon.icons.sy.materialsymbols.roundedfilled.Explore
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.category.model.Category
@@ -381,6 +383,10 @@ private fun groupTypeIcon(type: Int): ImageVector {
         LibraryGroup.BY_TRACK_STATUS -> MaterialSymbols.Rounded.Sync
         LibraryGroup.BY_SOURCE -> SYMaterialSymbols.RoundedFilled.Explore
         LibraryGroup.UNGROUPED -> SYCustomMaterialSymbols.Rounded.Ungroup
+        // TNK -->
+        LibraryGroup.BY_AUTHOR -> MaterialSymbols.Rounded.Person
+        LibraryGroup.BY_LANGUAGE -> SYMaterialSymbols.Rounded.Translate
+        // TNK <--
         else -> MaterialSymbols.AutoMirroredRounded.Label
     }
 }
@@ -391,6 +397,11 @@ fun groupTypeStringRes(type: Int, hasCategories: Boolean = true): StringResource
         LibraryGroup.BY_SOURCE -> MR.strings.label_sources
         LibraryGroup.BY_TRACK_STATUS -> SYMR.strings.tracking_status
         LibraryGroup.UNGROUPED -> SYMR.strings.ungrouped
+        // TNK -->
+        LibraryGroup.BY_TAG -> SYMR.strings.genre
+        LibraryGroup.BY_AUTHOR -> SYMR.strings.author
+        LibraryGroup.BY_LANGUAGE -> SYMR.strings.language
+        // TNK <--
         else -> if (hasCategories) MR.strings.categories else SYMR.strings.ungrouped
     }
 }
@@ -406,6 +417,11 @@ private fun ColumnScope.GroupPage(
             add(LibraryGroup.BY_DEFAULT)
             add(LibraryGroup.BY_SOURCE)
             add(LibraryGroup.BY_STATUS)
+            // TNK -->
+            add(LibraryGroup.BY_TAG)
+            add(LibraryGroup.BY_AUTHOR)
+            add(LibraryGroup.BY_LANGUAGE)
+            // TNK <--
             if (trackers.isNotEmpty()) {
                 add(LibraryGroup.BY_TRACK_STATUS)
             }
