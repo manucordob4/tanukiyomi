@@ -210,6 +210,19 @@ class LibraryViewModel(
     )
     // SY <--
 
+    // TNK -->
+    private val hiddenCategoryIdsFlow = combine(
+        libraryPreferences.hiddenCategories.changes(),
+        libraryPreferences.showHiddenCategories.changes(),
+    ) { hiddenCategories, showHiddenCategories ->
+        if (showHiddenCategories) {
+            emptySet()
+        } else {
+            hiddenCategories.mapNotNullTo(mutableSetOf(), String::toLongOrNull)
+        }
+    }
+    // TNK <--
+
     // Tracks are only used by tracker filters and the tracker score sort, and loading every track is slow on
     // large libraries
     private val tracks = combine(
@@ -236,9 +249,16 @@ class LibraryViewModel(
         getFavoritesFlow(),
         combine(tracks, getTrackingFiltersFlow(), ::Pair),
         // SY -->
-        combine(getLibraryItemPreferencesFlow(), libraryPrefs, ::Pair),
+        combine(
+            getLibraryItemPreferencesFlow(),
+            libraryPrefs,
+            // TNK -->
+            hiddenCategoryIdsFlow,
+            ::Triple,
+            // TNK <--
+        ),
 
-    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), (itemPreferences, libraryPrefs) ->
+    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), (itemPreferences, libraryPrefs, /* TNK --> */ hiddenCategoryIds /* TNK <-- */) ->
         val (groupType, sortingMode, /* TNK --> */ removeArticles /* TNK <-- */) = libraryPrefs
         // SY <--
         val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
@@ -267,6 +287,7 @@ class LibraryViewModel(
             // SY <--
             // TNK -->
             removeArticles = removeArticles,
+            hiddenCategoryIds = hiddenCategoryIds,
             // TNK <--
         )
     }
@@ -282,6 +303,9 @@ class LibraryViewModel(
                         // SY -->
                         data.groupType,
                         // SY <--
+                        // TNK -->
+                        data.hiddenCategoryIds,
+                        // TNK <--
                     )
                     .applySort(
                         data.favoritesById,
@@ -444,6 +468,9 @@ class LibraryViewModel(
         // SY -->
         groupType: Int,
         // SY <--
+        // TNK -->
+        hiddenCategoryIds: Set<Long>,
+        // TNK <--
     ): Map<Category, List</* LibraryItem */ Long>> {
         // SY -->
         when (groupType) {
@@ -457,6 +484,10 @@ class LibraryViewModel(
                 }
 
                 return categories.filter { showSystemCategory || !it.isSystemCategory }
+                    // TNK -->
+                    // Hiding every category would leave the library without a page to show
+                    .let { shown -> shown.filterNot { it.id in hiddenCategoryIds }.ifEmpty { shown } }
+                    // TNK <--
                     .associateWith { groupCache[it.id]?.toList().orEmpty() }
             }
             // SY -->
@@ -1481,6 +1512,7 @@ class LibraryViewModel(
         // SY <--
         // TNK -->
         val removeArticles: Boolean = false,
+        val hiddenCategoryIds: Set<Long> = emptySet(),
         // TNK <--
     ) {
         val favoritesById by lazy { favorites.associateBy { it.id } }

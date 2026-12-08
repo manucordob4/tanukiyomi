@@ -161,6 +161,16 @@ class LibraryPreferences(
 
     val categorizedDisplaySettings: Preference<Boolean> = preferenceStore.getBoolean("categorized_display", false)
 
+    // TNK -->
+    /** Ids of the categories left out of the library tabs. */
+    val hiddenCategories: Preference<Set<String>> = preferenceStore.getStringSet(
+        HIDDEN_CATEGORIES_PREF_KEY,
+        emptySet(),
+    )
+
+    val showHiddenCategories: Preference<Boolean> = preferenceStore.getBoolean("show_hidden_categories", false)
+    // TNK <--
+
     val updateCategories: Preference<Set<String>> = preferenceStore.getStringSet(
         LIBRARY_UPDATE_CATEGORIES_PREF_KEY,
         emptySet(),
@@ -284,10 +294,17 @@ class LibraryPreferences(
         const val DEFAULT_CATEGORY_PREF_KEY = "default_category"
         private const val LIBRARY_UPDATE_CATEGORIES_PREF_KEY = "library_update_categories"
         private const val LIBRARY_UPDATE_CATEGORIES_EXCLUDE_PREF_KEY = "library_update_categories_exclude"
+
+        // TNK -->
+        private const val HIDDEN_CATEGORIES_PREF_KEY = "library_hidden_categories"
+        // TNK <--
         val categoryPreferenceKeys = setOf(
             DEFAULT_CATEGORY_PREF_KEY,
             LIBRARY_UPDATE_CATEGORIES_PREF_KEY,
             LIBRARY_UPDATE_CATEGORIES_EXCLUDE_PREF_KEY,
+            // TNK -->
+            HIDDEN_CATEGORIES_PREF_KEY,
+            // TNK <--
         )
     }
 }

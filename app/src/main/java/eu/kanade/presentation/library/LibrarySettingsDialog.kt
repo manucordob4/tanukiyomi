@@ -377,6 +377,12 @@ private fun ColumnScope.DisplayPage(
         label = stringResource(MR.strings.action_display_show_tabs),
         pref = viewModel.libraryPreferences.categoryTabs,
     )
+    // TNK -->
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.action_show_hidden_categories),
+        pref = viewModel.libraryPreferences.showHiddenCategories,
+    )
+    // TNK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_number_of_items),
         pref = viewModel.libraryPreferences.categoryNumberOfItems,

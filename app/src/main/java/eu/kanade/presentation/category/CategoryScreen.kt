@@ -35,6 +35,9 @@ fun CategoryScreen(
     onClickCreate: () -> Unit,
     onClickRename: (Category) -> Unit,
     onClickDelete: (Category) -> Unit,
+    // TNK -->
+    onClickHide: (Category) -> Unit,
+    // TNK <--
     onChangeOrder: (Category, Int) -> Unit,
     navigateUp: () -> Unit,
 ) {
@@ -64,6 +67,10 @@ fun CategoryScreen(
 
         CategoryContent(
             categories = state.categories,
+            // TNK -->
+            hiddenCategoryIds = state.hiddenCategoryIds,
+            onClickHide = onClickHide,
+            // TNK <--
             lazyListState = lazyListState,
             paddingValues = paddingValues,
             onClickRename = onClickRename,
@@ -76,6 +83,10 @@ fun CategoryScreen(
 @Composable
 private fun CategoryContent(
     categories: List<Category>,
+    // TNK -->
+    hiddenCategoryIds: Set<Long>,
+    onClickHide: (Category) -> Unit,
+    // TNK <--
     lazyListState: LazyListState,
     paddingValues: PaddingValues,
     onClickRename: (Category) -> Unit,
@@ -114,6 +125,10 @@ private fun CategoryContent(
                     category = category,
                     onRename = { onClickRename(category) },
                     onDelete = { onClickDelete(category) },
+                    // TNK -->
+                    isHidden = category.id in hiddenCategoryIds,
+                    onHide = { onClickHide(category) },
+                    // TNK <--
                 )
             }
         }

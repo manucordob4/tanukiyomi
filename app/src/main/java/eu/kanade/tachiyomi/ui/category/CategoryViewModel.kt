@@ -27,7 +27,10 @@ import tachiyomi.domain.category.interactor.DeleteCategory
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.RenameCategory
 import tachiyomi.domain.category.interactor.ReorderCategory
+import tachiyomi.core.common.preference.minusAssign
+import tachiyomi.core.common.preference.plusAssign
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import kotlin.time.Duration.Companion.seconds
 
@@ -41,6 +44,9 @@ class CategoryViewModel(
     private val deleteCategory: DeleteCategory,
     private val reorderCategory: ReorderCategory,
     private val renameCategory: RenameCategory,
+    // TNK -->
+    private val libraryPreferences: LibraryPreferences,
+    // TNK <--
 ) : ViewModel() {
 
     private val _events: Channel<CategoryEvent> = Channel()
@@ -51,10 +57,16 @@ class CategoryViewModel(
     val state: StateFlow<CategoryScreenState> = combine(
         getCategories.subscribe(),
         dialog,
-    ) { categories, dialog ->
+        // TNK -->
+        libraryPreferences.hiddenCategories.changes(),
+        // TNK <--
+    ) { categories, dialog, /* TNK --> */ hiddenCategories /* TNK <-- */ ->
         CategoryScreenState.Success(
             categories = categories.filterNot(Category::isSystemCategory),
             dialog = dialog,
+            // TNK -->
+            hiddenCategoryIds = hiddenCategories.mapNotNullTo(mutableSetOf(), String::toLongOrNull),
+            // TNK <--
         )
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), CategoryScreenState.Loading)
@@ -96,6 +108,17 @@ class CategoryViewModel(
         }
     }
 
+    // TNK -->
+    fun toggleHidden(category: Category) {
+        val id = category.id.toString()
+        if (id in libraryPreferences.hiddenCategories.get()) {
+            libraryPreferences.hiddenCategories -= id
+        } else {
+            libraryPreferences.hiddenCategories += id
+        }
+    }
+    // TNK <--
+
     fun showDialog(dialog: CategoryDialog) {
         this.dialog.update { dialog }
     }
@@ -125,6 +148,9 @@ sealed interface CategoryScreenState {
     data class Success(
         val categories: List<Category>,
         val dialog: CategoryDialog? = null,
+        // TNK -->
+        val hiddenCategoryIds: Set<Long> = emptySet(),
+        // TNK <--
     ) : CategoryScreenState {
 
         val isEmpty: Boolean

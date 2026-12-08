@@ -7,18 +7,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextDecoration
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.Edit
+import mihon.icons.materialsymbols.roundedfilled.Visibility
+import mihon.icons.materialsymbols.roundedfilled.VisibilityOff
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -27,6 +32,10 @@ fun ReorderableCollectionItemScope.CategoryListItem(
     category: Category,
     onRename: () -> Unit,
     onDelete: () -> Unit,
+    // TNK -->
+    isHidden: Boolean,
+    onHide: () -> Unit,
+    // TNK <--
     modifier: Modifier = Modifier,
 ) {
     ElevatedCard(modifier = modifier) {
@@ -50,6 +59,10 @@ fun ReorderableCollectionItemScope.CategoryListItem(
             )
             Text(
                 text = category.name,
+                // TNK -->
+                color = LocalContentColor.current.let { if (isHidden) it.copy(alpha = 0.6f) else it },
+                textDecoration = TextDecoration.LineThrough.takeIf { isHidden },
+                // TNK <--
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onRename) {
@@ -58,6 +71,20 @@ fun ReorderableCollectionItemScope.CategoryListItem(
                     contentDescription = stringResource(MR.strings.action_rename_category),
                 )
             }
+            // TNK -->
+            IconButton(onClick = onHide) {
+                Icon(
+                    imageVector = if (isHidden) {
+                        MaterialSymbols.RoundedFilled.Visibility
+                    } else {
+                        MaterialSymbols.RoundedFilled.VisibilityOff
+                    },
+                    contentDescription = stringResource(
+                        if (isHidden) TNKMR.strings.action_show_category else TNKMR.strings.action_hide_category,
+                    ),
+                )
+            }
+            // TNK <--
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Delete,
