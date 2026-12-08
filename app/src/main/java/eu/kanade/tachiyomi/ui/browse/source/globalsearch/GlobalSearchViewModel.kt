@@ -22,7 +22,7 @@ class GlobalSearchViewModel(
     // SY -->
     @Assisted initialCategoryId: Long?,
     // SY <--
-    sourcePreferences: SourcePreferences,
+    /* TNK --> */ private val /* TNK <-- */ sourcePreferences: SourcePreferences,
     sourceManager: SourceManager,
     extensionManager: ExtensionManager,
     networkToLocalManga: NetworkToLocalManga,
@@ -56,6 +56,12 @@ class GlobalSearchViewModel(
     }
 
     init {
+        // TNK -->
+        val savedSourceFilter = sourcePreferences.globalSearchPinnedState.get()
+            .takeIf { pinnedSources.isNotEmpty() }
+            ?: SourceFilter.All
+        updateState { it.copy(sourceFilter = savedSourceFilter) }
+        // TNK <--
         extensionFilter = initialExtensionFilter
         // SY -->
         if (initialQuery.isNotBlank() || !initialExtensionFilter.isNullOrBlank() || initialCategoryId != null) {
@@ -71,6 +77,14 @@ class GlobalSearchViewModel(
             search()
         }
     }
+
+    // TNK -->
+    /** Sets the filter the user picked and keeps it for the next global search. */
+    fun selectSourceFilter(filter: SourceFilter) {
+        sourcePreferences.globalSearchPinnedState.set(filter)
+        setSourceFilter(filter)
+    }
+    // TNK <--
 
     override suspend fun getEnabledSources(): List<Source> {
         return super.getEnabledSources()
