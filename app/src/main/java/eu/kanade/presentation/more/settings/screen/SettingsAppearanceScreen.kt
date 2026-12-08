@@ -49,6 +49,9 @@ data object SettingsAppearanceScreen : SearchableSettings {
 
         return listOf(
             getThemeGroup(uiPreferences = uiPreferences),
+            // TNK -->
+            getEntryGroup(uiPreferences = uiPreferences),
+            // TNK <--
             getDisplayGroup(uiPreferences = uiPreferences),
             // SY -->
             getNavbarGroup(uiPreferences = uiPreferences),
@@ -115,6 +118,31 @@ data object SettingsAppearanceScreen : SearchableSettings {
             ),
         )
     }
+
+    // TNK -->
+    @Composable
+    private fun getEntryGroup(
+        uiPreferences: UiPreferences,
+    ): Preference.PreferenceGroup {
+        val themeCoverBased by uiPreferences.themeCoverBased.collectAsState()
+
+        return Preference.PreferenceGroup(
+            title = stringResource(TNKMR.strings.pref_category_entry),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.themeCoverBased,
+                    title = stringResource(TNKMR.strings.pref_theme_cover_based),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.themeCoverBasedStyle,
+                    entries = PaletteStyle.entries.associateWith { stringResource(it.titleRes()) },
+                    title = stringResource(TNKMR.strings.pref_theme_cover_based_style),
+                    visible = themeCoverBased,
+                ),
+            ),
+        )
+    }
+    // TNK <--
 
     @Composable
     private fun getDisplayGroup(

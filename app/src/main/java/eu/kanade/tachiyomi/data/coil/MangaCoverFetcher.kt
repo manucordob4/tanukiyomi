@@ -26,6 +26,7 @@ import okio.Source
 import okio.buffer
 import okio.sink
 import okio.source
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
@@ -53,6 +54,10 @@ class MangaCoverFetcher(
     private val getSource: suspend () -> HttpSource?,
     private val callFactoryLazy: Lazy<Call.Factory>,
     private val imageLoader: ImageLoader,
+    // TNK -->
+    private val mangaId: Long,
+    private val preloadCoverColor: Boolean,
+    // TNK <--
 ) : Fetcher {
 
     private val diskCacheKey: String
@@ -80,6 +85,9 @@ class MangaCoverFetcher(
     }
 
     private fun fileLoader(file: File): FetchResult {
+        // TNK -->
+        preloadCoverColor(file)
+        // TNK <--
         return SourceFetchResult(
             source = ImageSource(
                 file = file.toOkioPath(),
@@ -125,6 +133,9 @@ class MangaCoverFetcher(
                 }
 
                 // Read from snapshot
+                // TNK -->
+                preloadCoverColor(snapshot.data.toFile())
+                // TNK <--
                 return SourceFetchResult(
                     source = snapshot.toImageSource(),
                     mimeType = "image/*",
@@ -145,6 +156,9 @@ class MangaCoverFetcher(
                 // Read from disk cache
                 snapshot = writeToDiskCache(response)
                 if (snapshot != null) {
+                    // TNK -->
+                    preloadCoverColor(snapshot.data.toFile())
+                    // TNK <--
                     return SourceFetchResult(
                         source = snapshot.toImageSource(),
                         mimeType = "image/*",
@@ -167,6 +181,12 @@ class MangaCoverFetcher(
             throw e
         }
     }
+
+    // TNK -->
+    private fun preloadCoverColor(file: File) {
+        if (preloadCoverColor) CoverColors.preload(mangaId, file)
+    }
+    // TNK <--
 
     private suspend fun executeNetworkRequest(): Response {
         val source = getSource()
@@ -301,6 +321,9 @@ class MangaCoverFetcher(
         private val callFactoryLazy: Lazy<Call.Factory>,
         private val coverCache: CoverCache,
         private val sourceManager: SourceManager,
+        // TNK -->
+        private val themeCoverBased: Preference<Boolean>,
+        // TNK <--
     ) : Fetcher.Factory<Manga> {
 
         override fun create(data: Manga, options: Options, imageLoader: ImageLoader): Fetcher {
@@ -314,6 +337,10 @@ class MangaCoverFetcher(
                 getSource = { sourceManager.get(data.source) as? HttpSource },
                 callFactoryLazy = callFactoryLazy,
                 imageLoader = imageLoader,
+                // TNK -->
+                mangaId = data.id,
+                preloadCoverColor = themeCoverBased.get(),
+                // TNK <--
             )
         }
     }
@@ -322,6 +349,9 @@ class MangaCoverFetcher(
         private val callFactoryLazy: Lazy<Call.Factory>,
         private val coverCache: CoverCache,
         private val sourceManager: SourceManager,
+        // TNK -->
+        private val themeCoverBased: Preference<Boolean>,
+        // TNK <--
     ) : Fetcher.Factory<MangaCover> {
 
         override fun create(data: MangaCover, options: Options, imageLoader: ImageLoader): Fetcher {
@@ -335,6 +365,10 @@ class MangaCoverFetcher(
                 getSource = { sourceManager.get(data.sourceId) as? HttpSource },
                 callFactoryLazy = callFactoryLazy,
                 imageLoader = imageLoader,
+                // TNK -->
+                mangaId = data.mangaId,
+                preloadCoverColor = themeCoverBased.get(),
+                // TNK <--
             )
         }
     }

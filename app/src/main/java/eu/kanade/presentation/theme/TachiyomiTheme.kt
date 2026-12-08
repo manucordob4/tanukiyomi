@@ -49,6 +49,36 @@ fun TachiyomiTheme(
     )
 }
 
+// TNK -->
+/**
+ * Theme built from [seedColor], the color picked from an entry's cover, or the app theme while there's none.
+ */
+@Composable
+fun TachiyomiTheme(
+    seedColor: Color?,
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val uiPreferences = remember { context.appGraph.uiPreferences }
+    val appTheme = uiPreferences.appTheme.get()
+    val isAmoled = uiPreferences.themeDarkAmoled.get()
+    val style = uiPreferences.themeCoverBasedStyle.get()
+    val isDark = isSystemInDarkTheme()
+    // One theme for both cases, so the content keeps its state when the color arrives
+    MaterialExpressiveTheme(
+        colorScheme = remember(seedColor, appTheme, isDark, isAmoled, style) {
+            if (seedColor == null) {
+                getThemeColorScheme(context = context, appTheme = appTheme, isDark = isDark, isAmoled = isAmoled)
+            } else {
+                CustomColorScheme(seed = seedColor, style = style)
+                    .getColorScheme(isDark = isDark, isAmoled = isAmoled, overrideDarkSurfaceContainers = true)
+            }
+        },
+        content = content,
+    )
+}
+// TNK <--
+
 @Composable
 fun TachiyomiPreviewTheme(
     appTheme: AppTheme = AppTheme.DEFAULT,

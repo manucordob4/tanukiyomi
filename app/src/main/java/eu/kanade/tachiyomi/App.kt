@@ -289,8 +289,22 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 add(ImageDecoder.Factory(/* SY --> */ cbzCrypto.value /* SY <-- */))
                 // Fetcher.Factory
                 add(BufferedSourceFetcher.Factory())
-                add(MangaCoverFetcher.MangaCoverFactory(callFactoryLazy, coverCache, sourceManager))
-                add(MangaCoverFetcher.MangaFactory(callFactoryLazy, coverCache, sourceManager))
+                add(
+                    MangaCoverFetcher.MangaCoverFactory(
+                        callFactoryLazy,
+                        coverCache,
+                        sourceManager,
+                        /* TNK --> */ uiPreferences.themeCoverBased, /* TNK <-- */
+                    ),
+                )
+                add(
+                    MangaCoverFetcher.MangaFactory(
+                        callFactoryLazy,
+                        coverCache,
+                        sourceManager,
+                        /* TNK --> */ uiPreferences.themeCoverBased, /* TNK <-- */
+                    ),
+                )
                 add(ExtensionIconFetcher.ExtensionFactory(context))
                 add(ExtensionIconFetcher.SourceFactory(context, extensionManager))
                 // SY -->
