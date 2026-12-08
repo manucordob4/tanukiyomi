@@ -276,7 +276,7 @@ fun MangaScreen(
             // SY <--
             // TNK -->
             relatedMangas = relatedMangas
-                ?.takeIf { it.isLoading || it.mangas.isNotEmpty() }
+                ?.takeIf { it.isLoading || it.mangas.isNotEmpty() || !it.isRequested }
                 ?.let { related ->
                     @Composable {
                         RelatedMangasRow(
@@ -284,6 +284,7 @@ fun MangaScreen(
                             getManga = { viewModel.getManga(it) },
                             onMangaClick = openRelatedManga,
                             onMangaLongClick = { bulkFavoriteViewModel.onLongClick(it, openRelatedManga) },
+                            onLoadClick = viewModel::loadRelatedMangas,
                         )
                     }
                 },

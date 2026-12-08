@@ -91,6 +91,10 @@ class UiPreferences(
     val showNavHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_show_history_button", true)
 
     // TNK -->
+
+    /** From Komikku: off, suggestions load only when asked for, sparing the source those searches. */
+    val expandRelatedMangas: Preference<Boolean> = preferenceStore.getBoolean("expand_related_mangas", true)
+
     val browseNavLongPress: Preference<BrowseNavLongPress> =
         preferenceStore.getEnum("pref_browse_nav_long_press", BrowseNavLongPress.EXTENSIONS)
 

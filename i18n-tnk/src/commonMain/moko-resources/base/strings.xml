@@ -92,4 +92,7 @@
     <string name="pref_recents_nav_long_press">Long-press on Updates and History</string>
     <string name="theme_yokai">Yōkai</string>
     <string name="theme_doki">Doki</string>
+    <string name="pref_expand_related_mangas">Load suggestions automatically</string>
+    <string name="pref_expand_related_mangas_summary">If turned off, suggestions load only when asked for, which spares the source several searches per entry</string>
+    <string name="action_load_related_mangas">Show suggestions</string>
 </resources>

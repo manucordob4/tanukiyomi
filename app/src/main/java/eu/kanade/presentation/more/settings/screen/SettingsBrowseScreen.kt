@@ -84,6 +84,11 @@ data object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(TNKMR.strings.pref_source_related_mangas),
                         subtitle = stringResource(TNKMR.strings.pref_source_related_mangas_summary),
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = uiPreferences.expandRelatedMangas,
+                        title = stringResource(TNKMR.strings.pref_expand_related_mangas),
+                        subtitle = stringResource(TNKMR.strings.pref_expand_related_mangas_summary),
+                    ),
                     // TNK <--
                     Preference.PreferenceItem.SwitchPreference(
                         preference = sourcePreferences.allowLocalSourceHiddenFolders,

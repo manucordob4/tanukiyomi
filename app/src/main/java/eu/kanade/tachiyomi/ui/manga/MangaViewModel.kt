@@ -535,7 +535,9 @@ class MangaViewModel(
             val loadedState = state.filterIsInstance<State.Success>().first()
             val manga = loadedState.manga
             // TNK -->
-            launch(Dispatchers.IO) { fetchRelatedMangas(manga, loadedState.source) }
+            launch(Dispatchers.IO) {
+                fetchRelatedMangas(manga, loadedState.source, onDemand = false)
+            }
             // TNK <--
             // SY -->
             if (loadedState.source.getMainSource() is PagePreviewSource) {
@@ -567,9 +569,23 @@ class MangaViewModel(
     }
 
     // TNK -->
-    private suspend fun fetchRelatedMangas(manga: Manga, source: Source) {
+
+    /** Loads the suggestions held back while "expand suggestions" is off. */
+    fun loadRelatedMangas() {
+        val loadedState = state.value as? State.Success ?: return
+        if (relatedMangas.value?.isLoading == true) return
+        viewModelScope.launch(Dispatchers.IO) {
+            fetchRelatedMangas(loadedState.manga, loadedState.source, onDemand = true)
+        }
+    }
+
+    private suspend fun fetchRelatedMangas(manga: Manga, source: Source, onDemand: Boolean) {
         val isSearchable = !source.isLocalOrStub() && manga.source != MERGED_SOURCE_ID
         if (!sourcePreferences.relatedMangas.get() || !isSearchable) return
+        if (!onDemand && !uiPreferences.expandRelatedMangas.get()) {
+            relatedMangas.value = RelatedMangas(mangas = emptyList(), isLoading = false, isRequested = false)
+            return
+        }
 
         relatedMangas.value = RelatedMangas(mangas = emptyList(), isLoading = true)
         try {
@@ -1767,6 +1783,8 @@ sealed interface PagePreviewState {
 data class RelatedMangas(
     val mangas: List<Manga>,
     val isLoading: Boolean,
+    /** False while "expand suggestions" is off and the user hasn't asked for them yet. */
+    val isRequested: Boolean = true,
 )
 
 private val RELATED_KEYWORD_SEPARATORS =

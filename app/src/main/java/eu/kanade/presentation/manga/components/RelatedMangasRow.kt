@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ fun RelatedMangasRow(
     getManga: @Composable (Manga) -> State<Manga>,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    onLoadClick: () -> Unit,
 ) {
     Column {
         Text(
@@ -48,6 +50,14 @@ fun RelatedMangasRow(
         }
         if (relatedMangas.isLoading) {
             GlobalSearchLoadingResultItem()
+        }
+        if (!relatedMangas.isRequested) {
+            TextButton(
+                onClick = onLoadClick,
+                modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
+            ) {
+                Text(text = stringResource(TNKMR.strings.action_load_related_mangas))
+            }
         }
     }
 }
