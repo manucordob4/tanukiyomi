@@ -57,6 +57,9 @@ internal fun LibraryComfortableGrid(
                         isLocal = libraryItem.badges.isLocal,
                         sourceLanguage = libraryItem.badges.sourceLanguage,
                     )
+                    // TNK -->
+                    SourceIconBadge(source = libraryItem.badges.source)
+                    // TNK <--
                 },
                 onLongClick = { onLongClick(libraryItem.libraryManga) },
                 onClick = { onClick(libraryItem.libraryManga) },

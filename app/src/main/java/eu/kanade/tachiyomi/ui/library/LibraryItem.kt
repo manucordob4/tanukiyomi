@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.library
 
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.source.model.Source
 
 data class LibraryItem(
     val libraryManga: LibraryManga,
@@ -21,5 +22,8 @@ data class LibraryItem(
         // TNK <--
         val isLocal: Boolean,
         val sourceLanguage: String,
+        // TNK -->
+        val source: Source?,
+        // TNK <--
     )
 }

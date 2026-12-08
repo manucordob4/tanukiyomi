@@ -354,6 +354,12 @@ private fun ColumnScope.DisplayPage(
         label = stringResource(MR.strings.action_display_language_badge),
         pref = viewModel.libraryPreferences.languageBadge,
     )
+    // TNK -->
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.action_display_source_badge),
+        pref = viewModel.libraryPreferences.sourceBadge,
+    )
+    // TNK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_continue_reading_button),
         pref = viewModel.libraryPreferences.showContinueReadingButton,

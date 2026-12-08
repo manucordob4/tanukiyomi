@@ -110,6 +110,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaUserInfoUpdate
 import tachiyomi.domain.manga.model.applyFilter
+import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.GetTracksPerManga
@@ -120,6 +121,7 @@ import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
+import tachiyomi.domain.source.model.Source as DomainSource
 
 @Inject
 @ViewModelKey
@@ -632,6 +634,7 @@ class LibraryViewModel(
             // SY <--
             // TNK -->
             libraryPreferences.unreadBadgeDot.changes(),
+            libraryPreferences.sourceBadge.changes(),
             // TNK <--
         ) {
             ItemPreferences(
@@ -652,6 +655,7 @@ class LibraryViewModel(
                 // SY <--
                 // TNK -->
                 unreadBadgeDot = it[13] as Boolean,
+                sourceBadge = it[14] as Boolean,
                 // TNK <--
             )
         }
@@ -720,6 +724,19 @@ class LibraryViewModel(
                         } else {
                             ""
                         },
+                        // TNK -->
+                        source = if (preferences.sourceBadge) {
+                            DomainSource(
+                                id = source.id,
+                                lang = source.lang,
+                                name = source.name,
+                                supportsLatest = false,
+                                isStub = source is StubSource,
+                            )
+                        } else {
+                            null
+                        },
+                        // TNK <--
                     ),
                 )
             }
@@ -1442,6 +1459,7 @@ class LibraryViewModel(
         // SY <--
         // TNK -->
         val unreadBadgeDot: Boolean,
+        val sourceBadge: Boolean,
         // TNK <--
     )
 

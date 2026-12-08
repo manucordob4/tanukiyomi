@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -13,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.browse.components.SourceIcon
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Folder
+import tachiyomi.domain.source.model.Source
 import tachiyomi.presentation.core.components.Badge
 
 @Composable
@@ -74,6 +77,14 @@ internal fun LanguageBadge(
         )
     }
 }
+
+// TNK -->
+@Composable
+internal fun SourceIconBadge(source: Source?) {
+    if (source == null) return
+    SourceIcon(source = source, modifier = Modifier.height(18.dp))
+}
+// TNK <--
 
 @PreviewLightDark
 @Composable
