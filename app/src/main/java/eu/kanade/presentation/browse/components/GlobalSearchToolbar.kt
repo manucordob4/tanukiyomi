@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -60,6 +61,9 @@ fun GlobalSearchToolbar(
     onCategoryFilterChange: (Long?) -> Unit = {},
     categories: List<SourceCategory> = emptyList(),
     // SY <--
+    // TNK -->
+    onBulkSelectClick: (() -> Unit)? = null,
+    // TNK <--
 ) {
     Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
         Box {
@@ -70,6 +74,11 @@ fun GlobalSearchToolbar(
                 onClickCloseSearch = navigateUp,
                 navigateUp = navigateUp,
                 scrollBehavior = scrollBehavior,
+                // TNK -->
+                actions = {
+                    if (onBulkSelectClick != null) AppBarActions(listOf(bulkSelectAction(onBulkSelectClick)))
+                },
+                // TNK <--
             )
             if (progress in 1..<total) {
                 LinearProgressIndicator(

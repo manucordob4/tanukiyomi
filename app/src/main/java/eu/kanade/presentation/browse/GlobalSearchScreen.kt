@@ -4,13 +4,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import eu.kanade.presentation.browse.components.BulkSelectionToolbar
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
 import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
@@ -33,9 +37,34 @@ fun GlobalSearchScreen(
     // SY -->
     onCategoryFilterChange: (Long?) -> Unit = {},
     // SY <--
+    // TNK -->
+    bulkFavoriteViewModel: BulkFavoriteViewModel,
+    // TNK <--
 ) {
+    // TNK -->
+    val bulkFavoriteState by bulkFavoriteViewModel.state.collectAsState()
+    val loadedManga = {
+        state.filteredItems.values
+            .filterIsInstance<SearchItemResult.Success>()
+            .flatMap { it.result }
+    }
+    // TNK <--
+
     Scaffold(
         topBar = { scrollBehavior ->
+            // TNK -->
+            if (bulkFavoriteState.selectionMode) {
+                BulkSelectionToolbar(
+                    selectedCount = bulkFavoriteState.selection.size,
+                    isRunning = bulkFavoriteState.isRunning,
+                    onClickClearSelection = { bulkFavoriteViewModel.toggleSelectionMode(false) },
+                    onClickAddToLibrary = { bulkFavoriteViewModel.addSelectionToLibrary() },
+                    onClickSelectAll = { bulkFavoriteViewModel.selectAll(loadedManga()) },
+                    onClickInvertSelection = { bulkFavoriteViewModel.invertSelection(loadedManga()) },
+                )
+                return@Scaffold
+            }
+            // TNK <--
             GlobalSearchToolbar(
                 searchQuery = state.searchQuery,
                 progress = state.progress,
@@ -54,6 +83,9 @@ fun GlobalSearchScreen(
                 onCategoryFilterChange = onCategoryFilterChange,
                 categories = state.categories,
                 // SY <--
+                // TNK -->
+                onBulkSelectClick = { bulkFavoriteViewModel.toggleSelectionMode(true) },
+                // TNK <--
             )
         },
     ) { paddingValues ->
@@ -64,6 +96,9 @@ fun GlobalSearchScreen(
             onClickSource = onClickSource,
             onClickItem = onClickItem,
             onLongClickItem = onLongClickItem,
+            // TNK -->
+            selection = bulkFavoriteState.selection.keys,
+            // TNK <--
         )
     }
 }
@@ -77,6 +112,9 @@ internal fun GlobalSearchContent(
     onClickItem: (Manga) -> Unit,
     onLongClickItem: (Manga) -> Unit,
     fromSourceId: Long? = null,
+    // TNK -->
+    selection: Set<Long> = emptySet(),
+    // TNK <--
 ) {
     LazyColumn(
         contentPadding = contentPadding,
@@ -101,6 +139,9 @@ internal fun GlobalSearchContent(
                                 getManga = getManga,
                                 onClick = onClickItem,
                                 onLongClick = onLongClickItem,
+                                // TNK -->
+                                selection = selection,
+                                // TNK <--
                             )
                         }
                         is SearchItemResult.Error -> {

@@ -29,6 +29,9 @@ fun GlobalSearchCardRow(
     getManga: @Composable (Manga) -> State<Manga>,
     onClick: (Manga) -> Unit,
     onLongClick: (Manga) -> Unit,
+    // TNK -->
+    selection: Set<Long> = emptySet(),
+    // TNK <--
 ) {
     if (titles.isEmpty()) {
         EmptyResultItem()
@@ -47,6 +50,9 @@ fun GlobalSearchCardRow(
                 isFavorite = title.favorite,
                 onClick = { onClick(title) },
                 onLongClick = { onLongClick(title) },
+                // TNK -->
+                isSelected = title.id in selection,
+                // TNK <--
             )
         }
     }
@@ -59,6 +65,9 @@ private fun MangaItem(
     isFavorite: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    // TNK -->
+    isSelected: Boolean,
+    // TNK <--
 ) {
     Box(modifier = Modifier.width(96.dp)) {
         MangaComfortableGridItem(
@@ -71,6 +80,9 @@ private fun MangaItem(
             coverAlpha = if (isFavorite) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f,
             onClick = onClick,
             onLongClick = onLongClick,
+            // TNK -->
+            isSelected = isSelected,
+            // TNK <--
         )
     }
 }

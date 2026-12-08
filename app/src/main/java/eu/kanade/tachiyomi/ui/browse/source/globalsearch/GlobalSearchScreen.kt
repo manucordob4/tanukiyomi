@@ -8,10 +8,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.GlobalSearchScreen
+import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.screens.LoadingScreen
 
 @Composable
@@ -31,6 +35,10 @@ fun GlobalSearchScreen(
             // SY <--
         }
     val state by viewModel.state.collectAsState()
+    // TNK -->
+    val bulkFavoriteViewModel = metroViewModel<BulkFavoriteViewModel>()
+    val openManga: (Manga) -> Unit = { navigator.push(MangaRoute(it.id, true)) }
+    // TNK <--
     var showSingleLoadingScreen by remember {
         mutableStateOf(searchQuery.isNotEmpty() && !extensionFilter.isNullOrEmpty() && state.total == 1)
     }
@@ -67,11 +75,20 @@ fun GlobalSearchScreen(
             onClickSource = {
                 navigator.push(BrowseSourceRoute(it.id, state.searchQuery))
             },
-            onClickItem = { navigator.push(MangaRoute(it.id, true)) },
-            onLongClickItem = { navigator.push(MangaRoute(it.id, true)) },
+            // TNK -->
+            onClickItem = { bulkFavoriteViewModel.onClick(it, openManga) },
+            onLongClickItem = { bulkFavoriteViewModel.onLongClick(it, openManga) },
+            // TNK <--
             // SY -->
             onCategoryFilterChange = viewModel::setCategoryFilter,
             // SY <--
+            // TNK -->
+            bulkFavoriteViewModel = bulkFavoriteViewModel,
+            // TNK <--
         )
+
+        // TNK -->
+        BulkFavoriteDialogs(bulkFavoriteViewModel)
+        // TNK <--
     }
 }
