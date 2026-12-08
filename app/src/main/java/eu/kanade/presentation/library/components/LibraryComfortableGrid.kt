@@ -20,6 +20,9 @@ internal fun LibraryComfortableGrid(
     onClickContinueReading: ((LibraryManga) -> Unit)?,
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
+    // TNK -->
+    usePanoramaCover: Boolean = false,
+    // TNK <--
 ) {
     LazyLibraryGrid(
         modifier = Modifier.fillMaxSize(),
@@ -71,6 +74,9 @@ internal fun LibraryComfortableGrid(
                 } else {
                     null
                 },
+                // TNK -->
+                usePanoramaCover = usePanoramaCover,
+                // TNK <--
             )
         }
     }

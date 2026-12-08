@@ -66,7 +66,11 @@ fun BrowseSourceToolbar(
                                 title = stringResource(MR.strings.action_display_mode),
                                 icon = when (displayMode) {
                                     LibraryDisplayMode.List -> MaterialSymbols.AutoMirroredRoundedFilled.ViewList
-                                    LibraryDisplayMode.ComfortableGrid -> MaterialSymbols.RoundedFilled.ViewModule
+                                    LibraryDisplayMode.ComfortableGrid,
+                                    // TNK -->
+                                    LibraryDisplayMode.ComfortableGridPanorama,
+                                    // TNK <--
+                                    -> MaterialSymbols.RoundedFilled.ViewModule
                                     LibraryDisplayMode.CompactGrid,
                                     LibraryDisplayMode.CoverOnlyGrid,
                                     -> MaterialSymbols.RoundedFilled.ViewCompact

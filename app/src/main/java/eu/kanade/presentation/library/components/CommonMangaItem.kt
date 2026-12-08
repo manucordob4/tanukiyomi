@@ -23,6 +23,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -31,6 +35,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -185,7 +190,13 @@ fun MangaComfortableGridItem(
     coverBadgeStart: (@Composable RowScope.() -> Unit)? = null,
     coverBadgeEnd: (@Composable RowScope.() -> Unit)? = null,
     onClickContinueReading: (() -> Unit)? = null,
+    // TNK -->
+    usePanoramaCover: Boolean = false,
+    // TNK <--
 ) {
+    // TNK -->
+    var coverIsWide by remember(coverData) { mutableStateOf(false) }
+    // TNK <--
     GridItemSelectable(
         isSelected = isSelected,
         onClick = onClick,
@@ -199,6 +210,17 @@ fun MangaComfortableGridItem(
                             .fillMaxWidth()
                             .alpha(if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha),
                         data = coverData,
+                        // TNK -->
+                        contentScale = if (usePanoramaCover && coverIsWide) ContentScale.Fit else ContentScale.Crop,
+                        onSuccess = if (usePanoramaCover) {
+                            { state ->
+                                val image = state.result.image
+                                coverIsWide = image.height.toFloat() / image.width <= WIDE_COVER_RATIO
+                            }
+                        } else {
+                            null
+                        },
+                        // TNK <--
                     )
                 },
                 badgesStart = coverBadgeStart,
@@ -402,3 +424,8 @@ private fun ContinueReadingButton(
         }
     }
 }
+
+// TNK -->
+/** Height-to-width ratio at or below which a cover counts as wide. */
+private const val WIDE_COVER_RATIO = 0.75f
+// TNK <--

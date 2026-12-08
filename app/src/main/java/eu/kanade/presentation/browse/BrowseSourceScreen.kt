@@ -149,7 +149,7 @@ fun BrowseSourceContent(
     // SY <--
 
     when (displayMode) {
-        LibraryDisplayMode.ComfortableGrid -> {
+        LibraryDisplayMode.ComfortableGrid, /* TNK --> */ LibraryDisplayMode.ComfortableGridPanorama /* TNK <-- */ -> {
             BrowseSourceComfortableGrid(
                 mangaList = mangaList,
                 columns = columns,

@@ -105,7 +105,7 @@ fun LibraryPager(
                     onGlobalSearchClicked = onGlobalSearchClicked,
                 )
             }
-            LibraryDisplayMode.ComfortableGrid -> {
+            LibraryDisplayMode.ComfortableGrid, /* TNK --> */ LibraryDisplayMode.ComfortableGridPanorama /* TNK <-- */ -> {
                 LibraryComfortableGrid(
                     items = items,
                     columns = columns,
@@ -116,6 +116,9 @@ fun LibraryPager(
                     onClickContinueReading = onClickContinueReading,
                     searchQuery = searchQuery,
                     onGlobalSearchClicked = onGlobalSearchClicked,
+                    // TNK -->
+                    usePanoramaCover = displayMode is LibraryDisplayMode.ComfortableGridPanorama,
+                    // TNK <--
                 )
             }
         }
