@@ -14,4 +14,10 @@
     <string name="download_cache_renew_interval_info">When set to manually, use \"Reindex downloads\" in Advanced settings to pick up downloads changed outside the app</string>
     <string name="migration_smart_search_single_entry">Use smart search</string>
     <string name="migration_smart_search_single_entry_summary">Pick the best match automatically instead of choosing from the search results</string>
+    <string name="theme_cloudflare">Cloudflare</string>
+    <string name="theme_cottoncandy">Cotton Candy</string>
+    <string name="theme_doom">Doom</string>
+    <string name="theme_matrix">Matrix</string>
+    <string name="theme_mocha">Mocha</string>
+    <string name="theme_sapphire">Sapphire</string>
 </resources>

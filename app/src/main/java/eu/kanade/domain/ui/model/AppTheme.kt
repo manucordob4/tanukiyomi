@@ -2,6 +2,7 @@ package eu.kanade.domain.ui.model
 
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 
 enum class AppTheme(val titleRes: StringResource?) {
     DEFAULT(MR.strings.label_default),
@@ -19,6 +20,15 @@ enum class AppTheme(val titleRes: StringResource?) {
     YOTSUBA(MR.strings.theme_yotsuba),
     TOKYONIGHT(MR.strings.theme_tokyonight),
     MONOCHROME(MR.strings.theme_monochrome),
+
+    // TNK -->
+    CLOUDFLARE(TNKMR.strings.theme_cloudflare),
+    COTTONCANDY(TNKMR.strings.theme_cottoncandy),
+    DOOM(TNKMR.strings.theme_doom),
+    MATRIX(TNKMR.strings.theme_matrix),
+    MOCHA(TNKMR.strings.theme_mocha),
+    SAPPHIRE(TNKMR.strings.theme_sapphire),
+    // TNK <--
 
     // Deprecated
     DARK_BLUE(null),
