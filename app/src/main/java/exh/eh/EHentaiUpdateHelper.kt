@@ -265,7 +265,7 @@ class EHentaiUpdateHelper(
                         dateFetch = chapter.dateFetch,
                         dateUpload = chapter.dateUpload,
                         chapterNumber = -1.0,
-                        scanlator = null,
+                        scanlator = "",
                         sourceOrder = -1,
                         lastModifiedAt = 0,
                         version = 0,
