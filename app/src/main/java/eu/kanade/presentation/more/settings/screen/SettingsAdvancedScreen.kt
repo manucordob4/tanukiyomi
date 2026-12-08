@@ -389,6 +389,33 @@ data object SettingsAdvancedScreen : SearchableSettings {
         val extensionInstallerPref = basePreferences.extensionInstaller
         var shizukuMissing by rememberSaveable { mutableStateOf(false) }
         val trustExtension = remember { context.appGraph.trustExtension }
+        // TNK -->
+        var confirmRevokeTrust by rememberSaveable { mutableStateOf(false) }
+
+        if (confirmRevokeTrust) {
+            val dismiss = { confirmRevokeTrust = false }
+            AlertDialog(
+                onDismissRequest = dismiss,
+                title = { Text(text = stringResource(MR.strings.ext_revoke_trust)) },
+                text = { Text(text = stringResource(MR.strings.are_you_sure)) },
+                dismissButton = {
+                    TextButton(onClick = dismiss) {
+                        Text(text = stringResource(MR.strings.action_cancel))
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            dismiss()
+                            trustExtension.revokeAll()
+                        },
+                    ) {
+                        Text(text = stringResource(MR.strings.action_ok))
+                    }
+                },
+            )
+        }
+        // TNK <--
 
         if (shizukuMissing) {
             val dismiss = { shizukuMissing = false }
@@ -442,7 +469,7 @@ data object SettingsAdvancedScreen : SearchableSettings {
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.ext_revoke_trust),
-                    onClick = { trustExtension.revokeAll() },
+                    onClick = { /* TNK --> */ confirmRevokeTrust = true /* TNK <-- */ },
                 ),
             ),
         )
