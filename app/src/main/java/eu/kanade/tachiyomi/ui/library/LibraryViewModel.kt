@@ -952,11 +952,21 @@ class LibraryViewModel(
      * @param deleteFromLibrary whether to delete manga from library.
      * @param deleteChapters whether to delete downloaded chapters.
      */
-    fun removeMangas(mangas: List<Manga>, deleteFromLibrary: Boolean, deleteChapters: Boolean) {
+    fun removeMangas(
+        mangas: List<Manga>,
+        deleteFromLibrary: Boolean,
+        deleteChapters: Boolean,
+        // TNK -->
+        keepCovers: Boolean = false,
+        // TNK <--
+    ) {
         appScope.launch {
             if (deleteFromLibrary) {
                 val toDelete = mangas.map {
-                    it.removeCovers(coverCache)
+                    // TNK -->
+                    // shortcut: kept covers for an undo that never comes stay until the next cache cleanup
+                    if (!keepCovers) it.removeCovers(coverCache)
+                    // TNK <--
                     MangaUpdate(it.id) {
                         favoriteAt = null
                     }
@@ -986,6 +996,16 @@ class LibraryViewModel(
             }
         }
     }
+
+    // TNK -->
+
+    /** From J2K: puts back entries that [removeMangas] just took out, with their original added date. */
+    fun undoRemoveMangas(mangas: List<Manga>) {
+        appScope.launch {
+            updateManga.awaitAll(mangas.map { manga -> MangaUpdate(manga.id) { favoriteAt = manga.favoriteAt } })
+        }
+    }
+    // TNK <--
 
     /**
      * Bulk update categories of manga using old and new common categories.

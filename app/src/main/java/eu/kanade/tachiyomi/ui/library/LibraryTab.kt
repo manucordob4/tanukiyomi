@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.ui.library
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +69,7 @@ import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -319,8 +322,34 @@ fun LibraryTab() {
                 containsLocalManga = dialog.manga.any(Manga::isLocal),
                 onDismissRequest = onDismissRequest,
                 onConfirm = { deleteManga, deleteChapter ->
-                    viewModel.removeMangas(dialog.manga, deleteManga, deleteChapter)
+                    // TNK -->
+                    // Deleted chapters can't come back, so undo is offered only when nothing left storage
+                    val canUndo = deleteManga && !deleteChapter
+                    // TNK <--
+                    viewModel.removeMangas(
+                        dialog.manga,
+                        deleteManga,
+                        deleteChapter,
+                        // TNK -->
+                        keepCovers = canUndo,
+                        // TNK <--
+                    )
                     viewModel.clearSelection()
+                    // TNK -->
+                    if (canUndo) {
+                        scope.launch {
+                            val result = snackbarHostState.showSnackbar(
+                                message = context.stringResource(TNKMR.strings.manga_removed_library),
+                                actionLabel = context.stringResource(TNKMR.strings.action_undo),
+                                withDismissAction = true,
+                                duration = SnackbarDuration.Long,
+                            )
+                            if (result == SnackbarResult.ActionPerformed) {
+                                viewModel.undoRemoveMangas(dialog.manga)
+                            }
+                        }
+                    }
+                    // TNK <--
                 },
             )
         }
