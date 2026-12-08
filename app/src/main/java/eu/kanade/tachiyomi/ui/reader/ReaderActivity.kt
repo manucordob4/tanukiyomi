@@ -13,7 +13,9 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
@@ -89,6 +91,8 @@ import eu.kanade.presentation.reader.ReadingModeSelectDialog
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
+import eu.kanade.presentation.util.LEGACY_STORAGE_PERMISSION
+import eu.kanade.presentation.util.hasLegacyStoragePermission
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
@@ -278,6 +282,27 @@ class ReaderActivity : BaseActivity() {
             val colorOverlay by readerPreferences.colorFilterValue.collectAsState()
             val colorOverlayMode by readerPreferences.colorFilterMode.collectAsState()
             val brightness by settingsViewModel.brightness.collectAsState()
+            var pageToSave by remember { mutableStateOf<ReaderPage?>(null) }
+            // SY -->
+            var combinedPagesToSave by remember { mutableStateOf<ReaderViewModel.Dialog.PageActions?>(null) }
+            // SY <--
+            val requestStoragePermission =
+                rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                    // SY -->
+                    combinedPagesToSave?.let { pages ->
+                        combinedPagesToSave = null
+                        if (granted) viewModel.saveImages(viewer, pages) else toast(MR.strings.missing_storage_permission)
+                        return@rememberLauncherForActivityResult
+                    }
+                    // SY <--
+                    val page = pageToSave ?: return@rememberLauncherForActivityResult
+                    pageToSave = null
+                    if (granted) {
+                        viewModel.saveImage(page)
+                    } else {
+                        toast(MR.strings.missing_storage_permission)
+                    }
+                }
             val navigation = settingsViewModel.navigation.collectAsState().value
 
             val backgroundColor = remember(general.theme) { Color(baseContext.readerBackgroundColor(general.theme)) }
@@ -395,7 +420,7 @@ class ReaderActivity : BaseActivity() {
             }
 
             val onDismissRequest = viewModel::closeDialog
-            when (state.dialog) {
+            when (val dialog = state.dialog) {
                 is ReaderViewModel.Dialog.Settings -> {
                     ReaderSettingsDialog(
                         onDismissRequest = onDismissRequest,
@@ -431,11 +456,29 @@ class ReaderActivity : BaseActivity() {
                         onDismissRequest = onDismissRequest,
                         onSetAsCover = viewModel::setAsCover,
                         onShare = viewModel::shareImage,
-                        onSave = viewModel::saveImage,
+                        onSave = { /* SY --> */ useExtraPage /* SY <-- */ ->
+                            // SY -->
+                            val page = (if (useExtraPage) dialog.extraPage else dialog.page)
+                                ?: return@ReaderPageActionsDialog
+                            // SY <--
+                            if (hasLegacyStoragePermission()) {
+                                viewModel.saveImage(page)
+                            } else {
+                                pageToSave = page
+                                requestStoragePermission.launch(LEGACY_STORAGE_PERMISSION)
+                            }
+                        },
                         // SY -->
                         onShareCombined = { viewModel.shareImages(viewer, it) },
-                        onSaveCombined = { viewModel.saveImages(viewer) },
-                        hasExtraPage = (state.dialog as? ReaderViewModel.Dialog.PageActions)?.extraPage != null,
+                        onSaveCombined = {
+                            if (hasLegacyStoragePermission()) {
+                                viewModel.saveImages(viewer, dialog)
+                            } else {
+                                combinedPagesToSave = dialog
+                                requestStoragePermission.launch(LEGACY_STORAGE_PERMISSION)
+                            }
+                        },
+                        hasExtraPage = dialog.extraPage != null,
                         // SY <--
                     )
                 }

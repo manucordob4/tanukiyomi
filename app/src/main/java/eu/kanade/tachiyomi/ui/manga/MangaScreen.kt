@@ -39,6 +39,8 @@ import eu.kanade.presentation.manga.components.SetIntervalDialog
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.presentation.theme.TachiyomiTheme
+import eu.kanade.presentation.util.LEGACY_STORAGE_PERMISSION
+import eu.kanade.presentation.util.hasLegacyStoragePermission
 import eu.kanade.tachiyomi.data.coil.CoverColors
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.isLocalOrStub
@@ -386,12 +388,26 @@ fun MangaScreen(
                         if (it == null) return@rememberLauncherForActivityResult
                         vm.editCover(context, it)
                     }
+                    val requestStoragePermission =
+                        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                            if (granted) {
+                                vm.saveCover(context)
+                            } else {
+                                context.toast(MR.strings.missing_storage_permission)
+                            }
+                        }
                     MangaCoverDialog(
                         manga = manga!!,
                         snackbarHostState = vm.snackbarHostState,
                         isCustomCover = remember(manga) { vm.hasCustomCover() },
                         onShareClick = { vm.shareCover(context) },
-                        onSaveClick = { vm.saveCover(context) },
+                        onSaveClick = {
+                            if (context.hasLegacyStoragePermission()) {
+                                vm.saveCover(context)
+                            } else {
+                                requestStoragePermission.launch(LEGACY_STORAGE_PERMISSION)
+                            }
+                        },
                         onEditClick = {
                             when (it) {
                                 EditCoverAction.EDIT -> getContent.launchOrToast(context, "image/*")

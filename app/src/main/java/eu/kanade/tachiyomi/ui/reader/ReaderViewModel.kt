@@ -1308,15 +1308,8 @@ class ReaderViewModel(
      * Saves the image of the selected page on the pictures directory and notifies the UI of the result.
      * There's also a notification to allow sharing the image somewhere else or deleting it.
      */
-    fun saveImage(useExtraPage: Boolean) {
-        // SY -->
-        val page = if (useExtraPage) {
-            (state.value.dialog as? Dialog.PageActions)?.extraPage
-        } else {
-            (state.value.dialog as? Dialog.PageActions)?.page
-        }
-        // SY <--
-        if (page?.status != Page.State.Ready) return
+    fun saveImage(page: ReaderPage) {
+        if (page.status != Page.State.Ready) return
         val manga = manga ?: return
 
         val notifier = SaveImageNotifier(context)
@@ -1356,8 +1349,8 @@ class ReaderViewModel(
     }
 
     // SY -->
-    fun saveImages(viewer: Viewer?) {
-        val (firstPage, secondPage) = (state.value.dialog as? Dialog.PageActions ?: return)
+    fun saveImages(viewer: Viewer?, pages: Dialog.PageActions) {
+        val (firstPage, secondPage) = pages
         val viewer = viewer as? PagerViewer ?: return
         val isLTR = (viewer !is R2LPagerViewer) xor (viewer.config.invertDoublePages)
         val bg = viewer.config.pageCanvasColor
