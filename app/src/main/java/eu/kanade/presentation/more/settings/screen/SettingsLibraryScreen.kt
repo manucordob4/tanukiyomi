@@ -36,6 +36,7 @@ import tachiyomi.domain.library.service.LibraryPreferences.Companion.MARK_DUPLIC
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.MARK_DUPLICATE_CHAPTER_READ_NEW
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -295,6 +296,13 @@ data object SettingsLibraryScreen : SearchableSettings {
                         navigator.push(SortTagRoute)
                     },
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.removeArticles,
+                    title = stringResource(TNKMR.strings.pref_remove_articles),
+                    subtitle = stringResource(TNKMR.strings.pref_remove_articles_summary),
+                ),
+                // TNK <--
             ),
         )
     }

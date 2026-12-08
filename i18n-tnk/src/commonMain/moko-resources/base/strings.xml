@@ -3,4 +3,6 @@
     <string name="action_display_unread_badge_dot">Show unread as a dot</string>
     <string name="action_undo">Undo</string>
     <string name="manga_removed_library">Removed from library</string>
+    <string name="pref_remove_articles">Ignore articles when sorting</string>
+    <string name="pref_remove_articles_summary">Sort titles alphabetically without a leading "A", "An" or "The"</string>
 </resources>

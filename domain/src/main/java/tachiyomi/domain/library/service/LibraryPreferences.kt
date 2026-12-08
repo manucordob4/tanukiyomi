@@ -124,6 +124,9 @@ class LibraryPreferences(
 
     // TNK -->
 
+    /** From J2K: sort titles alphabetically without a leading "A", "An" or "The". */
+    val removeArticles: Preference<Boolean> = preferenceStore.getBoolean("library_remove_articles", false)
+
     /** From J2K: show a dot instead of the unread count. */
     val unreadBadgeDot: Preference<Boolean> = preferenceStore.getBoolean("display_unread_badge_dot", false)
     // TNK <--

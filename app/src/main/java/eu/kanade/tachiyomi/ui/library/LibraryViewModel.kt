@@ -86,6 +86,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.core.common.util.lang.compareToWithCollator
 import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
+import tachiyomi.core.common.util.lang.removeArticles
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
@@ -200,7 +201,10 @@ class LibraryViewModel(
     val libraryPrefs = combine(
         libraryPreferences.groupLibraryBy.changes(),
         libraryPreferences.sortingMode.changes(),
-        ::Pair,
+        // TNK -->
+        libraryPreferences.removeArticles.changes(),
+        ::Triple,
+        // TNK <--
     )
     // SY <--
 
@@ -233,7 +237,7 @@ class LibraryViewModel(
         combine(getLibraryItemPreferencesFlow(), libraryPrefs, ::Pair),
 
     ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), (itemPreferences, libraryPrefs) ->
-        val (groupType, sortingMode) = libraryPrefs
+        val (groupType, sortingMode, /* TNK --> */ removeArticles /* TNK <-- */) = libraryPrefs
         // SY <--
         val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
         val filteredFavorites = favorites
@@ -259,6 +263,9 @@ class LibraryViewModel(
             groupType = groupType,
             sortingMode = sortingMode,
             // SY <--
+            // TNK -->
+            removeArticles = removeArticles,
+            // TNK <--
         )
     }
         .distinctUntilChanged()
@@ -281,6 +288,9 @@ class LibraryViewModel(
                         // SY -->
                         data.sortingMode.takeIf { data.groupType != LibraryGroup.BY_DEFAULT },
                         // SY <--
+                        // TNK -->
+                        data.removeArticles,
+                        // TNK <--
                     ),
                 // SY <--
             )
@@ -476,6 +486,9 @@ class LibraryViewModel(
         // SY -->
         groupSort: LibrarySort? = null,
         // SY <--
+        // TNK -->
+        removeArticles: Boolean = false,
+        // TNK <--
     ): Map<Category, List</* LibraryItem */ Long>> {
         // SY -->
         val listOfTags by lazy {
@@ -494,7 +507,11 @@ class LibraryViewModel(
 
         // The collator already ignores case, and lowercasing on every comparison is slow on large libraries
         val sortAlphabetically: (LibraryItem, LibraryItem) -> Int = { manga1, manga2 ->
-            manga1.libraryManga.manga.title.compareToWithCollator(manga2.libraryManga.manga.title)
+            // TNK -->
+            val title1 = manga1.libraryManga.manga.title.let { if (removeArticles) it.removeArticles() else it }
+            val title2 = manga2.libraryManga.manga.title.let { if (removeArticles) it.removeArticles() else it }
+            title1.compareToWithCollator(title2)
+            // TNK <--
         }
 
         val defaultTrackerScoreSortValue = -1.0
@@ -1404,6 +1421,9 @@ class LibraryViewModel(
         val groupType: Int = LibraryGroup.BY_DEFAULT,
         val sortingMode: LibrarySort = LibrarySort.default,
         // SY <--
+        // TNK -->
+        val removeArticles: Boolean = false,
+        // TNK <--
     ) {
         val favoritesById by lazy { favorites.associateBy { it.id } }
     }
