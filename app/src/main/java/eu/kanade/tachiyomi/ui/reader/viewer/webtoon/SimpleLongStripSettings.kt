@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.webtoon
 
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.viewer.DualPageSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.NavigationSettings
 
@@ -13,6 +14,9 @@ data class SimpleLongStripSettings(
     // SY -->
     val usePageTransitions: Boolean,
     // SY <--
+    // TNK -->
+    val scaleType: ReaderPreferences.WebtoonScaleType,
+    // TNK <--
 ) {
 
     /**

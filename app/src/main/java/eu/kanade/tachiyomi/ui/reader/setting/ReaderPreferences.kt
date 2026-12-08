@@ -15,6 +15,7 @@ import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.preference.getEnumSet
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 
 @Inject
 @SingleIn(AppScope::class)
@@ -120,6 +121,13 @@ class ReaderPreferences(
     val skipDupe: Preference<Boolean> = preferenceStore.getBoolean("skip_dupe", false)
 
     val webtoonDisableZoomOut: Preference<Boolean> = preferenceStore.getBoolean("webtoon_disable_zoom_out", false)
+
+    // TNK -->
+    val webtoonScaleType: Preference<WebtoonScaleType> = preferenceStore.getEnum(
+        "pref_webtoon_scale_type_key",
+        WebtoonScaleType.FIT,
+    )
+    // TNK <--
 
     // endregion
 
@@ -397,6 +405,20 @@ class ReaderPreferences(
         LOW(31),
         LOWEST(47),
     }
+
+    // TNK -->
+    /**
+     * The width a long strip narrows to on a screen wider than [ratio] (width over height), so it reads like on a
+     * phone of that shape.
+     */
+    enum class WebtoonScaleType(val titleRes: StringResource, val ratio: Float) {
+        FIT(MR.strings.scale_type_fit_screen, 0f),
+        R4_3(TNKMR.strings.scale_type_4_3, 3f / 4f),
+        R3_2(TNKMR.strings.scale_type_3_2, 2f / 3f),
+        R16_9(TNKMR.strings.scale_type_16_9, 9f / 16f),
+        R20_9(TNKMR.strings.scale_type_20_9, 9f / 20f),
+    }
+    // TNK <--
 
     // SY -->
     object ArchiveReaderMode {

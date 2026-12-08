@@ -17,6 +17,7 @@ import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -363,6 +364,14 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_read_with_tapping_inverted),
                     visible = navMode != 5,
                 ),
+                // TNK -->
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.webtoonScaleType,
+                    entries = ReaderPreferences.WebtoonScaleType.entries
+                        .associateWith { stringResource(it.titleRes) },
+                    title = stringResource(TNKMR.strings.pref_webtoon_scale_type),
+                ),
+                // TNK <--
                 Preference.PreferenceItem.SliderPreference(
                     preference = readerPreferences.webtoonSidePadding,
                     valueRange = ReaderPreferences.let {

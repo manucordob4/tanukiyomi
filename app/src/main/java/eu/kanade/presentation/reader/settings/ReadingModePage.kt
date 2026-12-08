@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuViewerSettings
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.SettingsChipRow
@@ -195,6 +196,19 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
         invertMode = webtoonNavInverted,
         onSelectInvertMode = viewModel.preferences.webtoonNavInverted::set,
     )
+
+    // TNK -->
+    val webtoonScaleType by viewModel.preferences.webtoonScaleType.collectAsState()
+    SettingsChipRow(TNKMR.strings.pref_webtoon_scale_type) {
+        ReaderPreferences.WebtoonScaleType.entries.map {
+            FilterChip(
+                selected = it == webtoonScaleType,
+                onClick = { viewModel.preferences.webtoonScaleType.set(it) },
+                label = { Text(stringResource(it.titleRes)) },
+            )
+        }
+    }
+    // TNK <--
 
     val webtoonSidePadding by viewModel.preferences.webtoonSidePadding.collectAsState()
     SliderItem(

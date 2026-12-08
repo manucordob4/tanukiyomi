@@ -38,12 +38,21 @@ class WebtoonRecyclerView @JvmOverloads constructor(
     var zoomOutDisabled = false
         set(value) {
             field = value
-            if (value && currentScale < DEFAULT_RATE) {
-                zoom(currentScale, DEFAULT_RATE, x, 0f, y, 0f)
+            if (value && currentScale < /* TNK --> */ minRate /* TNK <-- */) {
+                zoom(currentScale, /* TNK --> */ minRate /* TNK <-- */, x, 0f, y, 0f)
             }
         }
-    private val minRate
-        get() = if (zoomOutDisabled) DEFAULT_RATE else MIN_RATE
+
+    // TNK -->
+    /** The scale smart scale rests the strip at, which zooming out may go below the usual limit to reach. */
+    private var smartScale = DEFAULT_RATE
+    // TNK <--
+
+    private val minRate: Float
+        get() {
+            val zoomOutRate = if (zoomOutDisabled) DEFAULT_RATE else MIN_RATE
+            return /* TNK --> */ minOf(zoomOutRate, smartScale) /* TNK <-- */
+        }
 
     private val listener = GestureListener()
     private val detector = Detector()
@@ -264,6 +273,14 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 
         requestLayout()
     }
+
+    // TNK -->
+    /** Rests the strip at [scale], below 1 to narrow it on a screen wider than the reading width wanted. */
+    fun setSmartScale(scale: Float) {
+        smartScale = scale.coerceAtMost(DEFAULT_RATE)
+        onScale(smartScale / currentScale)
+    }
+    // TNK <--
 
     fun onScaleBegin() {
         if (detector.isDoubleTapping) {

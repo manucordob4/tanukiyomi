@@ -195,6 +195,9 @@ class ReaderSettingsViewModel(
         preferences.pageTransitionsWebtoon,
         preferences.cropBordersContinuousVertical,
         // SY <--
+        // TNK -->
+        preferences.webtoonScaleType,
+        // TNK <--
     ) {
         SimpleLongStripSettings(
             page = SimpleLongStripSettings.Page(
@@ -215,6 +218,9 @@ class ReaderSettingsViewModel(
             // SY -->
             usePageTransitions = pageTransitionsWebtoon.get(),
             // SY <--
+            // TNK -->
+            scaleType = webtoonScaleType.get(),
+            // TNK <--
         )
     }
 

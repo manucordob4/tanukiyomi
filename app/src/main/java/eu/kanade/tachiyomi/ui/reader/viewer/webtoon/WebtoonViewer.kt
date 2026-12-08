@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidColorFilter
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -20,6 +21,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.GeneralSettings
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.viewer.LocalPageColorFilter
 import eu.kanade.tachiyomi.ui.reader.viewer.LongStripSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
@@ -188,12 +190,34 @@ class WebtoonViewer(
             if (old?.doubleTapZoom != new.doubleTapZoom) {
                 frame.doubleTapZoom = new.doubleTapZoom
             }
+            // TNK -->
+            if (old?.scaleType != new.scaleType) {
+                applySmartScale(new.scaleType)
+            }
+            // TNK <--
         }
 
         frame.layoutParams = ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
         frame.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         frame.addView(recycler)
     }
+
+    // TNK -->
+    /**
+     * Narrows the strip to the width [scaleType] gives at the screen's height, on a screen wider than that.
+     */
+    private fun applySmartScale(scaleType: ReaderPreferences.WebtoonScaleType) {
+        recycler.doOnLayout {
+            val width = recycler.width
+            val height = recycler.originalHeight
+            if (width <= 0 || height <= 0) return@doOnLayout
+
+            val desiredWidth = height * scaleType.ratio
+            val scale = if (desiredWidth > 0f && desiredWidth < width) desiredWidth / width else 1f
+            recycler.setSmartScale(scale)
+        }
+    }
+    // TNK <--
 
     /** The page images' colours, for pages bound later - see [LocalPageColorFilter]. */
     var pageColorFilter: ColorFilter? = null
