@@ -209,7 +209,7 @@ class MyAnimeListApi(
                         TrackMangaMetadata(
                             remoteId = it.id,
                             title = it.title,
-                            thumbnailUrl = it.covers.large.ifEmpty { null } ?: it.covers.medium,
+                            thumbnailUrl = it.covers.large ?: it.covers.medium,
                             description = it.synopsis,
                             authors = it.authors
                                 .filter { it.role == "Story" || it.role == "Story & Art" }
@@ -267,7 +267,7 @@ class MyAnimeListApi(
             summary = searchItem.synopsis
             total_chapters = searchItem.numChapters
             score = searchItem.mean
-            cover_url = searchItem.covers?.large.orEmpty()
+            cover_url = (searchItem.covers?.large ?: searchItem.covers?.medium).orEmpty()
             tracking_url = "https://myanimelist.net/manga/$remote_id"
             publishing_status = searchItem.status.replace("_", " ")
             publishing_type = searchItem.mediaType.replace("_", " ")
