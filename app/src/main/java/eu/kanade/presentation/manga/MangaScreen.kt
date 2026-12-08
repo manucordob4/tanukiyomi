@@ -2,6 +2,7 @@ package eu.kanade.presentation.manga
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -21,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHost
@@ -30,19 +33,26 @@ import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastMap
@@ -91,6 +101,7 @@ import exh.ui.metadata.adapters.MangaDexDescription
 import exh.ui.metadata.adapters.NHentaiDescription
 import exh.ui.metadata.adapters.NineHentaiDescription
 import exh.ui.metadata.adapters.PururinDescription
+import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.domain.chapter.model.Chapter
@@ -103,10 +114,12 @@ import tachiyomi.presentation.core.components.VerticalFastScroller
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.shouldExpandFAB
 import tachiyomi.source.local.isLocal
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlin.math.roundToInt
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
@@ -366,6 +379,12 @@ private fun MangaScreenSmallImpl(
     }
     // SY <--
 
+    // TNK -->
+    val context = LocalContext.current
+    val readButtonAtStartPref = remember { context.appGraph.uiPreferences.readButtonAtStart }
+    val readButtonAtStart by readButtonAtStartPref.collectAsState()
+    // TNK <--
+
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
     }
@@ -438,10 +457,16 @@ private fun MangaScreenSmallImpl(
                 expanded = chapterListState.shouldExpandFAB(),
                 modifier = Modifier.animateFloatingActionButton(
                     visible = isFABVisible,
-                    alignment = Alignment.BottomEnd,
-                ),
+                    alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
+                )
+                    // TNK -->
+                    .draggableToSide { readButtonAtStartPref.set(it) },
+                // TNK <--
             )
         },
+        // TNK -->
+        floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
+        // TNK <--
     ) { contentPadding ->
         val topPadding = contentPadding.calculateTopPadding()
 
@@ -699,6 +724,12 @@ fun MangaScreenLargeImpl(
 
     val chapterListState = rememberLazyListState()
 
+    // TNK -->
+    val context = LocalContext.current
+    val readButtonAtStartPref = remember { context.appGraph.uiPreferences.readButtonAtStart }
+    val readButtonAtStart by readButtonAtStartPref.collectAsState()
+    // TNK <--
+
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
     }
@@ -763,10 +794,16 @@ fun MangaScreenLargeImpl(
                 expanded = chapterListState.shouldExpandFAB(),
                 modifier = Modifier.animateFloatingActionButton(
                     visible = isFABVisible,
-                    alignment = Alignment.BottomEnd,
-                ),
+                    alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
+                )
+                    // TNK -->
+                    .draggableToSide { readButtonAtStartPref.set(it) },
+                // TNK <--
             )
         },
+        // TNK -->
+        floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
+        // TNK <--
     ) { contentPadding ->
         PullRefresh(
             refreshing = state.isRefreshingData,
@@ -911,6 +948,34 @@ fun MangaScreenLargeImpl(
         }
     }
 }
+
+// TNK -->
+/**
+ * Lets the read button be dragged to the other side of the screen, which [onMoved] gets once it's dropped.
+ */
+@Composable
+private fun Modifier.draggableToSide(onMoved: (atStart: Boolean) -> Unit): Modifier {
+    var offsetX by remember { mutableFloatStateOf(0f) }
+    var centerX by remember { mutableFloatStateOf(0f) }
+    val windowWidth = LocalWindowInfo.current.containerSize.width
+    val currentOnMoved by rememberUpdatedState(onMoved)
+    return this
+        .offset { IntOffset(offsetX.roundToInt(), 0) }
+        .onGloballyPositioned { centerX = it.positionInWindow().x + it.size.width / 2f }
+        .pointerInput(Unit) {
+            detectHorizontalDragGestures(
+                onDragEnd = {
+                    currentOnMoved(centerX < windowWidth / 2f)
+                    offsetX = 0f
+                },
+                onDragCancel = { offsetX = 0f },
+            ) { change, dragAmount ->
+                change.consume()
+                offsetX += dragAmount
+            }
+        }
+}
+// TNK <--
 
 @Composable
 private fun SharedMangaBottomActionMenu(

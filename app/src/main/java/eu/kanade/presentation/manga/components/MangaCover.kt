@@ -19,6 +19,10 @@ import eu.kanade.tachiyomi.R
 enum class MangaCover(val ratio: Float) {
     Square(1f / 1f),
     Book(2f / 3f),
+
+    // TNK -->
+    Panorama(3f / 2f),
+    // TNK <--
     ;
 
     @Composable
@@ -60,3 +64,10 @@ enum class MangaCover(val ratio: Float) {
 }
 
 private val CoverPlaceholderColor = Color(0x1F888888)
+
+// TNK -->
+/**
+ * Height to width ratio at or under which a cover is wide enough to be shown as a [MangaCover.Panorama].
+ */
+internal const val WIDE_COVER_RATIO = 0.75f
+// TNK <--

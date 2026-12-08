@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.presentation.manga.components.WIDE_COVER_RATIO
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.i18n.MR
@@ -424,8 +425,3 @@ private fun ContinueReadingButton(
         }
     }
 }
-
-// TNK -->
-/** Height-to-width ratio at or below which a cover counts as wide. */
-private const val WIDE_COVER_RATIO = 0.75f
-// TNK <--

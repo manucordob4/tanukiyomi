@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.compose.AsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.mikepenz.markdown.model.markdownAnnotator
@@ -106,6 +107,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import kotlin.math.roundToInt
 import kotlin.time.Clock
@@ -123,6 +125,18 @@ fun MangaInfoBox(
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // TNK -->
+    val context = LocalContext.current
+    val uiPreferences = remember { context.appGraph.uiPreferences }
+    val usePanoramaCover by uiPreferences.usePanoramaCoverMangaInfo.collectAsState()
+    val topAlignCover by uiPreferences.topAlignCover.collectAsState()
+    var coverIsWide by remember(manga.thumbnailUrl, manga.coverLastModified) { mutableStateOf(false) }
+    val cover = if (usePanoramaCover && coverIsWide) MangaCover.Panorama else MangaCover.Book
+    val onCoverLoaded = { state: AsyncImagePainter.State.Success ->
+        val image = state.result.image
+        coverIsWide = image.height.toFloat() / image.width <= WIDE_COVER_RATIO
+    }
+    // TNK <--
     Box(modifier = modifier) {
         // Backdrop
         val backdropGradientColors = listOf(
@@ -159,6 +173,11 @@ fun MangaInfoBox(
                     isStubSource = isStubSource,
                     onCoverClick = onCoverClick,
                     doSearch = doSearch,
+                    // TNK -->
+                    cover = cover,
+                    onCoverLoaded = onCoverLoaded,
+                    topAlignCover = topAlignCover,
+                    // TNK <--
                 )
             } else {
                 MangaAndSourceTitlesLarge(
@@ -169,6 +188,10 @@ fun MangaInfoBox(
                     isStubSource = isStubSource,
                     onCoverClick = onCoverClick,
                     doSearch = doSearch,
+                    // TNK -->
+                    cover = cover,
+                    onCoverLoaded = onCoverLoaded,
+                    // TNK <--
                 )
             }
         }
@@ -405,6 +428,10 @@ private fun MangaAndSourceTitlesLarge(
     isStubSource: Boolean,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
+    // TNK -->
+    cover: MangaCover,
+    onCoverLoaded: (AsyncImagePainter.State.Success) -> Unit,
+    // TNK <--
 ) {
     Column(
         modifier = Modifier
@@ -412,7 +439,7 @@ private fun MangaAndSourceTitlesLarge(
             .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        MangaCover.Book(
+        /* TNK --> */ cover /* TNK <-- */(
             modifier = Modifier.fillMaxWidth(0.65f),
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
@@ -420,6 +447,9 @@ private fun MangaAndSourceTitlesLarge(
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
             onClick = onCoverClick,
+            // TNK -->
+            onSuccess = onCoverLoaded,
+            // TNK <--
         )
         Spacer(modifier = Modifier.height(16.dp))
         MangaContentInfo(
@@ -445,24 +475,39 @@ private fun MangaAndSourceTitlesSmall(
     isStubSource: Boolean,
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
+    // TNK -->
+    cover: MangaCover,
+    onCoverLoaded: (AsyncImagePainter.State.Success) -> Unit,
+    topAlignCover: Boolean,
+    // TNK <--
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = /* TNK --> */ if (topAlignCover) Alignment.Top else /* TNK <-- */ Alignment.CenterVertically,
     ) {
-        MangaCover.Book(
+        /* TNK --> */ cover /* TNK <-- */(
             modifier = Modifier
-                .sizeIn(maxWidth = 100.dp)
-                .align(Alignment.Top),
+                // TNK -->
+                .then(
+                    if (cover == MangaCover.Panorama) {
+                        Modifier.sizeIn(maxHeight = 100.dp)
+                    } else {
+                        Modifier.sizeIn(maxWidth = 100.dp)
+                    },
+                ),
+            // TNK <--
             data = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
                 .crossfade(true)
                 .build(),
             contentDescription = stringResource(MR.strings.manga_cover),
             onClick = onCoverClick,
+            // TNK -->
+            onSuccess = onCoverLoaded,
+            // TNK <--
         )
         Column(
             verticalArrangement = Arrangement.spacedBy(2.dp),

@@ -139,6 +139,16 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(TNKMR.strings.pref_theme_cover_based_style),
                     visible = themeCoverBased,
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.usePanoramaCoverMangaInfo,
+                    title = stringResource(TNKMR.strings.pref_panorama_cover),
+                    subtitle = stringResource(TNKMR.strings.pref_panorama_cover_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.topAlignCover,
+                    title = stringResource(TNKMR.strings.pref_top_align_cover),
+                    subtitle = stringResource(TNKMR.strings.pref_top_align_cover_summary),
+                ),
             ),
         )
     }
