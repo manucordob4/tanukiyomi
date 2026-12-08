@@ -34,6 +34,9 @@ fun BrowseSourceCompactGrid(
     contentPadding: PaddingValues,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    // TNK -->
+    selection: Set<Long> = emptySet(),
+    // TNK <--
 ) {
     LazyVerticalGrid(
         columns = columns,
@@ -61,6 +64,9 @@ fun BrowseSourceCompactGrid(
                 // SY <--
                 onClick = { onMangaClick(manga) },
                 onLongClick = { onMangaLongClick(manga) },
+                // TNK -->
+                isSelected = manga.id in selection,
+                // TNK <--
             )
         }
 
@@ -80,6 +86,9 @@ private fun BrowseSourceCompactGridItem(
     // SY <--
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
+    // TNK -->
+    isSelected: Boolean = false,
+    // TNK <--
 ) {
     MangaCompactGridItem(
         title = manga.title,
@@ -133,5 +142,8 @@ private fun BrowseSourceCompactGridItem(
         // SY <--
         onLongClick = onLongClick,
         onClick = onClick,
+        // TNK -->
+        isSelected = isSelected,
+        // TNK <--
     )
 }

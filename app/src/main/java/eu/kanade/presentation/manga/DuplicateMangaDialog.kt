@@ -70,6 +70,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.components.material.padding
@@ -85,6 +86,14 @@ fun DuplicateMangaDialog(
     onOpenManga: (manga: Manga) -> Unit,
     onMigrate: (manga: Manga) -> Unit,
     modifier: Modifier = Modifier,
+    // TNK -->
+    /** Title of the entry being added, shown when adding several entries at once. */
+    targetTitle: String? = null,
+    /** Set when adding several entries at once, with [onSkipDuplicate] and [onSkipAllDuplicates]. */
+    onAllowAllDuplicates: (() -> Unit)? = null,
+    onSkipDuplicate: () -> Unit = {},
+    onSkipAllDuplicates: () -> Unit = {},
+    // TNK <--
 ) {
     val context = LocalContext.current
     val sourceManager = remember { context.appGraph.sourceManager }
@@ -110,6 +119,16 @@ fun DuplicateMangaDialog(
                     .then(horizontalPaddingModifier)
                     .padding(top = MaterialTheme.padding.small),
             )
+
+            // TNK -->
+            if (targetTitle != null) {
+                Text(
+                    text = targetTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.then(horizontalPaddingModifier),
+                )
+            }
+            // TNK <--
 
             Text(
                 text = stringResource(MR.strings.possible_duplicates_summary),
@@ -148,6 +167,38 @@ fun DuplicateMangaDialog(
                     },
                     modifier = Modifier.clip(CircleShape),
                 )
+
+                // TNK -->
+                if (onAllowAllDuplicates != null) {
+                    TextPreferenceWidget(
+                        title = stringResource(TNKMR.strings.action_allow_all_duplicates),
+                        icon = MaterialSymbols.Rounded.DoneAll,
+                        onPreferenceClick = {
+                            onDismissRequest()
+                            onAllowAllDuplicates()
+                        },
+                        modifier = Modifier.clip(CircleShape),
+                    )
+                    TextPreferenceWidget(
+                        title = stringResource(TNKMR.strings.action_skip_duplicate),
+                        icon = MaterialSymbols.Rounded.Close,
+                        onPreferenceClick = {
+                            onDismissRequest()
+                            onSkipDuplicate()
+                        },
+                        modifier = Modifier.clip(CircleShape),
+                    )
+                    TextPreferenceWidget(
+                        title = stringResource(TNKMR.strings.action_skip_all_duplicates),
+                        icon = MaterialSymbols.Rounded.Block,
+                        onPreferenceClick = {
+                            onDismissRequest()
+                            onSkipAllDuplicates()
+                        },
+                        modifier = Modifier.clip(CircleShape),
+                    )
+                }
+                // TNK <--
             }
 
             OutlinedButton(

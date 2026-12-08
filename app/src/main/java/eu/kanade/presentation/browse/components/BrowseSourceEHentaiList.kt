@@ -51,6 +51,7 @@ import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.BadgeGroup
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.selectedBackground
 import kotlin.math.round
 
 /**
@@ -62,6 +63,9 @@ fun BrowseSourceEHentaiList(
     contentPadding: PaddingValues,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    // TNK -->
+    selection: Set<Long> = emptySet(),
+    // TNK <--
 ) {
     LazyColumn(
         contentPadding = contentPadding,
@@ -84,6 +88,9 @@ fun BrowseSourceEHentaiList(
                 // SY <--
                 onClick = { onMangaClick(manga) },
                 onLongClick = { onMangaLongClick(manga) },
+                // TNK -->
+                isSelected = manga.id in selection,
+                // TNK <--
             )
         }
 
@@ -107,6 +114,9 @@ fun BrowseSourceEHentaiListItem(
     // SY <--
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
+    // TNK -->
+    isSelected: Boolean = false,
+    // TNK <--
 ) {
     if (metadata !is EHentaiSearchMetadata) return
     val context = LocalContext.current
@@ -123,6 +133,9 @@ fun BrowseSourceEHentaiListItem(
 
     Row(
         modifier = Modifier
+            // TNK -->
+            .selectedBackground(isSelected)
+            // TNK <--
             .height(156.dp)
             .combinedClickable(
                 onClick = onClick,

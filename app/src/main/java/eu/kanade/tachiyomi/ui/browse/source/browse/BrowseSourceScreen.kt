@@ -31,9 +31,12 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.BrowseSourceContent
 import eu.kanade.presentation.browse.MissingSourceScreen
 import eu.kanade.presentation.browse.components.BrowseSourceToolbar
+import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
+import eu.kanade.presentation.browse.components.BulkSelectionToolbar
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.browse.components.SavedSearchCreateDialog
 import eu.kanade.presentation.browse.components.SavedSearchDeleteDialog
@@ -43,6 +46,7 @@ import eu.kanade.presentation.browse.components.SourceFeedAddDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.Dispatchers
@@ -142,6 +146,13 @@ fun BrowseSourceScreen(
         setAssistUrl((source as? HttpSource)?.getHomeUrl())
     }
 
+    // TNK -->
+    val bulkFavoriteViewModel = metroViewModel<BulkFavoriteViewModel>()
+    val bulkFavoriteState by bulkFavoriteViewModel.state.collectAsState()
+    val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
+    val loadedManga = { mangaList.itemSnapshotList.items.map { it.value.first } }
+    // TNK <--
+
     Scaffold(
         topBar = {
             Column(
@@ -149,18 +160,36 @@ fun BrowseSourceScreen(
                     .background(MaterialTheme.colorScheme.surface)
                     .pointerInput(Unit) {},
             ) {
-                BrowseSourceToolbar(
-                    searchQuery = state.toolbarQuery,
-                    onSearchQueryChange = viewModel::setToolbarQuery,
-                    source = source,
-                    displayMode = viewModel.displayMode,
-                    onDisplayModeChange = { viewModel.displayMode = it },
-                    navigateUp = navigateUp,
-                    onWebViewClick = onWebViewClick,
-                    onHelpClick = onHelpClick,
-                    onSettingsClick = { navigator.push(SourcePreferencesRoute(sourceId)) },
-                    onSearch = viewModel::search,
-                )
+                // TNK -->
+                if (bulkFavoriteState.selectionMode) {
+                    BulkSelectionToolbar(
+                        selectedCount = bulkFavoriteState.selection.size,
+                        isRunning = bulkFavoriteState.isRunning,
+                        onClickClearSelection = { bulkFavoriteViewModel.toggleSelectionMode(false) },
+                        onClickAddToLibrary = { bulkFavoriteViewModel.addSelectionToLibrary() },
+                        onClickSelectAll = { bulkFavoriteViewModel.selectAll(loadedManga()) },
+                        onClickInvertSelection = { bulkFavoriteViewModel.invertSelection(loadedManga()) },
+                    )
+                } else {
+                    // TNK <--
+                    BrowseSourceToolbar(
+                        searchQuery = state.toolbarQuery,
+                        onSearchQueryChange = viewModel::setToolbarQuery,
+                        source = source,
+                        displayMode = viewModel.displayMode,
+                        onDisplayModeChange = { viewModel.displayMode = it },
+                        navigateUp = navigateUp,
+                        onWebViewClick = onWebViewClick,
+                        onHelpClick = onHelpClick,
+                        onSettingsClick = { navigator.push(SourcePreferencesRoute(sourceId)) },
+                        onSearch = viewModel::search,
+                        // TNK -->
+                        onBulkSelectClick = { bulkFavoriteViewModel.toggleSelectionMode(true) },
+                        // TNK <--
+                    )
+                    // TNK -->
+                }
+                // TNK <--
 
                 Row(
                     modifier = Modifier
@@ -240,7 +269,7 @@ fun BrowseSourceScreen(
     ) { paddingValues ->
         BrowseSourceContent(
             source = source,
-            mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems(),
+            mangaList = /* TNK --> */ mangaList /* TNK <-- */,
             columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
             // SY -->
             ehentaiBrowseDisplayMode = viewModel.ehentaiBrowseDisplayMode,
@@ -251,8 +280,22 @@ fun BrowseSourceScreen(
             onWebViewClick = onWebViewClick,
             onHelpClick = { uriHandler.openUri(Constants.URL_HELP) },
             onLocalSourceHelpClick = onHelpClick,
-            onMangaClick = { navigator.push(MangaRoute(it.id, true, /* SY --> */smartSearchConfig/* SY <-- */)) },
+            onMangaClick = { manga ->
+                // TNK -->
+                if (bulkFavoriteState.selectionMode) {
+                    bulkFavoriteViewModel.toggleSelection(manga)
+                    return@BrowseSourceContent
+                }
+                // TNK <--
+                navigator.push(MangaRoute(manga.id, true, /* SY --> */smartSearchConfig/* SY <-- */))
+            },
             onMangaLongClick = { manga ->
+                // TNK -->
+                if (bulkFavoriteState.selectionMode) {
+                    navigator.push(MangaRoute(manga.id, true))
+                    return@BrowseSourceContent
+                }
+                // TNK <--
                 scope.launch(Dispatchers.IO) {
                     val duplicates = viewModel.getDuplicateLibraryManga(manga)
                     when {
@@ -265,8 +308,15 @@ fun BrowseSourceScreen(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             },
+            // TNK -->
+            selection = bulkFavoriteState.selection.keys,
+            // TNK <--
         )
     }
+
+    // TNK -->
+    BulkFavoriteDialogs(bulkFavoriteViewModel)
+    // TNK <--
 
     val onDismissRequest = { viewModel.setDialog(null) }
     when (val dialog = state.dialog) {

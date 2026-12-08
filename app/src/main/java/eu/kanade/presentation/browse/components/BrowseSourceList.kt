@@ -30,6 +30,9 @@ fun BrowseSourceList(
     contentPadding: PaddingValues,
     onMangaClick: (Manga) -> Unit,
     onMangaLongClick: (Manga) -> Unit,
+    // TNK -->
+    selection: Set<Long> = emptySet(),
+    // TNK <--
 ) {
     LazyColumn(
         contentPadding = contentPadding + PaddingValues(vertical = 8.dp),
@@ -54,6 +57,9 @@ fun BrowseSourceList(
                 // SY <--
                 onClick = { onMangaClick(manga) },
                 onLongClick = { onMangaLongClick(manga) },
+                // TNK -->
+                isSelected = manga.id in selection,
+                // TNK <--
             )
         }
 
@@ -73,6 +79,9 @@ private fun BrowseSourceListItem(
     // SY <--
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = onClick,
+    // TNK -->
+    isSelected: Boolean = false,
+    // TNK <--
 ) {
     MangaListItem(
         title = manga.title,
@@ -124,5 +133,8 @@ private fun BrowseSourceListItem(
         },
         onLongClick = onLongClick,
         onClick = onClick,
+        // TNK -->
+        isSelected = isSelected,
+        // TNK <--
     )
 }

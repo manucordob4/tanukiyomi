@@ -41,6 +41,9 @@ fun BrowseSourceToolbar(
     onSettingsClick: () -> Unit,
     onSearch: (String) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    // TNK -->
+    onBulkSelectClick: (() -> Unit)? = null,
+    // TNK <--
 ) {
     // Avoid capturing unstable source in actions lambda
     val title = source?.name
@@ -48,6 +51,9 @@ fun BrowseSourceToolbar(
     val isConfigurableSource = /* SY --> */ source?.anyIs<ConfigurableSource>() == true /* SY <-- */
 
     var selectingDisplayMode by remember { mutableStateOf(false) }
+    // TNK -->
+    val selectEntriesAction = onBulkSelectClick?.let { bulkSelectAction(it) }
+    // TNK <--
 
     SearchToolbar(
         navigateUp = navigateUp,
@@ -59,6 +65,9 @@ fun BrowseSourceToolbar(
         actions = {
             AppBarActions(
                 actions = buildList {
+                    // TNK -->
+                    selectEntriesAction?.let(::add)
+                    // TNK <--
                     // SY -->
                     if (displayMode != null) {
                         add(
