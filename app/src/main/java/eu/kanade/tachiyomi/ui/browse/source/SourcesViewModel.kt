@@ -23,6 +23,8 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.source.service.SourcePreferences.DataSaver
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.browse.SourceUiModel
+import eu.kanade.tachiyomi.extension.ExtensionManager
+import eu.kanade.tachiyomi.extension.model.Extension
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -60,6 +63,9 @@ class SourcesViewModel(
     private val sourcePreferences: SourcePreferences,
     @Assisted val smartSearchConfig: SmartSearchConfig?,
     // SY <--
+    // TNK -->
+    extensionManager: ExtensionManager,
+    // TNK <--
 ) : ViewModel() {
 
     private val _events = Channel<Event>(Int.MAX_VALUE)
@@ -67,7 +73,24 @@ class SourcesViewModel(
 
     private val dialog = MutableStateFlow<Dialog?>(null)
 
+    // TNK -->
+    val searchQuery: StateFlow<String?>
+        field = MutableStateFlow(null)
+
+    private val extensionsBySourceId = extensionManager.loadedExtensionsFlow
+        .map { extensions ->
+            extensions
+                .flatMap { extension -> extension.sources.map { it.id to extension } }
+                .toMap()
+        }
+    // TNK <--
+
     private val enabledSources = getEnabledSources.subscribe()
+        // TNK -->
+        .combine(combine(searchQuery, extensionsBySourceId, ::Pair)) { sources, (query, extensions) ->
+            sources.filter { it.matches(query, extensions[it.id]) }
+        }
+        // TNK <--
         .catch {
             logcat(LogPriority.ERROR, it)
             _events.send(Event.FailedFetchingSources)
@@ -187,6 +210,25 @@ class SourcesViewModel(
         return result
     }
     // SY <--
+
+    // TNK -->
+    fun search(query: String?) {
+        searchQuery.update { query }
+    }
+
+    /** Matches any of the comma-separated [query] parts against the name, its extension's name or the ID. */
+    private fun Source.matches(query: String?, extension: Extension?): Boolean {
+        if (query.isNullOrBlank()) return true
+        return query.split(",")
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .any { part ->
+                name.contains(part, ignoreCase = true) ||
+                    extension?.name?.contains(part, ignoreCase = true) == true ||
+                    id == part.toLongOrNull()
+            }
+    }
+    // TNK <--
 
     fun toggleSource(source: Source) {
         toggleSource.await(source)

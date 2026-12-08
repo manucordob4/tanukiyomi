@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.source
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +42,9 @@ fun sourcesTab(
         }
     // SY <--
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // TNK -->
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    // TNK <--
 
     return TabContent(
         // SY -->
@@ -48,6 +52,11 @@ fun sourcesTab(
             true -> MR.strings.label_sources
             false -> SYMR.strings.find_in_another_source
         },
+        // TNK -->
+        searchEnabled = true,
+        searchQuery = searchQuery,
+        onChangeSearchQuery = viewModel::search,
+        // TNK <--
         actions = listOf(
             AppBar.Action(
                 title = stringResource(MR.strings.action_global_search),
@@ -70,6 +79,12 @@ fun sourcesTab(
         },
         // SY <--
         content = { contentPadding, snackbarHostState ->
+            // TNK -->
+            BackHandler(enabled = searchQuery != null) {
+                viewModel.search(null)
+            }
+            // TNK <--
+
             SourcesScreen(
                 state = state,
                 contentPadding = contentPadding,
