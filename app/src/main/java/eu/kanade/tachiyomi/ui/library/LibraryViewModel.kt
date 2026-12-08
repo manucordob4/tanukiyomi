@@ -176,6 +176,9 @@ class LibraryViewModel(
         libraryPreferences.categoryTabs.changes(),
         libraryPreferences.categoryNumberOfItems.changes(),
         libraryPreferences.showContinueReadingButton.changes(),
+        // TNK -->
+        libraryPreferences.showEmptyCategoriesSearch.changes(),
+        // TNK <--
         ::DisplayPreferences,
     )
 
@@ -358,7 +361,16 @@ class LibraryViewModel(
             dialog = dialog,
             libraryData = library?.data ?: LibraryData(),
             activeCategoryIndex = activeCategoryIndex,
-            groupedFavorites = library?.groupedFavorites.orEmpty(),
+            groupedFavorites = library?.groupedFavorites.orEmpty()
+                // TNK -->
+                .let { groupedFavorites ->
+                    val isFiltering = !searchQuery.isNullOrEmpty() || hasActiveFilters
+                    if (display.showEmptyCategoriesSearch || !isFiltering) return@let groupedFavorites
+                    // One page is kept so the pager can still show the no-results screen
+                    groupedFavorites.filterValues { it.isNotEmpty() }
+                        .ifEmpty { groupedFavorites.entries.take(1).associate { it.toPair() } }
+                },
+            // TNK <--
             // SY -->
             groupType = library?.data?.groupType ?: LibraryGroup.BY_DEFAULT,
             showSyncExh = isHentaiEnabled,
@@ -372,6 +384,9 @@ class LibraryViewModel(
         val showCategoryTabs: Boolean,
         val showMangaCount: Boolean,
         val showMangaContinueButton: Boolean,
+        // TNK -->
+        val showEmptyCategoriesSearch: Boolean,
+        // TNK <--
     )
 
     private data class Library(

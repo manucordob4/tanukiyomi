@@ -7,6 +7,7 @@
     <string name="action_hide_category">Hide category</string>
     <string name="action_show_category">Show category</string>
     <string name="action_show_hidden_categories">Show hidden categories</string>
+    <string name="pref_show_empty_categories_search">Show empty categories during search/filtering</string>
     <string name="manga_removed_library">Removed from library</string>
     <string name="pref_remove_articles">Ignore articles when sorting</string>
     <string name="pref_remove_articles_summary">Sort titles alphabetically without a leading "A", "An" or "The"</string>

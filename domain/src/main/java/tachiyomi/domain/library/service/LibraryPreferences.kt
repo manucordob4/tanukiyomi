@@ -234,6 +234,13 @@ class LibraryPreferences(
         false,
     )
 
+    // TNK -->
+    val showEmptyCategoriesSearch: Preference<Boolean> = preferenceStore.getBoolean(
+        "show_empty_categories_search",
+        false,
+    )
+    // TNK <--
+
     // endregion
 
     // region Swipe Actions
