@@ -137,6 +137,8 @@ class LibraryPreferences(
 
     // TNK -->
     val sourceBadge: Preference<Boolean> = preferenceStore.getBoolean("display_source_badge", false)
+
+    val useLangIcon: Preference<Boolean> = preferenceStore.getBoolean("display_language_icon", false)
     // TNK <--
 
     val newShowUpdatesCount: Preference<Boolean> = preferenceStore.getBoolean("library_show_updates_count", true)

@@ -56,6 +56,9 @@ internal fun LibraryComfortableGrid(
                     LanguageBadge(
                         isLocal = libraryItem.badges.isLocal,
                         sourceLanguage = libraryItem.badges.sourceLanguage,
+                        // TNK -->
+                        useLangIcon = libraryItem.badges.useLangIcon,
+                        // TNK <--
                     )
                     // TNK -->
                     SourceIconBadge(source = libraryItem.badges.source)

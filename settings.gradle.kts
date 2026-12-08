@@ -41,6 +41,9 @@ include(":core:metro")
 include(":core:navigation")
 include(":data")
 include(":domain")
+// TNK -->
+include(":flagkit")
+// TNK <--
 include(":i18n")
 // SY -->
 include(":i18n-sy")

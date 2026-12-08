@@ -23,6 +23,7 @@ data class LibraryItem(
         val isLocal: Boolean,
         val sourceLanguage: String,
         // TNK -->
+        val useLangIcon: Boolean,
         val source: Source?,
         // TNK <--
     )

@@ -635,6 +635,7 @@ class LibraryViewModel(
             // TNK -->
             libraryPreferences.unreadBadgeDot.changes(),
             libraryPreferences.sourceBadge.changes(),
+            libraryPreferences.useLangIcon.changes(),
             // TNK <--
         ) {
             ItemPreferences(
@@ -656,6 +657,7 @@ class LibraryViewModel(
                 // TNK -->
                 unreadBadgeDot = it[13] as Boolean,
                 sourceBadge = it[14] as Boolean,
+                useLangIcon = it[15] as Boolean,
                 // TNK <--
             )
         }
@@ -725,6 +727,7 @@ class LibraryViewModel(
                             ""
                         },
                         // TNK -->
+                        useLangIcon = preferences.useLangIcon,
                         source = if (preferences.sourceBadge) {
                             DomainSource(
                                 id = source.id,
@@ -1460,6 +1463,7 @@ class LibraryViewModel(
         // TNK -->
         val unreadBadgeDot: Boolean,
         val sourceBadge: Boolean,
+        val useLangIcon: Boolean,
         // TNK <--
     )
 

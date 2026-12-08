@@ -193,6 +193,9 @@ dependencies {
     implementation(projects.domain)
     implementation(projects.presentationCore)
     implementation(projects.presentationWidget)
+    // TNK -->
+    implementation(projects.flagkit)
+    // TNK <--
 
     // Compose
     implementation(libs.androidx.activity.compose)
