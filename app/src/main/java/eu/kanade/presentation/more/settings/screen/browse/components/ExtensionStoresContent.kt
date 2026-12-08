@@ -12,6 +12,7 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -32,6 +34,7 @@ import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.simpleicons.Discord
 import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -44,6 +47,10 @@ fun ExtensionStoresContent(
     onOpenWebsite: (ExtensionStore) -> Unit,
     onOpenDiscord: (ExtensionStore) -> Unit,
     onClickDelete: (ExtensionStore) -> Unit,
+    // TNK -->
+    disabledRepos: Set<String>,
+    onToggle: (ExtensionStore) -> Unit,
+    // TNK <--
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -61,6 +68,10 @@ fun ExtensionStoresContent(
                     onOpenDiscord = { onOpenDiscord(it) },
                     onCopy = { onCopy(it) },
                     onDelete = { onClickDelete(it) },
+                    // TNK -->
+                    isDisabled = it.indexUrl in disabledRepos,
+                    onToggle = { onToggle(it) },
+                    // TNK <--
                 )
             }
         }
@@ -74,6 +85,10 @@ private fun ExtensionStoresListItem(
     onOpenDiscord: () -> Unit,
     onCopy: () -> Unit,
     onDelete: () -> Unit,
+    // TNK -->
+    isDisabled: Boolean,
+    onToggle: () -> Unit,
+    // TNK <--
     modifier: Modifier = Modifier,
 ) {
     ElevatedCard(
@@ -92,9 +107,19 @@ private fun ExtensionStoresListItem(
             ExtensionStoreIcon(store = store)
             Text(
                 text = store.name,
-                modifier = Modifier.padding(start = MaterialTheme.padding.medium),
+                modifier = Modifier.padding(start = MaterialTheme.padding.medium)
+                    // TNK -->
+                    .weight(1f)
+                    .alpha(if (isDisabled) DISABLED_ALPHA else 1f),
+                // TNK <--
                 style = MaterialTheme.typography.titleMedium,
             )
+            // TNK -->
+            Switch(
+                checked = !isDisabled,
+                onCheckedChange = { onToggle() },
+            )
+            // TNK <--
         }
 
         Row(

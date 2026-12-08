@@ -30,6 +30,9 @@ fun ExtensionStoresScreen(
     onOpenWebsite: (ExtensionStore) -> Unit,
     onOpenDiscord: (ExtensionStore) -> Unit,
     onClickDelete: (ExtensionStore) -> Unit,
+    // TNK -->
+    onToggle: (ExtensionStore) -> Unit,
+    // TNK <--
     onClickRefresh: () -> Unit,
     navigateUp: () -> Unit,
 ) {
@@ -74,6 +77,10 @@ fun ExtensionStoresScreen(
             onOpenWebsite = onOpenWebsite,
             onOpenDiscord = onOpenDiscord,
             onClickDelete = onClickDelete,
+            // TNK -->
+            disabledRepos = state.disabledRepos,
+            onToggle = onToggle,
+            // TNK <--
         )
     }
 }

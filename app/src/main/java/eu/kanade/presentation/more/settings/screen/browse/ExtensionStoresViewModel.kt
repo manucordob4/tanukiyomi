@@ -8,6 +8,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +36,9 @@ class ExtensionStoresViewModel(
     private val removeExtensionStore: RemoveExtensionStore,
     private val updateExtensionStores: UpdateExtensionStores,
     private val extensionManager: ExtensionManager,
+    // TNK -->
+    private val sourcePreferences: SourcePreferences,
+    // TNK <--
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<ExtensionStoreDialog?>(null)
@@ -42,8 +46,17 @@ class ExtensionStoresViewModel(
     val state: StateFlow<ExtensionStoreScreenState> = combine(
         getExtensionStores.subscribe(),
         dialog,
-    ) { stores, dialog ->
-        ExtensionStoreScreenState.Success(stores = stores, dialog = dialog)
+        // TNK -->
+        sourcePreferences.disabledRepos.changes(),
+        // TNK <--
+    ) { stores, dialog, /* TNK --> */ disabledRepos /* TNK <-- */ ->
+        ExtensionStoreScreenState.Success(
+            stores = stores,
+            dialog = dialog,
+            // TNK -->
+            disabledRepos = disabledRepos,
+            // TNK <--
+        )
     }
         .flowOn(Dispatchers.IO)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), ExtensionStoreScreenState.Loading)
@@ -100,9 +113,23 @@ class ExtensionStoresViewModel(
     fun deleteRepo(baseUrl: String) {
         viewModelScope.launch(Dispatchers.IO) {
             removeExtensionStore(baseUrl)
+            // TNK -->
+            sourcePreferences.disabledRepos.getAndSet { it - baseUrl }
+            // TNK <--
             extensionManager.findAvailableExtensions()
         }
     }
+
+    // TNK -->
+    fun toggleRepo(indexUrl: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            sourcePreferences.disabledRepos.getAndSet {
+                if (indexUrl in it) it - indexUrl else it + indexUrl
+            }
+            extensionManager.findAvailableExtensions()
+        }
+    }
+    // TNK <--
 
     fun addFromDeeplink(storeIndexUrl: String) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -140,6 +167,9 @@ sealed class ExtensionStoreScreenState {
     data class Success(
         val stores: List<ExtensionStore>,
         val dialog: ExtensionStoreDialog? = null,
+        // TNK -->
+        val disabledRepos: Set<String> = emptySet(),
+        // TNK <--
     ) : ExtensionStoreScreenState() {
 
         val isEmpty: Boolean

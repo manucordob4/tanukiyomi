@@ -278,7 +278,13 @@ class ExtensionManager(
     }
 
     private suspend fun fetchExtensions(): List<Extension.Available> {
+        // TNK -->
+        val disabledRepos = preferences.disabledRepos.get()
+        // TNK <--
         return extensionStoreRepository.fetchExtensions()
+            // TNK -->
+            .filterNot { it.store.indexUrl in disabledRepos }
+            // TNK <--
     }
 
     private fun setAvailableExtensions(extensions: List<Extension.Available>) {
