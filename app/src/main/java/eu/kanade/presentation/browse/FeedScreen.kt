@@ -72,6 +72,10 @@ fun FeedScreen(
     onClickManga: (Manga) -> Unit,
     onRefresh: () -> Unit,
     getMangaState: @Composable (Manga) -> State<Manga>,
+    // TNK -->
+    onLongClickManga: (Manga) -> Unit = onClickManga,
+    selection: Set<Long> = emptySet(),
+    // TNK <--
 ) {
     when {
         state.isLoading -> LoadingScreen()
@@ -122,6 +126,10 @@ fun FeedScreen(
                                 item = item,
                                 getMangaState = { getMangaState(it) },
                                 onClickManga = onClickManga,
+                                // TNK -->
+                                onLongClickManga = onLongClickManga,
+                                selection = selection,
+                                // TNK <--
                             )
                         }
                     }
@@ -136,6 +144,10 @@ fun FeedItem(
     item: FeedItemUI,
     getMangaState: @Composable ((Manga) -> State<Manga>),
     onClickManga: (Manga) -> Unit,
+    // TNK -->
+    onLongClickManga: (Manga) -> Unit = onClickManga,
+    selection: Set<Long> = emptySet(),
+    // TNK <--
 ) {
     when {
         item.results == null -> {
@@ -149,7 +161,10 @@ fun FeedItem(
                 titles = item.results,
                 getManga = getMangaState,
                 onClick = onClickManga,
-                onLongClick = onClickManga,
+                onLongClick = /* TNK --> */ onLongClickManga /* TNK <-- */,
+                // TNK -->
+                selection = selection,
+                // TNK <--
             )
         }
     }

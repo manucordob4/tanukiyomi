@@ -44,6 +44,11 @@ fun TabbedScreen(
             val searchEnabled = tab.searchEnabled
             // TNK -->
             val tabSearch = tab.onChangeSearchQuery
+            val tabTopBar = tab.topBar
+            if (tabTopBar != null) {
+                tabTopBar()
+                return@Scaffold
+            }
             // TNK <--
 
             SearchToolbar(
@@ -104,6 +109,8 @@ data class TabContent(
     /** A tab with its own search, instead of the one shared through [TabbedScreen]. */
     val searchQuery: String? = null,
     val onChangeSearchQuery: ((String?) -> Unit)? = null,
+    /** Replaces the shared toolbar while set, e.g. while entries are being selected. */
+    val topBar: (@Composable () -> Unit)? = null,
     // TNK <--
     val content: @Composable (contentPadding: PaddingValues, snackbarHostState: SnackbarHostState) -> Unit,
 )

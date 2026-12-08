@@ -7,13 +7,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.FeedAddDialog
 import eu.kanade.presentation.browse.FeedAddSearchDialog
 import eu.kanade.presentation.browse.FeedDeleteConfirmDialog
 import eu.kanade.presentation.browse.FeedOrderScreen
 import eu.kanade.presentation.browse.FeedScreen
+import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
+import eu.kanade.presentation.browse.components.BulkSelectionToolbar
+import eu.kanade.presentation.browse.components.bulkSelectAction
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import mihon.core.navigation.BrowseSourceRoute
@@ -23,6 +28,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Sort
 import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Close
+import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.interactor.GetRemoteManga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
@@ -36,9 +42,28 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun feedTab(viewModel: FeedViewModel): TabContent {
     val navigator = LocalNavigator.current
     val state by viewModel.state.collectAsState()
+    // TNK -->
+    val bulkFavoriteViewModel = metroViewModel<BulkFavoriteViewModel>()
+    val bulkFavoriteState by bulkFavoriteViewModel.state.collectAsState()
+    val openManga: (Manga) -> Unit = { navigator.push(MangaRoute(it.id, true)) }
+    val loadedManga = { state.items.orEmpty().flatMap { it.results.orEmpty() } }
+    val selectionToolbar: @Composable () -> Unit = {
+        BulkSelectionToolbar(
+            selectedCount = bulkFavoriteState.selection.size,
+            isRunning = bulkFavoriteState.isRunning,
+            onClickClearSelection = { bulkFavoriteViewModel.toggleSelectionMode(false) },
+            onClickAddToLibrary = { bulkFavoriteViewModel.addSelectionToLibrary() },
+            onClickSelectAll = { bulkFavoriteViewModel.selectAll(loadedManga()) },
+            onClickInvertSelection = { bulkFavoriteViewModel.invertSelection(loadedManga()) },
+        )
+    }
+    // TNK <--
 
     return TabContent(
         titleRes = SYMR.strings.feed,
+        // TNK -->
+        topBar = selectionToolbar.takeIf { bulkFavoriteState.selectionMode },
+        // TNK <--
         actions = if (state.showingFeedOrderScreen) {
             listOf(
                 AppBar.Action(
@@ -62,6 +87,9 @@ fun feedTab(viewModel: FeedViewModel): TabContent {
                     icon = MaterialSymbols.AutoMirroredRounded.Sort,
                     onClick = { viewModel.setShowingFeedOrderScreen(true) },
                 ),
+                // TNK -->
+                bulkSelectAction { bulkFavoriteViewModel.toggleSelectionMode(true) },
+                // TNK <--
             )
         },
         content = { contentPadding, snackbarHostState ->
@@ -104,9 +132,11 @@ fun feedTab(viewModel: FeedViewModel): TabContent {
                             )
                         },
                         onClickDelete = viewModel::openDeleteDialog,
-                        onClickManga = { manga ->
-                            navigator.push(MangaRoute(manga.id, true))
-                        },
+                        // TNK -->
+                        onClickManga = { bulkFavoriteViewModel.onClick(it, openManga) },
+                        onLongClickManga = { bulkFavoriteViewModel.onLongClick(it, openManga) },
+                        selection = bulkFavoriteState.selection.keys,
+                        // TNK <--
                         onRefresh = viewModel::init,
                         getMangaState = { manga -> viewModel.getManga(initialManga = manga) },
                     )
@@ -150,6 +180,10 @@ fun feedTab(viewModel: FeedViewModel): TabContent {
                     }
                 }
             }
+
+            // TNK -->
+            BulkFavoriteDialogs(bulkFavoriteViewModel)
+            // TNK <--
 
             val internalErrString = stringResource(MR.strings.internal_error)
             val tooManyFeedsString = stringResource(/* TNK --> */ TNKMR /* TNK <-- */.strings.too_many_in_feed)
