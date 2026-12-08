@@ -60,7 +60,7 @@ fun Context.notificationBuilder(
     block: (NotificationCompat.Builder.() -> Unit)? = null,
 ): NotificationCompat.Builder {
     val builder = NotificationCompat.Builder(this, channelId)
-        .setColor(getColor(R.color.accent_blue))
+        .setColor(getColor(/* TNK --> */ R.color.accent_tanuki /* TNK <-- */))
     if (block != null) {
         builder.block()
     }

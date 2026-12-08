@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash">@color/accent_blue</color>
+    <!-- TNK --><color name="splash">#F4D49B</color>
 
     <color name="cover_placeholder">#1F888888</color>
 
@@ -9,6 +9,7 @@
 
     <!-- Blue Theme -->
     <color name="accent_blue">#54759E</color>
+    <!-- TNK --><color name="accent_tanuki">#386A20</color>
 
     <color name="icon_background">@color/ic_launcher_background</color>
     <color name="icon_foreground">#2E84BF</color>
@@ -26,6 +27,6 @@
     <color name="md_black_1000_12">#1F000000</color>
     <color name="md_white_1000_12">#1FFFFFFF</color>
 
-    <color name="ic_launcher_background">#232B30</color>
+    <!-- TNK --><color name="ic_launcher_background">#F4D49B</color>
 
 </resources>
