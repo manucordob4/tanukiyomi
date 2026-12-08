@@ -18,5 +18,6 @@ data class SimplePagedSettings(
     // SY <--
     // TNK -->
     val disableZoomIn: Boolean,
+    val doubleTapZoom: Boolean,
     // TNK <--
 ) : DualPageSettings

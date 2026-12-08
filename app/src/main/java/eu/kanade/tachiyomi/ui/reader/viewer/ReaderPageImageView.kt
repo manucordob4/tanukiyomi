@@ -318,8 +318,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
     private fun SubsamplingScaleImageView.setupZoom(config: Config?) {
         // 5x zoom
         maxScale = scale * MAX_ZOOM_SCALE
-        setDoubleTapZoomScale(scale * 2)
         // TNK -->
+        // A double tap zooms to the scale it's at when it shouldn't zoom, as the view can't turn double taps off alone
+        setDoubleTapZoomScale(if (config?.doubleTapZoom == false) scale else scale * 2)
         isZoomEnabled = config?.disableZoomIn != true
         // TNK <--
 
@@ -501,6 +502,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
         // TNK -->
         /** Whether gestures and the mouse wheel can't zoom the page in, which only non-animated pages follow. */
         val disableZoomIn: Boolean = false,
+        /** Whether a double tap zooms in, which only non-animated pages follow. */
+        val doubleTapZoom: Boolean = true,
         // TNK <--
     )
 

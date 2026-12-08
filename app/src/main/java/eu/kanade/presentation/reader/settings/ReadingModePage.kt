@@ -140,6 +140,14 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         label = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
         pref = viewModel.preferences.pagedDisableZoomIn,
     )
+
+    val pagedDisableZoomIn by viewModel.preferences.pagedDisableZoomIn.collectAsState()
+    if (!pagedDisableZoomIn) {
+        CheckboxItem(
+            label = stringResource(MR.strings.pref_double_tap_zoom),
+            pref = viewModel.preferences.pagedDoubleTapZoomEnabled,
+        )
+    }
     // TNK <--
 
     val dualPageSplitPaged by viewModel.preferences.dualPageSplitPaged.collectAsState()

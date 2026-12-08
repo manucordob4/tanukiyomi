@@ -214,6 +214,7 @@ class PagerPageHolder(
                         landscapeZoom = viewer.paged.page.landscapeZoom,
                         // TNK -->
                         disableZoomIn = viewer.simplePaged.disableZoomIn,
+                        doubleTapZoom = viewer.simplePaged.doubleTapZoom,
                         // TNK <--
                     ),
                 )

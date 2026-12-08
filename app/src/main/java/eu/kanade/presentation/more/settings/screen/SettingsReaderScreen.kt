@@ -248,6 +248,9 @@ data object SettingsReaderScreen : SearchableSettings {
         val imageScaleType by imageScaleTypePref.collectAsState()
         val dualPageSplit by dualPageSplitPref.collectAsState()
         val rotateToFit by rotateToFitPref.collectAsState()
+        // TNK -->
+        val pagedDisableZoomIn by readerPreferences.pagedDisableZoomIn.collectAsState()
+        // TNK <--
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pager_viewer),
@@ -309,6 +312,11 @@ data object SettingsReaderScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.pagedDisableZoomIn,
                     title = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.pagedDoubleTapZoomEnabled,
+                    title = stringResource(MR.strings.pref_double_tap_zoom),
+                    visible = !pagedDisableZoomIn,
                 ),
                 // TNK <--
                 Preference.PreferenceItem.SwitchPreference(

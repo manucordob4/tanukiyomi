@@ -172,6 +172,7 @@ class ReaderSettingsViewModel(
         // SY <--
         // TNK -->
         preferences.pagedDisableZoomIn,
+        preferences.pagedDoubleTapZoomEnabled,
         // TNK <--
     ) {
         SimplePagedSettings(
@@ -187,6 +188,7 @@ class ReaderSettingsViewModel(
             // SY <--
             // TNK -->
             disableZoomIn = pagedDisableZoomIn.get(),
+            doubleTapZoom = pagedDoubleTapZoomEnabled.get(),
             // TNK <--
         )
     }
