@@ -7,6 +7,11 @@ import tachiyomi.i18n.tnk.TNKMR
 enum class AppTheme(val titleRes: StringResource?) {
     DEFAULT(MR.strings.label_default),
     MONET(MR.strings.theme_monet),
+
+    // TNK -->
+    CUSTOM(TNKMR.strings.theme_custom),
+    // TNK <--
+
     CATPPUCCIN(MR.strings.theme_catppuccin),
     GREEN_APPLE(MR.strings.theme_greenapple),
     LAVENDER(MR.strings.theme_lavender),

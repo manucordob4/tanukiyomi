@@ -7,11 +7,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import com.materialkolor.PaletteStyle
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.screen.appearance.CustomThemeColorRoute
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
@@ -25,6 +29,7 @@ import mihon.core.navigation.AppLanguageRoute
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -56,6 +61,10 @@ data object SettingsAppearanceScreen : SearchableSettings {
     private fun getThemeGroup(
         uiPreferences: UiPreferences,
     ): Preference.PreferenceGroup {
+        // TNK -->
+        val navigator = LocalNavigator.current
+        // TNK <--
+
         val themeModePref = uiPreferences.themeMode
         val themeMode by themeModePref.collectAsState()
 
@@ -84,6 +93,20 @@ data object SettingsAppearanceScreen : SearchableSettings {
                         )
                     }
                 },
+                // TNK -->
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TNKMR.strings.pref_custom_color),
+                    subtitle = stringResource(TNKMR.strings.custom_color_description),
+                    visible = appTheme == AppTheme.CUSTOM,
+                    onClick = { navigator.push(CustomThemeColorRoute) },
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.customThemeStyle,
+                    entries = PaletteStyle.entries.associateWith { stringResource(it.titleRes()) },
+                    title = stringResource(TNKMR.strings.pref_custom_theme_style),
+                    visible = appTheme == AppTheme.CUSTOM,
+                ),
+                // TNK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = amoledPref,
                     title = stringResource(MR.strings.pref_dark_theme_pure_black),
@@ -232,3 +255,17 @@ private val DateFormats = listOf(
     "dd MMM yyyy",
     "MMM dd, yyyy",
 )
+
+// TNK -->
+private fun PaletteStyle.titleRes(): StringResource = when (this) {
+    PaletteStyle.TonalSpot -> TNKMR.strings.custom_theme_style_tonalspot
+    PaletteStyle.Neutral -> TNKMR.strings.custom_theme_style_neutral
+    PaletteStyle.Vibrant -> TNKMR.strings.custom_theme_style_vibrant
+    PaletteStyle.Expressive -> TNKMR.strings.custom_theme_style_expressive
+    PaletteStyle.Rainbow -> TNKMR.strings.custom_theme_style_rainbow
+    PaletteStyle.FruitSalad -> TNKMR.strings.custom_theme_style_fruitsalad
+    PaletteStyle.Monochrome -> MR.strings.theme_monochrome
+    PaletteStyle.Fidelity -> TNKMR.strings.custom_theme_style_fidelity
+    PaletteStyle.Content -> TNKMR.strings.custom_theme_style_content
+}
+// TNK <--

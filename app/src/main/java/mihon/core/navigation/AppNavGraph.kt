@@ -19,6 +19,8 @@ import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.about.OpenSourceLicensesScreen
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
+import eu.kanade.presentation.more.settings.screen.appearance.CustomThemeColorRoute
+import eu.kanade.presentation.more.settings.screen.appearance.CustomThemeColorScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
@@ -181,6 +183,11 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<AppLanguageRoute> {
         AppLanguageScreen()
     }
+    // TNK -->
+    entry<CustomThemeColorRoute> {
+        CustomThemeColorScreen()
+    }
+    // TNK <--
     entry<BackupSchemaRoute> {
         BackupSchemaScreen()
     }

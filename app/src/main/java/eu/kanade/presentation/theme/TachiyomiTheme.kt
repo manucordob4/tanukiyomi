@@ -6,12 +6,14 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
 import eu.kanade.presentation.theme.colorscheme.CloudflareColorScheme
 import eu.kanade.presentation.theme.colorscheme.CottoncandyColorScheme
+import eu.kanade.presentation.theme.colorscheme.CustomColorScheme
 import eu.kanade.presentation.theme.colorscheme.DoomColorScheme
 import eu.kanade.presentation.theme.colorscheme.GreenAppleColorScheme
 import eu.kanade.presentation.theme.colorscheme.LavenderColorScheme
@@ -83,6 +85,14 @@ private fun getThemeColorScheme(
 ): ColorScheme {
     val colorScheme = if (appTheme == AppTheme.MONET) {
         MonetColorScheme(context)
+        // TNK -->
+    } else if (appTheme == AppTheme.CUSTOM) {
+        val uiPreferences = context.appGraph.uiPreferences
+        CustomColorScheme(
+            seed = Color(uiPreferences.colorTheme.get()),
+            style = uiPreferences.customThemeStyle.get(),
+        )
+        // TNK <--
     } else {
         colorSchemes.getOrDefault(appTheme, TachiyomiColorScheme)
     }
