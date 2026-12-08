@@ -969,8 +969,11 @@ class ReaderViewModel(
 
     /** From J2K: a launcher long-press shortcut to the manga last read; the launcher caps the list. */
     private fun pushRecentMangaShortcut(manga: Manga) {
-        // The launcher shows the title even while the app is locked
-        if (securityPreferences.useAuthenticator.get() || securityPreferences.hideNotificationContent.get()) return
+        // The launcher shows titles even while the app is locked, so drop the ones already there too
+        if (securityPreferences.useAuthenticator.get() || securityPreferences.hideNotificationContent.get()) {
+            ShortcutManagerCompat.removeAllDynamicShortcuts(context)
+            return
+        }
         val intent = Intent(context, MainActivity::class.java)
             .setAction(Constants.SHORTCUT_MANGA)
             .putExtra(Constants.MANGA_EXTRA, manga.id)
