@@ -11,6 +11,8 @@ import com.materialkolor.PaletteStyle
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.BrowseNavLongPress
+import eu.kanade.domain.ui.model.RecentsNavLongPress
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
@@ -279,6 +281,20 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.browseNavLongPress,
+                    entries = BrowseNavLongPress.entries
+                        .associateWith { stringResource(it.titleRes) },
+                    title = stringResource(TNKMR.strings.pref_browse_nav_long_press),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.recentsNavLongPress,
+                    entries = RecentsNavLongPress.entries
+                        .associateWith { stringResource(it.titleRes) },
+                    title = stringResource(TNKMR.strings.pref_recents_nav_long_press),
+                ),
+                // TNK <--
             ),
         )
     }

@@ -88,4 +88,6 @@
     <string name="action_filter_unfinished_entry">Unfinished entry</string>
     <string name="action_filter_unfinished_chapter">Unfinished chapter</string>
     <string name="action_open_random_manga_library">Open random entry from library</string>
+    <string name="pref_browse_nav_long_press">Long-press on Browse</string>
+    <string name="pref_recents_nav_long_press">Long-press on Updates and History</string>
 </resources>

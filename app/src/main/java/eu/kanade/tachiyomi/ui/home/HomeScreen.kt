@@ -4,6 +4,8 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
@@ -22,12 +24,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +46,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import eu.kanade.core.preference.asState
+import eu.kanade.domain.ui.model.BrowseNavLongPress
+import eu.kanade.domain.ui.model.RecentsNavLongPress
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -49,12 +57,18 @@ import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.library.LibrarySearchEvent
 import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.more.MoreTab
+import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
+import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.DownloadQueueRoute
+import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
@@ -151,6 +165,11 @@ fun HomeScreen() {
     val showNavUpdates by remember { uiPreferences.showNavUpdates.asState(scope) }
     val showNavHistory by remember { uiPreferences.showNavHistory.asState(scope) }
     // SY <--
+    // TNK -->
+    val context = LocalContext.current
+    val browseNavLongPress by remember { uiPreferences.browseNavLongPress.asState(scope) }
+    val recentsNavLongPress by remember { uiPreferences.recentsNavLongPress.asState(scope) }
+    // TNK <--
     val resultEventBus = LocalResultEventBus.current
     val tabletUi = isTabletUi()
     val navigationSuiteType = if (tabletUi) {
@@ -187,7 +206,47 @@ fun HomeScreen() {
                 }
                 // SY <--
                 .fastForEach {
-                    NavigationSuiteItem(it, tabNavigator, navigationSuiteType, /* SY --> */ alwaysShowLabel /* SY <-- */)
+                    // TNK -->
+                    val onLongClick: (() -> Unit)? = when (it) {
+                        TopLevelRoute.Browse -> {
+                            {
+                                when (browseNavLongPress) {
+                                    BrowseNavLongPress.EXTENSIONS -> {
+                                        resultEventBus.sendResult(BrowseShowExtensionsEvent)
+                                        tabNavigator.replaceAll(TopLevelRoute.Browse)
+                                    }
+                                    BrowseNavLongPress.GLOBAL_SEARCH -> navigator.push(GlobalSearchRoute())
+                                }
+                            }
+                        }
+                        TopLevelRoute.Updates, TopLevelRoute.History -> {
+                            {
+                                when (recentsNavLongPress) {
+                                    RecentsNavLongPress.DOWNLOAD_QUEUE -> navigator.push(DownloadQueueRoute)
+                                    RecentsNavLongPress.RESUME_READING -> scope.launch {
+                                        val chapter = context.appGraph.getNextChapters.await(onlyUnread = false)
+                                            .firstOrNull()
+                                        if (chapter != null) {
+                                            context.startActivity(
+                                                ReaderActivity.newIntent(context, chapter.mangaId, chapter.id),
+                                            )
+                                        } else {
+                                            context.toast(MR.strings.no_next_chapter)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        else -> null
+                    }
+                    // TNK <--
+                    NavigationSuiteItem(
+                        it,
+                        tabNavigator,
+                        navigationSuiteType,
+                        /* SY --> */ alwaysShowLabel /* SY <-- */,
+                        /* TNK --> */ onLongClick /* TNK <-- */,
+                    )
                 }
         },
     ) {
@@ -272,16 +331,43 @@ private fun NavigationSuiteItem(
     // SY -->
     alwaysShowLabel: Boolean,
     // SY <--
+    // TNK -->
+    onLongClick: (() -> Unit)?,
+    // TNK <--
 ) {
     val resultEventBus = LocalResultEventBus.current
     val selected = tabNavigator.current == tab
     val options = tab.options(selected)
 
+    // TNK -->
+    // The navigation item has no long-click callback, so a press held past the timeout is detected from its
+    // interactions and the click that follows on release is skipped
+    val interactionSource = remember { MutableInteractionSource() }
+    var longPressed by remember { mutableStateOf(false) }
+    val currentOnLongClick by rememberUpdatedState(onLongClick)
+    val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
+    val haptic = LocalHapticFeedback.current
+    LaunchedEffect(interactionSource) {
+        interactionSource.interactions.filterIsInstance<PressInteraction>().collectLatest { interaction ->
+            if (interaction !is PressInteraction.Press) return@collectLatest
+            longPressed = false
+            val longClick = currentOnLongClick ?: return@collectLatest
+            delay(longPressTimeout)
+            longPressed = true
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            longClick()
+        }
+    }
+    // TNK <--
+
     NavigationSuiteItem(
         navigationSuiteType = navigationSuiteType,
         selected = selected,
         onClick = {
-            if (!selected) {
+            // TNK -->
+            if (longPressed) {
+                longPressed = false
+            } else /* TNK <-- */ if (!selected) {
                 tabNavigator.replaceAll(tab)
             } else {
                 resultEventBus.sendResult(
@@ -311,6 +397,9 @@ private fun NavigationSuiteItem(
             // SY <--
         },
         badge = tabBadge(tab),
+        // TNK -->
+        interactionSource = interactionSource,
+        // TNK <--
     )
 }
 

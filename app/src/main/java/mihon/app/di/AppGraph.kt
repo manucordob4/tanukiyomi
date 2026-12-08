@@ -67,6 +67,7 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.ResetCategoryFlags
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.download.service.DownloadPreferences
+import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.DeleteFavoriteEntries
 import tachiyomi.domain.manga.interactor.GetAllManga
@@ -184,6 +185,10 @@ interface AppGraph : ViewModelGraph {
     // SY -->
     val getTracks: GetTracks
     // SY <--
+
+    // TNK -->
+    val getNextChapters: GetNextChapters
+    // TNK <--
 
     val getExtensionStoreCountAsFlow: GetExtensionStoreCountAsFlow
 

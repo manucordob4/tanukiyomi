@@ -6,6 +6,8 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.domain.ui.model.BrowseNavLongPress
+import eu.kanade.domain.ui.model.RecentsNavLongPress
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
@@ -87,6 +89,14 @@ class UiPreferences(
     val showNavUpdates: Preference<Boolean> = preferenceStore.getBoolean("pref_show_updates_button", true)
 
     val showNavHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_show_history_button", true)
+
+    // TNK -->
+    val browseNavLongPress: Preference<BrowseNavLongPress> =
+        preferenceStore.getEnum("pref_browse_nav_long_press", BrowseNavLongPress.EXTENSIONS)
+
+    val recentsNavLongPress: Preference<RecentsNavLongPress> =
+        preferenceStore.getEnum("pref_recents_nav_long_press", RecentsNavLongPress.DOWNLOAD_QUEUE)
+    // TNK <--
 
     // SY <--
 
