@@ -26,6 +26,7 @@ import mihon.icons.materialsymbols.rounded.Close
 import tachiyomi.domain.source.interactor.GetRemoteManga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -96,7 +97,9 @@ fun feedTab(viewModel: FeedViewModel): TabContent {
                             navigator.push(
                                 BrowseSourceRoute(
                                     source.id,
-                                    GetRemoteManga.QUERY_LATEST,
+                                    // TNK -->
+                                    if (source.supportsLatest) GetRemoteManga.QUERY_LATEST else GetRemoteManga.QUERY_POPULAR,
+                                    // TNK <--
                                 ),
                             )
                         },
@@ -149,7 +152,7 @@ fun feedTab(viewModel: FeedViewModel): TabContent {
             }
 
             val internalErrString = stringResource(MR.strings.internal_error)
-            val tooManyFeedsString = stringResource(SYMR.strings.too_many_in_feed)
+            val tooManyFeedsString = stringResource(/* TNK --> */ TNKMR /* TNK <-- */.strings.too_many_in_feed)
             LaunchedEffect(Unit) {
                 viewModel.events.collectLatest { event ->
                     when (event) {

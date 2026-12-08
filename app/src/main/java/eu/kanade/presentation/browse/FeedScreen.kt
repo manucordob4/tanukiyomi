@@ -196,7 +196,11 @@ fun FeedAddSearchDialog(
             val context = LocalContext.current
             val savedSearchStrings = remember {
                 savedSearches.map {
-                    it?.name ?: context.stringResource(MR.strings.latest)
+                    it?.name ?: context.stringResource(
+                        // TNK -->
+                        if (source.supportsLatest) MR.strings.latest else MR.strings.popular,
+                        // TNK <--
+                    )
                 }
             }
             RadioSelector(

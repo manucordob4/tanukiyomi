@@ -60,6 +60,7 @@ import tachiyomi.domain.source.model.EXHSavedSearch
 import tachiyomi.domain.source.model.FeedSavedSearch
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import java.util.concurrent.Executors
 import kotlin.time.Duration.Companion.seconds
 import androidx.compose.runtime.State as ComposeState
@@ -144,7 +145,7 @@ open class SourceFeedViewModel(
     }
 
     private suspend fun hasTooManyFeeds(): Boolean {
-        return countFeedSavedSearchBySourceId.await(sourceId) > 10
+        return countFeedSavedSearchBySourceId.await(sourceId) > /* TNK --> */ 20 /* TNK <-- */
     }
 
     fun createFeed(savedSearchId: Long) {
@@ -295,7 +296,7 @@ open class SourceFeedViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             if (hasTooManyFeeds()) {
                 withContext(Dispatchers.Main) {
-                    onToast(SYMR.strings.too_many_in_feed)
+                    onToast(/* TNK --> */ TNKMR /* TNK <-- */.strings.too_many_in_feed)
                 }
                 return@launch
             }

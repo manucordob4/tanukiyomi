@@ -150,7 +150,10 @@ open class FeedViewModel(
                     dialog = Dialog.AddFeedSearch(
                         source,
                         (
-                            (if (source.supportsLatest) listOf(null) else emptyList()) +
+                            // TNK -->
+                            // Sources without latest fall back to popular
+                            listOf(null) +
+                                // TNK <--
                                 getSourceSavedSearches(source.id)
                             ),
                     ),
@@ -170,7 +173,7 @@ open class FeedViewModel(
     }
 
     private suspend fun hasTooManyFeeds(): Boolean {
-        return countFeedSavedSearchGlobal.await() > 10
+        return countFeedSavedSearchGlobal.await() > /* TNK --> */ 20 /* TNK <-- */
     }
 
     suspend fun getEnabledSources(): List<Source> {
@@ -258,7 +261,15 @@ open class FeedViewModel(
                         if (itemUI.source != null) {
                             withContext(coroutineDispatcher) {
                                 if (itemUI.savedSearch == null) {
-                                    itemUI.source.getLatestUpdates(1)
+                                    // TNK -->
+                                    if (itemUI.source.supportsLatest) {
+                                        // TNK <--
+                                        itemUI.source.getLatestUpdates(1)
+                                        // TNK -->
+                                    } else {
+                                        itemUI.source.getPopularManga(1)
+                                    }
+                                    // TNK <--
                                 } else {
                                     itemUI.source.getSearchManga(
                                         1,
