@@ -85,11 +85,19 @@ fun MigrationConfigScreen(mangaIds: List<Long>) {
 
     fun continueMigration(openSheet: Boolean, extraSearchQuery: String?) {
         val mangaId = mangaIds.singleOrNull()
-        if (mangaId == null && openSheet) {
+        // TNK -->
+        // A single entry also gets the sheet, to choose between smart search and searching by hand
+        if (openSheet) {
+            // TNK <--
             migrationSheetOpen = true
             return
         }
-        val route = if (mangaId == null) {
+        val route = if (
+            mangaId == null ||
+            // TNK -->
+            viewModel.sourcePreferences.migrationSmartSearchSingleEntry.get()
+            // TNK <--
+        ) {
             MigrationListRoute(mangaIds, extraSearchQuery)
         } else {
             MigrateSearchRoute(mangaId)
@@ -219,6 +227,9 @@ fun MigrationConfigScreen(mangaIds: List<Long>) {
                 migrationSheetOpen = false
                 continueMigration(openSheet = false, extraSearchQuery = extraSearchQuery)
             },
+            // TNK -->
+            isSingleEntry = mangaIds.size == 1,
+            // TNK <--
         )
     }
 }

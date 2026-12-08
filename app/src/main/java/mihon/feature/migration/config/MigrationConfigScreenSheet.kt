@@ -38,6 +38,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -50,6 +51,9 @@ fun MigrationConfigScreenSheet(
     preferences: SourcePreferences,
     onDismissRequest: () -> Unit,
     onStartMigration: (extraSearchQuery: String?) -> Unit,
+    // TNK -->
+    isSingleEntry: Boolean,
+    // TNK <--
 ) {
     val extraSearchQueryState = rememberTextFieldState()
     val migrationFlags by preferences.migrationFlags.collectAsState()
@@ -146,17 +150,32 @@ fun MigrationConfigScreenSheet(
                     preference = preferences.migrationHideWithoutUpdates,
                 )
                 MigrationSheetDividerItem()
-                MigrationSheetWarningItem(stringResource(MR.strings.migrationConfigScreen_enhancedOptionsWarning))
-                MigrationSheetSwitchItem(
-                    title = stringResource(MR.strings.migrationConfigScreen_deepSearchModeTitle),
-                    subtitle = stringResource(MR.strings.migrationConfigScreen_deepSearchModeSubtitle),
-                    preference = preferences.migrationDeepSearchMode,
-                )
-                MigrationSheetSwitchItem(
-                    title = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersTitle),
-                    subtitle = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersSubtitle),
-                    preference = preferences.migrationPrioritizeByChapters,
-                )
+                // TNK -->
+                val smartSearchSingleEntry by preferences.migrationSmartSearchSingleEntry.collectAsState()
+                if (isSingleEntry) {
+                    MigrationSheetSwitchItem(
+                        title = stringResource(TNKMR.strings.migration_smart_search_single_entry),
+                        subtitle = stringResource(TNKMR.strings.migration_smart_search_single_entry_summary),
+                        preference = preferences.migrationSmartSearchSingleEntry,
+                    )
+                }
+                // Searching by hand doesn't use the smart search options
+                if (!isSingleEntry || smartSearchSingleEntry) {
+                    // TNK <--
+                    MigrationSheetWarningItem(stringResource(MR.strings.migrationConfigScreen_enhancedOptionsWarning))
+                    MigrationSheetSwitchItem(
+                        title = stringResource(MR.strings.migrationConfigScreen_deepSearchModeTitle),
+                        subtitle = stringResource(MR.strings.migrationConfigScreen_deepSearchModeSubtitle),
+                        preference = preferences.migrationDeepSearchMode,
+                    )
+                    MigrationSheetSwitchItem(
+                        title = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersTitle),
+                        subtitle = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersSubtitle),
+                        preference = preferences.migrationPrioritizeByChapters,
+                    )
+                    // TNK -->
+                }
+                // TNK <--
             }
             HorizontalDivider()
             Button(

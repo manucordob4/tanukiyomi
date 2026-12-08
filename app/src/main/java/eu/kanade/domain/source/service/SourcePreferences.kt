@@ -148,4 +148,11 @@ class SourcePreferences(
         "migration_hide_without_updates",
         false,
     )
+
+    // TNK -->
+    val migrationSmartSearchSingleEntry: Preference<Boolean> = preferenceStore.getBoolean(
+        "migration_smart_search_single_entry",
+        false,
+    )
+    // TNK <--
 }

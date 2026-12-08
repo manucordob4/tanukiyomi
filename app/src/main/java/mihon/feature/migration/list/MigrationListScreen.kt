@@ -16,6 +16,7 @@ import mihon.core.navigation.MigrateSearchRoute
 import mihon.feature.migration.list.components.MigrationExitDialog
 import mihon.feature.migration.list.components.MigrationMangaDialog
 import mihon.feature.migration.list.components.MigrationProgressDialog
+import mihon.feature.migration.list.models.MigratingManga
 import tachiyomi.i18n.MR
 
 @Composable
@@ -43,6 +44,15 @@ fun MigrationListScreen(
 
     LaunchedEffect(viewModel) {
         viewModel.navigateBackEvent.collect {
+            // TNK -->
+            // A single migrated entry opens like one migrated by searching by hand
+            val singleTarget = (state.items.singleOrNull()?.searchResult?.value as? MigratingManga.SearchResult.Success)
+                ?.manga
+            if (mangaIds.size == 1 && singleTarget != null) {
+                navigator.replace(MangaRoute(singleTarget.id))
+                return@collect
+            }
+            // TNK <--
             navigator.pop()
         }
     }
