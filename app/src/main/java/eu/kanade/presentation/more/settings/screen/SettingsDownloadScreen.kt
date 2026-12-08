@@ -18,6 +18,8 @@ import mihon.app.di.appGraph
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -65,6 +67,9 @@ data object SettingsDownloadScreen : SearchableSettings {
                 allCategories = allCategories,
             ),
             getDownloadAheadGroup(downloadPreferences = downloadPreferences),
+            // TNK -->
+            getDownloadCacheRenewIntervalGroup(downloadPreferences = downloadPreferences),
+            // TNK <--
         )
     }
 
@@ -198,4 +203,30 @@ data object SettingsDownloadScreen : SearchableSettings {
             ),
         )
     }
+
+    // TNK -->
+    @Composable
+    private fun getDownloadCacheRenewIntervalGroup(
+        downloadPreferences: DownloadPreferences,
+    ): Preference.PreferenceGroup {
+        return Preference.PreferenceGroup(
+            title = stringResource(TNKMR.strings.download_cache_renew_interval),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.ListPreference(
+                    preference = downloadPreferences.downloadCacheRenewInterval,
+                    entries = mapOf(
+                        -1 to stringResource(TNKMR.strings.download_cache_renew_interval_manual),
+                        1 to stringResource(SYMR.strings.update_1hour),
+                        2 to stringResource(TNKMR.strings.download_cache_renew_interval_2hour),
+                        6 to stringResource(MR.strings.update_6hour),
+                        12 to stringResource(MR.strings.update_12hour),
+                        24 to stringResource(MR.strings.update_24hour),
+                    ),
+                    title = stringResource(TNKMR.strings.download_cache_renew_interval),
+                ),
+                Preference.PreferenceItem.InfoPreference(stringResource(TNKMR.strings.download_cache_renew_interval_info)),
+            ),
+        )
+    }
+    // TNK <--
 }

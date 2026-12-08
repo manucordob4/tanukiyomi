@@ -49,6 +49,7 @@ import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.storage.nameWithoutExtension
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StorageManager
@@ -70,6 +71,9 @@ class DownloadCache(
     private val provider: DownloadProvider,
     private val sourceManager: SourceManager,
     private val storageManager: StorageManager,
+    // TNK -->
+    private val downloadPreferences: DownloadPreferences,
+    // TNK <--
 ) {
 
     private val _changes: Channel<Unit> = Channel(Channel.UNLIMITED)
@@ -81,7 +85,11 @@ class DownloadCache(
      * The interval after which this cache should be invalidated. 1 hour shouldn't cause major
      * issues, as the cache is only used for UI feedback.
      */
-    private val renewInterval = 1.hours.inWholeMilliseconds
+    private val renewInterval: Long
+        // TNK -->
+        // Negative when renewed only on request, such as "Reindex downloads"
+        get() = downloadPreferences.downloadCacheRenewInterval.get().hours.inWholeMilliseconds
+    // TNK <--
 
     /**
      * The last time the cache was refreshed.
@@ -405,7 +413,16 @@ class DownloadCache(
      */
     private fun renewCache(deleteDiskCache: Boolean = false) {
         // Avoid renewing cache if in the process nor too often
-        if (lastRenew + renewInterval >= System.currentTimeMillis() || renewalJob?.isActive == true) {
+        // TNK -->
+        val renewedRecently = if (renewInterval < 0) {
+            lastRenew != 0L
+        } else {
+            // TNK <--
+            lastRenew + renewInterval >= System.currentTimeMillis()
+            // TNK -->
+        }
+        // TNK <--
+        if (/* TNK --> */ renewedRecently /* TNK <-- */ || renewalJob?.isActive == true) {
             return
         }
 
