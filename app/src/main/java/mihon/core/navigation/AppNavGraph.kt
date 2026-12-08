@@ -51,6 +51,8 @@ import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsScreen
+import eu.kanade.tachiyomi.ui.library.ToBeUpdatedRoute
+import eu.kanade.tachiyomi.ui.library.ToBeUpdatedScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
@@ -191,6 +193,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<LibraryUpdateErrorsRoute> {
         LibraryUpdateErrorsScreen()
+    }
+    entry<ToBeUpdatedRoute> {
+        ToBeUpdatedScreen()
     }
     // TNK <--
     entry<BackupSchemaRoute> {

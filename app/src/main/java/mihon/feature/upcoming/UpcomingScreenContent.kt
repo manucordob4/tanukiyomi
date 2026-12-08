@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.tachiyomi.ui.library.ToBeUpdatedRoute
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -29,10 +30,12 @@ import mihon.feature.upcoming.components.calendar.Calendar
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.icons.materialsymbols.rounded.Schedule
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.TwoPanelBox
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -113,6 +116,13 @@ private fun UpcomingToolbar(
                         iconTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
                         onClick = onClickFilter,
                     ),
+                    // TNK -->
+                    AppBar.Action(
+                        title = stringResource(TNKMR.strings.label_to_be_updated),
+                        icon = MaterialSymbols.Rounded.Schedule,
+                        onClick = { navigator.push(ToBeUpdatedRoute) },
+                    ),
+                    // TNK <--
                     AppBar.Action(
                         title = stringResource(MR.strings.upcoming_guide),
                         icon = MaterialSymbols.AutoMirroredRounded.Help,

@@ -74,4 +74,6 @@
     <string name="action_open_error_log">Error log</string>
     <string name="label_library_update_errors">Library update errors</string>
     <string name="information_no_library_update_errors">No entries failed to update</string>
+    <string name="label_to_be_updated">To be updated</string>
+    <string name="information_nothing_to_update">The next library update won\'t check any entry</string>
 </resources>
