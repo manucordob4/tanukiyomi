@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adapted from https://github.com/null2264/yokai -->
+<!-- Copyright Ahmad Ansori Palembani, Apache-2.0 -->
+<!-- Tanukiyomi-specific file -->
+<!-- Colors for Doki theme -->
+<resources>
+    <color name="doki_primary">#FDE289</color>
+    <color name="doki_onPrimary">#070F2C</color>
+    <color name="doki_primaryContainer">#574500</color>
+    <color name="doki_onPrimaryContainer">#FDE289</color>
+    <color name="doki_secondary">#EABD62</color>
+    <color name="doki_onSecondary">#221B00</color>
+    <color name="doki_secondaryContainer">#5A4300</color>
+    <color name="doki_onSecondaryContainer">#F4CC8A</color>
+    <color name="doki_tertiary">#99CC99</color>
+    <color name="doki_onTertiary">#002202</color>
+    <color name="doki_tertiaryContainer">#106010</color>
+    <color name="doki_onTertiaryContainer">#CCE8CC</color>
+    <color name="doki_background">#040716</color>
+    <color name="doki_onBackground">#FFFFFF</color>
+    <color name="doki_surface">#040716</color>
+    <color name="doki_onSurface">#FFFFFF</color>
+    <color name="doki_surfaceVariant">#070F2C</color>
+    <color name="doki_onSurfaceVariant">#C5C6D0</color>
+    <color name="doki_outline">#8E9099</color>
+    <color name="doki_outlineVariant">#2A3352</color>
+    <color name="doki_inverseSurface">#E4E2E6</color>
+    <color name="doki_inverseOnSurface">#1B1B1E</color>
+    <color name="doki_primaryInverse">#EBBA6C</color>
+    <color name="doki_surfaceDim">#040716</color>
+    <color name="doki_surfaceBright">#1C2550</color>
+    <color name="doki_surfaceContainerLowest">#02040E</color>
+    <color name="doki_surfaceContainerLow">#060B20</color>
+    <color name="doki_surfaceContainer">#070F2C</color>
+    <color name="doki_surfaceContainerHigh">#0C1638</color>
+    <color name="doki_surfaceContainerHighest">#121D44</color>
+</resources>

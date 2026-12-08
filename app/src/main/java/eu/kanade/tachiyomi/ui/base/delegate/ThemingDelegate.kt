@@ -48,5 +48,7 @@ private val themeResources: Map<AppTheme, Int> = mapOf(
     AppTheme.MATRIX to R.style.Theme_Tachiyomi_Matrix,
     AppTheme.MOCHA to R.style.Theme_Tachiyomi_Mocha,
     AppTheme.SAPPHIRE to R.style.Theme_Tachiyomi_Sapphire,
+    AppTheme.YOKAI to R.style.Theme_Tachiyomi_Yokai,
+    AppTheme.DOKI to R.style.Theme_Tachiyomi_Doki,
     // TNK <--
 )

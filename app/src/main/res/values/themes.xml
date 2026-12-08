@@ -774,6 +774,71 @@
         <item name="colorSurfaceInverse">@color/matrix_inverseSurface</item>
         <item name="colorPrimaryInverse">@color/matrix_primaryInverse</item>
     </style>
+
+    <!--== Yōkai Theme ==-->
+    <style name="Theme.Tachiyomi.Yokai">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/yokai_primary</item>
+        <item name="colorOnPrimary">@color/yokai_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/yokai_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/yokai_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/yokai_secondary</item>
+        <item name="colorOnSecondary">@color/yokai_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/yokai_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/yokai_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/yokai_tertiary</item>
+        <item name="colorOnTertiary">@color/yokai_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/yokai_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/yokai_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/yokai_background</item>
+        <item name="colorOnBackground">@color/yokai_onBackground</item>
+        <item name="colorSurface">@color/yokai_surface</item>
+        <item name="colorOnSurface">@color/yokai_onSurface</item>
+        <item name="colorSurfaceVariant">@color/yokai_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/yokai_onSurfaceVariant</item>
+        <item name="colorOutline">@color/yokai_outline</item>
+        <item name="colorOnSurfaceInverse">@color/yokai_inverseOnSurface</item>
+        <item name="colorSurfaceInverse">@color/yokai_inverseSurface</item>
+        <item name="colorPrimaryInverse">@color/yokai_primaryInverse</item>
+        <item name="colorSurfaceContainerLowest">@color/yokai_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/yokai_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/yokai_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/yokai_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/yokai_surfaceContainerHighest</item>
+    </style>
+
+    <!--== Doki Theme ==-->
+    <style name="Theme.Tachiyomi.Doki">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/doki_primary</item>
+        <item name="colorOnPrimary">@color/doki_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/doki_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/doki_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/doki_secondary</item>
+        <item name="colorOnSecondary">@color/doki_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/doki_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/doki_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/doki_tertiary</item>
+        <item name="colorOnTertiary">@color/doki_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/doki_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/doki_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/doki_background</item>
+        <item name="colorOnBackground">@color/doki_onBackground</item>
+        <item name="colorSurface">@color/doki_surface</item>
+        <item name="colorOnSurface">@color/doki_onSurface</item>
+        <item name="colorSurfaceVariant">@color/doki_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/doki_onSurfaceVariant</item>
+        <item name="colorOutline">@color/doki_outline</item>
+        <item name="colorOnSurfaceInverse">@color/doki_inverseOnSurface</item>
+        <item name="colorSurfaceInverse">@color/doki_inverseSurface</item>
+        <item name="colorPrimaryInverse">@color/doki_primaryInverse</item>
+        <item name="colorSurfaceContainerLowest">@color/doki_surfaceContainerLowest</item>
+        <item name="colorSurfaceContainerLow">@color/doki_surfaceContainerLow</item>
+        <item name="colorSurfaceContainer">@color/doki_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/doki_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/doki_surfaceContainerHighest</item>
+    </style>
+
     <!-- TNK <-- -->
 
     <!--== AMOLED Mode Overlay ==-->

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adapted from https://github.com/null2264/yokai -->
+<!-- Copyright Jays2Kings, Ahmad Ansori Palembani, Apache-2.0 -->
+<!-- Tanukiyomi-specific file -->
+<!-- Colors for Yōkai theme -->
+<resources>
+    <color name="yokai_primary">#78BCFF</color>
+    <color name="yokai_onPrimary">#071D39</color>
+    <color name="yokai_primaryContainer">#2C517F</color>
+    <color name="yokai_onPrimaryContainer">#CCE5FF</color>
+    <color name="yokai_secondary">#3399FF</color>
+    <color name="yokai_onSecondary">#FFFFFF</color>
+    <color name="yokai_secondaryContainer">#0D2F68</color>
+    <color name="yokai_onSecondaryContainer">#CCE5FF</color>
+    <color name="yokai_tertiary">#99CC99</color>
+    <color name="yokai_onTertiary">#002202</color>
+    <color name="yokai_tertiaryContainer">#106010</color>
+    <color name="yokai_onTertiaryContainer">#CCE8CC</color>
+    <color name="yokai_background">#1C1C1D</color>
+    <color name="yokai_onBackground">#FFFFFF</color>
+    <color name="yokai_surface">#1C1C1D</color>
+    <color name="yokai_onSurface">#FFFFFF</color>
+    <color name="yokai_surfaceVariant">#202125</color>
+    <color name="yokai_onSurfaceVariant">#C5C6D0</color>
+    <color name="yokai_outline">#8E9099</color>
+    <color name="yokai_outlineVariant">#44464E</color>
+    <color name="yokai_inverseSurface">#E4E2E6</color>
+    <color name="yokai_inverseOnSurface">#1B1B1E</color>
+    <color name="yokai_primaryInverse">#2C517F</color>
+    <color name="yokai_surfaceDim">#1C1C1D</color>
+    <color name="yokai_surfaceBright">#3A3B40</color>
+    <color name="yokai_surfaceContainerLowest">#151516</color>
+    <color name="yokai_surfaceContainerLow">#1C1C1F</color>
+    <color name="yokai_surfaceContainer">#202125</color>
+    <color name="yokai_surfaceContainerHigh">#2A2B30</color>
+    <color name="yokai_surfaceContainerHighest">#35363B</color>
+</resources>

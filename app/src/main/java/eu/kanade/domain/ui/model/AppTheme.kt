@@ -33,6 +33,8 @@ enum class AppTheme(val titleRes: StringResource?) {
     MATRIX(TNKMR.strings.theme_matrix),
     MOCHA(TNKMR.strings.theme_mocha),
     SAPPHIRE(TNKMR.strings.theme_sapphire),
+    YOKAI(TNKMR.strings.theme_yokai),
+    DOKI(TNKMR.strings.theme_doki),
     // TNK <--
 
     // Deprecated
