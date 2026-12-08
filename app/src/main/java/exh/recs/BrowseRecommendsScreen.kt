@@ -10,8 +10,12 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.NavKey
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.BrowseSourceContent
 import eu.kanade.presentation.browse.components.BrowseSourceSimpleToolbar
+import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
+import eu.kanade.presentation.browse.components.BulkSelectionToolbar
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import exh.recs.batch.RankedSearchResults
 import kotlinx.serialization.Serializable
@@ -45,6 +49,12 @@ fun BrowseRecommendsScreen(
         return
     }
     val snackbarHostState = remember { SnackbarHostState() }
+    // TNK -->
+    val bulkFavoriteViewModel = metroViewModel<BulkFavoriteViewModel>()
+    val bulkFavoriteState by bulkFavoriteViewModel.state.collectAsState()
+    val mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems()
+    val loadedManga = { mangaList.itemSnapshotList.items.map { it.value.first } }
+    // TNK <--
 
     val onClickItem = { manga: Manga ->
         navigator.push(
@@ -58,13 +68,26 @@ fun BrowseRecommendsScreen(
     val onLongClickItem = { manga: Manga ->
         when (isExternalSource) {
             true -> WebViewActivity.newIntent(context, manga.url, title = manga.title).let(context::startActivity)
-            false -> onClickItem(manga)
+            false -> /* TNK --> */ bulkFavoriteViewModel.onLongClick(manga, onClickItem) /* TNK <-- */
         }
     }
 
     Scaffold(
         topBar = { scrollBehavior ->
             recommendationState ?: return@Scaffold
+            // TNK -->
+            if (bulkFavoriteState.selectionMode) {
+                BulkSelectionToolbar(
+                    selectedCount = bulkFavoriteState.selection.size,
+                    isRunning = bulkFavoriteState.isRunning,
+                    onClickClearSelection = { bulkFavoriteViewModel.toggleSelectionMode(false) },
+                    onClickAddToLibrary = { bulkFavoriteViewModel.addSelectionToLibrary() },
+                    onClickSelectAll = { bulkFavoriteViewModel.selectAll(loadedManga()) },
+                    onClickInvertSelection = { bulkFavoriteViewModel.invertSelection(loadedManga()) },
+                )
+                return@Scaffold
+            }
+            // TNK <--
             val title = remember {
                 val recSource = recommendationState!!
                 "${recSource.name} (${recSource.category.getString(context)})"
@@ -76,13 +99,17 @@ fun BrowseRecommendsScreen(
                 displayMode = viewModel.displayMode,
                 onDisplayModeChange = { viewModel.displayMode = it },
                 scrollBehavior = scrollBehavior,
+                // TNK -->
+                // Entries of an external source aren't in the database, so they can't be added
+                onBulkSelectClick = { bulkFavoriteViewModel.toggleSelectionMode(true) }.takeUnless { isExternalSource },
+                // TNK <--
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { paddingValues ->
         BrowseSourceContent(
             source = state.source,
-            mangaList = viewModel.mangaPagerFlowFlow.collectAsLazyPagingItems(),
+            mangaList = /* TNK --> */ mangaList /* TNK <-- */,
             columns = viewModel.getColumnsPreference(LocalConfiguration.current.orientation),
             // SY -->
             ehentaiBrowseDisplayMode = false,
@@ -93,10 +120,17 @@ fun BrowseRecommendsScreen(
             onWebViewClick = null,
             onHelpClick = null,
             onLocalSourceHelpClick = null,
-            onMangaClick = onClickItem,
+            onMangaClick = /* TNK --> */ { bulkFavoriteViewModel.onClick(it, onClickItem) } /* TNK <-- */,
             onMangaLongClick = onLongClickItem,
+            // TNK -->
+            selection = bulkFavoriteState.selection.keys,
+            // TNK <--
         )
     }
+
+    // TNK -->
+    BulkFavoriteDialogs(bulkFavoriteViewModel)
+    // TNK <--
 }
 
 @Serializable

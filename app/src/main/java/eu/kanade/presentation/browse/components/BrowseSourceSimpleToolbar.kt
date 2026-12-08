@@ -29,15 +29,24 @@ fun BrowseSourceSimpleToolbar(
     displayMode: LibraryDisplayMode?,
     onDisplayModeChange: (LibraryDisplayMode) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
+    // TNK -->
+    onBulkSelectClick: (() -> Unit)? = null,
+    // TNK <--
 ) {
     AppBar(
         navigateUp = navigateUp,
         title = title,
         actions = {
             var selectingDisplayMode by remember { mutableStateOf(false) }
+            // TNK -->
+            val selectEntriesAction = onBulkSelectClick?.let { bulkSelectAction(it) }
+            // TNK <--
             AppBarActions(
                 // SY -->
-                actions = listOf(
+                actions = listOfNotNull(
+                    // TNK -->
+                    selectEntriesAction,
+                    // TNK <--
                     AppBar.Action(
                         title = stringResource(MR.strings.action_display_mode),
                         icon = MaterialSymbols.RoundedFilled.ViewModule,

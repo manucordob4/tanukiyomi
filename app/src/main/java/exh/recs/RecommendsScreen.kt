@@ -6,6 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.NavKey
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import exh.recs.RecommendsArgs.MergedSourceMangas
 import exh.recs.RecommendsArgs.SingleSourceManga
@@ -33,6 +36,9 @@ fun RecommendsScreen(args: RecommendsArgs) {
         create(args = args)
     }
     val state by viewModel.state.collectAsState()
+    // TNK -->
+    val bulkFavoriteViewModel = metroViewModel<BulkFavoriteViewModel>()
+    // TNK <--
 
     val onClickItem = { manga: Manga ->
         navigator.push(
@@ -46,7 +52,7 @@ fun RecommendsScreen(args: RecommendsArgs) {
     val onLongClickItem = { manga: Manga ->
         when (manga.source) {
             -1L -> WebViewActivity.newIntent(context, manga.url, title = manga.title).let(context::startActivity)
-            else -> onClickItem(manga)
+            else -> /* TNK --> */ bulkFavoriteViewModel.onLongClick(manga, onClickItem) /* TNK <-- */
         }
     }
 
@@ -82,6 +88,10 @@ fun RecommendsScreen(args: RecommendsArgs) {
         onClickItem = onClickItem,
         onLongClickItem = onLongClickItem,
     )
+
+    // TNK -->
+    BulkFavoriteDialogs(bulkFavoriteViewModel)
+    // TNK <--
 }
 
 @Serializable
