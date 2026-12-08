@@ -71,4 +71,7 @@
     <string name="action_allow_all_duplicates">Add all, duplicates included</string>
     <string name="action_skip_duplicate">Skip this entry</string>
     <string name="action_skip_all_duplicates">Skip all duplicates</string>
+    <string name="action_open_error_log">Error log</string>
+    <string name="label_library_update_errors">Library update errors</string>
+    <string name="information_no_library_update_errors">No entries failed to update</string>
 </resources>

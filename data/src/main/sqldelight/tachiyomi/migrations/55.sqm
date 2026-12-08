@@ -1,0 +1,8 @@
+-- Tanukiyomi-specific file
+
+CREATE TABLE library_update_error (
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    message TEXT NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);

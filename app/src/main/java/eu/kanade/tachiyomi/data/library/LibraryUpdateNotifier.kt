@@ -40,6 +40,7 @@ import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import java.math.RoundingMode
 import java.text.NumberFormat
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
@@ -179,7 +180,14 @@ class LibraryUpdateNotifier(
             setContentText(context.stringResource(MR.strings.action_show_errors))
             setSmallIcon(R.drawable.ic_mihon)
 
-            setContentIntent(NotificationReceiver.openErrorLogPendingActivity(context, uri))
+            // TNK -->
+            setContentIntent(NotificationReceiver.openLibraryUpdateErrorsPendingActivity(context))
+            addAction(
+                MaterialSymbolsR.drawable.rounded_filled_warning,
+                context.stringResource(TNKMR.strings.action_open_error_log),
+                NotificationReceiver.openErrorLogPendingActivity(context, uri),
+            )
+            // TNK <--
         }
     }
 

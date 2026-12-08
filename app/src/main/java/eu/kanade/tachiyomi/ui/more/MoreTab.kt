@@ -20,6 +20,7 @@ import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
+import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -63,6 +64,9 @@ fun MoreTab() {
         onClickUpdates = { navigator.push(TopLevelRoute.Updates) },
         onClickHistory = { navigator.push(TopLevelRoute.History) },
         // SY <--
+        // TNK -->
+        onClickLibraryUpdateErrors = { navigator.push(LibraryUpdateErrorsRoute) },
+        // TNK <--
     )
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.More.reselectEventKey) {

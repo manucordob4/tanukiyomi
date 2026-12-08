@@ -77,6 +77,7 @@ import tachiyomi.domain.chapter.model.NoChaptersException
 import tachiyomi.domain.library.model.GroupLibraryMode
 import tachiyomi.domain.library.model.LibraryGroup
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.library.repository.LibraryUpdateErrorRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_CHARGING
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.DEVICE_NETWORK_NOT_METERED
@@ -161,6 +162,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
     // TNK -->
     @Inject private lateinit var appJobProgress: AppJobProgress
+
+    @Inject private lateinit var libraryUpdateErrorRepository: LibraryUpdateErrorRepository
     // TNK <--
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
@@ -473,6 +476,9 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                             // Convert to the manga that contains new chapters
                                             newUpdates.add(manga to newChapters.toTypedArray())
                                         }
+                                        // TNK -->
+                                        libraryUpdateErrorRepository.delete(manga.id)
+                                        // TNK <--
                                     } catch (e: Throwable) {
                                         val errorMessage = when (e) {
                                             is NoChaptersException -> context.stringResource(
@@ -485,6 +491,12 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                             else -> e.message
                                         }
                                         failedUpdates.add(manga to errorMessage)
+                                        // TNK -->
+                                        libraryUpdateErrorRepository.upsert(
+                                            manga.id,
+                                            errorMessage ?: context.stringResource(MR.strings.unknown_error),
+                                        )
+                                        // TNK <--
                                     }
                                 }
                             }

@@ -81,6 +81,7 @@ import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
+import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
@@ -653,6 +654,13 @@ class MainActivity : BaseActivity() {
                 navigator.popToRoot()
                 TabEvent.More(toDownloads = true)
             }
+            // TNK -->
+            Constants.SHORTCUT_LIBRARY_UPDATE_ERRORS -> {
+                navigator.popToRoot()
+                navigator.push(LibraryUpdateErrorsRoute)
+                null
+            }
+            // TNK <--
             Intent.ACTION_APPLICATION_PREFERENCES -> {
                 navigator.popToRoot()
                 navigator.openSettings(twoPane = resources.configuration.isTabletUi())

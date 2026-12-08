@@ -13,6 +13,7 @@ import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.rounded.Error
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
@@ -25,6 +26,7 @@ import mihon.icons.sy.materialsymbols.rounded.History
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -52,6 +54,9 @@ fun MoreScreen(
     onClickUpdates: () -> Unit,
     onClickHistory: () -> Unit,
     // SY <--
+    // TNK -->
+    onClickLibraryUpdateErrors: () -> Unit,
+    // TNK <--
 ) {
     val uriHandler = LocalUriHandler.current
 
@@ -147,6 +152,15 @@ fun MoreScreen(
                     onPreferenceClick = onClickStats,
                 )
             }
+            // TNK -->
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(TNKMR.strings.label_library_update_errors),
+                    icon = MaterialSymbols.Rounded.Error,
+                    onPreferenceClick = onClickLibraryUpdateErrors,
+                )
+            }
+            // TNK <--
             item {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.label_data_storage),
