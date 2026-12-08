@@ -22,7 +22,9 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.manga.ChapterSettingsDialog
@@ -31,6 +33,7 @@ import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.presentation.manga.MangaScreen
 import eu.kanade.presentation.manga.components.DeleteChaptersDialog
 import eu.kanade.presentation.manga.components.MangaCoverDialog
+import eu.kanade.presentation.manga.components.RelatedMangasRow
 import eu.kanade.presentation.manga.components.ScanlatorFilterDialog
 import eu.kanade.presentation.manga.components.SetIntervalDialog
 import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
@@ -40,6 +43,7 @@ import eu.kanade.tachiyomi.data.coil.CoverColors
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.isLocalOrStub
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSearchEvent
 import eu.kanade.tachiyomi.ui.home.TabEvent
 import eu.kanade.tachiyomi.ui.manga.merged.EditMergedSettingsDialog
@@ -168,6 +172,10 @@ fun MangaScreen(
         if (themeCoverBased) value = CoverColors.load(context, successState.manga) ?: value
     }
 
+    val relatedMangas by viewModel.relatedMangas.collectAsStateWithLifecycle()
+    val bulkFavoriteViewModel = metroViewModel<BulkFavoriteViewModel>()
+    val openRelatedManga = { manga: Manga -> navigator.push(MangaRoute(manga.id, true)) }
+
     TachiyomiTheme(seedColor = coverColor.takeIf { themeCoverBased }) {
         // TNK <--
         MangaScreen(
@@ -266,6 +274,20 @@ fun MangaScreen(
             },
             onMorePreviewsClicked = { openMorePagePreviews(navigator, successState.manga) },
             // SY <--
+            // TNK -->
+            relatedMangas = relatedMangas
+                ?.takeIf { it.isLoading || it.mangas.isNotEmpty() }
+                ?.let { related ->
+                    @Composable {
+                        RelatedMangasRow(
+                            relatedMangas = related,
+                            getManga = { viewModel.getManga(it) },
+                            onMangaClick = openRelatedManga,
+                            onMangaLongClick = { bulkFavoriteViewModel.onLongClick(it, openRelatedManga) },
+                        )
+                    }
+                },
+            // TNK <--
             onMultiBookmarkClicked = viewModel::bookmarkChapters,
             onMultiMarkAsReadClicked = viewModel::markChaptersRead,
             onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
@@ -427,6 +449,7 @@ fun MangaScreen(
             )
         }
         // TNK -->
+        BulkFavoriteDialogs(bulkFavoriteViewModel)
     }
     // TNK <--
 }

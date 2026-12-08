@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastMap
@@ -54,6 +56,8 @@ import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.PagePreviewSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
+import eu.kanade.tachiyomi.source.isLocalOrStub
+import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -77,15 +81,18 @@ import exh.util.trimOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -100,6 +107,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.chapter.interactor.FilterChaptersForDownload
+import mihon.domain.manga.model.toDomainManga
 import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
@@ -127,6 +135,7 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.GetMangaWithChapters
 import tachiyomi.domain.manga.interactor.GetMergedEntriesById
 import tachiyomi.domain.manga.interactor.GetMergedMangaById
+import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.interactor.SetMangaChapterFlags
 import tachiyomi.domain.manga.interactor.SetMangaUserInfo
 import tachiyomi.domain.manga.model.Manga
@@ -196,6 +205,9 @@ class MangaViewModel(
     private val updateMangaFromRemote: UpdateMangaFromRemote,
     private val refreshTracks: RefreshTracks,
     private val coverCache: CoverCache,
+    // TNK -->
+    private val networkToLocalManga: NetworkToLocalManga,
+    // TNK <--
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -287,7 +299,17 @@ class MangaViewModel(
 
     // SY -->
     private val pagePreviewsState = MutableStateFlow<PagePreviewState>(PagePreviewState.Loading)
+    // SY <--
 
+    // TNK -->
+    /**
+     * Entries the source finds by the words of this entry's title, null when they aren't looked for.
+     */
+    val relatedMangas: StateFlow<RelatedMangas?>
+        field = MutableStateFlow<RelatedMangas?>(null)
+    // TNK <--
+
+    // SY -->
     // Edited info isn't stored in the database, so each edit bumps this to show it
     private val mangaInfoEdits = MutableStateFlow(0)
 
@@ -511,6 +533,9 @@ class MangaViewModel(
             // The state loads the entry and its chapters anyway, so they aren't queried separately
             val loadedState = state.filterIsInstance<State.Success>().first()
             val manga = loadedState.manga
+            // TNK -->
+            launch(Dispatchers.IO) { fetchRelatedMangas(manga, loadedState.source) }
+            // TNK <--
             // SY -->
             if (loadedState.source.getMainSource() is PagePreviewSource) {
                 if (loadedState.chapters.isNotEmpty()) {
@@ -539,6 +564,64 @@ class MangaViewModel(
             // TNK <--
         }
     }
+
+    // TNK -->
+    private suspend fun fetchRelatedMangas(manga: Manga, source: Source) {
+        val isSearchable = !source.isLocalOrStub() && manga.source != MERGED_SOURCE_ID
+        if (!sourcePreferences.relatedMangas.get() || !isSearchable) return
+
+        relatedMangas.value = RelatedMangas(mangas = emptyList(), isLoading = true)
+        try {
+            val filters = source.getFilterList()
+            coroutineScope {
+                relatedMangaKeywords(manga.ogTitle).forEach { keyword ->
+                    launch { searchRelatedMangas(manga, source, keyword, filters) }
+                }
+            }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            logcat(LogPriority.WARN, e) { "Failed to search related entries" }
+        } finally {
+            relatedMangas.update { it?.copy(isLoading = false) }
+        }
+    }
+
+    private suspend fun searchRelatedMangas(manga: Manga, source: Source, keyword: String, filters: FilterList) {
+        val foundMangas = try {
+            val found = source.getSearchManga(1, keyword, filters).mangas
+            networkToLocalManga(found.map { it.toDomainManga(source.id) }.distinctBy { it.url })
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            logcat(LogPriority.WARN, e) { "Failed to search entries related to $keyword" }
+            return
+        }
+        relatedMangas.update { related ->
+            val shownIds = related?.mangas?.mapTo(HashSet()) { it.id } ?: return@update null
+            val newMangas = foundMangas.filter { it.id != manga.id && shownIds.add(it.id) }
+            related.copy(mangas = related.mangas + newMangas)
+        }
+    }
+
+    /**
+     * The whole title, then each of its words that isn't a lone character or number.
+     */
+    private fun relatedMangaKeywords(title: String): List<String> {
+        val words = title.replace(RELATED_KEYWORD_SEPARATORS, " ")
+            .split(WHITESPACE)
+            .map { it.replace(NUMBER_ONLY, "").lowercase() }
+            .filter { it.length > 1 }
+        return (listOf(title) + words).distinctBy { it.lowercase() }
+    }
+
+    @Composable
+    fun getManga(initialManga: Manga): androidx.compose.runtime.State<Manga> {
+        return produceState(initialValue = initialManga) {
+            getManga.subscribe(initialManga.url, initialManga.source)
+                .filterNotNull()
+                .collectLatest { manga -> value = manga }
+        }
+    }
+    // TNK <--
 
     // SY -->
     private fun redirectToAcceptedRoot(manga: Manga, chapters: List<Chapter>) {
@@ -1677,3 +1760,16 @@ sealed interface PagePreviewState {
     data class Error(val error: Throwable) : PagePreviewState
 }
 // SY <--
+
+// TNK -->
+@Immutable
+data class RelatedMangas(
+    val mangas: List<Manga>,
+    val isLoading: Boolean,
+)
+
+private val RELATED_KEYWORD_SEPARATORS =
+    Regex("([!~#$%^&*+_|/\\\\,?:;'“”‘’\"<>(){}\\[\\]。・～：—！？、―«»《》〘〙【】「」｜]|\\s-|-\\s|\\s\\.|\\.\\s)")
+private val WHITESPACE = Regex("\\s+")
+private val NUMBER_ONLY = Regex("^\\d+$")
+// TNK <--

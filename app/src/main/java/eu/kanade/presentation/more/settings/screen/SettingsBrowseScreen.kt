@@ -21,6 +21,7 @@ import mihon.domain.extension.model.ContentWarning
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -77,6 +78,13 @@ data object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(SYMR.strings.pref_source_navigation),
                         subtitle = stringResource(SYMR.strings.pref_source_navigation_summery),
                     ),
+                    // TNK -->
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.relatedMangas,
+                        title = stringResource(TNKMR.strings.pref_source_related_mangas),
+                        subtitle = stringResource(TNKMR.strings.pref_source_related_mangas_summary),
+                    ),
+                    // TNK <--
                     Preference.PreferenceItem.SwitchPreference(
                         preference = sourcePreferences.allowLocalSourceHiddenFolders,
                         title = stringResource(SYMR.strings.pref_local_source_hidden_folders),

@@ -60,6 +60,8 @@
     <string name="custom_theme_palette_springfield">Springfield</string>
     <string name="custom_theme_palette_lcd">LCD</string>
     <string name="custom_theme_palette_pico">PICO-8</string>
+    <string name="pref_source_related_mangas">Suggestions</string>
+    <string name="pref_source_related_mangas_summary">Search the source for entries with words from the title while viewing an entry</string>
     <string name="action_show_nsfw_sources_only">Show only 18+ sources</string>
     <string name="action_show_all_sources">Show all sources</string>
     <string name="too_many_in_feed">Too many sources in your feed, cannot add more than 20</string>

@@ -25,6 +25,11 @@ enum class MangaScreenItem {
     // SY <--
     DESCRIPTION_WITH_TAG,
 
+    // TNK -->
+    RELATED_MANGAS,
+
+    // TNK <--
+
     // SY -->
     INFO_BUTTONS,
     CHAPTER_PREVIEW_LOADING,

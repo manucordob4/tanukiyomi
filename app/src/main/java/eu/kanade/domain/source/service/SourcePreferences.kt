@@ -167,5 +167,7 @@ class SourcePreferences(
         "migration_smart_search_single_entry",
         false,
     )
+
+    val relatedMangas: Preference<Boolean> = preferenceStore.getBoolean("related_mangas", true)
     // TNK <--
 }

@@ -156,6 +156,9 @@ fun MangaScreen(
     onMorePreviewsClicked: () -> Unit,
     previewsRowCount: Int,
     // SY <--
+    // TNK -->
+    relatedMangas: (@Composable () -> Unit)?,
+    // TNK <--
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -217,6 +220,9 @@ fun MangaScreen(
             onMorePreviewsClicked = onMorePreviewsClicked,
             previewsRowCount = previewsRowCount,
             // SY <--
+            // TNK -->
+            relatedMangas = relatedMangas,
+            // TNK <--
             onMultiBookmarkClicked = onMultiBookmarkClicked,
             onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
             onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
@@ -265,6 +271,9 @@ fun MangaScreen(
             onMorePreviewsClicked = onMorePreviewsClicked,
             previewsRowCount = previewsRowCount,
             // SY <--
+            // TNK -->
+            relatedMangas = relatedMangas,
+            // TNK <--
             onMultiBookmarkClicked = onMultiBookmarkClicked,
             onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
             onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
@@ -323,6 +332,9 @@ private fun MangaScreenSmallImpl(
     onMorePreviewsClicked: () -> Unit,
     previewsRowCount: Int,
     // SY <--
+    // TNK -->
+    relatedMangas: (@Composable () -> Unit)?,
+    // TNK <--
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -529,6 +541,17 @@ private fun MangaScreenSmallImpl(
                         )
                     }
 
+                    // TNK -->
+                    if (relatedMangas != null) {
+                        item(
+                            key = MangaScreenItem.RELATED_MANGAS,
+                            contentType = MangaScreenItem.RELATED_MANGAS,
+                        ) {
+                            relatedMangas()
+                        }
+                    }
+                    // TNK <--
+
                     // SY -->
                     if (!state.showRecommendationsInOverflow || state.showMergeWithAnother) {
                         item(
@@ -638,6 +661,9 @@ fun MangaScreenLargeImpl(
     onMorePreviewsClicked: () -> Unit,
     previewsRowCount: Int,
     // SY <--
+    // TNK -->
+    relatedMangas: (@Composable () -> Unit)?,
+    // TNK <--
 
     // For bottom action menu
     onMultiBookmarkClicked: (List<Chapter>, bookmarked: Boolean) -> Unit,
@@ -812,6 +838,9 @@ fun MangaScreenLargeImpl(
                             hideEmptyDescription = metadataDescription != null,
                             // SY <--
                         )
+                        // TNK -->
+                        relatedMangas?.invoke()
+                        // TNK <--
                         // SY -->
                         if (!state.showRecommendationsInOverflow || state.showMergeWithAnother) {
                             MangaInfoButtons(
