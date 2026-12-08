@@ -126,7 +126,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
     fun zoomBy(factor: Float, x: Float, y: Float) {
         when (val view = pageView) {
             is SubsamplingScaleImageView -> {
-                if (!view.isReady) return
+                if (!view.isReady /* TNK --> */ || !view.isZoomEnabled /* TNK <-- */) return
                 val newScale = (view.scale * factor).coerceIn(view.minScale, view.maxScale)
                 // The image point under x, y has to stay there, so the new centre is that point less the offset
                 // from the view's centre to x, y, in image pixels at the new scale
@@ -319,6 +319,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
         // 5x zoom
         maxScale = scale * MAX_ZOOM_SCALE
         setDoubleTapZoomScale(scale * 2)
+        // TNK -->
+        isZoomEnabled = config?.disableZoomIn != true
+        // TNK <--
 
         when (config?.zoomStartPosition) {
             ZoomStartPosition.LEFT -> setScaleAndCenter(scale, PointF(0F, 0F))
@@ -495,6 +498,10 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val cropBorders: Boolean = false,
         val zoomStartPosition: ZoomStartPosition = ZoomStartPosition.CENTER,
         val landscapeZoom: Boolean = false,
+        // TNK -->
+        /** Whether gestures and the mouse wheel can't zoom the page in, which only non-animated pages follow. */
+        val disableZoomIn: Boolean = false,
+        // TNK <--
     )
 
     enum class ZoomStartPosition {

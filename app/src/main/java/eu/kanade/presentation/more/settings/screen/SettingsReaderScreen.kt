@@ -305,6 +305,12 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_navigate_pan),
                     visible = navMode != 5,
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.pagedDisableZoomIn,
+                    title = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
+                ),
+                // TNK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = dualPageSplitPref,
                     title = stringResource(MR.strings.pref_dual_page_split),

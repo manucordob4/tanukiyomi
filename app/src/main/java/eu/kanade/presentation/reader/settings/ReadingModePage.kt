@@ -135,6 +135,13 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         pref = viewModel.preferences.navigateToPan,
     )
 
+    // TNK -->
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
+        pref = viewModel.preferences.pagedDisableZoomIn,
+    )
+    // TNK <--
+
     val dualPageSplitPaged by viewModel.preferences.dualPageSplitPaged.collectAsState()
     CheckboxItem(
         label = stringResource(MR.strings.pref_dual_page_split),

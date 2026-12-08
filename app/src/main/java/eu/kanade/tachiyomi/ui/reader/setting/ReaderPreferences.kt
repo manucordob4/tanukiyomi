@@ -123,6 +123,8 @@ class ReaderPreferences(
     val webtoonDisableZoomOut: Preference<Boolean> = preferenceStore.getBoolean("webtoon_disable_zoom_out", false)
 
     // TNK -->
+    val pagedDisableZoomIn: Preference<Boolean> = preferenceStore.getBoolean("paged_disable_zoom_in", false)
+
     val webtoonScaleType: Preference<WebtoonScaleType> = preferenceStore.getEnum(
         "pref_webtoon_scale_type_key",
         WebtoonScaleType.FIT,

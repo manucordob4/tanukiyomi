@@ -16,4 +16,7 @@ data class SimplePagedSettings(
     val invertDoublePages: Boolean,
     val centerMarginType: Int,
     // SY <--
+    // TNK -->
+    val disableZoomIn: Boolean,
+    // TNK <--
 ) : DualPageSettings

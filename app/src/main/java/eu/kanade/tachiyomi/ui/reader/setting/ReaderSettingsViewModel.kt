@@ -170,6 +170,9 @@ class ReaderSettingsViewModel(
         preferences.invertDoublePages,
         preferences.centerMarginType,
         // SY <--
+        // TNK -->
+        preferences.pagedDisableZoomIn,
+        // TNK <--
     ) {
         SimplePagedSettings(
             dualPageSplit = dualPageSplitPaged.get(),
@@ -182,6 +185,9 @@ class ReaderSettingsViewModel(
             invertDoublePages = invertDoublePages.get(),
             centerMarginType = centerMarginType.get(),
             // SY <--
+            // TNK -->
+            disableZoomIn = pagedDisableZoomIn.get(),
+            // TNK <--
         )
     }
 
