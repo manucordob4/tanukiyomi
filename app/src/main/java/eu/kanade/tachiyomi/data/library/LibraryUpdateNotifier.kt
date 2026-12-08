@@ -7,6 +7,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -84,6 +85,11 @@ class LibraryUpdateNotifier(
             setLargeIcon(notificationBitmap)
             setOngoing(true)
             setOnlyAlertOnce(true)
+            // TNK -->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                setRequestPromotedOngoing(true)
+            }
+            // TNK <--
             addAction(
                 MaterialSymbolsR.drawable.rounded_close,
                 context.stringResource(MR.strings.action_cancel),
@@ -125,6 +131,11 @@ class LibraryUpdateNotifier(
             val updatingText = manga.joinToString("\n") { it.title.chop(40) }
             progressNotificationBuilder.setStyle(NotificationCompat.BigTextStyle().bigText(updatingText))
         }
+        // TNK -->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            progressNotificationBuilder.setShortCriticalText("$current/$total")
+        }
+        // TNK <--
 
         context.notify(
             Notifications.ID_LIBRARY_PROGRESS,
