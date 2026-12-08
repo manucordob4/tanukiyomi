@@ -44,6 +44,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         }
 
     // TNK -->
+
     /** The scale smart scale rests the strip at, which zooming out may go below the usual limit to reach. */
     private var smartScale = DEFAULT_RATE
     // TNK <--
@@ -275,6 +276,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
     }
 
     // TNK -->
+
     /** Rests the strip at [scale], below 1 to narrow it on a screen wider than the reading width wanted. */
     fun setSmartScale(scale: Float) {
         smartScale = scale.coerceAtMost(DEFAULT_RATE)

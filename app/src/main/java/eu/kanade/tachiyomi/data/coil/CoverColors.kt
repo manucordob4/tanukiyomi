@@ -42,7 +42,7 @@ object CoverColors {
     operator fun get(mangaId: Long): Color? = colors[mangaId]?.let(::Color)
 
     fun preload(mangaId: Long, file: File) {
-        if (mangaId in colors) return
+        if (colors.containsKey(mangaId)) return
         scope.launch {
             try {
                 val options = BitmapFactory.Options().apply { inSampleSize = PRELOAD_SUB_SAMPLE }

@@ -22,7 +22,8 @@ class GlobalSearchViewModel(
     // SY -->
     @Assisted initialCategoryId: Long?,
     // SY <--
-    /* TNK --> */ private val /* TNK <-- */ sourcePreferences: SourcePreferences,
+    /* TNK --> */
+    private val /* TNK <-- */ sourcePreferences: SourcePreferences,
     sourceManager: SourceManager,
     extensionManager: ExtensionManager,
     networkToLocalManga: NetworkToLocalManga,
@@ -79,6 +80,7 @@ class GlobalSearchViewModel(
     }
 
     // TNK -->
+
     /** Sets the filter the user picked and keeps it for the next global search. */
     fun selectSourceFilter(filter: SourceFilter) {
         sourcePreferences.globalSearchPinnedState.set(filter)

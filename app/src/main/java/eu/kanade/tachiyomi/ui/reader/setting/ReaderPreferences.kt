@@ -418,6 +418,7 @@ class ReaderPreferences(
     }
 
     // TNK -->
+
     /**
      * The width a long strip narrows to on a screen wider than [ratio] (width over height), so it reads like on a
      * phone of that shape.

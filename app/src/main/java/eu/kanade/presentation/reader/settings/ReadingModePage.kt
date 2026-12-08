@@ -80,7 +80,7 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         selected = navigationModePager,
         onSelect = viewModel.preferences.navigationModePager::set,
         invertMode = pagerNavInverted,
-        onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,        // TNK -->
+        onSelectInvertMode = viewModel.preferences.pagerNavInverted::set, // TNK -->
         smallerTapZone = viewModel.preferences.smallerTapZone,
         // TNK <--
     )
@@ -212,7 +212,7 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
         selected = navigationModeWebtoon,
         onSelect = viewModel.preferences.navigationModeWebtoon::set,
         invertMode = webtoonNavInverted,
-        onSelectInvertMode = viewModel.preferences.webtoonNavInverted::set,        // TNK -->
+        onSelectInvertMode = viewModel.preferences.webtoonNavInverted::set, // TNK -->
         smallerTapZone = viewModel.preferences.smallerTapZone,
         // TNK <--
     )

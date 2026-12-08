@@ -203,6 +203,7 @@ class WebtoonViewer(
     }
 
     // TNK -->
+
     /**
      * Narrows the strip to the width [scaleType] gives at the screen's height, on a screen wider than that.
      */

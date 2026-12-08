@@ -54,6 +54,7 @@ class SyncChapterProgressWithTrack(
     }
 
     // TNK -->
+
     /**
      * Marks chapters read up to [remoteTrack]'s last read chapter, for any tracker.
      *

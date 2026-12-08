@@ -469,7 +469,9 @@ data object SettingsAdvancedScreen : SearchableSettings {
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.ext_revoke_trust),
-                    onClick = { /* TNK --> */ confirmRevokeTrust = true /* TNK <-- */ },
+                    onClick = {
+                        /* TNK --> */ confirmRevokeTrust = true /* TNK <-- */
+                    },
                 ),
             ),
         )

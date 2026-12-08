@@ -52,6 +52,7 @@ fun TachiyomiTheme(
 }
 
 // TNK -->
+
 /**
  * Theme built from [seedColor], the color picked from an entry's cover, or the app theme while there's none.
  */

@@ -49,6 +49,7 @@ abstract class ViewerNavigation(
     }
 
     // TNK -->
+
     /** Where the near and far thirds of the screen start, nearer the edges with smaller tap zones. */
     protected val regionStart = if (smallerTapZone) 0.25f else 0.33f
     protected val regionEnd = if (smallerTapZone) 0.75f else 0.66f

@@ -579,6 +579,7 @@ class UpdatesViewModel(
 }
 
 // TNK -->
+
 /** Identifies the chapters of one entry fetched on the same day, which the list groups into one row. */
 private fun UpdatesWithRelations.groupKey() = "${dateFetch.toLocalDate()}-$mangaId"
 

@@ -69,6 +69,7 @@ class SourcePreferences(
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())
 
     // TNK -->
+
     /** Index URLs of the extension stores whose extensions are neither listed nor updated. */
     val disabledRepos: Preference<Set<String>> = preferenceStore.getStringSet("disabled_repos", emptySet())
     // TNK <--

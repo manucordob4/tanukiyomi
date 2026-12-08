@@ -120,7 +120,7 @@ class LibraryUpdateErrorsViewModel(
             .map { (message, entries) -> ErrorGroup(message, entries.sortedBy { it.title }) }
             .sortedByDescending { it.entries.size }
     }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds.inWholeMilliseconds), null)
 
     data class ErrorGroup(val message: String, val entries: List<Manga>)
 }

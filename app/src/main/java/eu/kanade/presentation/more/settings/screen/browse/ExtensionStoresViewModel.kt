@@ -114,7 +114,7 @@ class ExtensionStoresViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             removeExtensionStore(baseUrl)
             // TNK -->
-            sourcePreferences.disabledRepos.getAndSet { it - baseUrl }
+            sourcePreferences.disabledRepos.let { it.set(it.get() - baseUrl) }
             // TNK <--
             extensionManager.findAvailableExtensions()
         }
@@ -123,9 +123,9 @@ class ExtensionStoresViewModel(
     // TNK -->
     fun toggleRepo(indexUrl: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            sourcePreferences.disabledRepos.getAndSet {
-                if (indexUrl in it) it - indexUrl else it + indexUrl
-            }
+            val disabledRepos = sourcePreferences.disabledRepos
+            val disabled = disabledRepos.get()
+            disabledRepos.set(if (indexUrl in disabled) disabled - indexUrl else disabled + indexUrl)
             extensionManager.findAvailableExtensions()
         }
     }

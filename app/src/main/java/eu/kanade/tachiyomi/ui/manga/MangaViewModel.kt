@@ -302,6 +302,7 @@ class MangaViewModel(
     // SY <--
 
     // TNK -->
+
     /**
      * Entries the source finds by the words of this entry's title, null when they aren't looked for.
      */

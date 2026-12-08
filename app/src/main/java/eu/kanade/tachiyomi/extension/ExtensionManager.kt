@@ -284,7 +284,7 @@ class ExtensionManager(
         return extensionStoreRepository.fetchExtensions()
             // TNK -->
             .filterNot { it.store.indexUrl in disabledRepos }
-            // TNK <--
+        // TNK <--
     }
 
     private fun setAvailableExtensions(extensions: List<Extension.Available>) {

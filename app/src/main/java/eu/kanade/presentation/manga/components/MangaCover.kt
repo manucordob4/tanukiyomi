@@ -66,6 +66,7 @@ enum class MangaCover(val ratio: Float) {
 private val CoverPlaceholderColor = Color(0x1F888888)
 
 // TNK -->
+
 /**
  * Height to width ratio at or under which a cover is wide enough to be shown as a [MangaCover.Panorama].
  */

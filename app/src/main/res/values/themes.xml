@@ -839,7 +839,7 @@
         <item name="colorSurfaceContainerHighest">@color/doki_surfaceContainerHighest</item>
     </style>
 
-    <!-- TNK <-- -->
+    <!-- /TNK -->
 
     <!--== AMOLED Mode Overlay ==-->
     <style name="ThemeOverlay.Tachiyomi.Amoled" parent="" />
