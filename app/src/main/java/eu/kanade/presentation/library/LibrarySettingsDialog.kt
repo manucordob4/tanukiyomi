@@ -43,6 +43,7 @@ import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.BaseSortItem
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
@@ -337,6 +338,12 @@ private fun ColumnScope.DisplayPage(
         label = stringResource(MR.strings.action_display_unread_badge),
         pref = viewModel.libraryPreferences.unreadBadge,
     )
+    // TNK -->
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.action_display_unread_badge_dot),
+        pref = viewModel.libraryPreferences.unreadBadgeDot,
+    )
+    // TNK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_local_badge),
         pref = viewModel.libraryPreferences.localBadge,

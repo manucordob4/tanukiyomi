@@ -171,6 +171,9 @@ dependencies {
     // SY -->
     implementation(projects.i18nSy)
     // SY <--
+    // TNK -->
+    implementation(projects.i18nTnk)
+    // TNK <--
     implementation(projects.icons.customMaterialSymbols)
     implementation(projects.icons.materialSymbols)
     implementation(projects.icons.simpleIcons)

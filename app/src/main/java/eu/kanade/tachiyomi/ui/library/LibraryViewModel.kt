@@ -613,6 +613,9 @@ class LibraryViewModel(
             // SY -->
             libraryPreferences.filterLewd.changes(),
             // SY <--
+            // TNK -->
+            libraryPreferences.unreadBadgeDot.changes(),
+            // TNK <--
         ) {
             ItemPreferences(
                 downloadBadge = it[0] as Boolean,
@@ -630,6 +633,9 @@ class LibraryViewModel(
                 // SY -->
                 filterLewd = it[12] as TriState,
                 // SY <--
+                // TNK -->
+                unreadBadgeDot = it[13] as Boolean,
+                // TNK <--
             )
         }
     }
@@ -684,6 +690,9 @@ class LibraryViewModel(
                         } else {
                             0
                         },
+                        // TNK -->
+                        unreadAsDot = preferences.unreadBadgeDot,
+                        // TNK <--
                         isLocal = if (preferences.localBadge) {
                             manga.manga.isLocal()
                         } else {
@@ -1358,6 +1367,9 @@ class LibraryViewModel(
         // SY -->
         val filterLewd: TriState,
         // SY <--
+        // TNK -->
+        val unreadBadgeDot: Boolean,
+        // TNK <--
     )
 
     @Immutable

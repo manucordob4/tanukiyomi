@@ -122,6 +122,12 @@ class LibraryPreferences(
 
     val unreadBadge: Preference<Boolean> = preferenceStore.getBoolean("display_unread_badge", true)
 
+    // TNK -->
+
+    /** From J2K: show a dot instead of the unread count. */
+    val unreadBadgeDot: Preference<Boolean> = preferenceStore.getBoolean("display_unread_badge_dot", false)
+    // TNK <--
+
     val localBadge: Preference<Boolean> = preferenceStore.getBoolean("display_local_badge", true)
 
     val languageBadge: Preference<Boolean> = preferenceStore.getBoolean("display_language_badge", false)

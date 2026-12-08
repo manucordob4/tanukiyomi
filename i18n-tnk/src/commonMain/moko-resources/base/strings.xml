@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_display_unread_badge_dot">Show unread as a dot</string>
+</resources>

@@ -55,7 +55,12 @@ internal fun LibraryList(
                 ),
                 badge = {
                     DownloadsBadge(count = libraryItem.badges.downloadCount)
-                    UnreadBadge(count = libraryItem.badges.unreadCount)
+                    UnreadBadge(
+                        count = libraryItem.badges.unreadCount,
+                        // TNK -->
+                        asDot = libraryItem.badges.unreadAsDot,
+                        // TNK <--
+                    )
                     LanguageBadge(
                         isLocal = libraryItem.badges.isLocal,
                         sourceLanguage = libraryItem.badges.sourceLanguage,

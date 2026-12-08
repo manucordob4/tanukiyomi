@@ -1,9 +1,18 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Folder
@@ -21,8 +30,27 @@ internal fun DownloadsBadge(count: Int) {
 }
 
 @Composable
-internal fun UnreadBadge(count: Long) {
+internal fun UnreadBadge(
+    count: Long,
+    // TNK -->
+    asDot: Boolean = false,
+    // TNK <--
+) {
     if (count > 0) {
+        // TNK -->
+        if (asDot) {
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .size(10.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary)
+                    // The ring keeps the dot visible on busy covers
+                    .border(1.5.dp, MaterialTheme.colorScheme.onPrimary, CircleShape),
+            )
+            return
+        }
+        // TNK <--
         Badge(text = "$count")
     }
 }

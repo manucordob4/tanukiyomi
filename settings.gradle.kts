@@ -45,6 +45,9 @@ include(":i18n")
 // SY -->
 include(":i18n-sy")
 // SY <--
+// TNK -->
+include(":i18n-tnk")
+// TNK <--
 include(":icons:custom-material-symbols")
 include(":icons:material-symbols")
 include(":icons:simple-icons")
