@@ -208,6 +208,10 @@ class ReaderPreferences(
         TappingInvertMode.NONE,
     )
 
+    // TNK -->
+    val smallerTapZone: Preference<Boolean> = preferenceStore.getBoolean("reader_navigation_smaller_tap_zone", false)
+    // TNK <--
+
     val showNavigationOverlayNewUser: Preference<Boolean> = preferenceStore.getBoolean(
         "reader_navigation_overlay_new_user",
         true,

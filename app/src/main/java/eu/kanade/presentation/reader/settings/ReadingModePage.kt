@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuViewerSettings
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
@@ -79,7 +80,9 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         selected = navigationModePager,
         onSelect = viewModel.preferences.navigationModePager::set,
         invertMode = pagerNavInverted,
-        onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,
+        onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,        // TNK -->
+        smallerTapZone = viewModel.preferences.smallerTapZone,
+        // TNK <--
     )
 
     val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
@@ -194,7 +197,9 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
         selected = navigationModeWebtoon,
         onSelect = viewModel.preferences.navigationModeWebtoon::set,
         invertMode = webtoonNavInverted,
-        onSelectInvertMode = viewModel.preferences.webtoonNavInverted::set,
+        onSelectInvertMode = viewModel.preferences.webtoonNavInverted::set,        // TNK -->
+        smallerTapZone = viewModel.preferences.smallerTapZone,
+        // TNK <--
     )
 
     // TNK -->
@@ -293,6 +298,9 @@ internal fun TapZonesItems(
     onSelect: (Int) -> Unit,
     invertMode: ReaderPreferences.TappingInvertMode,
     onSelectInvertMode: (ReaderPreferences.TappingInvertMode) -> Unit,
+    // TNK -->
+    smallerTapZone: Preference<Boolean>,
+    // TNK <--
 ) {
     SettingsChipRow(MR.strings.pref_viewer_nav) {
         ReaderPreferences.TapZones.mapIndexed { index, it ->
@@ -314,5 +322,12 @@ internal fun TapZonesItems(
                 )
             }
         }
+
+        // TNK -->
+        CheckboxItem(
+            label = stringResource(TNKMR.strings.pref_viewer_nav_smaller_tap_zone),
+            pref = smallerTapZone,
+        )
+        // TNK <--
     }
 }

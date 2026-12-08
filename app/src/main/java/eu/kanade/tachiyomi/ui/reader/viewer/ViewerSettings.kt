@@ -17,19 +17,28 @@ import kotlinx.coroutines.launch
 data class NavigationSettings(
     val mode: ReaderPreferences.NavigationMode,
     val inverted: ReaderPreferences.TappingInvertMode,
+    // TNK -->
+    val smallerTapZone: Boolean,
+    // TNK <--
 ) {
 
     fun navigator(
         isReversed: Boolean,
-        default: (ReaderPreferences.TappingInvertMode, Boolean) -> ViewerNavigation,
+        default: (ReaderPreferences.TappingInvertMode, Boolean, /* TNK --> */ Boolean /* TNK <-- */) -> ViewerNavigation,
     ): ViewerNavigation {
         return when (mode) {
-            ReaderPreferences.NavigationMode.DEFAULT -> default(inverted, isReversed)
-            ReaderPreferences.NavigationMode.L_SHAPED -> LNavigation(inverted, isReversed)
-            ReaderPreferences.NavigationMode.KINDLISH -> KindlishNavigation(inverted, isReversed)
-            ReaderPreferences.NavigationMode.EDGE -> EdgeNavigation(inverted, isReversed)
-            ReaderPreferences.NavigationMode.RIGHT_AND_LEFT -> RightAndLeftNavigation(inverted, isReversed)
-            ReaderPreferences.NavigationMode.DISABLED -> DisabledNavigation(inverted, isReversed)
+            ReaderPreferences.NavigationMode.DEFAULT ->
+                default(inverted, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */)
+            ReaderPreferences.NavigationMode.L_SHAPED ->
+                LNavigation(inverted, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */)
+            ReaderPreferences.NavigationMode.KINDLISH ->
+                KindlishNavigation(inverted, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */)
+            ReaderPreferences.NavigationMode.EDGE ->
+                EdgeNavigation(inverted, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */)
+            ReaderPreferences.NavigationMode.RIGHT_AND_LEFT ->
+                RightAndLeftNavigation(inverted, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */)
+            ReaderPreferences.NavigationMode.DISABLED ->
+                DisabledNavigation(inverted, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */)
         }
     }
 }

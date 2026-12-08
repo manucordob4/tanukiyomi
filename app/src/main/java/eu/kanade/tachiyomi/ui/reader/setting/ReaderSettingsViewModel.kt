@@ -121,6 +121,9 @@ class ReaderSettingsViewModel(
         preferences.navigateToPan,
         preferences.navigationModePager,
         preferences.pagerNavInverted,
+        // TNK -->
+        preferences.smallerTapZone,
+        // TNK <--
     ) {
         PagedSettings(
             page = PagedSettings.Page(
@@ -133,6 +136,9 @@ class ReaderSettingsViewModel(
             navigation = NavigationSettings(
                 ReaderPreferences.NavigationMode.fromValue(navigationModePager.get()),
                 pagerNavInverted.get(),
+                // TNK -->
+                smallerTapZone.get(),
+                // TNK <--
             ),
         )
     }
@@ -191,6 +197,9 @@ class ReaderSettingsViewModel(
         preferences.webtoonDoubleTapZoomEnabled,
         preferences.navigationModeWebtoon,
         preferences.webtoonNavInverted,
+        // TNK -->
+        preferences.smallerTapZone,
+        // TNK <--
         // SY -->
         preferences.pageTransitionsWebtoon,
         preferences.cropBordersContinuousVertical,
@@ -214,6 +223,9 @@ class ReaderSettingsViewModel(
             navigation = NavigationSettings(
                 ReaderPreferences.NavigationMode.fromValue(navigationModeWebtoon.get()),
                 webtoonNavInverted.get(),
+                // TNK -->
+                smallerTapZone.get(),
+                // TNK <--
             ),
             // SY -->
             usePageTransitions = pageTransitionsWebtoon.get(),
@@ -312,7 +324,8 @@ class ReaderSettingsViewModel(
                 paged.map { it.navigation }
             }
             val isReversed = viewerMode.readingMode == ReadingMode.RIGHT_TO_LEFT
-            val defaultNavigation: (ReaderPreferences.TappingInvertMode, Boolean) -> ViewerNavigation =
+            val defaultNavigation:
+                (ReaderPreferences.TappingInvertMode, Boolean, /* TNK --> */ Boolean /* TNK <-- */) -> ViewerNavigation =
                 if (viewerMode.readingMode.direction == ReadingMode.Direction.Vertical) {
                     ::LNavigation
                 } else {

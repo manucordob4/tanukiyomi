@@ -16,7 +16,10 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
 class DisabledNavigation(
     invertMode: TappingInvertMode,
     isReversed: Boolean,
-) : ViewerNavigation(invertMode, isReversed) {
+    // TNK -->
+    smallerTapZone: Boolean,
+    // TNK <--
+) : ViewerNavigation(invertMode, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */) {
 
     override val regionList: List<Region> = emptyList()
 }

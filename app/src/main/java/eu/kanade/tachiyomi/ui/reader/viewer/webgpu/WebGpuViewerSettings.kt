@@ -170,6 +170,9 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
         onSelect = viewModel.preferences.navigationModePager::set,
         invertMode = pagerNavInverted,
         onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,
+        // TNK -->
+        smallerTapZone = viewModel.preferences.smallerTapZone,
+        // TNK <--
     )
 
     if (isSingle) {

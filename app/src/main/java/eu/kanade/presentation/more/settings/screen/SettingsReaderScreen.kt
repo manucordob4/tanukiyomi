@@ -61,6 +61,12 @@ data object SettingsReaderScreen : SearchableSettings {
                 title = stringResource(MR.strings.pref_show_navigation_mode),
                 subtitle = stringResource(MR.strings.pref_show_navigation_mode_summary),
             ),
+            // TNK -->
+            Preference.PreferenceItem.SwitchPreference(
+                preference = readerPref.smallerTapZone,
+                title = stringResource(TNKMR.strings.pref_viewer_nav_smaller_tap_zone),
+            ),
+            // TNK <--
             /* SY -->
             Preference.PreferenceItem.SwitchPreference(
                 preference = readerPref.pageTransitions,

@@ -14,6 +14,9 @@ import tachiyomi.i18n.MR
 abstract class ViewerNavigation(
     val invertMode: ReaderPreferences.TappingInvertMode,
     val isReversed: Boolean,
+    // TNK -->
+    val smallerTapZone: Boolean,
+    // TNK <--
 ) {
 
     enum class Action { MENU, FORWARD, BACKWARD }
@@ -45,6 +48,12 @@ abstract class ViewerNavigation(
         }
     }
 
+    // TNK -->
+    /** Where the near and far thirds of the screen start, nearer the edges with smaller tap zones. */
+    protected val regionStart = if (smallerTapZone) 0.25f else 0.33f
+    protected val regionEnd = if (smallerTapZone) 0.75f else 0.66f
+    // TNK <--
+
     protected abstract val regionList: List<Region>
 
     /** Returns regions with applied inversion. */
@@ -69,7 +78,10 @@ abstract class ViewerNavigation(
         other is ViewerNavigation &&
             other.javaClass == javaClass &&
             other.invertMode == invertMode &&
-            other.isReversed == isReversed
+            other.isReversed == isReversed /* TNK --> */ &&
+            other.smallerTapZone == smallerTapZone /* TNK <-- */
 
-    override fun hashCode(): Int = (31 * javaClass.hashCode() + invertMode.hashCode()) * 31 + isReversed.hashCode()
+    override fun hashCode(): Int =
+        ((31 * javaClass.hashCode() + invertMode.hashCode()) * 31 + isReversed.hashCode()) /* TNK --> */ * 31 +
+            smallerTapZone.hashCode() /* TNK <-- */
 }

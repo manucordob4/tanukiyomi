@@ -17,15 +17,22 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
 class KindlishNavigation(
     invertMode: TappingInvertMode,
     isReversed: Boolean,
-) : ViewerNavigation(invertMode, isReversed) {
+    // TNK -->
+    smallerTapZone: Boolean,
+    // TNK <--
+) : ViewerNavigation(invertMode, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */) {
 
     override val regionList: List<Region> = listOf(
         Region(
-            rect = Rect(0.33f, 0.33f, 1f, 1f),
+            // TNK -->
+            rect = Rect(regionStart, regionStart, 1f, 1f),
+            // TNK <--
             type = NavigationRegion.NEXT,
         ),
         Region(
-            rect = Rect(0f, 0.33f, 0.33f, 1f),
+            // TNK -->
+            rect = Rect(0f, regionStart, regionStart, 1f),
+            // TNK <--
             type = NavigationRegion.PREV,
         ),
     )

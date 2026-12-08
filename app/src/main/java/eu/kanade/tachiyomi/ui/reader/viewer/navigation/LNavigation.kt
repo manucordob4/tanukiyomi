@@ -14,23 +14,37 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation
  * | N | N | N |   N: Next
  * +---+---+---+
  */
-open class LNavigation(invertMode: TappingInvertMode, isReversed: Boolean) : ViewerNavigation(invertMode, isReversed) {
+open class LNavigation(
+    invertMode: TappingInvertMode,
+    isReversed: Boolean,
+    // TNK -->
+    smallerTapZone: Boolean,
+    // TNK <--
+) : ViewerNavigation(invertMode, isReversed, /* TNK --> */ smallerTapZone /* TNK <-- */) {
 
     override val regionList: List<Region> = listOf(
         Region(
-            rect = Rect(0f, 0.33f, 0.33f, 0.66f),
+            // TNK -->
+            rect = Rect(0f, regionStart, regionStart, regionEnd),
+            // TNK <--
             type = NavigationRegion.PREV,
         ),
         Region(
-            rect = Rect(0f, 0f, 1f, 0.33f),
+            // TNK -->
+            rect = Rect(0f, 0f, 1f, regionStart),
+            // TNK <--
             type = NavigationRegion.PREV,
         ),
         Region(
-            rect = Rect(0.66f, 0.33f, 1f, 0.66f),
+            // TNK -->
+            rect = Rect(regionEnd, regionStart, 1f, regionEnd),
+            // TNK <--
             type = NavigationRegion.NEXT,
         ),
         Region(
-            rect = Rect(0f, 0.66f, 1f, 1f),
+            // TNK -->
+            rect = Rect(0f, regionEnd, 1f, 1f),
+            // TNK <--
             type = NavigationRegion.NEXT,
         ),
     )
