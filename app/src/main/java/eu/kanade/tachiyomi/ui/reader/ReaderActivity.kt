@@ -147,6 +147,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
 import java.util.Locale
@@ -924,12 +925,21 @@ class ReaderActivity : BaseActivity() {
         val verticalNavigatorOnLeft by readerPreferences.verticalNavigatorOnLeft.collectAsState()
         val verticalNavigatorHeight by readerPreferences.verticalNavigatorHeight.collectAsState()
         val autoScroll by readerPreferences.autoScroll.collectAsState()
+        // TNK -->
+        val chapterName = state.currentChapter?.chapter?.name
+        val remainingChapters = state.currentChapter?.let(viewModel::remainingChapters)
+        val chapterTitle = if (chapterName != null && remainingChapters != null) {
+            stringResource(TNKMR.strings.reader_chapter_title_remaining, chapterName, remainingChapters)
+        } else {
+            chapterName
+        }
+        // TNK <--
 
         ReaderAppBars(
             visible = state.menuVisible,
 
             mangaTitle = state.manga?.title,
-            chapterTitle = state.currentChapter?.chapter?.name,
+            chapterTitle = /* TNK --> */ chapterTitle /* TNK <-- */,
             navigateUp = ::navigateUp,
             onClickTopAppBar = ::openMangaScreen,
             // SY -->

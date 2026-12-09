@@ -488,6 +488,19 @@ class ReaderViewModel(
         }
     }
 
+    // TNK -->
+
+    /**
+     * How many chapters follow [chapter] in the reader's chapter list, which skips the filtered ones, or null if
+     * [chapter] isn't in it.
+     */
+    fun remainingChapters(chapter: ReaderChapter): Int? {
+        if (!::chapterList.isInitialized) return null
+        val index = chapterList.indexOf(chapter)
+        return if (index == -1) null else chapterList.lastIndex - index
+    }
+    // TNK <--
+
     // SY -->
     fun getChapters(): List<ReaderChapterItem> {
         if (!::chapterList.isInitialized) return emptyList()

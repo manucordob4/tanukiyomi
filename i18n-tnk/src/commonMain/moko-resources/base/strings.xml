@@ -103,4 +103,5 @@
     <string name="notification_obsolete_extensions">Orphaned extensions installed</string>
     <string name="merge_dedupe_concatenate">In order</string>
     <string name="merge_dedupe_concatenate_summary">Show every chapter, reading each entry to its end before the next one below, as for sequels.</string>
+    <string name="reader_chapter_title_remaining">%1$s · Chapters left: %2$d</string>
 </resources>
