@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -15,6 +16,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,8 +44,14 @@ import coil3.request.Options
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Refresh
 import okio.buffer
 import okio.source
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Tanukiyomi-specific file
@@ -85,7 +94,10 @@ private fun PageThumbnail(
 ) {
     val status by page.statusFlow.collectAsState()
     LaunchedEffect(page) {
-        if (page.status !is Page.State.Ready) page.chapter.pageLoader?.loadPage(page)
+        if (page.status !is Page.State.Ready) {
+            // Some loaders read the archive or the disk right away
+            withContext(Dispatchers.IO) { page.chapter.pageLoader?.loadPage(page) }
+        }
     }
 
     Column(
@@ -124,9 +136,15 @@ private fun PageThumbnail(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         alignment = Alignment.TopCenter,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
-                is Page.State.Error -> Unit
+                is Page.State.Error -> IconButton(onClick = { page.chapter.pageLoader?.retryPage(page) }) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Refresh,
+                        contentDescription = stringResource(MR.strings.action_retry),
+                    )
+                }
                 else -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
             }
         }

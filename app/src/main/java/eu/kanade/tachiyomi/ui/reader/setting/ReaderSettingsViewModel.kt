@@ -50,11 +50,17 @@ class ReaderSettingsViewModel(
     /**
      * The reading mode the viewer is made for, with the default resolved.
      */
-    val readingMode = combine(mangaFlow, preferences.defaultReadingMode.changes()) { /* TNK --> */ _, _ ->
-        // Also follows the source's reading mode
-        ReadingMode.fromPreference(readerViewModel.getMangaReadingMode())
+    // TNK -->
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val readingMode = mangaFlow
+        .flatMapLatest { manga ->
+            // Also follows the source's reading mode
+            val sourceReadingMode = manga?.let { preferences.sourceReadingMode(it.source).changes() } ?: flowOf(null)
+            combine(preferences.defaultReadingMode.changes(), sourceReadingMode) { _, _ ->
+                ReadingMode.fromPreference(readerViewModel.getMangaReadingMode())
+            }
+        }
         // TNK <--
-    }
         .stateIn(
             viewModelScope,
             SharingStarted.Eagerly,

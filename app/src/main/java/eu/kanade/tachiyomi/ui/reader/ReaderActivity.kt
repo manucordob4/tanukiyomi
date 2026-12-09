@@ -905,7 +905,8 @@ class ReaderActivity : BaseActivity() {
                 val general = settingsViewModel.general.value
                 if (!general.volumeKeysEnabled || viewModel.state.value.menuVisible) return false
                 // TNK -->
-                if (isUp) {
+                // Lifting a held key ends its scroll rather than turning, so it doesn't start the delay
+                if (isUp && !isKeyHeld) {
                     val eventTime = event.nativeKeyEvent.eventTime
                     // Sensitive buttons can send several presses for one
                     if (eventTime - lastVolumeKeyTurnTime < readerPreferences.volumeKeysDelay.get()) return true

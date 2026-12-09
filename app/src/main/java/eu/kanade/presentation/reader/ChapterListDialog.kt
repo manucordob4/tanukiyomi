@@ -97,11 +97,16 @@ fun ChapterListDialog(
                     key = { "chapter-${it.chapter.id}" },
                 ) { chapterItem ->
                     val activeDownload = downloadQueueState.find { it.chapter.id == chapterItem.chapter.id }
-                    val progress = activeDownload?.let {
+                    // TNK -->
+                    // A new flow on every recomposition would start collecting again from 0
+                    val progressFlow = remember(activeDownload) {
                         downloadManager.progressFlow()
                             .filter { it.chapter.id == chapterItem.chapter.id }
                             .map { it.progress }
-                            .collectAsState(0).value
+                    }
+                    // TNK <--
+                    val progress = activeDownload?.let {
+                        /* TNK --> */ progressFlow /* TNK <-- */.collectAsState(0).value
                     } ?: 0
                     val downloaded = if (chapterItem.manga.isLocal()) {
                         true

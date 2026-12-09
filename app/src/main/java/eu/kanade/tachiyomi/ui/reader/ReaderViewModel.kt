@@ -598,6 +598,9 @@ class ReaderViewModel(
     // TNK -->
     suspend fun loadNewChapterFromDialog(chapter: Chapter) {
         val newChapter = chapterList.firstOrNull { it.chapter.id == chapter.id } ?: return
+        // Unlike a page turn into another chapter, the jump doesn't go through loadNewChapter, which saves these
+        updateHistory()
+        restartReadTimer()
         loadAdjacent(newChapter)
     }
     // TNK <--
@@ -1011,7 +1014,8 @@ class ReaderViewModel(
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
             // TNK -->
-            manga?.let { pushRecentMangaShortcut(it) }
+            // Called on the main thread when the reader pauses, and the launcher's shortcut store is disk work
+            manga?.let { withContext(Dispatchers.IO) { pushRecentMangaShortcut(it) } }
             // TNK <--
         }
     }
