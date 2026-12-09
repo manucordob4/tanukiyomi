@@ -32,7 +32,8 @@ fun Manga.downloadedFilter(downloadedOnly: Boolean): TriState {
 fun Manga.chaptersFiltered(downloadedOnly: Boolean): Boolean {
     return unreadFilter != TriState.DISABLED ||
         downloadedFilter(downloadedOnly) != TriState.DISABLED ||
-        bookmarkedFilter != TriState.DISABLED
+        bookmarkedFilter != TriState.DISABLED /* TNK --> */ ||
+        subChapterFilter != TriState.DISABLED /* TNK <-- */
 }
 
 fun Manga.toSManga(): SManga = SManga.create().also {

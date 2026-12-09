@@ -115,4 +115,5 @@
     <string name="notification_extensions_auto_updated">Extensions updated automatically</string>
     <string name="notification_extensions_updated">Updated: %1$s</string>
     <string name="notification_extensions_update_failed">Failed: %1$s</string>
+    <string name="action_filter_sub_chapter">Sub-chapters</string>
 </resources>

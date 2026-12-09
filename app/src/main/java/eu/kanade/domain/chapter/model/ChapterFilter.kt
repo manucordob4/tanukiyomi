@@ -25,6 +25,9 @@ fun List<Chapter>.applyFilters(
     val unreadFilter = manga.unreadFilter
     val downloadedFilter = manga.downloadedFilter(downloadedOnly)
     val bookmarkedFilter = manga.bookmarkedFilter
+    // TNK -->
+    val subChapterFilter = manga.subChapterFilter
+    // TNK <--
 
     return filter { chapter -> applyFilter(unreadFilter) { !chapter.read } }
         .filter { chapter -> applyFilter(bookmarkedFilter) { chapter.bookmark } }
@@ -44,6 +47,9 @@ fun List<Chapter>.applyFilters(
                 downloaded || isLocalManga
             }
         }
+        // TNK -->
+        .filter { chapter -> applyFilter(subChapterFilter) { chapter.isSubChapter } }
+        // TNK <--
         .sortedWith(getChapterSort(manga))
 }
 
@@ -56,9 +62,15 @@ fun List<ChapterList.Item>.applyFilters(manga: Manga, downloadedOnly: Boolean): 
     val unreadFilter = manga.unreadFilter
     val downloadedFilter = manga.downloadedFilter(downloadedOnly)
     val bookmarkedFilter = manga.bookmarkedFilter
+    // TNK -->
+    val subChapterFilter = manga.subChapterFilter
+    // TNK <--
     return asSequence()
         .filter { (chapter) -> applyFilter(unreadFilter) { !chapter.read } }
         .filter { (chapter) -> applyFilter(bookmarkedFilter) { chapter.bookmark } }
         .filter { applyFilter(downloadedFilter) { it.isDownloaded || isLocalManga } }
+        // TNK -->
+        .filter { (chapter) -> applyFilter(subChapterFilter) { chapter.isSubChapter } }
+        // TNK <--
         .sortedWith { (chapter1), (chapter2) -> getChapterSort(manga).invoke(chapter1, chapter2) }
 }

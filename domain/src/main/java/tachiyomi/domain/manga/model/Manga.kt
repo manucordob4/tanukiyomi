@@ -99,6 +99,11 @@ data class Manga(
     val bookmarkedFilterRaw: Long
         get() = chapterFlags and CHAPTER_BOOKMARKED_MASK
 
+    // TNK -->
+    val subChapterFilterRaw: Long
+        get() = chapterFlags and CHAPTER_SUB_CHAPTER_MASK
+    // TNK <--
+
     val unreadFilter: TriState
         get() = when (unreadFilterRaw) {
             CHAPTER_SHOW_UNREAD -> TriState.ENABLED_IS
@@ -112,6 +117,15 @@ data class Manga(
             CHAPTER_SHOW_NOT_BOOKMARKED -> TriState.ENABLED_NOT
             else -> TriState.DISABLED
         }
+
+    // TNK -->
+    val subChapterFilter: TriState
+        get() = when (subChapterFilterRaw) {
+            CHAPTER_SHOW_SUB_CHAPTER -> TriState.ENABLED_IS
+            CHAPTER_SHOW_NOT_SUB_CHAPTER -> TriState.ENABLED_NOT
+            else -> TriState.DISABLED
+        }
+    // TNK <--
 
     fun sortDescending(): Boolean {
         return chapterFlags and CHAPTER_SORT_DIR_MASK == CHAPTER_SORT_DESC
@@ -136,6 +150,12 @@ data class Manga(
         const val CHAPTER_SHOW_BOOKMARKED = 0x00000020L
         const val CHAPTER_SHOW_NOT_BOOKMARKED = 0x00000040L
         const val CHAPTER_BOOKMARKED_MASK = 0x00000060L
+
+        // TNK -->
+        const val CHAPTER_SHOW_SUB_CHAPTER = 0x00000400L
+        const val CHAPTER_SHOW_NOT_SUB_CHAPTER = 0x00000800L
+        const val CHAPTER_SUB_CHAPTER_MASK = 0x00000C00L
+        // TNK <--
 
         const val CHAPTER_SORTING_SOURCE = 0x00000000L
         const val CHAPTER_SORTING_NUMBER = 0x00000100L
