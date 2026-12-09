@@ -338,6 +338,10 @@ class ReaderPreferences(
 
     val invertDoublePages: Preference<Boolean> = preferenceStore.getBoolean("invert_double_pages", false)
 
+    // TNK -->
+    val firstPageAlone: Preference<Boolean> = preferenceStore.getBoolean("first_page_alone", false)
+    // TNK <--
+
     val centerMarginType: Preference<Int> = preferenceStore.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)
 
     val archiveReaderMode: Preference<Int> = preferenceStore.getInt("archive_reader_mode", ArchiveReaderMode.LOAD_FROM_FILE)

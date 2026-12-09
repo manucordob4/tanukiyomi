@@ -27,6 +27,11 @@ class PagerConfig(settings: SimplePagedSettings, theme: ReaderPreferences.Reader
     var autoDoublePages = false
         private set
 
+    // TNK -->
+    var firstPageAlone = false
+        private set
+    // TNK <--
+
     @ColorInt
     var pageCanvasColor = Color.WHITE
         private set
@@ -43,6 +48,9 @@ class PagerConfig(settings: SimplePagedSettings, theme: ReaderPreferences.Reader
         invertDoublePages = settings.invertDoublePages && !settings.dualPageSplit
         centerMarginType = settings.centerMarginType
         autoDoublePages = settings.pageLayout == PageLayout.AUTOMATIC
+        // TNK -->
+        firstPageAlone = settings.firstPageAlone
+        // TNK <--
         if (!autoDoublePages) {
             doublePages = settings.pageLayout == PageLayout.DOUBLE_PAGES && !settings.dualPageSplit
         }

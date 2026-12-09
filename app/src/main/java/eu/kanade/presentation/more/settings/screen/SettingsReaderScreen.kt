@@ -596,6 +596,14 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(SYMR.strings.invert_double_pages),
                     visible = pageLayout != PagerConfig.PageLayout.SINGLE_PAGE,
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.firstPageAlone,
+                    title = stringResource(TNKMR.strings.pref_first_page_alone),
+                    subtitle = stringResource(TNKMR.strings.pref_first_page_alone_summary),
+                    visible = pageLayout != PagerConfig.PageLayout.SINGLE_PAGE,
+                ),
+                // TNK <--
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.centerMarginType,
                     title = stringResource(SYMR.strings.center_margin),

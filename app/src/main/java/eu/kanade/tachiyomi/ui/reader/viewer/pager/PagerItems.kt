@@ -231,6 +231,13 @@ class PagerItems(
                     }
                 }
 
+                // TNK -->
+                // Flipped rather than set, so shifting the pages manually can still pair the first one
+                items.firstOrNull()?.takeIf { config.firstPageAlone && !it.fullPage }?.let {
+                    it.shiftedPage = !it.shiftedPage
+                }
+                // TNK <--
+
                 // Step 4: Add blanks for chunking
                 var itemIndex = 0
                 while (itemIndex < items.size) {

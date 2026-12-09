@@ -172,7 +172,14 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             // SY -->
             config.applySettings(new)
             // Split and double pages exclude each other, so toggling split rejoins the pages like a layout change
-            if (old != null && (old.pageLayout != new.pageLayout || old.dualPageSplit != new.dualPageSplit)) {
+            if (
+                old != null &&
+                (
+                    old.pageLayout != new.pageLayout ||
+                        old.dualPageSplit != new.dualPageSplit /* TNK --> */ ||
+                        old.firstPageAlone != new.firstPageAlone /* TNK <-- */
+                    )
+            ) {
                 activity.reloadChapters(config.doublePages)
             }
             // SY <--

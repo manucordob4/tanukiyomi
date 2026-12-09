@@ -187,6 +187,13 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         pref = viewModel.preferences.invertDoublePages,
     )
 
+    // TNK -->
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.pref_first_page_alone),
+        pref = viewModel.preferences.firstPageAlone,
+    )
+    // TNK <--
+
     val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
     SettingsChipRow(SYMR.strings.pref_center_margin) {
         ReaderPreferences.CenterMarginTypes.mapIndexed { index, it ->
