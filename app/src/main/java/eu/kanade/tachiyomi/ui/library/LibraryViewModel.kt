@@ -224,12 +224,21 @@ class LibraryViewModel(
     private val hiddenCategoryIdsFlow = combine(
         libraryPreferences.hiddenCategories.changes(),
         libraryPreferences.showHiddenCategories.changes(),
-    ) { hiddenCategories, showHiddenCategories ->
-        if (showHiddenCategories) {
+        libraryPreferences.filterCategories.changes(),
+        libraryPreferences.filterCategoriesExclude.changes(),
+    ) { hiddenCategories, showHiddenCategories, filterCategories, excludedCategories ->
+        val hiddenIds = if (showHiddenCategories) {
             emptySet()
         } else {
             hiddenCategories.mapNotNullTo(mutableSetOf(), String::toLongOrNull)
         }
+        // An excluded category's tab could only be empty, even when empty categories are shown
+        val excludedIds = if (filterCategories) {
+            excludedCategories.mapNotNullTo(mutableSetOf(), String::toLongOrNull)
+        } else {
+            emptySet()
+        }
+        hiddenIds + excludedIds
     }
     // TNK <--
 
