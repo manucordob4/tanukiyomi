@@ -34,5 +34,4 @@
     <color name="sapphire_inverseOnSurface">#FAFAFA</color>
     <color name="sapphire_inverseSurface">#424242</color>
     <color name="sapphire_primaryInverse">#2979FF</color>
-    <color name="sapphire_elevationOverlay">@color/sapphire_primary</color>
 </resources>

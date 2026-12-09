@@ -34,5 +34,4 @@
     <color name="doom_inverseOnSurface">#313131</color>
     <color name="doom_inverseSurface">#FAFAFA</color>
     <color name="doom_primaryInverse">#6D0D0B</color>
-    <color name="doom_elevationOverlay">@color/doom_primary</color>
 </resources>

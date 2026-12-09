@@ -34,5 +34,4 @@
     <color name="cloudflare_inverseOnSurface">#313033</color>
     <color name="cloudflare_inverseSurface">#F3EFF4</color>
     <color name="cloudflare_primaryInverse">#D6BAFF</color>
-    <color name="cloudflare_elevationOverlay">@color/cloudflare_primary</color>
 </resources>

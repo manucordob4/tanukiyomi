@@ -34,5 +34,4 @@
     <color name="matrix_inverseOnSurface">#313131</color>
     <color name="matrix_inverseSurface">#FAFAFA</color>
     <color name="matrix_primaryInverse">#007700</color>
-    <color name="matrix_elevationOverlay">@color/matrix_primary</color>
 </resources>

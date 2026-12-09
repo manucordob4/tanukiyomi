@@ -23,12 +23,9 @@
     <color name="yokai_surfaceVariant">#202125</color>
     <color name="yokai_onSurfaceVariant">#C5C6D0</color>
     <color name="yokai_outline">#8E9099</color>
-    <color name="yokai_outlineVariant">#44464E</color>
     <color name="yokai_inverseSurface">#E4E2E6</color>
     <color name="yokai_inverseOnSurface">#1B1B1E</color>
     <color name="yokai_primaryInverse">#2C517F</color>
-    <color name="yokai_surfaceDim">#1C1C1D</color>
-    <color name="yokai_surfaceBright">#3A3B40</color>
     <color name="yokai_surfaceContainerLowest">#151516</color>
     <color name="yokai_surfaceContainerLow">#1C1C1F</color>
     <color name="yokai_surfaceContainer">#202125</color>
