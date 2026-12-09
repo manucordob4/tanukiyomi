@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 /**
  * Tanukiyomi-specific file
@@ -18,6 +19,8 @@ import kotlinx.coroutines.withContext
  */
 suspend fun Source.antiBotChallengeOr(error: Exception): Exception {
     if (error is AntiBotChallengeException || error is NoResultsException) return error
+    // Offline or timed out: a probe would only fail the same way after another wait
+    if (error is IOException && !error.isCloudflareBypassFailure()) return error
     val httpSource = this as? HttpSource ?: return error
     val probeUrl = httpSource.getHomeUrl()
     val challenged = error.isCloudflareBypassFailure() || try {
