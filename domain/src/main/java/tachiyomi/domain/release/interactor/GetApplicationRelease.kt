@@ -49,7 +49,7 @@ class GetApplicationRelease(
 
     /**
      * Compares dotted version numbers part by part, so "1.10.0" is newer than "1.9.5" and "1.1" equals "1.1.0".
-     * A leading "v" and any suffix after "-" are ignored.
+     * A leading "v" is ignored; when numeric parts match, a stable release beats a pre-release suffix after "-".
      */
     private fun compareVersions(first: String, second: String): Int {
         fun parts(version: String) = version
@@ -65,7 +65,15 @@ class GetApplicationRelease(
             val comparison = firstParts.getOrElse(index) { 0 }.compareTo(secondParts.getOrElse(index) { 0 })
             if (comparison != 0) return comparison
         }
-        return 0
+
+        val firstSuffix = first.removePrefix("v").substringAfter('-', "")
+        val secondSuffix = second.removePrefix("v").substringAfter('-', "")
+        return when {
+            firstSuffix == secondSuffix -> 0
+            firstSuffix.isEmpty() -> 1
+            secondSuffix.isEmpty() -> -1
+            else -> firstSuffix.compareTo(secondSuffix)
+        }
     }
     // TNK <--
 

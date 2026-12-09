@@ -156,8 +156,10 @@ class GetApplicationReleaseTest {
     }
 
     @Test
-    fun `When the tag has a suffix expect it to be ignored`() = runTest {
-        checkStable(tag = "v1.0.0-beta1", versionName = "1.0.0") shouldBe GetApplicationRelease.Result.NoNewUpdate
+    fun `When installed is a pre-release and the matching stable ships expect new update`() = runTest {
+        (checkStable(tag = "v1.1.0", versionName = "1.1.0-beta1") is GetApplicationRelease.Result.NewUpdate) shouldBe true
+        (checkStable(tag = "v1.1.0-beta2", versionName = "1.1.0-beta1") is GetApplicationRelease.Result.NewUpdate) shouldBe true
+        checkStable(tag = "v1.1.0-beta1", versionName = "1.1.0") shouldBe GetApplicationRelease.Result.NoNewUpdate
     }
     // TNK <--
 }

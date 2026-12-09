@@ -58,8 +58,6 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
-import com.google.firebase.Firebase
-import com.google.firebase.analytics.analytics
 import dev.zacsweers.metro.Inject
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.base.BasePreferences
@@ -726,7 +724,9 @@ class MainActivity : BaseActivity() {
     // SY -->
     private fun addAnalytics() {
         if (!BuildConfig.DEBUG && isPreviewBuildType) {
-            Firebase.analytics.setUserProperty("preview_version", syDebugVersion)
+            /* TNK --> */
+            mihon.core.firebase.FirebaseConfig.setUserProperty("preview_version", syDebugVersion)
+            /* TNK <-- */
         }
     }
     // SY <--

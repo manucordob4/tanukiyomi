@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.isAuthenticationSupported
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
+import mihon.core.firebase.FirebaseConfig
 import mihon.core.navigation.BiometricTimesRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -74,9 +75,11 @@ data object SettingsSecurityScreen : SearchableSettings {
         val privacyPreferences = remember { context.appGraph.privacyPreferences }
         // SY -->
         val cbzCrypto = remember { context.appGraph.cbzCrypto }
-        return listOf(
+        return listOfNotNull(
             getSecurityGroup(securityPreferences, cbzCrypto),
-            getFirebaseGroup(privacyPreferences),
+            /* TNK --> */
+            if (FirebaseConfig.isConfigured) getFirebaseGroup(privacyPreferences) else null,
+            /* TNK <-- */
         )
         // SY <--
     }

@@ -23,17 +23,18 @@ plugins {
 }
 
 // TNK -->
-// Without the file a release build leaves Firebase out instead of failing, and FirebaseConfig.init fails harmlessly
-// TNK <--
+// Without the file a release build leaves Firebase out instead of failing, and FirebaseConfig stays disabled
+val hasGoogleServices = file("google-services.json").exists()
 if (
-    gradle.startParameter.taskRequests.toString().contains("Release") /* TNK --> */ &&
-    file("google-services.json").exists() /* TNK <-- */
+    hasGoogleServices &&
+    gradle.startParameter.taskRequests.toString().let { it.contains("Release") || it.contains("assemble") }
 ) {
     pluginManager.apply {
         apply(libs.plugins.google.services.get().pluginId)
         apply(libs.plugins.firebase.crashlytics.get().pluginId)
     }
 }
+// TNK <--
 
 android {
     namespace = "eu.kanade.tachiyomi"
@@ -94,7 +95,12 @@ android {
     }
 
     sourceSets {
-        getByName("release").java.directories.add("src/release/java")
+        // TNK -->
+        getByName("release").java.directories.apply {
+            clear()
+            add(if (hasGoogleServices) "src/release/java" else "src/foss/java")
+        }
+        // TNK <--
         getByName("foss").java.directories.add("src/foss/java")
         getByName("debug").java.directories.add("src/debug/java")
         getByName("benchmark").java.directories.add("src/debug/java")
@@ -343,9 +349,13 @@ dependencies {
 
     // SY -->
     // Firebase (EH)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.analytics)
-    implementation(libs.firebase.crashlytics)
+    // TNK -->
+    if (hasGoogleServices) {
+        "releaseImplementation"(platform(libs.firebase.bom))
+        "releaseImplementation"(libs.firebase.analytics)
+        "releaseImplementation"(libs.firebase.crashlytics)
+    }
+    // TNK <--
 
     // Better logging (EH)
     implementation(sylibs.xlog)
@@ -390,7 +400,7 @@ apollo {
             // Kitsu doesn't like requests without a UA
             headers.put(
                 "User-Agent",
-                "Mihon v${android.defaultConfig.versionName} (${android.defaultConfig.applicationId})",
+                /* TNK --> */ "Tanukiyomi v${android.defaultConfig.versionName} (${android.defaultConfig.applicationId})" /* TNK <-- */,
             )
             endpointUrl.set("https://kitsu.app/api/graphql")
             schemaFile.set(file("$srcDir/kitsu.graphqls"))
@@ -471,11 +481,5 @@ androidComponents {
             shortcutsFile.set(projectDir.resolve("src/main/shortcuts.xml"))
         }
         resSource.addGeneratedSourceDirectory(replaceShortcutsPlaceholderTask) { it.outputDir }
-    }
-
-    onVariants(selector().withFlavor("default" to "standard")) {
-        // Only excluding in standard flavor because this breaks
-        // Layout Inspector's Compose tree
-        it.packaging.resources.excludes.add("META-INF/*.version")
     }
 }

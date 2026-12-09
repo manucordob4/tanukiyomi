@@ -12,11 +12,25 @@ object FirebaseConfig {
     private var analytics: FirebaseAnalytics? = null
     private var crashlytics: FirebaseCrashlytics? = null
 
+    // TNK -->
+    var isConfigured: Boolean = false
+        private set
+
     fun init(context: Context) {
-        FirebaseApp.initializeApp(context)
+        if (FirebaseApp.initializeApp(context) == null) return
         analytics = FirebaseAnalytics.getInstance(context)
         crashlytics = FirebaseCrashlytics.getInstance()
+        isConfigured = true
     }
+
+    fun log(message: String) {
+        crashlytics?.log(message)
+    }
+
+    fun setUserProperty(name: String, value: String) {
+        analytics?.setUserProperty(name, value)
+    }
+    // TNK <--
 
     fun setAnalyticsEnabled(enabled: Boolean) {
         analytics?.setAnalyticsCollectionEnabled(enabled)

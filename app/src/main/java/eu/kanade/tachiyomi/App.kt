@@ -157,7 +157,9 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         try {
             FirebaseConfig.init(applicationContext)
         } catch (e: Exception) {
-            e.printStackTrace()
+            // TNK -->
+            if (BuildConfig.DEBUG) e.printStackTrace()
+            // TNK <--
         }
         // SY <--
 
@@ -419,7 +421,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         }
 
         // Install Crashlytics in prod
-        if (!BuildConfig.DEBUG) {
+        if (!BuildConfig.DEBUG /* TNK --> */ && FirebaseConfig.isConfigured /* TNK <-- */) {
             printers += CrashlyticsPrinter(LogLevel.ERROR)
         }
 

@@ -19,3 +19,10 @@ local.properties
 google-services.json
 /app/src/main/assets/client_secrets.json
 *.apk
+*.aab
+
+# Signing keys and local agent directories
+*.jks
+*.keystore
+*.base64
+.claude/
