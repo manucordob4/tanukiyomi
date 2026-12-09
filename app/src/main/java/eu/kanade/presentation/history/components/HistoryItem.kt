@@ -74,6 +74,13 @@ fun HistoryItem(
             val readAt = remember(timeFormatter, history.readAt) {
                 history.readAt?.toTimestampString(timeFormatter) ?: ""
             }
+            // TNK -->
+            val readProgress = if (!history.chapterRead && history.lastPageRead > 0) {
+                stringResource(MR.strings.chapter_progress, history.lastPageRead + 1)
+            } else {
+                null
+            }
+            // TNK <--
             Text(
                 text = if (history.chapterNumber > -1) {
                     stringResource(
@@ -83,7 +90,7 @@ fun HistoryItem(
                     )
                 } else {
                     readAt
-                },
+                } /* TNK --> */ + readProgress?.let { " • $it" }.orEmpty() /* TNK <-- */,
                 modifier = Modifier.padding(top = 4.dp),
                 style = textStyle,
             )

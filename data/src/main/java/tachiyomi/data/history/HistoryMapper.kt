@@ -35,6 +35,10 @@ object HistoryMapper {
         userTitle: String?,
         userThumbnailUrl: String?,
         // SY <--
+        // TNK -->
+        chapterRead: Boolean,
+        lastPageRead: Int,
+        // TNK <--
     ): HistoryWithRelations {
         return HistoryWithRelations(
             id = historyId,
@@ -47,6 +51,10 @@ object HistoryMapper {
             chapterNumber = chapterNumber,
             readAt = readAt,
             readDuration = readDuration,
+            // TNK -->
+            chapterRead = chapterRead,
+            lastPageRead = lastPageRead,
+            // TNK <--
             coverData = MangaCover(
                 mangaId = mangaId,
                 sourceId = sourceId,

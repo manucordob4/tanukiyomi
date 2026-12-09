@@ -31,7 +31,9 @@ ON chapter.manga_id = max_read.manga_id;
 
 history:
 SELECT
-id,
+-- TNK -->
+historyView.id,
+-- TNK <--
 mangaId,
 chapterId,
 title,
@@ -44,9 +46,17 @@ readAt,
 readDuration,
 -- SY -->
 userTitle,
-userThumbnailUrl
+userThumbnailUrl,
 -- SY <--
+-- TNK -->
+chapter.user_read AS chapterRead,
+chapter.user_last_page_read AS lastPageRead
+-- TNK <--
 FROM historyView
+-- TNK -->
+JOIN chapter
+ON chapter.id = historyView.chapterId
+-- TNK <--
 WHERE historyView.readAt IS NOT NULL
 AND maxReadAtChapterId = historyView.chapterId
 AND lower(historyView.title) LIKE ('%' || :query || '%')
@@ -67,8 +77,12 @@ history.read_at AS readAt,
 history.read_duration AS readDuration,
 -- SY -->
 manga.user_title AS userTitle,
-manga.user_thumbnail_url AS userThumbnailUrl
+manga.user_thumbnail_url AS userThumbnailUrl,
 -- SY <--
+-- TNK -->
+chapter.user_read AS chapterRead,
+chapter.user_last_page_read AS lastPageRead
+-- TNK <--
 FROM history
 JOIN manga
 ON manga.id = history.manga_id

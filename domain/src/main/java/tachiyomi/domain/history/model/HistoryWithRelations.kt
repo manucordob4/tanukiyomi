@@ -14,6 +14,10 @@ data class HistoryWithRelations(
     val chapterNumber: Double,
     val readAt: Instant?,
     val readDuration: Long,
+    // TNK -->
+    val chapterRead: Boolean = true,
+    val lastPageRead: Int = 0,
+    // TNK <--
     val coverData: MangaCover,
 ) {
     // SY -->
