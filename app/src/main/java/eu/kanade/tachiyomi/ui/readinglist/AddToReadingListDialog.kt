@@ -11,31 +11,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.CategoryCreateDialog
 import eu.kanade.tachiyomi.util.system.toast
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.i18n.stringResource
-import tachiyomi.domain.readinglist.model.ReadingList
-import tachiyomi.domain.readinglist.repository.ReadingListRepository
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Tanukiyomi-specific file
@@ -47,19 +37,28 @@ fun AddToReadingListDialog(
     onDismissRequest: () -> Unit,
 ) {
     val context = LocalContext.current
-    val viewModel = metroViewModel<ReadingListPickerViewModel>()
+    val scope = rememberCoroutineScope()
+    val viewModel = metroViewModel<ReadingListsViewModel>()
     val lists by viewModel.lists.collectAsStateWithLifecycle()
-    var creating by remember { mutableStateOf(false) }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
 
-    val onAdded = { name: String ->
-        context.toast(context.stringResource(TNKMR.strings.added_to_reading_list, name))
-        onDismissRequest()
+    // The write runs in the view model so it outlives a rotation; only the toast is tied to this composition.
+    fun add(name: String, write: () -> Job) {
+        if (adding) return
+        adding = true
+        scope.launch {
+            write().join()
+            context.toast(context.stringResource(TNKMR.strings.added_to_reading_list, name))
+            onDismissRequest()
+        }
     }
 
     if (creating) {
         CategoryCreateDialog(
-            onDismissRequest = onDismissRequest,
-            onCreate = { name -> viewModel.createAndAdd(name, mangaIds) { onAdded(name) } },
+            // It dismisses itself right after onCreate, which would cancel the toast; add() dismisses once done
+            onDismissRequest = { if (!adding) onDismissRequest() },
+            onCreate = { name -> add(name) { viewModel.createAndAdd(name, mangaIds) } },
             categories = emptyList(),
             title = stringResource(TNKMR.strings.action_new_reading_list),
         )
@@ -70,12 +69,19 @@ fun AddToReadingListDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(text = stringResource(TNKMR.strings.action_add_to_reading_list)) },
         text = {
-            LazyColumn {
-                items(items = lists, key = { it.id }) { list ->
-                    ListItem(
-                        modifier = Modifier.clickable { viewModel.add(list.id, mangaIds) { onAdded(list.name) } },
-                        headlineContent = { Text(text = list.name) },
-                    )
+            val loaded = lists
+            if (loaded?.isEmpty() == true) {
+                Text(text = stringResource(TNKMR.strings.information_no_reading_lists))
+            } else {
+                LazyColumn {
+                    items(items = loaded.orEmpty(), key = { it.id }) { list ->
+                        ListItem(
+                            modifier = Modifier.clickable(enabled = !adding) {
+                                add(list.name) { viewModel.add(list.id, mangaIds) }
+                            },
+                            headlineContent = { Text(text = list.name) },
+                        )
+                    }
                 }
             }
         },
@@ -90,29 +96,4 @@ fun AddToReadingListDialog(
             }
         },
     )
-}
-
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
-class ReadingListPickerViewModel(
-    private val readingListRepository: ReadingListRepository,
-) : ViewModel() {
-
-    val lists: StateFlow<List<ReadingList>> = readingListRepository.subscribeLists()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds.inWholeMilliseconds), emptyList())
-
-    fun add(listId: Long, mangaIds: List<Long>, onAdded: () -> Unit) {
-        viewModelScope.launch {
-            readingListRepository.add(listId, mangaIds)
-            onAdded()
-        }
-    }
-
-    fun createAndAdd(name: String, mangaIds: List<Long>, onAdded: () -> Unit) {
-        viewModelScope.launch {
-            readingListRepository.add(readingListRepository.create(name), mangaIds)
-            onAdded()
-        }
-    }
 }

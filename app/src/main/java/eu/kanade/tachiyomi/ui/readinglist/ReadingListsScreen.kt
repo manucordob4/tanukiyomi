@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.readinglist
 
+import android.os.Parcelable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -11,7 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
@@ -29,10 +30,12 @@ import eu.kanade.presentation.category.components.CategoryDeleteDialog
 import eu.kanade.presentation.category.components.CategoryRenameDialog
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -55,10 +58,15 @@ import kotlin.time.Duration.Companion.seconds
 @Serializable
 data object ReadingListsRoute : NavKey
 
-private sealed interface ListDialog {
+private sealed interface ListDialog : Parcelable {
+    @Parcelize
     data object Create : ListDialog
-    data class Rename(val list: ReadingList) : ListDialog
-    data class Delete(val list: ReadingList) : ListDialog
+
+    @Parcelize
+    data class Rename(val listId: Long, val name: String) : ListDialog
+
+    @Parcelize
+    data class Delete(val listId: Long, val name: String) : ListDialog
 }
 
 @Composable
@@ -66,7 +74,7 @@ fun ReadingListsScreen() {
     val navigator = LocalNavigator.current
     val viewModel = metroViewModel<ReadingListsViewModel>()
     val lists by viewModel.lists.collectAsStateWithLifecycle()
-    var dialog by remember { mutableStateOf<ListDialog?>(null) }
+    var dialog by rememberSaveable { mutableStateOf<ListDialog?>(null) }
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -103,13 +111,13 @@ fun ReadingListsScreen() {
                         supportingContent = { Text(text = list.entryCount.toString()) },
                         trailingContent = {
                             Row {
-                                IconButton(onClick = { dialog = ListDialog.Rename(list) }) {
+                                IconButton(onClick = { dialog = ListDialog.Rename(list.id, list.name) }) {
                                     Icon(
                                         imageVector = MaterialSymbols.Rounded.Edit,
                                         contentDescription = stringResource(TNKMR.strings.action_rename_reading_list),
                                     )
                                 }
-                                IconButton(onClick = { dialog = ListDialog.Delete(list) }) {
+                                IconButton(onClick = { dialog = ListDialog.Delete(list.id, list.name) }) {
                                     Icon(
                                         imageVector = MaterialSymbols.Rounded.Delete,
                                         contentDescription = stringResource(TNKMR.strings.action_delete_reading_list),
@@ -135,16 +143,16 @@ fun ReadingListsScreen() {
         )
         is ListDialog.Rename -> CategoryRenameDialog(
             onDismissRequest = onDismissRequest,
-            onRename = { viewModel.rename(current.list.id, it) },
+            onRename = { viewModel.rename(current.listId, it) },
             categories = emptyList(),
-            category = current.list.name,
+            category = current.name,
             title = stringResource(TNKMR.strings.action_rename_reading_list),
         )
         is ListDialog.Delete -> CategoryDeleteDialog(
             onDismissRequest = onDismissRequest,
-            onDelete = { viewModel.delete(current.list.id) },
+            onDelete = { viewModel.delete(current.listId) },
             title = stringResource(TNKMR.strings.action_delete_reading_list),
-            text = stringResource(TNKMR.strings.delete_reading_list_confirmation, current.list.name),
+            text = stringResource(TNKMR.strings.delete_reading_list_confirmation, current.name),
         )
     }
 }
@@ -170,5 +178,13 @@ class ReadingListsViewModel(
 
     fun delete(listId: Long) {
         viewModelScope.launch { readingListRepository.delete(listId) }
+    }
+
+    fun add(listId: Long, mangaIds: List<Long>): Job {
+        return viewModelScope.launch { readingListRepository.add(listId, mangaIds) }
+    }
+
+    fun createAndAdd(name: String, mangaIds: List<Long>): Job {
+        return viewModelScope.launch { readingListRepository.add(readingListRepository.create(name), mangaIds) }
     }
 }

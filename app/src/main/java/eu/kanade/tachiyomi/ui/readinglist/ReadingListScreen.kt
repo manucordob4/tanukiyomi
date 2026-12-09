@@ -21,6 +21,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.domain.chapter.interactor.HideFilteredChapters
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.manga.components.ReorderableMangaList
@@ -122,6 +123,7 @@ class ReadingListViewModel(
     @Assisted private val listId: Long,
     private val readingListRepository: ReadingListRepository,
     private val getNextChapters: GetNextChapters,
+    private val hideFilteredChapters: HideFilteredChapters,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -146,7 +148,7 @@ class ReadingListViewModel(
     /** The next unread chapter of the first entry that still has one. */
     suspend fun nextChapter(): Chapter? {
         return entries.value.orEmpty().firstNotNullOfOrNull { manga ->
-            getNextChapters.await(manga.id, onlyUnread = true).firstOrNull()
+            getNextChapters.await(manga.id, onlyUnread = true, chapterFilter = hideFilteredChapters).firstOrNull()
         }
     }
 }
