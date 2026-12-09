@@ -20,15 +20,13 @@ data class Release(
      * @return download link of latest release.
      */
     fun getDownloadLink(): String {
-        val apkVariant = when (Build.SUPPORTED_ABIS[0]) {
-            "arm64-v8a" -> "-arm64-v8a"
-            "armeabi-v7a" -> "-armeabi-v7a"
-            "x86" -> "-x86"
-            "x86_64" -> "-x86_64"
-            else -> ""
-        }
-
-        return assets.find { it.contains("TachiyomiSY$apkVariant-") } ?: assets[0]
+        // TNK -->
+        // Matches the asset names the release workflow uploads
+        return assets.find { it.endsWith("/Tanukiyomi-${Build.SUPPORTED_ABIS[0]}.apk") }
+            ?: assets.find { it.endsWith("/Tanukiyomi-universal.apk") }
+            ?: assets.firstOrNull()
+            ?: releaseLink
+        // TNK <--
     }
 
     /**

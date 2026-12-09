@@ -42,6 +42,11 @@ android {
 
         buildConfigField("boolean", "INCLUDE_UPDATER", "false")
 
+        // TNK -->
+        // Owner/name of the GitHub repository the app links to and takes updates from
+        buildConfigField("String", "GITHUB_REPO", """"manucordob4/tanukiyomi"""")
+        // TNK <--
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

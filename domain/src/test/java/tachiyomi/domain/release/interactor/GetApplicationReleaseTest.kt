@@ -122,4 +122,42 @@ class GetApplicationReleaseTest {
         result shouldBe GetApplicationRelease.Result.NoNewUpdate
     }
     // SY <--
+
+    // TNK -->
+    private suspend fun checkStable(tag: String, versionName: String): GetApplicationRelease.Result {
+        val release = Release(tag, "info", "http://example.com/release_link", listOf("http://example.com/assets"))
+        coEvery { releaseService.latest(any()) } returns release
+
+        return getApplicationRelease.await(
+            GetApplicationRelease.Arguments(
+                isPreview = false,
+                commitCount = 0,
+                versionName = versionName,
+                syDebugVersion = "0",
+                repository = "test",
+            ),
+        )
+    }
+
+    @Test
+    fun `When a later part is higher but an earlier one lower expect no new update`() = runTest {
+        checkStable(tag = "v1.12.5", versionName = "1.13.2") shouldBe GetApplicationRelease.Result.NoNewUpdate
+    }
+
+    @Test
+    fun `When a part has more digits expect it to compare as a number`() = runTest {
+        (checkStable(tag = "v1.10.0", versionName = "1.9.5") is GetApplicationRelease.Result.NewUpdate) shouldBe true
+    }
+
+    @Test
+    fun `When versions differ only by a trailing zero expect no new update`() = runTest {
+        checkStable(tag = "v1.1", versionName = "1.1.0") shouldBe GetApplicationRelease.Result.NoNewUpdate
+        (checkStable(tag = "v1.1.1", versionName = "1.1") is GetApplicationRelease.Result.NewUpdate) shouldBe true
+    }
+
+    @Test
+    fun `When the tag has a suffix expect it to be ignored`() = runTest {
+        checkStable(tag = "v1.0.0-beta1", versionName = "1.0.0") shouldBe GetApplicationRelease.Result.NoNewUpdate
+    }
+    // TNK <--
 }

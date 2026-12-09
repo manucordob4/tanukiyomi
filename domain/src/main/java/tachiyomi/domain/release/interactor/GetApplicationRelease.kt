@@ -37,23 +37,37 @@ class GetApplicationRelease(
             val currentInt = syDebugVersion.toIntOrNull()
             currentInt != null && newVersion.toInt() > currentInt
         } else {
-            // Release builds: based on releases in "jobobby04/TachiyomiSY" repo
-            // tagged as something like "0.1.2"
-            val oldVersion = versionName.replace("[^\\d.]".toRegex(), "")
-
-            val newSemVer = newVersion.split(".").map { it.toInt() }
-            val oldSemVer = oldVersion.split(".").map { it.toInt() }
-
-            oldSemVer.mapIndexed { index, i ->
-                if (newSemVer[index] > i) {
-                    return true
-                }
-            }
-
-            false
+            // TNK -->
+            // Release builds: tagged as something like "v1.0.0"
+            compareVersions(versionTag, versionName) > 0
+            // TNK <--
         }
     }
     // SY <--
+
+    // TNK -->
+
+    /**
+     * Compares dotted version numbers part by part, so "1.10.0" is newer than "1.9.5" and "1.1" equals "1.1.0".
+     * A leading "v" and any suffix after "-" are ignored.
+     */
+    private fun compareVersions(first: String, second: String): Int {
+        fun parts(version: String) = version
+            .removePrefix("v")
+            .substringBefore('-')
+            .split('.')
+            .map { it.toIntOrNull() ?: 0 }
+
+        val firstParts = parts(first)
+        val secondParts = parts(second)
+        val size = maxOf(firstParts.size, secondParts.size)
+        for (index in 0..<size) {
+            val comparison = firstParts.getOrElse(index) { 0 }.compareTo(secondParts.getOrElse(index) { 0 })
+            if (comparison != 0) return comparison
+        }
+        return 0
+    }
+    // TNK <--
 
     data class Arguments(
         // SY -->
