@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
@@ -62,6 +63,13 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         label = stringResource(MR.strings.pref_show_page_number),
         pref = viewModel.preferences.showPageNumber,
     )
+
+    // TNK -->
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.pref_reader_show_clock),
+        pref = viewModel.preferences.showClock,
+    )
+    // TNK <--
 
     val verticalNavigatorModes by viewModel.preferences.verticalNavigator.collectAsState()
 

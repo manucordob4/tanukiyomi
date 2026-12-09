@@ -48,6 +48,10 @@ class ReaderPreferences(
 
     val showPageNumber: Preference<Boolean> = preferenceStore.getBoolean("pref_show_page_number_key", true)
 
+    // TNK -->
+    val showClock: Preference<Boolean> = preferenceStore.getBoolean("pref_reader_show_clock", false)
+    // TNK <--
+
     val verticalNavigator: Preference<Set<ReadingMode>> = preferenceStore.getEnumSet(
         "pref_vertical_navigator",
         emptySet(),

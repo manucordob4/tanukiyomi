@@ -134,6 +134,12 @@ data object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.showPageNumber,
                     title = stringResource(MR.strings.pref_show_page_number),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.showClock,
+                    title = stringResource(TNKMR.strings.pref_reader_show_clock),
+                ),
+                // TNK <--
             ),
         )
     }
