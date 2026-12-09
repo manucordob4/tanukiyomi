@@ -469,12 +469,11 @@ class DownloadManager(
     suspend fun renameChapter(source: Source, manga: Manga, oldChapter: Chapter, newChapter: Chapter) =
         withContext(Dispatchers.IO) {
             val oldNames = provider.getValidChapterDirNames(oldChapter.name, oldChapter.scanlator, oldChapter.url)
-            val mangaDir = provider.getMangaDir(/* SY --> */ manga.ogTitle /* SY <-- */, source).getOrElse { e ->
-                logcat(LogPriority.ERROR, e) {
-                    "Manga download folder doesn't exist. Skipping renaming after source sync"
-                }
-                return@withContext
-            }
+            // TNK -->
+            // find, not get: getMangaDir would create folders for mangas without downloads.
+            val mangaDir = provider.findMangaDir(/* SY --> */ manga.ogTitle /* SY <-- */, source)
+                ?: return@withContext
+            // TNK <--
 
             // Assume there's only 1 version of the chapter name formats present
             val oldDownload = oldNames.asSequence()
