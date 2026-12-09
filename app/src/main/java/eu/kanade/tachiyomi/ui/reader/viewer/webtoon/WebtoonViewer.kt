@@ -12,16 +12,17 @@ import androidx.compose.ui.graphics.asAndroidColorFilter
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
 import androidx.core.view.doOnLayout
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.WebtoonLayoutManager
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
+import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.GeneralSettings
-import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.viewer.LocalPageColorFilter
 import eu.kanade.tachiyomi.ui.reader.viewer.LongStripSettings
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
@@ -128,11 +129,15 @@ class WebtoonViewer(
         recycler.adapter = adapter
         recycler.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
+                // TNK -->
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    // The reader moved on before the page to scroll into was shown. Not on any scroll, as pages
+                    // laid out above it while loading scroll the list too.
+                    if (newState == RecyclerView.SCROLL_STATE_DRAGGING) pendingPageOffset = null
+                }
+                // TNK <--
+
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    // TNK -->
-                    // The reader moved on before the page to scroll into was shown
-                    if (dy != 0) pendingPageOffset = null
-                    // TNK <--
                     onScrolled()
                     tracker.onScrolledBy(
                         dy = dy.toFloat(),
@@ -197,7 +202,7 @@ class WebtoonViewer(
             }
             // TNK -->
             if (old?.scaleType != new.scaleType) {
-                applySmartScale(new.scaleType)
+                recycler.smartScaleRatio = new.scaleType.ratio
             }
             // TNK <--
         }
@@ -206,24 +211,6 @@ class WebtoonViewer(
         frame.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         frame.addView(recycler)
     }
-
-    // TNK -->
-
-    /**
-     * Narrows the strip to the width [scaleType] gives at the screen's height, on a screen wider than that.
-     */
-    private fun applySmartScale(scaleType: ReaderPreferences.WebtoonScaleType) {
-        recycler.doOnLayout {
-            val width = recycler.width
-            val height = recycler.originalHeight
-            if (width <= 0 || height <= 0) return@doOnLayout
-
-            val desiredWidth = height * scaleType.ratio
-            val scale = if (desiredWidth > 0f && desiredWidth < width) desiredWidth / width else 1f
-            recycler.setSmartScale(scale)
-        }
-    }
-    // TNK <--
 
     /** The page images' colours, for pages bound later - see [LocalPageColorFilter]. */
     var pageColorFilter: ColorFilter? = null
@@ -301,10 +288,7 @@ class WebtoonViewer(
             // TNK -->
             val page = pages[min(chapters.currChapter.requestedPage, pages.lastIndex)]
             moveToPage(page)
-            val offset = chapters.currChapter.requestedPageOffset
-            if (offset != 0f && page.index == chapters.currChapter.chapter.lastPageRead) {
-                pendingPageOffset = page to offset
-            }
+            restorePageOffset(chapters.currChapter)
             // TNK <--
             recycler.isVisible = true
         }
@@ -323,6 +307,12 @@ class WebtoonViewer(
             if (layoutManager.findLastEndVisibleItemPosition() == -1) {
                 onScrolled(pos = position)
             }
+            // TNK -->
+            // The list reports no scroll when the visible items stay the same, which would leave no page active
+            recycler.doOnNextLayout {
+                if (tracker.currentPage == null) onScrolled(pos = position)
+            }
+            // TNK <--
         } else {
             logcat { "Page $page not found in adapter" }
         }
@@ -335,6 +325,18 @@ class WebtoonViewer(
      * then.
      */
     private var pendingPageOffset: Pair<ReaderPage, Float>? = null
+
+    /**
+     * Scrolls into the page [chapter] was left on by the offset saved for it, once that page's image is shown.
+     */
+    fun restorePageOffset(chapter: ReaderChapter) {
+        val pages = chapter.pages ?: return
+        val page = pages.getOrNull(min(chapter.requestedPage, pages.lastIndex)) ?: return
+        val offset = chapter.requestedPageOffset
+        if (offset != 0f && page.index == chapter.chapter.lastPageRead) {
+            pendingPageOffset = page to offset
+        }
+    }
 
     /**
      * Called by the holder of [page] once its image is shown.
@@ -363,7 +365,8 @@ class WebtoonViewer(
         val view = layoutManager.findViewByPosition(adapter.items.indexOf(page)) ?: return null
         if (view.height == 0) return null
         val pageTop = layoutManager.getDecoratedTop(view) - layoutManager.paddingTop
-        return (-pageTop.toFloat() / view.height).coerceIn(-1f, 1f)
+        // A page starting below the top of the screen is read from its start
+        return (-pageTop.toFloat() / view.height).coerceIn(0f, 1f)
     }
     // TNK <--
 

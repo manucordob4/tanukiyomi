@@ -510,9 +510,12 @@ class ReaderActivity : BaseActivity() {
                         onClickChapter = {
                             // TNK -->
                             lifecycleScope.launch {
+                                (viewer as? WebtoonViewer)?.currentPageOffset()?.let(viewModel::savePageOffset)
                                 viewModel.loadNewChapterFromDialog(it)
                                 // The viewer only scrolls to the requested page on its first layout
-                                moveToPageIndex(viewModel.state.value.currentChapter?.requestedPage ?: 0)
+                                val chapter = viewModel.state.value.currentChapter
+                                moveToPageIndex(chapter?.requestedPage ?: 0)
+                                if (chapter != null) (viewer as? WebtoonViewer)?.restorePageOffset(chapter)
                             }
                             // TNK <--
                             onDismissRequest()

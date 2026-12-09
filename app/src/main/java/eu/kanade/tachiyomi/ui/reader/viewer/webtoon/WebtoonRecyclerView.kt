@@ -47,6 +47,13 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 
     /** The scale smart scale rests the strip at, which zooming out may go below the usual limit to reach. */
     private var smartScale = DEFAULT_RATE
+
+    /** Width over height of the screen the strip narrows to on a wider one, or 0 to fill the width. */
+    var smartScaleRatio = 0f
+        set(value) {
+            field = value
+            updateSmartScale()
+        }
     // TNK <--
 
     private val minRate: Float
@@ -106,6 +113,14 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         super.onMeasure(widthSpec, heightSpec)
         x = getPositionX(x)
     }
+
+    // TNK -->
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        // Heights change with zooming too; only a new width needs another resting scale. Posted, as it lays out again.
+        if (w != oldw) post { updateSmartScale() }
+    }
+    // TNK <--
 
     override fun onTouchEvent(e: MotionEvent): Boolean {
         // SY -->
@@ -206,6 +221,10 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         animatorSet.doOnEnd {
             isZooming = false
             currentScale = toRate
+            // TNK -->
+            // Below 1 the strip is made taller to fill the screen, which the animation doesn't do
+            if (currentScale < DEFAULT_RATE || layoutParams.height != MATCH_PARENT) onScale(DEFAULT_RATE)
+            // TNK <--
         }
     }
 
@@ -283,9 +302,16 @@ class WebtoonRecyclerView @JvmOverloads constructor(
     // TNK -->
 
     /** Rests the strip at [scale], below 1 to narrow it on a screen wider than the reading width wanted. */
-    fun setSmartScale(scale: Float) {
+    private fun setSmartScale(scale: Float) {
         smartScale = scale.coerceAtMost(DEFAULT_RATE)
         onScale(smartScale / currentScale)
+    }
+
+    private fun updateSmartScale() {
+        if (width <= 0 || originalHeight <= 0) return
+        val desiredWidth = originalHeight * smartScaleRatio
+        val scale = if (desiredWidth > 0f && desiredWidth < width) desiredWidth / width else DEFAULT_RATE
+        if (scale != smartScale) setSmartScale(scale)
     }
     // TNK <--
 
@@ -323,16 +349,23 @@ class WebtoonRecyclerView @JvmOverloads constructor(
 
         fun onDoubleTapConfirmed(ev: MotionEvent) {
             if (!isZooming && doubleTapZoom) {
-                if (scaleX != DEFAULT_RATE) {
-                    zoom(currentScale, DEFAULT_RATE, x, 0f, y, 0f)
-                    layoutParams.height = MATCH_PARENT
-                    halfHeight = originalHeight / 2
-                    requestLayout()
+                // TNK -->
+                // Toggles between the resting scale and twice it
+                if (abs(scaleX - smartScale) >= SMART_SCALE_TOLERANCE) {
+                    zoom(currentScale, smartScale, x, 0f, y, 0f)
+                    if (smartScale == DEFAULT_RATE) {
+                        // TNK <--
+                        layoutParams.height = MATCH_PARENT
+                        halfHeight = originalHeight / 2
+                        requestLayout()
+                        // TNK -->
+                    }
+                    // TNK <--
                 } else {
-                    val toScale = 2f
+                    val toScale = /* TNK --> */ 2f * smartScale /* TNK <-- */
                     val toX = (halfWidth - ev.x) * (toScale - 1)
                     val toY = (halfHeight - ev.y) * (toScale - 1)
-                    zoom(DEFAULT_RATE, toScale, 0f, toX, 0f, toY)
+                    zoom(/* TNK --> */ currentScale, toScale, x, toX, y, toY /* TNK <-- */)
                 }
             }
         }
@@ -417,7 +450,7 @@ class WebtoonRecyclerView @JvmOverloads constructor(
                     val shouldActivate =
                         autoScrollActivationTracking &&
                             !autoScrollActivationMultiTouch &&
-                            currentScale == DEFAULT_RATE &&
+                            /* TNK --> */ abs(currentScale - smartScale) < SMART_SCALE_TOLERANCE /* TNK <-- */ &&
                             abs(dx) >= autoScrollStopThreshold &&
                             abs(dx) > abs(dy)
 
@@ -642,4 +675,10 @@ private enum class AutoScrollGestureMode {
 private const val ANIMATOR_DURATION_TIME = 200
 private const val MIN_RATE = 0.5f
 private const val DEFAULT_RATE = 1f
+
+// TNK -->
+// How close the scale has to be to the resting scale to count as resting there, past rounding
+private const val SMART_SCALE_TOLERANCE = 0.01f
+
+// TNK <--
 private const val MAX_SCALE_RATE = 3f
