@@ -195,3 +195,11 @@ Metro generates a members injector **per class**: `AppGraph.inject(BaseClass)` o
 ## Translations
 
 - Base English strings live in `i18n/src/commonMain/moko-resources/base/`. Translations are managed externally on Weblate (see the `weblate` remote); don't hand-edit translated locale files.
+
+## Agent discipline
+
+- Never add a redundant `Co-Authored-By:` trailer for the commit's own author; preserve upstream/port `Co-authored-by:` and file attribution headers accurately.
+- Never claim a fix, build, or cleanup is verified unless you actually ran the matching Gradle check/tests after your final edit and inspected compiled artifacts (`AndroidManifest.xml`, merged `values*.xml`, `aboutlibraries.json`) when changing build config, dependencies, manifests, or resources.
+- Surface real trade-offs (APK size deltas, format exceptions, partial fixes, skipped variants) explicitly instead of smoothing them over.
+- Do not introduce silent no-ops, incomplete Material 3 theme tokens (always set all `surfaceContainer*` tokens and verify foreground contrast), copy-pasted comments, or unguarded destructive actions.
+- Keep experimental reverted features (such as Discord Rich Presence) on their dedicated branch rather than `tanukiyomi/main`, and remove scratch/worktree directories before committing or pushing.
