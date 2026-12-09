@@ -27,6 +27,9 @@ features from the Mihon and SY issue trackers.
 - Open a random entry from the whole library.
 - Toggle incognito mode from the library's overflow menu.
 - Set the tracking status of several selected entries at once.
+- Link many selected entries to a tracker at once, after reviewing each suggested match.
+- `Manual` sort: drag the entries of a category into your own order.
+- `Reading lists`: ordered lists of series apart from categories, with a button to continue the first unfinished one.
 
 #### Browse, sources and extensions
 - Search box and an "18+ only" filter in the sources list.
@@ -50,12 +53,15 @@ features from the Mihon and SY issue trackers.
 - Panorama and top-aligned covers, and a read button that can be moved to either side.
 - Suggestions from the same source, loaded automatically or only when asked for.
 - Jump to a chapter by its number.
+- Group chapters under collapsible volume headers, read from chapter names, to mark or download a whole volume.
 - Hide sub-chapters such as 1.1 and 1.2, or show only them.
 - Sync reading progress from trackers when an entry opens or refreshes.
 - Merge mode that reads merged entries one after another, for sequels.
 - Offer smart search when migrating a single entry.
 
 #### Reader
+- Panel-by-panel reading in the paged viewer, optionally hiding everything around the current panel.
+- The long strip remembers how far into a page it was left.
 - Page grid with thumbnails of the current chapter's pages.
 - Jump to a chapter by number from the reader's chapter list; the current chapter is highlighted.
 - Long-press a chapter in the reader's list to toggle it read.
@@ -82,6 +88,7 @@ features from the Mihon and SY issue trackers.
 - Resuming skips chapters hidden by the chapter filters.
 
 #### Downloads and local source
+- Optionally compress downloaded pages to JPEG XL without losing quality.
 - Configurable refresh interval for the download index.
 - Downloads stay found when a source renames a chapter's scanlator.
 - Downloads whose files can't be moved into place fail instead of looking complete.
@@ -95,6 +102,7 @@ features from the Mihon and SY issue trackers.
 #### Backups
 - Upload automatic backups to Google Drive.
 - Custom covers are kept in backups.
+- Sync decodes downloaded data as it arrives, so huge libraries don't run out of memory.
 
 #### Appearance and navigation
 - Themes: Tanukiyomi, Yōkai, Doki, Cloudflare, Cotton Candy, Doom, Matrix, Mocha and Sapphire.
