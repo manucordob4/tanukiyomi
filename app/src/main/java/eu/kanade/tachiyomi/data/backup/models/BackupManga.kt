@@ -75,6 +75,11 @@ class BackupManga(
     @ProtoNumber(805) var customGenre: List<String>? = null,
     // SY <--
 
+    // TNK -->
+    // The image file the user set as cover, since a dead source can't give it back
+    @ProtoNumber(12020) var customCover: ByteArray? = null,
+    // TNK <--
+
 ) {
     fun getMangaImpl(): Manga {
         return Manga.create().copy(

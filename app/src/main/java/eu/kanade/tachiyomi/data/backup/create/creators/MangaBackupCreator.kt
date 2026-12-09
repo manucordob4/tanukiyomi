@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupMergeSettings
 import eu.kanade.tachiyomi.data.backup.models.BackupMergedEntry
 import eu.kanade.tachiyomi.data.backup.models.toBackupChapter
 import eu.kanade.tachiyomi.data.backup.models.toBackupTracking
+import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import exh.source.MERGED_SOURCE_ID
 import kotlinx.coroutines.flow.Flow
@@ -32,6 +33,9 @@ class MangaBackupCreator(
     // SY -->
     private val mangaMergeRepository: MangaMergeRepository,
     // SY <--
+    // TNK -->
+    private val coverCache: CoverCache,
+    // TNK <--
 ) {
 
     /**
@@ -95,6 +99,12 @@ class MangaBackupCreator(
             // SY <--
 
             mangaObject.excludedScanlators = excludedScanlatorsByMangaId[manga.id].orEmpty()
+
+            // TNK -->
+            if (options.customCovers && coverCache.hasCustomCover(manga.id)) {
+                mangaObject.customCover = coverCache.getCustomCoverFile(manga.id).readBytes()
+            }
+            // TNK <--
 
             if (options.chapters) {
                 mangaObject.chapters = chapters.map { it.toBackupChapter() }

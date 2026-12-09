@@ -113,6 +113,9 @@ class SyncManager(
             readEntries = syncOptions.readEntries,
             savedSearches = syncOptions.savedSearches,
             sourceCategories = syncOptions.sourceCategories,
+            // TNK -->
+            customCovers = false,
+            // TNK <--
         )
 
         // Handle sync based on the selected service

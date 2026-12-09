@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.backup.create
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 
 data class BackupOptions(
     val libraryEntries: Boolean = true,
@@ -20,6 +21,9 @@ data class BackupOptions(
     val savedSearches: Boolean = true,
     val sourceCategories: Boolean = true,
     // SY <--
+    // TNK -->
+    val customCovers: Boolean = true,
+    // TNK <--
 ) {
 
     fun asBooleanArray() = booleanArrayOf(
@@ -38,6 +42,9 @@ data class BackupOptions(
         savedSearches,
         sourceCategories,
         // SY <--
+        // TNK -->
+        customCovers,
+        // TNK <--
     )
 
     fun canCreate() =
@@ -99,6 +106,16 @@ data class BackupOptions(
             // SY <--
         )
 
+        // TNK -->
+        // Kept out of libraryOptions so the sync options, which reuse that list, don't offer it
+        val customCoversOption = Entry(
+            label = TNKMR.strings.backup_custom_covers,
+            getter = BackupOptions::customCovers,
+            setter = { options, enabled -> options.copy(customCovers = enabled) },
+            enabled = { it.libraryEntries },
+        )
+        // TNK <--
+
         val settingsOptions = listOf(
             Entry(
                 label = MR.strings.app_settings,
@@ -139,6 +156,9 @@ data class BackupOptions(
             savedSearches = array[11],
             sourceCategories = array[12],
             // SY <--
+            // TNK -->
+            customCovers = array[13],
+            // TNK <--
         )
     }
 

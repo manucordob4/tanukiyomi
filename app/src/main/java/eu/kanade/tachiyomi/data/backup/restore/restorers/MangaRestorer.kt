@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.data.backup.restore.restorers
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
+import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
+import eu.kanade.tachiyomi.data.cache.CoverCache
 import exh.EXHMigrations
 import exh.metadata.metadata.syMetadata
 import exh.metadata.metadata.withSyMetadata
@@ -34,6 +36,10 @@ class MangaRestorer(
     private val mangaRepository: MangaRepository,
     private val chapterRepository: ChapterRepository,
     // SY <--
+    // TNK -->
+    private val coverCache: CoverCache,
+    private val updateManga: UpdateManga,
+    // TNK <--
 ) {
     // SY -->
     @AssistedFactory
@@ -106,6 +112,10 @@ class MangaRestorer(
             }
         }
 
+        // TNK -->
+        restoreCustomCovers(backupMangas)
+        // TNK <--
+
         // SY -->
         if (isSync) {
             mangaRepository.resetIsSyncing()
@@ -113,6 +123,18 @@ class MangaRestorer(
         }
         // SY <--
     }
+
+    // TNK -->
+    private suspend fun restoreCustomCovers(backupMangas: List<BackupManga>) {
+        backupMangas.forEach { backupManga ->
+            val cover = backupManga.customCover ?: return@forEach
+            val manga = mangaRepository.getMangaByUrlAndSourceId(backupManga.url, backupManga.source)
+                ?: return@forEach
+            coverCache.setCustomCoverToCache(manga, cover.inputStream())
+            updateManga.awaitUpdateCoverLastModified(manga.id)
+        }
+    }
+    // TNK <--
 
     // SY -->
 

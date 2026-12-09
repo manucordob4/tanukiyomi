@@ -91,7 +91,7 @@ fun CreateBackupScreen() {
 
             item {
                 SectionCard(MR.strings.label_library) {
-                    Options(BackupOptions.libraryOptions, state, viewModel)
+                    Options(BackupOptions.libraryOptions /* TNK --> */ + BackupOptions.customCoversOption /* TNK <-- */, state, viewModel)
                 }
             }
 

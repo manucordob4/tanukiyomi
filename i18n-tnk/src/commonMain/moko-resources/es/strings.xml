@@ -142,4 +142,5 @@
     <string name="action_backup_upload_now">Subir una copia ahora</string>
     <string name="notification_backup_uploaded">Copia subida a Google Drive</string>
     <string name="notification_backup_upload_error">No se pudo subir la copia a Google Drive</string>
+    <string name="backup_custom_covers">Portadas personalizadas</string>
 </resources>
