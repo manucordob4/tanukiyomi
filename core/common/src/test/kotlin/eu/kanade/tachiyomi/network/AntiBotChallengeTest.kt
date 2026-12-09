@@ -39,7 +39,10 @@ class AntiBotChallengeTest {
     fun `challenge headers and statuses are detected`() {
         response(code = 403, server = "cloudflare", cfMitigated = "challenge").isAntiBotChallenge() shouldBe true
         response(code = 403, server = "ddos-guard").isAntiBotChallenge() shouldBe true
-        response(code = 503, server = "cloudflare").isAntiBotChallenge() shouldBe true
+        response(code = 503, server = "ddos-guard").isAntiBotChallenge() shouldBe true
+        response(code = 429, server = "cloudflare").isAntiBotChallenge() shouldBe false
+        response(code = 503, server = "cloudflare").isAntiBotChallenge() shouldBe false
+        response(code = 403, server = "cloudflare").isAntiBotChallenge() shouldBe false
         response(code = 404, server = "cloudflare").isAntiBotChallenge() shouldBe false
         response(code = 403, server = "nginx").isAntiBotChallenge() shouldBe false
     }

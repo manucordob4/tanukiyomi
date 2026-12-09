@@ -39,7 +39,10 @@ class WebViewActivity : BaseActivity() {
             // TNK -->
             ?: legacyRoute()
             // TNK <--
-            ?: return
+            ?: run {
+                finish()
+                return
+            }
 
         setComposeContent {
             CompositionLocalProvider(LocalAssistUrl provides { assistUrl = it }) {
@@ -53,7 +56,9 @@ class WebViewActivity : BaseActivity() {
     private fun legacyRoute(): WebViewRoute? {
         val extras = intent.extras ?: return null
         val url = extras.getString(LEGACY_URL_KEY) ?: return null
-        val sourceId = extras.getLong(LEGACY_SOURCE_KEY).takeIf { extras.containsKey(LEGACY_SOURCE_KEY) }
+
+        @Suppress("DEPRECATION")
+        val sourceId = (extras.get(LEGACY_SOURCE_KEY) as? Number)?.toLong()
         return WebViewRoute(url, extras.getString(LEGACY_TITLE_KEY), sourceId)
     }
     // TNK <--

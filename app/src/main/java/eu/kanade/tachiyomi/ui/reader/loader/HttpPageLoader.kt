@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.loader
 import eu.kanade.domain.chapter.model.toSChapter
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.network.AntiBotChallengeException
+import eu.kanade.tachiyomi.network.isAntiBotChallenge
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mihon.data.cache.ChapterCache
 import java.io.FileNotFoundException
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -309,9 +311,13 @@ internal class HttpPageLoader(
                     // TNK -->
                     val response = source.getImage(page, /* SY --> */dataSaver = dataSaver/* SY <-- */)
                     // Bot checks answer an image request with a 200 HTML page, which would be cached as the page
-                    if (response.body.contentType()?.subtype == "html") {
+                    val subtype = response.body.contentType()?.subtype
+                    if (response.isAntiBotChallenge()) {
                         response.close()
                         throw AntiBotChallengeException(source.name, imageUrl)
+                    } else if (subtype == "html" || subtype == "xhtml+xml") {
+                        response.close()
+                        throw IOException("Page returned HTML instead of an image")
                     }
                     // TNK <--
                     chapterCache.putImage(imageUrl, /* TNK --> */response/* TNK <-- */, live)

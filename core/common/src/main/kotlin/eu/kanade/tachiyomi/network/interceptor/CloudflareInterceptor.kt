@@ -29,6 +29,8 @@ import tachiyomi.i18n.MR
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
@@ -126,7 +128,7 @@ class CloudflareInterceptor(
         val useIsolatedWorld = WebViewFeature.isFeatureSupported(WebViewFeature.JS_INJECTION_IN_FRAME_AND_WORLD)
 
         var challengeFound = false
-        var cloudflareBypassed = false
+        /* TNK --> */val cloudflareBypassed = AtomicBoolean(false)/* TNK <-- */
         var challengeFailed = false
         var isRenderProcessGone = false
 
@@ -183,7 +185,7 @@ class CloudflareInterceptor(
             webview.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView, url: String) {
                     if (!challengeFailed && isCleared(originalRequest.url, originalClearance)) {
-                        cloudflareBypassed = true
+                        /* TNK --> */cloudflareBypassed.set(true)/* TNK <-- */
                         latch.countDown()
                     }
 
@@ -230,33 +232,41 @@ class CloudflareInterceptor(
 
         latch.awaitFor30Seconds()
 
+        // TNK -->
+        val cleanupLatch = CountDownLatch(1)
         executor.execute {
-            // Only destroy can be called on a WebView whose renderer is gone
-            if (!cloudflareBypassed && !isRenderProcessGone && webview?.isOutdated() == true) {
-                // Prompt user to update WebView if it seems too outdated
-                context.toast(MR.strings.information_webview_outdated, Toast.LENGTH_LONG)
-            }
-
-            webview?.run {
-                if (!isRenderProcessGone) {
-                    if (useIsolatedWorld) {
-                        WebViewCompat.removeWebMessageListener(
-                            this,
-                            WebViewCompat.getExecutionWorld(this, "mihon"),
-                            "mihon",
-                        )
-                    } else {
-                        removeJavascriptInterface("mihon")
-                    }
-                    listenerScriptHandler?.remove()
-                    stopLoading()
+            try {
+                // Only destroy can be called on a WebView whose renderer is gone
+                if (!cloudflareBypassed.get() && !isRenderProcessGone && webview?.isOutdated() == true) {
+                    // Prompt user to update WebView if it seems too outdated
+                    context.toast(MR.strings.information_webview_outdated, Toast.LENGTH_LONG)
                 }
-                destroy()
+
+                webview?.run {
+                    if (!isRenderProcessGone) {
+                        if (useIsolatedWorld) {
+                            WebViewCompat.removeWebMessageListener(
+                                this,
+                                WebViewCompat.getExecutionWorld(this, "mihon"),
+                                "mihon",
+                            )
+                        } else {
+                            removeJavascriptInterface("mihon")
+                        }
+                        listenerScriptHandler?.remove()
+                        stopLoading()
+                    }
+                    destroy()
+                }
+            } finally {
+                cleanupLatch.countDown()
             }
         }
+        cleanupLatch.await(5, TimeUnit.SECONDS)
 
         // Throw exception if we failed to bypass Cloudflare
-        if (!cloudflareBypassed) {
+        if (!cloudflareBypassed.get()) {
+            // TNK <--
             // A clearance from a failed challenge would only be rejected again
             cookieManager.remove(originalRequest.url, COOKIE_NAMES, 0)
             throw CloudflareBypassException()

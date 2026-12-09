@@ -248,16 +248,22 @@ data object SettingsAdvancedScreen : SearchableSettings {
             if (uri == null) return@rememberLauncherForActivityResult
             scope.launch(Dispatchers.IO) {
                 val result = try {
-                    val text = context.contentResolver.openInputStream(uri)!!.use { it.reader().readText() }
-                    parseCookieFile(text)
+                    val maxBytes = 5 * 1024 * 1024
+                    val bytes = context.contentResolver.openInputStream(uri)!!.use { input ->
+                        val buffer = input.readNBytes(maxBytes + 1)
+                        if (buffer.size > maxBytes) error("Cookie file too large")
+                        buffer
+                    }
+                    val parsed = parseCookieFile(bytes.decodeToString())
+                    parsed.cookies.forEach { networkHelper.cookieJar.saveFromResponse(it.importUrl(), listOf(it)) }
+                    // Persist now so the cookies survive the app being killed right after the import
+                    CookieManager.getInstance().flush()
+                    parsed
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e)
                     withContext(Dispatchers.Main) { context.toast(TNKMR.strings.cookies_import_error) }
                     return@launch
                 }
-                result.cookies.forEach { networkHelper.cookieJar.saveFromResponse(it.importUrl(), listOf(it)) }
-                // Persist now so the cookies survive the app being killed right after the import
-                CookieManager.getInstance().flush()
                 withContext(Dispatchers.Main) {
                     context.toast(context.stringResource(TNKMR.strings.cookies_imported, result.cookies.size, result.skipped))
                 }

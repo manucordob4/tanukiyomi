@@ -197,10 +197,11 @@ class MangaCoverFetcher(
             throw IOException(response.message)
         }
         // TNK -->
-        // Bot checks answer 200 with an HTML page, which would be cached as the cover
-        if (response.body.contentType()?.subtype == "html") {
+        // Bot checks answer 200 with an HTML/text error page, which would be cached as the cover
+        val contentType = response.body.contentType()
+        if (contentType?.type == "text" || contentType?.subtype == "html" || contentType?.subtype == "xhtml+xml") {
             response.close()
-            throw IOException("Cover response is an HTML page")
+            throw IOException("Cover response is not an image ($contentType)")
         }
         // TNK <--
         return response

@@ -75,4 +75,25 @@ class CookieImportTest {
     fun `invalid json counts as one skipped entry`() {
         parseCookieFile("[not json", now) shouldBe CookieImport(emptyList(), 1)
     }
+
+    @Test
+    fun `rejects attribute injection, non-finite or string expiry, json null, and public suffixes`() {
+        val netscape = """
+            .example.com	TRUE	/	FALSE	NaN	bad_nan	1
+            .example.com	TRUE	/	FALSE	Infinity	bad_inf	1
+            .example.com	TRUE	/	FALSE	$future	injected	abc; domain=.evil.com
+            .com	TRUE	/	FALSE	$future	tld	1
+        """.trimIndent()
+        parseCookieFile(netscape, now) shouldBe CookieImport(emptyList(), 4)
+
+        val json = """
+            [
+              {"name": null, "value": null, "domain": null},
+              {"name": "iso", "value": "1", "domain": "example.com", "expirationDate": "2020-01-01T00:00:00Z"},
+              {"name": "semi", "value": "a; path=/", "domain": "example.com"},
+              {"name": "tld", "value": "1", "domain": ".com", "hostOnly": false}
+            ]
+        """.trimIndent()
+        parseCookieFile(json, now) shouldBe CookieImport(emptyList(), 4)
+    }
 }

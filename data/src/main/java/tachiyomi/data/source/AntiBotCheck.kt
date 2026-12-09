@@ -2,7 +2,9 @@ package tachiyomi.data.source
 
 import eu.kanade.tachiyomi.network.AntiBotChallengeException
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.await
+import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import eu.kanade.tachiyomi.network.isAntiBotChallenge
 import eu.kanade.tachiyomi.network.isCloudflareBypassFailure
 import eu.kanade.tachiyomi.source.Source
@@ -11,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Tanukiyomi-specific file
@@ -19,13 +22,20 @@ import java.io.IOException
  */
 suspend fun Source.antiBotChallengeOr(error: Exception): Exception {
     if (error is AntiBotChallengeException || error is NoResultsException) return error
-    // Offline or timed out: a probe would only fail the same way after another wait
-    if (error is IOException && !error.isCloudflareBypassFailure()) return error
+    if (error.isCloudflareBypassFailure()) {
+        val probeUrl = (this as? HttpSource)?.getHomeUrl() ?: return error
+        return AntiBotChallengeException(name, probeUrl, error)
+    }
+    if (!shouldProbeForChallenge(error)) return error
     val httpSource = this as? HttpSource ?: return error
     val probeUrl = httpSource.getHomeUrl()
-    val challenged = error.isCloudflareBypassFailure() || try {
+    val probeClient = httpSource.client.newBuilder()
+        .apply { interceptors().removeAll { it is CloudflareInterceptor } }
+        .callTimeout(PROBE_TIMEOUT)
+        .build()
+    val challenged = try {
         withContext(Dispatchers.IO) {
-            httpSource.client.newCall(GET(probeUrl, httpSource.headers)).await().use { it.isAntiBotChallenge() }
+            probeClient.newCall(GET(probeUrl, httpSource.headers)).await().use { it.isAntiBotChallenge() }
         }
     } catch (e: CancellationException) {
         throw e
@@ -34,3 +44,14 @@ suspend fun Source.antiBotChallengeOr(error: Exception): Exception {
     }
     return if (challenged) AntiBotChallengeException(name, probeUrl, error) else error
 }
+
+private fun shouldProbeForChallenge(error: Exception): Boolean = when (error) {
+    is HttpException -> error.code in CHALLENGE_HTTP_CODES
+    is IOException -> error.message?.let { msg ->
+        "cloudflare" in msg.lowercase() || "ddos-guard" in msg.lowercase() || "403" in msg || "503" in msg
+    } ?: false
+    else -> true
+}
+
+private val CHALLENGE_HTTP_CODES = setOf(403, 503)
+private val PROBE_TIMEOUT = 10.seconds

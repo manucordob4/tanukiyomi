@@ -19,10 +19,11 @@ class AntiBotChallengeException(
  * bounded prefix of an HTML body, so it's meant for a single check on a path that already failed.
  */
 fun Response.isAntiBotChallenge(): Boolean {
-    if (header("cf-mitigated") == "challenge") return true
+    if (header("cf-mitigated").equals("challenge", ignoreCase = true)) return true
     val server = header("Server").orEmpty().lowercase()
-    if (code in CHALLENGE_CODES && CHALLENGE_SERVERS.any { it in server }) return true
-    if (body.contentType()?.subtype != "html") return false
+    val isHtml = body.contentType()?.subtype in HTML_SUBTYPES
+    if (code in DDOS_GUARD_CODES && "ddos-guard" in server && isHtml) return true
+    if (!isHtml) return false
     val bodyPrefix = peekBody(BODY_PREFIX_BYTES).string()
     return CHALLENGE_MARKERS.any { bodyPrefix.contains(it, ignoreCase = true) }
 }
@@ -35,8 +36,8 @@ fun Throwable.isCloudflareBypassFailure(): Boolean {
     return generateSequence(this) { it.cause }.any { it is CloudflareBypassException }
 }
 
-private val CHALLENGE_CODES = setOf(403, 429, 503)
-private val CHALLENGE_SERVERS = listOf("cloudflare", "ddos-guard")
+private val DDOS_GUARD_CODES = setOf(403, 503)
+private val HTML_SUBTYPES = setOf("html", "xhtml+xml")
 
 // Only strings of the challenge pages themselves: Cloudflare also injects its challenge-platform script into
 // ordinary pages
