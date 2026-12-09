@@ -180,4 +180,5 @@
     <string name="information_empty_reading_list">Esta lista está vacía. Añade series desde su menú o desde una selección en la Biblioteca.</string>
     <string name="information_reading_list_finished">Has leído todas las series de esta lista</string>
     <string name="added_to_reading_list">Añadida a %1$s</string>
+    <string name="tracker_picker_none_logged_in">Primero inicia sesión en un servicio en Ajustes → Seguimiento</string>
 </resources>

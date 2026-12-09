@@ -18,6 +18,7 @@ import eu.kanade.presentation.track.components.TrackLogoIcon
 import eu.kanade.tachiyomi.data.track.Tracker
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -71,9 +72,13 @@ fun TrackerPickerDialog(
         },
         title = { Text(stringResource(SYMR.strings.select_tracker)) },
         text = {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                trackers.forEach {
-                    TrackLogoIcon(it, onClick = { onPick(it) })
+            if (trackers.isEmpty()) {
+                Text(stringResource(TNKMR.strings.tracker_picker_none_logged_in))
+            } else {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    trackers.forEach {
+                        TrackLogoIcon(it, onClick = { onPick(it) })
+                    }
                 }
             }
         },

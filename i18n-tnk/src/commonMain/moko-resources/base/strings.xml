@@ -180,4 +180,5 @@
     <string name="information_empty_reading_list">This list is empty. Add series from their menu or from a selection in the library.</string>
     <string name="information_reading_list_finished">You\'ve read every series in this list</string>
     <string name="added_to_reading_list">Added to %1$s</string>
+    <string name="tracker_picker_none_logged_in">Log in to a tracker in Settings → Tracking first</string>
 </resources>
