@@ -181,4 +181,5 @@
     <string name="information_reading_list_finished">You\'ve read every series in this list</string>
     <string name="added_to_reading_list">Added to %1$s</string>
     <string name="tracker_picker_none_logged_in">Log in to a tracker in Settings → Tracking first</string>
+    <string name="backup_source_categories">Source categories</string>
 </resources>

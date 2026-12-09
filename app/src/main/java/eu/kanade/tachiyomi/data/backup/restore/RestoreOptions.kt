@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.backup.restore
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 
 data class RestoreOptions(
     val libraryEntries: Boolean = true,
@@ -71,7 +72,7 @@ data class RestoreOptions(
                 setter = { options, enabled -> options.copy(savedSearches = enabled) },
             ),
             Entry(
-                label = SYMR.strings.source_categories,
+                label = /* TNK --> */ TNKMR.strings.backup_source_categories /* TNK <-- */,
                 getter = RestoreOptions::sourceCategories,
                 setter = { options, enabled -> options.copy(sourceCategories = enabled) },
             ),

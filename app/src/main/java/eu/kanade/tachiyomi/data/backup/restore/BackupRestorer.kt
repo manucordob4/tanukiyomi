@@ -45,6 +45,7 @@ import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -263,7 +264,7 @@ class BackupRestorer(
 
         val progress = restoreProgress.incrementAndFetch()
         notifier.showRestoreProgress(
-            context.stringResource(SYMR.strings.source_categories),
+            context.stringResource(/* TNK --> */ TNKMR.strings.backup_source_categories /* TNK <-- */),
             progress,
             restoreAmount,
             isSync,

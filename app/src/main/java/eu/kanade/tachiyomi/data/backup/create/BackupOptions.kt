@@ -99,7 +99,7 @@ data class BackupOptions(
                 setter = { options, enabled -> options.copy(savedSearches = enabled) },
             ),
             Entry(
-                label = SYMR.strings.source_categories,
+                label = /* TNK --> */ TNKMR.strings.backup_source_categories /* TNK <-- */,
                 getter = BackupOptions::sourceCategories,
                 setter = { options, enabled -> options.copy(sourceCategories = enabled) },
             ),
