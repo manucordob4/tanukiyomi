@@ -77,6 +77,12 @@ open class Pager(
      * Dispatches a touch event.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // TNK -->
+        // A second finger turns a hold zoom into a pinch, which lifting must not undo
+        if (ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN && ev.pointerCount > 1) {
+            liftListener = null
+        }
+        // TNK <--
         val handled = super.dispatchTouchEvent(ev)
         if (isGestureDetectorEnabled) {
             gestureDetector.onTouchEvent(ev)

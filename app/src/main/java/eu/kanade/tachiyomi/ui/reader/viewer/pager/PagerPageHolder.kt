@@ -406,6 +406,14 @@ class PagerPageHolder(
         }
     }
 
+    /** A pinch or double tap leaves the panel, so the mask and the cursor go back to the full page. */
+    override fun onUserZoomed() {
+        super.onUserZoomed()
+        if (panelIndex == -1) return
+        panelIndex = -1
+        updatePanelMask()
+    }
+
     /** Masks everything outside the current panel when panel isolation is on; clears it otherwise. */
     private fun updatePanelMask() {
         val region = if (viewer.paged.page.panelIsolation && panelIndex >= 0) panels.getOrNull(panelIndex) else null

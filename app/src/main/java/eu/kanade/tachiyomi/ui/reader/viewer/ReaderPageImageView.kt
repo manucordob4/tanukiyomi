@@ -36,6 +36,8 @@ import com.davemorrissey.labs.subscaleview.ImageSource
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView.EASE_IN_OUT_QUAD
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView.EASE_OUT_QUAD
+import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView.ORIGIN_DOUBLE_TAP_ZOOM
+import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView.ORIGIN_TOUCH
 import com.davemorrissey.labs.subscaleview.SubsamplingScaleImageView.SCALE_TYPE_CENTER_INSIDE
 import com.github.chrisbanes.photoview.PhotoView
 import eu.kanade.tachiyomi.data.coil.ImageDecoder
@@ -69,6 +71,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     /** Overlay hiding everything outside the current panel. Only present above a pager SSIV. */
     private var panelMask: PanelMaskView? = null
+
+    /** The landscape zoom waiting to run, so a recycled or detached page doesn't zoom later. */
+    private var landscapeZoomRunnable: Runnable? = null
     // TNK <--
 
     /**
@@ -104,6 +109,12 @@ open class ReaderPageImageView @JvmOverloads constructor(
     var onScaleChanged: ((newScale: Float) -> Unit)? = null
     var onViewClicked: (() -> Unit)? = null
 
+    // TNK -->
+
+    /** Called when the user zooms the page by pinching or double tapping. */
+    var onUserZoomed: (() -> Unit)? = null
+    // TNK <--
+
     /**
      * For automatic background. Will be set as background color when [onImageLoaded] is called.
      */
@@ -129,6 +140,24 @@ open class ReaderPageImageView @JvmOverloads constructor(
     open fun onViewClicked() {
         onViewClicked?.invoke()
     }
+
+    // TNK -->
+    @CallSuper
+    open fun onUserZoomed() {
+        onUserZoomed?.invoke()
+    }
+
+    @CallSuper
+    override fun onDetachedFromWindow() {
+        cancelLandscapeZoom()
+        super.onDetachedFromWindow()
+    }
+
+    private fun cancelLandscapeZoom() {
+        landscapeZoomRunnable?.let { handler?.removeCallbacks(it) }
+        landscapeZoomRunnable = null
+    }
+    // TNK <--
 
     /** Zooms by [factor], keeping the image point at [x], [y] of this view in place. */
     fun zoomBy(factor: Float, x: Float, y: Float) {
@@ -238,6 +267,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
             sWidth > sHeight &&
             scale == minScale
         ) {
+            // TNK -->
+            cancelLandscapeZoom()
+            // TNK <--
             handler?.postDelayed(500) {
                 val point = when (config.zoomStartPosition) {
                     ZoomStartPosition.LEFT -> if (forward) PointF(0F, 0F) else PointF(sWidth.toFloat(), 0F)
@@ -251,7 +283,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
                     .withEasing(EASE_IN_OUT_QUAD)
                     .withInterruptible(true)
                     .start()
-            }
+            } /* TNK --> */.also { landscapeZoomRunnable = it } /* TNK <-- */
         }
         // SY <--
     }
@@ -282,6 +314,10 @@ open class ReaderPageImageView @JvmOverloads constructor(
     }
 
     fun recycle() {
+        // TNK -->
+        cancelLandscapeZoom()
+        panelMask?.region = null
+        // TNK <--
         stripRequest?.dispose()
         stripRequest = null
         pageView?.let {
@@ -333,11 +369,11 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val configured = config?.zoomDuration ?: 1
         val duration = configured.getSystemScaledDuration()
         if (animate && configured > 1 && duration > 1) {
-            animateScaleAndCenter(scale, center)!!
-                .withDuration(duration.toLong())
-                .withEasing(EASE_IN_OUT_QUAD)
-                .withInterruptible(true)
-                .start()
+            animateScaleAndCenter(scale, center)
+                ?.withDuration(duration.toLong())
+                ?.withEasing(EASE_IN_OUT_QUAD)
+                ?.withInterruptible(true)
+                ?.start()
         } else {
             setScaleAndCenter(scale, center)
         }
@@ -390,11 +426,13 @@ open class ReaderPageImageView @JvmOverloads constructor(
         (pageView as? SubsamplingScaleImageView)?.let { view ->
 
             val target = fn(view.center ?: return, view)
-            view.animateCenter(target)!!
-                .withEasing(EASE_OUT_QUAD)
-                .withDuration(250)
-                .withInterruptible(true)
-                .start()
+            // TNK -->
+            view.animateCenter(target)
+                ?.withEasing(EASE_OUT_QUAD)
+                ?.withDuration(250)
+                ?.withInterruptible(true)
+                ?.start()
+            // TNK <--
         }
     }
 
@@ -411,6 +449,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
                     override fun onScaleChanged(newScale: Float, origin: Int) {
                         // TNK -->
                         panelMask?.invalidate()
+                        if (origin == ORIGIN_TOUCH || origin == ORIGIN_DOUBLE_TAP_ZOOM) {
+                            this@ReaderPageImageView.onUserZoomed()
+                        }
                         // TNK <--
                         this@ReaderPageImageView.onScaleChanged(newScale)
                     }
@@ -463,6 +504,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
         // TNK -->
         // A double tap zooms to the scale it's at when it shouldn't zoom, as the view can't turn double taps off alone
         setDoubleTapZoomScale(if (config?.doubleTapZoom == false) scale else scale * 2)
+        // Double tap and drag zooms too
+        isQuickScaleEnabled = config?.doubleTapZoom != false
         isZoomEnabled = config?.disableZoomIn != true
         // TNK <--
 
