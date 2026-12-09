@@ -19,6 +19,7 @@ import com.google.api.services.drive.DriveScopes
 import com.google.api.services.drive.model.File
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.sync.SyncPreferences
+import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.backup.decodeBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -239,7 +240,11 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
 class GoogleDriveService(private val context: Context, private val syncPreferences: SyncPreferences) {
     var driveService: Drive? = null
     companion object {
-        const val REDIRECT_URI = "eu.kanade.google.oauth:/oauth2redirect"
+        // TNK -->
+        // Each app needs its own scheme, or sibling forks installed alongside can receive the sign-in code.
+        // Google only accepts a scheme equal to the package name registered on the OAuth client.
+        const val REDIRECT_URI = "${BuildConfig.APPLICATION_ID}:/oauth2redirect"
+        // TNK <--
     }
 
     init {

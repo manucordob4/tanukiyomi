@@ -240,7 +240,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:scheme="eu.kanade.google.oauth" />
+                    android:scheme="${applicationId}" /> <!-- TNK -->
             </intent-filter>
         </activity>
 

@@ -149,9 +149,9 @@ app works, but signing in to Google Drive fails.
 
 What the code needs, from `GoogleDriveSyncService.kt`:
 
-- redirect URI `eu.kanade.google.oauth:/oauth2redirect`, which `AndroidManifest.xml` routes to
-  `GoogleDriveLoginActivity` (note: because TachiyomiSY and Komikku also register `eu.kanade.google.oauth`, having
-  multiple forks installed on the same device will prompt Android's app chooser on OAuth callback);
+- redirect URI `<application id>:/oauth2redirect` (`app.tanukiyomi:/oauth2redirect` for release,
+  `app.tanukiyomi.debug:/oauth2redirect` for debug), which `AndroidManifest.xml` routes to `GoogleDriveLoginActivity`.
+  TachiyomiSY and Komikku share `eu.kanade.google.oauth`, so a scheme of our own keeps them from receiving the code;
 - scopes `https://www.googleapis.com/auth/drive.file` and `https://www.googleapis.com/auth/drive.appdata`;
 - a file `GoogleClientSecrets.load` accepts:
 
@@ -162,7 +162,7 @@ What the code needs, from `GoogleDriveSyncService.kt`:
       "client_secret": "<secret, if the client has one>",
       "auth_uri": "https://accounts.google.com/o/oauth2/auth",
       "token_uri": "https://oauth2.googleapis.com/token",
-      "redirect_uris": ["eu.kanade.google.oauth:/oauth2redirect"]
+      "redirect_uris": ["app.tanukiyomi:/oauth2redirect"]
     }
   }
   ```
@@ -171,11 +171,11 @@ Steps in the [Google Cloud console](https://console.cloud.google.com/):
 
 1. Create a project and enable the **Google Drive API**.
 2. Configure the OAuth consent screen with the two scopes above and add yourself as a test user (or publish the app).
-3. Create an OAuth client ID of type **Android**: package name `eu.kanade.google.oauth`, the SHA-1 of the key that
-   signs the APK (`apksigner verify --print-certs <apk>`), and, under advanced settings, **Enable custom URI scheme**.
-   Android clients have no secret. This was tested on a device on 2026-12-09 with the debug key. Before the first
-   release, add a client with the release key's SHA-1 and test sign-in with a release APK; if the debug client's ID
-   doesn't work there, use the release client's ID in the `CLIENT_SECRETS_JSON` secret.
+3. Create one OAuth client ID of type **Android** per variant you sign in from: package name `app.tanukiyomi` with the
+   release key's SHA-1, and `app.tanukiyomi.debug` with the debug key's SHA-1 for local builds
+   (`apksigner verify --print-certs <apk>`). Under advanced settings, **Enable custom URI scheme**. Google only
+   accepts a redirect scheme equal to the client's package name. Android clients have no secret. The release
+   client's `client_secrets.json` goes in the `CLIENT_SECRETS_JSON` secret.
 4. Write `client_secrets.json` in the shape above, put it in `app/src/main/assets/` for local builds and save its text
    as the `CLIENT_SECRETS_JSON` secret.
 5. While the app is in testing, Google ends each sign-in after 7 days. To publish it, fill in the home page and
