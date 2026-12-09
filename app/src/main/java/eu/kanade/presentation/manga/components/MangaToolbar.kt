@@ -23,6 +23,7 @@ import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
 
@@ -44,6 +45,9 @@ fun MangaToolbar(
     onClickMerge: (() -> Unit)?,
     onClickMergedSettings: (() -> Unit)?,
     // SY <--
+    // TNK -->
+    onClickJumpToChapter: () -> Unit,
+    // TNK <--
 
     // For action mode
     actionModeCounter: Int,
@@ -117,6 +121,14 @@ fun MangaToolbar(
                             onClick = onClickFilter,
                         ),
                     )
+                    // TNK -->
+                    add(
+                        AppBar.OverflowAction(
+                            title = stringResource(TNKMR.strings.action_jump_to_chapter),
+                            onClick = onClickJumpToChapter,
+                        ),
+                    )
+                    // TNK <--
                     add(
                         AppBar.OverflowAction(
                             title = stringResource(MR.strings.action_webview_refresh),

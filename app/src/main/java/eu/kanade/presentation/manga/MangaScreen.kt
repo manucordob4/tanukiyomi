@@ -37,7 +37,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +62,7 @@ import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
 import eu.kanade.presentation.manga.components.ExpandableMangaDescription
+import eu.kanade.presentation.manga.components.JumpToChapterDialog
 import eu.kanade.presentation.manga.components.MangaActionRow
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.presentation.manga.components.MangaChapterListItem
@@ -70,6 +73,8 @@ import eu.kanade.presentation.manga.components.MissingChapterCountListItem
 import eu.kanade.presentation.manga.components.PagePreviewItems
 import eu.kanade.presentation.manga.components.PagePreviews
 import eu.kanade.presentation.manga.components.SearchMetadataChips
+import eu.kanade.presentation.manga.components.indexOfChapterNumber
+import eu.kanade.presentation.manga.components.scrollToChapter
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.Source
@@ -101,6 +106,7 @@ import exh.ui.metadata.adapters.MangaDexDescription
 import exh.ui.metadata.adapters.NHentaiDescription
 import exh.ui.metadata.adapters.NineHentaiDescription
 import exh.ui.metadata.adapters.PururinDescription
+import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
@@ -364,6 +370,10 @@ private fun MangaScreenSmallImpl(
     onInvertSelection: () -> Unit,
 ) {
     val chapterListState = rememberLazyListState()
+    // TNK -->
+    var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // TNK <--
 
     val (chapters, listItem, isAnySelected) = remember(state) {
         Triple(
@@ -422,6 +432,9 @@ private fun MangaScreenSmallImpl(
                 onClickMergedSettings = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
                 onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
                 // SY <--
+                // TNK -->
+                onClickJumpToChapter = { showJumpToChapter = true },
+                // TNK <--
                 actionModeCounter = state.selectedChapters.size,
                 onCancelActionMode = { onAllChapterSelected(false) },
                 onSelectAll = { onAllChapterSelected(true) },
@@ -472,6 +485,19 @@ private fun MangaScreenSmallImpl(
         // TNK <--
     ) { contentPadding ->
         val topPadding = contentPadding.calculateTopPadding()
+        // TNK -->
+        if (showJumpToChapter) {
+            val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
+            JumpToChapterDialog(
+                onDismissRequest = { showJumpToChapter = false },
+                indexOf = listItem::indexOfChapterNumber,
+                onJump = { index ->
+                    // The list draws under the top bar, so leave the chapter below it
+                    scope.launch { chapterListState.scrollToChapter(listItem, index, -topPaddingPx) }
+                },
+            )
+        }
+        // TNK <--
 
         PullRefresh(
             refreshing = state.isRefreshingData,
@@ -729,6 +755,10 @@ fun MangaScreenLargeImpl(
     var topBarHeight by remember { mutableIntStateOf(0) }
 
     val chapterListState = rememberLazyListState()
+    // TNK -->
+    var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    // TNK <--
 
     // TNK -->
     val context = LocalContext.current
@@ -760,6 +790,9 @@ fun MangaScreenLargeImpl(
                 onClickMergedSettings = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
                 onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
                 // SY <--
+                // TNK -->
+                onClickJumpToChapter = { showJumpToChapter = true },
+                // TNK <--
                 onCancelActionMode = { onAllChapterSelected(false) },
                 actionModeCounter = state.selectedChapters.size,
                 onSelectAll = { onAllChapterSelected(true) },
@@ -814,6 +847,15 @@ fun MangaScreenLargeImpl(
         floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
         // TNK <--
     ) { contentPadding ->
+        // TNK -->
+        if (showJumpToChapter) {
+            JumpToChapterDialog(
+                onDismissRequest = { showJumpToChapter = false },
+                indexOf = listItem::indexOfChapterNumber,
+                onJump = { index -> scope.launch { chapterListState.scrollToChapter(listItem, index) } },
+            )
+        }
+        // TNK <--
         PullRefresh(
             refreshing = state.isRefreshingData,
             onRefresh = onRefresh,

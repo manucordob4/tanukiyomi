@@ -119,4 +119,7 @@
     <string name="pref_resume_from_furthest_read">Resume from the furthest chapter</string>
     <string name="pref_resume_from_furthest_read_summary">Continue reading after the furthest read chapter instead of after the last one you read</string>
     <string name="antibot_verification_needed">%1$s needs a verification in WebView</string>
+    <string name="action_jump_to_chapter">Jump to chapter</string>
+    <string name="chapter_number_hint">Chapter number</string>
+    <string name="no_chapter_with_number">No chapter %1$s</string>
 </resources>
