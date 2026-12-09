@@ -219,6 +219,11 @@ class DownloadManager(
         return cache.isChapterDownloaded(chapterName, chapterScanlator, chapterUrl, mangaTitle, sourceId)
     }
 
+    // TNK -->
+    val isDownloadCacheReady: Boolean
+        get() = cache.isReady
+    // TNK <--
+
     /**
      * Returns true if the chapter is present on disk, bypassing the directory cache.
      *

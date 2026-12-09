@@ -98,6 +98,13 @@ class DownloadCache(
     private var renewalJob: Job? = null
     private val initJob: Job
 
+    // TNK -->
+
+    /** False until the index has been loaded or scanned, and while it's being rescanned. */
+    val isReady: Boolean
+        get() = lastRenew != 0L && renewalJob?.isActive != true
+    // TNK <--
+
     private val _isInitializing = MutableStateFlow(false)
     val isInitializing = _isInitializing
         .debounce(1.seconds) // Don't notify if it finishes quickly enough

@@ -123,10 +123,20 @@ class SyncChaptersWithSource(
                 newChapters.add(toAddChapter)
             } else {
                 if (shouldUpdateDbChapter.await(dbChapter, chapter)) {
-                    // TNK -->
-                    // Not gated on the download cache, which may not be built yet; renameChapter checks the disk.
-                    val shouldRenameChapter = downloadProvider.isChapterDirNameChanged(dbChapter, chapter)
-                    // TNK <--
+                    val shouldRenameChapter = downloadProvider.isChapterDirNameChanged(dbChapter, chapter) &&
+                        (
+                            // TNK -->
+                            // The index can't be trusted while it's built, so renameChapter checks the disk
+                            !downloadManager.isDownloadCacheReady ||
+                                // TNK <--
+                                downloadManager.isChapterDownloaded(
+                                    dbChapter.name,
+                                    dbChapter.scanlator,
+                                    dbChapter.url,
+                                    /* SY --> */ manga.ogTitle /* SY <-- */,
+                                    manga.source,
+                                )
+                            )
 
                     if (shouldRenameChapter) {
                         downloadManager.renameChapter(source, manga, dbChapter, chapter)
