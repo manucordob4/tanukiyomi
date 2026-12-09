@@ -27,6 +27,7 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.SourceCategory
+import tachiyomi.domain.source.model.getSourceCategoryPriority
 import tachiyomi.domain.source.repository.SourceCategoryRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.isLocal
@@ -69,10 +70,20 @@ abstract class SearchViewModel(
 
     protected var extensionFilter: String? = null
 
+    // TNK -->
+
+    /** Sources in a source category come right after pinned ones, in category order. */
+    @Volatile
+    private var sourceCategoryPriority = emptyMap<Long, Long>()
+    // TNK <--
+
     open val sortComparator = { map: Map<Source, SearchItemResult> ->
         compareBy<Source>(
             { (map[it] as? SearchItemResult.Success)?.isEmpty ?: true },
             { "${it.id}" !in pinnedSources },
+            // TNK -->
+            { sourceCategoryPriority[it.id] ?: Long.MAX_VALUE },
+            // TNK <--
             { "${it.name.lowercase()} (${it.lang})" },
         )
     }
@@ -104,11 +115,17 @@ abstract class SearchViewModel(
     }
 
     open suspend fun getEnabledSources(): List<Source> {
+        // TNK -->
+        sourceCategoryPriority = sourceCategoryRepository.getSourceCategoryPriority()
+        // TNK <--
         return sourceManager./* SY --> */getVisibleSources()/* SY <-- */
             .filter { (it.lang in enabledLanguages || it.isLocal()) && "${it.id}" !in disabledSources }
             .sortedWith(
                 compareBy(
                     { "${it.id}" !in pinnedSources },
+                    // TNK -->
+                    { sourceCategoryPriority[it.id] ?: Long.MAX_VALUE },
+                    // TNK <--
                     { "${it.name.lowercase()} (${it.lang})" },
                 ),
             )

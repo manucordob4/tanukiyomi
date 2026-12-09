@@ -64,6 +64,8 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.ReorderableLazyListState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.source.model.Source
+import tachiyomi.domain.source.model.getSourceCategoryPriority
+import tachiyomi.domain.source.repository.SourceCategoryRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -330,15 +332,27 @@ private fun SourceItem(
 class MigrationConfigViewModel(
     val sourcePreferences: SourcePreferences,
     private val sourceManager: SourceManager,
+    // TNK -->
+    private val sourceCategoryRepository: SourceCategoryRepository,
+    // TNK <--
 ) : ViewModel() {
 
     val state: StateFlow<MigrationConfigViewModel.State>
         field = MutableStateFlow<MigrationConfigViewModel.State>(State())
 
+    // TNK -->
+
+    /** Sources in a source category come first, in category order, until the user orders them. */
+    private var sourceCategoryPriority = emptyMap<Long, Long>()
+    // TNK <--
+
     private val sourcesComparator = { includedSources: List<Long> ->
         compareBy<MigrationSource>(
             { !it.isSelected },
             { includedSources.indexOf(it.id) },
+            // TNK -->
+            { sourceCategoryPriority[it.id] ?: Long.MAX_VALUE },
+            // TNK <--
             { with(it) { "$name ($shortLanguage)" } },
         )
     }
@@ -360,6 +374,9 @@ class MigrationConfigViewModel(
     }
 
     private suspend fun initSources() {
+        // TNK -->
+        sourceCategoryPriority = sourceCategoryRepository.getSourceCategoryPriority()
+        // TNK <--
         val languages = sourcePreferences.enabledLanguages.get()
         val pinnedSources = sourcePreferences.pinnedSources.get().mapNotNull { it.toLongOrNull() }
         val includedSources = sourcePreferences.migrationSources.get()
