@@ -97,6 +97,8 @@ class HistoryViewModel(
         historyPreferences.filterUnfinishedChapter.changes(),
     ) { unfinishedEntry, unfinishedChapter -> unfinishedEntry to unfinishedChapter }
         .distinctUntilChanged()
+
+    private val selectedIds = MutableStateFlow(emptySet<Long>())
     // TNK <--
 
     private val history = searchQuery
@@ -121,14 +123,17 @@ class HistoryViewModel(
         dialog,
         // TNK -->
         filters,
+        selectedIds,
         // TNK <--
-    ) { searchQuery, history, dialog, /* TNK --> */ activeFilters /* TNK <-- */ ->
+    ) { searchQuery, history, dialog, /* TNK --> */ activeFilters, selectedIds /* TNK <-- */ ->
         State(
             searchQuery = searchQuery,
             list = history,
             dialog = dialog,
             // TNK -->
             hasActiveFilters = activeFilters.first != TriState.DISABLED || activeFilters.second != TriState.DISABLED,
+            // Entries hidden by search or filters, or already removed, drop out of the selection
+            selected = selectedIds intersect history.historyIds(),
             // TNK <--
         )
     }
@@ -209,6 +214,44 @@ class HistoryViewModel(
             _events.send(Event.HistoryCleared)
         }
     }
+
+    // TNK -->
+    private fun List<HistoryUiModel>.historyIds(): Set<Long> {
+        return filterIsInstance<HistoryUiModel.Item>().mapTo(HashSet()) { it.item.id }
+    }
+
+    fun toggleSelection(historyId: Long) {
+        selectedIds.update { if (historyId in it) it - historyId else it + historyId }
+    }
+
+    fun selectAll() {
+        selectedIds.update { history.value.historyIds() }
+    }
+
+    fun invertSelection() {
+        selectedIds.update { history.value.historyIds() - it }
+    }
+
+    fun clearSelection() {
+        selectedIds.update { emptySet() }
+    }
+
+    fun removeSelectedFromHistory(removeEverything: Boolean) {
+        val selected = selectedIds.value
+        val items = history.value
+            .filterIsInstance<HistoryUiModel.Item>()
+            .map { it.item }
+            .filter { it.id in selected }
+        clearSelection()
+        viewModelScope.launch {
+            if (removeEverything) {
+                items.map { it.mangaId }.distinct().forEach { removeHistory.await(it) }
+            } else {
+                items.forEach { removeHistory.await(it) }
+            }
+        }
+    }
+    // TNK <--
 
     fun updateSearchQuery(query: String?) {
         searchQuery.update { query }
@@ -321,8 +364,13 @@ class HistoryViewModel(
         val dialog: Dialog? = null,
         // TNK -->
         val hasActiveFilters: Boolean = false,
+        val selected: Set<Long> = emptySet(),
         // TNK <--
-    )
+    ) {
+        // TNK -->
+        val selectionMode: Boolean get() = selected.isNotEmpty()
+        // TNK <--
+    }
 
     sealed interface Dialog {
         data object DeleteAll : Dialog
@@ -336,6 +384,7 @@ class HistoryViewModel(
 
         // TNK -->
         data object FilterSheet : Dialog
+        data object DeleteSelected : Dialog
         // TNK <--
     }
 

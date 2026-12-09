@@ -1,5 +1,6 @@
 package eu.kanade.presentation.history
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -7,6 +8,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,8 +30,11 @@ import eu.kanade.tachiyomi.ui.history.HistoryViewModel
 import kotlinx.datetime.LocalDate
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.DeleteSweep
 import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.icons.materialsymbols.rounded.FlipToBack
+import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -50,9 +55,32 @@ fun HistoryScreen(
     onClickResume: (mangaId: Long, chapterId: Long) -> Unit,
     onClickFavorite: (mangaId: Long) -> Unit,
     onDialogChange: (HistoryViewModel.Dialog?) -> Unit,
+    // TNK -->
+    onToggleSelection: (historyId: Long) -> Unit,
+    onSelectAll: () -> Unit,
+    onInvertSelection: () -> Unit,
+    onClearSelection: () -> Unit,
+    // TNK <--
 ) {
+    // TNK -->
+    BackHandler(enabled = state.selectionMode, onBack = onClearSelection)
+    // TNK <--
+
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = /* TNK --> */ topBar@ /* TNK <-- */ { scrollBehavior ->
+            // TNK -->
+            if (state.selectionMode) {
+                HistorySelectionToolbar(
+                    selectedCount = state.selected.size,
+                    onClickDelete = { onDialogChange(HistoryViewModel.Dialog.DeleteSelected) },
+                    onSelectAll = onSelectAll,
+                    onInvertSelection = onInvertSelection,
+                    onCancelActionMode = onClearSelection,
+                    scrollBehavior = scrollBehavior,
+                )
+                return@topBar
+            }
+            // TNK <--
             SearchToolbar(
                 titleContent = { AppBarTitle(stringResource(MR.strings.history)) },
                 searchQuery = state.searchQuery,
@@ -112,6 +140,10 @@ fun HistoryScreen(
                     onClickResume = { history -> onClickResume(history.mangaId, history.chapterId) },
                     onClickDelete = { item -> onDialogChange(HistoryViewModel.Dialog.Delete(item)) },
                     onClickFavorite = { history -> onClickFavorite(history.mangaId) },
+                    // TNK -->
+                    selected = state.selected,
+                    onToggleSelection = { history -> onToggleSelection(history.id) },
+                    // TNK <--
                 )
             }
         }
@@ -126,6 +158,10 @@ private fun HistoryScreenContent(
     onClickResume: (HistoryWithRelations) -> Unit,
     onClickDelete: (HistoryWithRelations) -> Unit,
     onClickFavorite: (HistoryWithRelations) -> Unit,
+    // TNK -->
+    selected: Set<Long>,
+    onToggleSelection: (HistoryWithRelations) -> Unit,
+    // TNK <--
 ) {
     val context = LocalContext.current
     val locale = LocalLocale.current
@@ -157,20 +193,71 @@ private fun HistoryScreenContent(
                 }
                 is HistoryUiModel.Item -> {
                     val value = item.item
+                    // TNK -->
+                    val selectionMode = selected.isNotEmpty()
+                    // TNK <--
                     HistoryItem(
                         modifier = Modifier.animateItem(),
                         history = value,
                         timeFormatter = timeFormatter,
-                        onClickCover = { onClickCover(value) },
-                        onClickResume = { onClickResume(value) },
+                        onClickCover = {
+                            /* TNK --> */ if (selectionMode) onToggleSelection(value) else /* TNK <-- */ onClickCover(value)
+                        },
+                        onClickResume = {
+                            /* TNK --> */ if (selectionMode) onToggleSelection(value) else /* TNK <-- */ onClickResume(value)
+                        },
                         onClickDelete = { onClickDelete(value) },
                         onClickFavorite = { onClickFavorite(value) },
+                        // TNK -->
+                        selected = value.id in selected,
+                        onLongClick = { onToggleSelection(value) },
+                        // TNK <--
                     )
                 }
             }
         }
     }
 }
+
+// TNK -->
+@Composable
+private fun HistorySelectionToolbar(
+    selectedCount: Int,
+    onClickDelete: () -> Unit,
+    onSelectAll: () -> Unit,
+    onInvertSelection: () -> Unit,
+    onCancelActionMode: () -> Unit,
+    scrollBehavior: TopAppBarScrollBehavior,
+) {
+    AppBar(
+        title = null,
+        actionModeCounter = selectedCount,
+        onCancelActionMode = onCancelActionMode,
+        actionModeActions = {
+            AppBarActions(
+                listOf(
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_delete),
+                        icon = MaterialSymbols.Rounded.Delete,
+                        onClick = onClickDelete,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_select_all),
+                        icon = MaterialSymbols.Rounded.SelectAll,
+                        onClick = onSelectAll,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_select_inverse),
+                        icon = MaterialSymbols.Rounded.FlipToBack,
+                        onClick = onInvertSelection,
+                    ),
+                ),
+            )
+        },
+        scrollBehavior = scrollBehavior,
+    )
+}
+// TNK <--
 
 sealed interface HistoryUiModel {
     val key: String
@@ -199,6 +286,12 @@ internal fun HistoryScreenPreviews(
             onClickResume = { _, _ -> run {} },
             onDialogChange = {},
             onClickFavorite = {},
+            // TNK -->
+            onToggleSelection = {},
+            onSelectAll = {},
+            onInvertSelection = {},
+            onClearSelection = {},
+            // TNK <--
         )
     }
 }

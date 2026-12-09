@@ -45,6 +45,12 @@ fun HistoryTab() {
         onClickResume = viewModel::getNextChapterForManga,
         onDialogChange = viewModel::setDialog,
         onClickFavorite = viewModel::addFavorite,
+        // TNK -->
+        onToggleSelection = viewModel::toggleSelection,
+        onSelectAll = viewModel::selectAll,
+        onInvertSelection = viewModel::invertSelection,
+        onClearSelection = viewModel::clearSelection,
+        // TNK <--
     )
 
     val onDismissRequest = { viewModel.setDialog(null) }
@@ -100,6 +106,12 @@ fun HistoryTab() {
             HistoryFilterDialog(
                 onDismissRequest = onDismissRequest,
                 historyPreferences = viewModel.historyPreferences,
+            )
+        }
+        is HistoryViewModel.Dialog.DeleteSelected -> {
+            HistoryDeleteDialog(
+                onDismissRequest = onDismissRequest,
+                onDelete = viewModel::removeSelectedFromHistory,
             )
         }
         // TNK <--
