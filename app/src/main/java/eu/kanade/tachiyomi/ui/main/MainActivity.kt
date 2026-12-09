@@ -284,8 +284,8 @@ class MainActivity : BaseActivity() {
             // TNK -->
             val libraryUpdateProgress by appJobProgress.libraryUpdate.collectAsState()
             val restoreProgress by appJobProgress.restore.collectAsState()
-            val syncProgress by appJobProgress.sync.collectAsState()
-            val isJobRunning = libraryUpdateProgress != null || restoreProgress != null || syncProgress != null
+            val isSyncing by appJobProgress.sync.collectAsState()
+            val isJobRunning = libraryUpdateProgress != null || restoreProgress != null || isSyncing
             // TNK <--
 
             val isSystemInDarkTheme = isSystemInDarkTheme()
@@ -361,7 +361,7 @@ class MainActivity : BaseActivity() {
                             // TNK -->
                             libraryUpdateProgress = libraryUpdateProgress,
                             restoreProgress = restoreProgress,
-                            syncProgress = syncProgress,
+                            isSyncing = isSyncing,
                             onCancelLibraryUpdate = { lifecycleScope.launch { LibraryUpdateWorker.stop(context) } },
                             // TNK <--
                         )

@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,13 +65,6 @@ fun WarningBanner(
     )
 }
 
-// TNK -->
-private val percentFormatter = NumberFormat.getPercentInstance().apply {
-    roundingMode = RoundingMode.DOWN
-    maximumFractionDigits = 0
-}
-// TNK <--
-
 @Composable
 fun AppStateBanners(
     downloadedOnlyMode: Boolean,
@@ -80,13 +74,24 @@ fun AppStateBanners(
     // TNK -->
     libraryUpdateProgress: Float? = null,
     restoreProgress: Float? = null,
-    syncProgress: Float? = null,
+    isSyncing: Boolean = false,
     onCancelLibraryUpdate: (() -> Unit)? = null,
     // TNK <--
 ) {
     val density = LocalDensity.current
     val mainInsets = WindowInsets.statusBars
     val mainInsetsTop = mainInsets.getTop(density)
+    // TNK -->
+    val configuration = LocalConfiguration.current
+    val percentFormatter = remember(configuration) {
+        NumberFormat.getPercentInstance().apply {
+            roundingMode = RoundingMode.DOWN
+            maximumFractionDigits = 0
+        }
+    }
+    // Keeps the text on screen while the banner animates out, after its job has already finished.
+    var lastBannerText by remember { mutableStateOf<String?>(null) }
+    // TNK <--
     SubcomposeLayout(modifier = modifier) { constraints ->
         val indexingPlaceable = subcompose(0) {
             // TNK -->
@@ -95,11 +100,13 @@ fun AppStateBanners(
                     MR.strings.notification_updating_progress,
                     percentFormatter.format(libraryUpdateProgress),
                 )
-                syncProgress != null -> stringResource(MR.strings.syncing_library)
+                isSyncing -> stringResource(MR.strings.syncing_library)
                 restoreProgress != null ->
                     stringResource(MR.strings.restoring_backup) + " (${percentFormatter.format(restoreProgress)})"
                 else -> null
             }
+            val bannerText = jobText ?: stringResource(MR.strings.download_notifier_cache_renewal).takeIf { indexing }
+            if (bannerText != null) lastBannerText = bannerText
             // TNK <--
             AnimatedVisibility(
                 visible = indexing /* TNK --> */ || jobText != null, /* TNK <-- */
@@ -109,7 +116,7 @@ fun AppStateBanners(
                 IndexingDownloadBanner(
                     modifier = Modifier.windowInsetsPadding(mainInsets),
                     // TNK -->
-                    text = jobText ?: stringResource(MR.strings.download_notifier_cache_renewal),
+                    text = bannerText ?: lastBannerText.orEmpty(),
                     onCancel = onCancelLibraryUpdate.takeIf { libraryUpdateProgress != null },
                     // TNK <--
                 )

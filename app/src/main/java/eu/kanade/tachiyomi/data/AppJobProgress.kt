@@ -11,13 +11,14 @@ import kotlinx.coroutines.flow.update
 /**
  * Tanukiyomi-specific file
  * Progress of the long-running jobs shown in the app state banner, from 0 to 1, or null while the job isn't running.
+ * Sync reports no progress, only whether it's running.
  */
 @Inject
 @SingleIn(AppScope::class)
 class AppJobProgress {
     val libraryUpdate = MutableStateFlow<Float?>(null)
     val restore = MutableStateFlow<Float?>(null)
-    val sync = MutableStateFlow<Float?>(null)
+    val sync = MutableStateFlow(false)
 }
 
 /** Sets the progress only while the job is running, so a late notifier call can't bring the banner back. */

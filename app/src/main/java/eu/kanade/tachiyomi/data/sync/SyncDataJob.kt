@@ -105,7 +105,7 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
 
         setForegroundSafely()
         // TNK -->
-        appJobProgress.sync.value = 0f
+        appJobProgress.sync.value = true
         // TNK <--
 
         return try {
@@ -124,7 +124,7 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
         } finally {
             context.cancelNotification(Notifications.ID_RESTORE_PROGRESS)
             // TNK -->
-            appJobProgress.sync.value = null
+            appJobProgress.sync.value = false
             // TNK <--
         }
     }
