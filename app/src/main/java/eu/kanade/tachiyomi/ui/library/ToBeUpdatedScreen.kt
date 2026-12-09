@@ -25,12 +25,14 @@ import exh.source.LIBRARY_UPDATE_EXCLUDED_SOURCES
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.MANGA_HAS_UNREAD
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.MANGA_NON_COMPLETED
@@ -106,11 +108,11 @@ class ToBeUpdatedViewModel(
 
     init {
         viewModelScope.launch {
-            entries.value = loadEntries()
+            getLibraryManga.subscribe().collectLatest { library -> entries.value = filterEntries(library) }
         }
     }
 
-    private suspend fun loadEntries(): List<Manga> {
+    private fun filterEntries(library: List<LibraryManga>): List<Manga> {
         val includedCategories = libraryPreferences.updateCategories.get().map { it.toLong() }.toSet()
         val excludedCategories = libraryPreferences.updateCategoriesExclude.get().map { it.toLong() }.toSet()
         val restrictions = libraryPreferences.autoUpdateMangaRestrictions.get()
@@ -120,7 +122,7 @@ class ToBeUpdatedViewModel(
             timeZone,
         ).endInclusive
 
-        return getLibraryManga.await()
+        return library
             .filter {
                 val included = includedCategories.isEmpty() || it.categories.intersect(includedCategories).isNotEmpty()
                 val excluded = it.categories.intersect(excludedCategories).isNotEmpty()

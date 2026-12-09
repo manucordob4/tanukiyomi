@@ -17,7 +17,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,14 +52,19 @@ fun ReorderableMangaList(
 ) {
     val lazyListState = rememberLazyListState()
     val entriesState = remember { entries.toMutableStateList() }
+    var shownEntries by remember { mutableStateOf(entries) }
+    val currentEntries by rememberUpdatedState(entries)
     val reorderableState = rememberReorderableLazyListState(lazyListState, contentPadding) { from, to ->
         entriesState.add(to.index, entriesState.removeAt(from.index))
     }
 
-    LaunchedEffect(entries) {
-        if (!reorderableState.isAnyItemDragging) {
+    // Changes that arrive mid-drag are applied once it ends. Comparing with the last applied entries keeps a drop
+    // from snapping back to the old order before the saved one comes in.
+    LaunchedEffect(entries, reorderableState.isAnyItemDragging) {
+        if (!reorderableState.isAnyItemDragging && entries != shownEntries) {
             entriesState.clear()
             entriesState.addAll(entries)
+            shownEntries = entries
         }
     }
 
@@ -81,7 +90,12 @@ fun ReorderableMangaList(
                         modifier = Modifier
                             .padding(MaterialTheme.padding.medium)
                             // Saved on drop, since every write changes the entries' sync versions
-                            .draggableHandle(onDragStopped = { onReorder(entriesState.map { it.id }) }),
+                            .draggableHandle(
+                                onDragStopped = {
+                                    val orderedIds = entriesState.map { it.id }
+                                    if (orderedIds != currentEntries.map { it.id }) onReorder(orderedIds)
+                                },
+                            ),
                     )
                     MangaCover.Book(
                         data = manga.asMangaCover(),

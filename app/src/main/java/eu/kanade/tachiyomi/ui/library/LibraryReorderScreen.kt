@@ -29,9 +29,11 @@ import mihon.core.navigation.MangaRoute
 import tachiyomi.domain.category.repository.MangaPositionRepository
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import kotlin.time.Duration.Companion.seconds
 
@@ -64,16 +66,19 @@ fun LibraryReorderScreen(route: LibraryReorderRoute) {
         },
     ) { contentPadding ->
         val list = entries
-        if (list == null) {
-            LoadingScreen(Modifier.padding(contentPadding))
-            return@Scaffold
+        when {
+            list == null -> LoadingScreen(Modifier.padding(contentPadding))
+            list.isEmpty() -> EmptyScreen(
+                stringRes = MR.strings.information_no_manga_category,
+                modifier = Modifier.padding(contentPadding),
+            )
+            else -> ReorderableMangaList(
+                entries = list,
+                contentPadding = contentPadding,
+                onReorder = viewModel::reorder,
+                onClick = { navigator.push(MangaRoute(it.id)) },
+            )
         }
-        ReorderableMangaList(
-            entries = list,
-            contentPadding = contentPadding,
-            onReorder = viewModel::reorder,
-            onClick = { navigator.push(MangaRoute(it.id)) },
-        )
     }
 }
 

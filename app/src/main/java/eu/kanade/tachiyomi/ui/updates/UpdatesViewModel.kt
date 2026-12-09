@@ -494,7 +494,16 @@ class UpdatesViewModel(
     // TNK -->
     fun toggleExpanded(item: UpdatesItem) {
         val groupKey = item.update.groupKey()
-        _expandedGroups.update { if (groupKey in it) it - groupKey else it + groupKey }
+        val collapsing = groupKey in _expandedGroups.value
+        if (collapsing) {
+            // Hidden chapters mustn't stay selected, or actions would reach chapters the user can't see
+            val hiddenIds = state.value.items
+                .filter { it.update.groupKey() == groupKey }
+                .drop(1)
+                .mapTo(HashSet()) { it.update.chapterId }
+            selectedChapterIds.update { it - hiddenIds }
+        }
+        _expandedGroups.update { if (collapsing) it - groupKey else it + groupKey }
     }
     // TNK <--
 
