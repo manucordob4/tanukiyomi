@@ -264,6 +264,12 @@ class LibraryPreferences(
         "show_empty_categories_search",
         false,
     )
+
+    /** Resume after the furthest read chapter rather than after the last one read. */
+    val resumeFromFurthestRead: Preference<Boolean> = preferenceStore.getBoolean(
+        "resume_from_furthest_read",
+        false,
+    )
     // TNK <--
 
     // endregion

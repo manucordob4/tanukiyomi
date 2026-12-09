@@ -8,6 +8,7 @@ import tachiyomi.domain.chapter.interactor.GetMergedChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.history.repository.HistoryRepository
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import kotlin.math.max
@@ -20,6 +21,9 @@ class GetNextChapters(
     // SY <--
     private val getManga: GetManga,
     private val historyRepository: HistoryRepository,
+    // TNK -->
+    private val libraryPreferences: LibraryPreferences,
+    // TNK <--
 ) {
 
     suspend fun await(
@@ -94,6 +98,11 @@ class GetNextChapters(
         }
         // TNK <--
         val chapters = await(mangaId, onlyUnread)
+        // TNK -->
+        if (!onlyUnread && libraryPreferences.resumeFromFurthestRead.get()) {
+            return chapters.afterFurthestRead()
+        }
+        // TNK <--
         val currChapterIndex = chapters.indexOfFirst { it.id == fromChapterId }
         val nextChapters = chapters.subList(max(0, currChapterIndex), chapters.size)
 
@@ -124,6 +133,9 @@ class GetNextChapters(
 }
 
 // TNK -->
+
+/** For chapters in reading order, the ones after the furthest read chapter. */
+fun List<Chapter>.afterFurthestRead(): List<Chapter> = drop(indexOfLast { it.read } + 1)
 
 /** Hides the chapters that the manga's chapter list filters hide. */
 fun interface ChapterViewFilter {

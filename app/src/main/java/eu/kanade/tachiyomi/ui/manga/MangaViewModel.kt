@@ -1128,7 +1128,13 @@ class MangaViewModel(
      */
     fun getNextUnreadChapter(): Chapter? {
         val successState = successState ?: return null
-        return successState.chapters.getNextUnread(successState.manga, successState.downloadedOnly)
+        return successState.chapters.getNextUnread(
+            successState.manga,
+            successState.downloadedOnly,
+            // TNK -->
+            fromFurthestRead = libraryPreferences.resumeFromFurthestRead.get(),
+            // TNK <--
+        )
     }
 
     private fun getUnreadChapters(): List<Chapter> {

@@ -282,6 +282,11 @@ data object SettingsLibraryScreen : SearchableSettings {
                     preference = libraryPreferences.showEmptyCategoriesSearch,
                     title = stringResource(TNKMR.strings.pref_show_empty_categories_search),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.resumeFromFurthestRead,
+                    title = stringResource(TNKMR.strings.pref_resume_from_furthest_read),
+                    subtitle = stringResource(TNKMR.strings.pref_resume_from_furthest_read_summary),
+                ),
                 // TNK <--
             ),
         )

@@ -2,11 +2,14 @@ package tachiyomi.domain.history.interactor
 
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 
@@ -22,6 +25,8 @@ class GetNextChaptersTest {
         Chapter.create().copy(id = id, mangaId = 1L, sourceOrder = 5 - id, read = id <= 2)
     }
 
+    private var resumeFromFurthestRead = false
+
     private val getNextChapters = GetNextChapters(
         getChaptersByMangaId = mockk<GetChaptersByMangaId>().also {
             coEvery { it.await(1L, applyScanlatorFilter = true) } returns chapters
@@ -29,6 +34,11 @@ class GetNextChaptersTest {
         getMergedChaptersByMangaId = mockk(),
         getManga = mockk<GetManga>().also { coEvery { it.await(1L) } returns manga },
         historyRepository = mockk(),
+        libraryPreferences = mockk<LibraryPreferences>().also {
+            every { it.resumeFromFurthestRead } returns mockk<Preference<Boolean>>().also { pref ->
+                every { pref.get() } answers { resumeFromFurthestRead }
+            }
+        },
     )
 
     // Hides the descending-sorted odd ids, to check the result keeps reading order.
@@ -51,5 +61,24 @@ class GetNextChaptersTest {
     @Test
     fun `without a filter nothing changes`() = runTest {
         getNextChapters.await(1L, fromChapterId = 2L, onlyUnread = false).map { it.id } shouldBe listOf(3L, 4L, 5L)
+    }
+
+    @Test
+    fun `resumes after the furthest read chapter when enabled`() = runTest {
+        // The last chapter read was 1, but 2 is the furthest read one.
+        getNextChapters.await(1L, fromChapterId = 1L, onlyUnread = false).map { it.id } shouldBe listOf(2L, 3L, 4L, 5L)
+
+        resumeFromFurthestRead = true
+        getNextChapters.await(1L, fromChapterId = 1L, onlyUnread = false).map { it.id } shouldBe listOf(3L, 4L, 5L)
+        getNextChapters.await(1L, fromChapterId = 1L, onlyUnread = false, chapterFilter = hideOdd)
+            .map { it.id } shouldBe listOf(4L)
+    }
+
+    @Test
+    fun `afterFurthestRead skips past a read chapter behind unread ones`() {
+        val readOrder = chapters.map { it.copy(read = it.id == 3L) }
+        readOrder.afterFurthestRead().map { it.id } shouldBe listOf(4L, 5L)
+        readOrder.map { it.copy(read = false) }.afterFurthestRead().map { it.id } shouldBe listOf(1L, 2L, 3L, 4L, 5L)
+        readOrder.map { it.copy(read = true) }.afterFurthestRead() shouldBe emptyList()
     }
 }
