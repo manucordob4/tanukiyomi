@@ -4,10 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.SourceCategoriesDialog
 import eu.kanade.presentation.browse.SourceOptionsDialog
+import eu.kanade.presentation.browse.SourceReadingModeDialog
 import eu.kanade.presentation.browse.SourcesScreen
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
@@ -138,6 +140,9 @@ fun sourcesTab(
                             viewModel.toggleExcludeFromDataSaver(source)
                             viewModel.closeDialog()
                         }.takeIf { state.dataSaverEnabled },
+                        // TNK -->
+                        onClickReadingMode = { viewModel.showSourceReadingModeDialog(source) },
+                        // TNK <--
                         onDismiss = viewModel::closeDialog,
                     )
                 }
@@ -155,6 +160,16 @@ fun sourcesTab(
                         onDismissRequest = viewModel::closeDialog,
                     )
                 }
+                // TNK -->
+                is SourcesViewModel.Dialog.SourceReadingMode -> {
+                    val source = dialog.source
+                    SourceReadingModeDialog(
+                        source = source,
+                        preference = remember(source.id) { viewModel.sourceReadingMode(source) },
+                        onDismissRequest = viewModel::closeDialog,
+                    )
+                }
+                // TNK <--
                 null -> Unit
             }
             // SY <--

@@ -62,6 +62,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.setting.resolveReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.R2LPagerViewer
@@ -1111,15 +1112,18 @@ class ReaderViewModel(
         val default = readerPreferences.defaultReadingMode.get()
         // SY -->
         val manga = manga ?: return default
-        val readingMode = ReadingMode.fromPreference(manga.readingMode.toInt())
-        return when {
-            resolveDefault && readingMode == ReadingMode.DEFAULT && readerPreferences.useAutoWebtoon.get() -> {
+        // TNK -->
+        if (!resolveDefault) return manga.readingMode.toInt()
+        return resolveReadingMode(
+            entryMode = manga.readingMode.toInt(),
+            sourceMode = readerPreferences.sourceReadingMode(manga.source).get(),
+            detectedMode = {
                 manga.defaultReaderType(manga.mangaType(sourceName = source?.name))
-                    ?: default
-            }
-            resolveDefault && readingMode == ReadingMode.DEFAULT -> default
-            else -> manga.readingMode.toInt()
-        }
+                    .takeIf { readerPreferences.useAutoWebtoon.get() }
+            },
+            defaultMode = default,
+        )
+        // TNK <--
         // SY <--
     }
 

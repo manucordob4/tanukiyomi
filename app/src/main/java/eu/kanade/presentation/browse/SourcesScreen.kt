@@ -237,6 +237,9 @@ fun SourceOptionsDialog(
     onClickSetCategories: (() -> Unit)?,
     onClickToggleDataSaver: (() -> Unit)?,
     // SY <--
+    // TNK -->
+    onClickReadingMode: () -> Unit,
+    // TNK <--
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
@@ -286,6 +289,15 @@ fun SourceOptionsDialog(
                     )
                 }
                 // SY <--
+                // TNK -->
+                Text(
+                    text = stringResource(MR.strings.pref_category_reading_mode),
+                    modifier = Modifier
+                        .clickable(onClick = onClickReadingMode)
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                )
+                // TNK <--
             }
         },
         onDismissRequest = onDismiss,

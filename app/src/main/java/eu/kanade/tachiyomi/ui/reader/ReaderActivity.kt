@@ -1267,6 +1267,10 @@ class ReaderActivity : BaseActivity() {
         if (
             readerPreferences.useAutoWebtoon.get() &&
             (manga?.readingMode?.toInt() ?: ReadingMode.DEFAULT.flagValue) == ReadingMode.DEFAULT.flagValue &&
+            // TNK -->
+            (manga?.let { readerPreferences.sourceReadingMode(it.source).get() } ?: ReadingMode.DEFAULT.flagValue) ==
+            ReadingMode.DEFAULT.flagValue &&
+            // TNK <--
             defaultReaderType != null &&
             defaultReaderType == ReadingMode.WEBTOON.flagValue
         ) {

@@ -25,6 +25,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.browse.SourceUiModel
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -66,6 +67,7 @@ class SourcesViewModel(
     // SY <--
     // TNK -->
     extensionManager: ExtensionManager,
+    private val readerPreferences: ReaderPreferences,
     // TNK <--
 ) : ViewModel() {
 
@@ -276,6 +278,14 @@ class SourcesViewModel(
     }
     // SY <--
 
+    // TNK -->
+    fun showSourceReadingModeDialog(source: Source) {
+        dialog.update { Dialog.SourceReadingMode(source) }
+    }
+
+    fun sourceReadingMode(source: Source) = readerPreferences.sourceReadingMode(source.id)
+    // TNK <--
+
     fun showSourceDialog(source: Source) {
         dialog.update {
             // SY -->
@@ -300,6 +310,10 @@ class SourcesViewModel(
     sealed class Dialog {
         data class SourceLongClick(val source: Source) : Dialog()
         data class SourceCategories(val source: Source) : Dialog()
+
+        // TNK -->
+        data class SourceReadingMode(val source: Source) : Dialog()
+        // TNK <--
     }
     // SY <--
 

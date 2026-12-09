@@ -50,10 +50,10 @@ class ReaderSettingsViewModel(
     /**
      * The reading mode the viewer is made for, with the default resolved.
      */
-    val readingMode = combine(mangaFlow, preferences.defaultReadingMode.changes()) { manga, default ->
-        ReadingMode.fromPreference(manga?.readingMode?.toInt())
-            .takeIf { it != ReadingMode.DEFAULT }
-            ?: ReadingMode.fromPreference(default)
+    val readingMode = combine(mangaFlow, preferences.defaultReadingMode.changes()) { /* TNK --> */ _, _ ->
+        // Also follows the source's reading mode
+        ReadingMode.fromPreference(readerViewModel.getMangaReadingMode())
+        // TNK <--
     }
         .stateIn(
             viewModelScope,

@@ -20,7 +20,8 @@ import tachiyomi.i18n.tnk.TNKMR
 @Inject
 @SingleIn(AppScope::class)
 class ReaderPreferences(
-    preferenceStore: PreferenceStore,
+    /* TNK --> */
+    private val /* TNK <-- */ preferenceStore: PreferenceStore,
 ) {
 
     // region General
@@ -79,6 +80,15 @@ class ReaderPreferences(
         "pref_default_reading_mode_key",
         ReadingMode.RIGHT_TO_LEFT.flagValue,
     )
+
+    // TNK -->
+
+    /** Reading mode of a source's entries that have none of their own, [ReadingMode.DEFAULT] for the global one. */
+    fun sourceReadingMode(sourceId: Long): Preference<Int> = preferenceStore.getInt(
+        "source_reading_mode_$sourceId",
+        ReadingMode.DEFAULT.flagValue,
+    )
+    // TNK <--
 
     val defaultOrientationType: Preference<Int> = preferenceStore.getInt(
         "pref_default_orientation_type_key",
