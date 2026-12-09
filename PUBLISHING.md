@@ -159,9 +159,13 @@ Steps in the [Google Cloud console](https://console.cloud.google.com/):
 
 1. Create a project and enable the **Google Drive API**.
 2. Configure the OAuth consent screen with the two scopes above and add yourself as a test user (or publish the app).
-3. Create an OAuth client ID whose type allows the custom scheme `eu.kanade.google.oauth`. The iOS type takes any
-   reverse-DNS bundle ID, so setting the bundle ID to `eu.kanade.google.oauth` registers that scheme. Web and
-   Desktop clients don't accept custom schemes. Google changes these rules from time to time, so check that sign-in
-   works on a device before you release.
+3. Create an OAuth client ID of type **Android**: package name `eu.kanade.google.oauth`, the SHA-1 of the key that
+   signs the APK (`apksigner verify --print-certs <apk>`), and, under advanced settings, **Enable custom URI scheme**.
+   Android clients have no secret. This was tested on a device on 2026-12-09 with the debug key. Before the first
+   release, add a client with the release key's SHA-1 and test sign-in with a release APK; if the debug client's ID
+   doesn't work there, use the release client's ID in the `CLIENT_SECRETS_JSON` secret.
 4. Write `client_secrets.json` in the shape above, put it in `app/src/main/assets/` for local builds and save its text
    as the `CLIENT_SECRETS_JSON` secret.
+5. While the app is in testing, Google ends each sign-in after 7 days. To publish it, fill in the home page and
+   privacy policy links on the branding page (the README and its Privacy section work) and press **Publish app**.
+   The two Drive scopes are non-sensitive, so Google doesn't need to verify the app.
