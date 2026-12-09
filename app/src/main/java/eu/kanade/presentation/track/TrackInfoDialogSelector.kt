@@ -48,6 +48,9 @@ fun TrackStatusSelector(
     selections: Map<Long, StringResource?>,
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
+    // TNK -->
+    confirmEnabled: Boolean = true,
+    // TNK <--
 ) {
     BaseSelector(
         title = stringResource(MR.strings.status),
@@ -86,6 +89,9 @@ fun TrackStatusSelector(
         },
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
+        // TNK -->
+        confirmEnabled = confirmEnabled,
+        // TNK <--
     )
 }
 
@@ -191,6 +197,9 @@ private fun BaseSelector(
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
     thirdButton: @Composable (RowScope.() -> Unit)? = null,
+    // TNK -->
+    confirmEnabled: Boolean = true,
+    // TNK <--
 ) {
     AlertDialogContent(
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
@@ -213,7 +222,7 @@ private fun BaseSelector(
                 TextButton(onClick = onDismissRequest) {
                     Text(text = stringResource(MR.strings.action_cancel))
                 }
-                TextButton(onClick = onConfirm) {
+                TextButton(onClick = onConfirm, /* TNK --> */ enabled = confirmEnabled /* TNK <-- */) {
                     Text(text = stringResource(MR.strings.action_ok))
                 }
             }

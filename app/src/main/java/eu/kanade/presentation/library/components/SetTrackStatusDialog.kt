@@ -7,7 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,19 +39,21 @@ fun SetTrackStatusDialog(
         return
     }
 
-    var status by remember(selectedTracker) { mutableLongStateOf(selectedTracker.getReadingStatus()) }
+    var status by remember(selectedTracker) { mutableStateOf<Long?>(null) }
     Dialog(onDismissRequest = onDismissRequest) {
         TrackStatusSelector(
-            selection = status,
+            // No tracker uses -1 as a status, so nothing shows as selected
+            selection = status ?: -1L,
             onSelectionChange = { status = it },
             selections = remember(selectedTracker) {
                 selectedTracker.getStatusList().associateWith { selectedTracker.getStatus(it) }
             },
             onConfirm = {
-                onConfirm(selectedTracker, status)
+                status?.let { onConfirm(selectedTracker, it) }
                 onDismissRequest()
             },
             onDismissRequest = onDismissRequest,
+            confirmEnabled = status != null,
         )
     }
 }
