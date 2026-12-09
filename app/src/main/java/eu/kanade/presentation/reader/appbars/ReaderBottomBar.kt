@@ -14,11 +14,13 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
 import mihon.icons.custommaterialsymbols.rounded.CropOff
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Bookmark
 import mihon.icons.materialsymbols.rounded.Crop
 import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Share
+import mihon.icons.materialsymbols.roundedfilled.Bookmark
 import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.rounded.Input
 import mihon.icons.sy.materialsymbols.roundedfilled.MenuBook
@@ -49,6 +51,10 @@ fun ReaderBottomBar(
     onClickPageLayout: () -> Unit,
     onClickShiftPage: () -> Unit,
     // SY <--
+    // TNK -->
+    bookmarked: Boolean,
+    onToggleBookmarked: () -> Unit,
+    // TNK <--
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -66,6 +72,23 @@ fun ReaderBottomBar(
                 )
             }
         }
+
+        // TNK -->
+        if (ReaderBottomButton.Bookmark.isIn(enabledButtons)) {
+            IconButton(onClick = onToggleBookmarked) {
+                Icon(
+                    imageVector = if (bookmarked) {
+                        MaterialSymbols.RoundedFilled.Bookmark
+                    } else {
+                        MaterialSymbols.Rounded.Bookmark
+                    },
+                    contentDescription = stringResource(
+                        if (bookmarked) MR.strings.action_remove_bookmark else MR.strings.action_bookmark,
+                    ),
+                )
+            }
+        }
+        // TNK <--
 
         if (ReaderBottomButton.WebView.isIn(enabledButtons) && onClickWebView != null) {
             IconButton(onClick = onClickWebView) {

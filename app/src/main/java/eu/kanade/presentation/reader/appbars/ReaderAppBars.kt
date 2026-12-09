@@ -53,10 +53,8 @@ fun ReaderAppBars(
     chapterTitle: String?,
     navigateUp: () -> Unit,
     onClickTopAppBar: () -> Unit,
-    // SY -->
-    // bookmarked: Boolean,
-    // onToggleBookmarked: () -> Unit,
-    // SY <--
+    bookmarked: Boolean,
+    onToggleBookmarked: () -> Unit,
     onOpenInWebView: (() -> Unit)?,
     onOpenInBrowser: (() -> Unit)?,
     onShare: (() -> Unit)?,
@@ -265,6 +263,10 @@ fun ReaderAppBars(
                     onClickPageLayout = onClickPageLayout,
                     onClickShiftPage = onClickShiftPage,
                     // SY <--
+                    // TNK -->
+                    bookmarked = bookmarked,
+                    onToggleBookmarked = onToggleBookmarked,
+                    // TNK <--
                 )
             }
         }

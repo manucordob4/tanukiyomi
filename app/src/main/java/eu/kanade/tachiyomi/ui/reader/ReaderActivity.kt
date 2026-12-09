@@ -948,10 +948,8 @@ class ReaderActivity : BaseActivity() {
             chapterTitle = /* TNK --> */ chapterTitle /* TNK <-- */,
             navigateUp = ::navigateUp,
             onClickTopAppBar = ::openMangaScreen,
-            // SY -->
-            // bookmarked = state.bookmarked,
-            // onToggleBookmarked = viewModel::toggleChapterBookmark,
-            // SY <--
+            bookmarked = state.bookmarked,
+            onToggleBookmarked = viewModel::toggleChapterBookmark,
             onOpenInWebView = ::openChapterInWebView.takeIf { isHttpSource },
             onOpenInBrowser = ::openChapterInBrowser.takeIf { isHttpSource },
             onShare = ::shareChapter.takeIf { isHttpSource },

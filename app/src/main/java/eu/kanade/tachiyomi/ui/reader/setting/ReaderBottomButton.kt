@@ -18,6 +18,10 @@ enum class ReaderBottomButton(val value: String, val stringRes: StringResource) 
     CropBordersContinuesVertical("cbc", SYMR.strings.pref_crop_borders_continuous_vertical),
     CropBordersWebtoon("cbw", SYMR.strings.pref_crop_borders_webtoon),
     PageLayout("pl", SYMR.strings.page_layout),
+
+    // TNK -->
+    Bookmark("bm", MR.strings.action_bookmark),
+    // TNK <--
     ;
 
     fun isIn(buttons: Collection<String>) = value in buttons
