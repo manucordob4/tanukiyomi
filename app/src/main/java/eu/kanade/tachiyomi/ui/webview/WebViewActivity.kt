@@ -35,7 +35,11 @@ class WebViewActivity : BaseActivity() {
         }
         super.onCreate(savedInstanceState)
 
-        val route = intent.getStringExtra(ROUTE_KEY)?.let { Json.decodeFromString<WebViewRoute>(it) } ?: return
+        val route = intent.getStringExtra(ROUTE_KEY)?.let { Json.decodeFromString<WebViewRoute>(it) }
+            // TNK -->
+            ?: legacyRoute()
+            // TNK <--
+            ?: return
 
         setComposeContent {
             CompositionLocalProvider(LocalAssistUrl provides { assistUrl = it }) {
@@ -43,6 +47,16 @@ class WebViewActivity : BaseActivity() {
             }
         }
     }
+
+    // TNK -->
+    // Extensions still start this activity with the extras it took before the route, e.g. to solve a CAPTCHA
+    private fun legacyRoute(): WebViewRoute? {
+        val extras = intent.extras ?: return null
+        val url = extras.getString(LEGACY_URL_KEY) ?: return null
+        val sourceId = extras.getLong(LEGACY_SOURCE_KEY).takeIf { extras.containsKey(LEGACY_SOURCE_KEY) }
+        return WebViewRoute(url, extras.getString(LEGACY_TITLE_KEY), sourceId)
+    }
+    // TNK <--
 
     override fun onProvideAssistContent(outContent: AssistContent) {
         super.onProvideAssistContent(outContent)
@@ -65,6 +79,12 @@ class WebViewActivity : BaseActivity() {
 
     companion object {
         private const val ROUTE_KEY = "route_key"
+
+        // TNK -->
+        private const val LEGACY_URL_KEY = "url_key"
+        private const val LEGACY_SOURCE_KEY = "source_key"
+        private const val LEGACY_TITLE_KEY = "title_key"
+        // TNK <--
 
         fun newIntent(context: Context, url: String, sourceId: Long? = null, title: String? = null): Intent {
             return Intent(context, WebViewActivity::class.java).apply {
