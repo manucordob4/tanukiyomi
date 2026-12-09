@@ -101,4 +101,6 @@
     <string name="pref_notify_obsolete_extensions">Notify about orphaned extensions</string>
     <string name="pref_notify_obsolete_extensions_summary">When checking for extension updates, also notify about installed extensions no store lists anymore</string>
     <string name="notification_obsolete_extensions">Orphaned extensions installed</string>
+    <string name="merge_dedupe_concatenate">In order</string>
+    <string name="merge_dedupe_concatenate_summary">Show every chapter, reading each entry to its end before the next one below, as for sequels.</string>
 </resources>

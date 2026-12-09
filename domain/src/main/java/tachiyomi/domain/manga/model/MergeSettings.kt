@@ -15,6 +15,12 @@ data class MergeSettings(
         const val CHAPTER_SORT_MOST_CHAPTERS = 3
         const val CHAPTER_SORT_HIGHEST_CHAPTER_NUMBER = 4
 
+        // TNK -->
+
+        /** Keeps every chapter and reads the entries one after another in priority order, as for sequels. */
+        const val CHAPTER_SORT_CONCATENATE = 5
+        // TNK <--
+
         /**
          * Modes where reordering the entries matters: NONE and NO_DEDUPE group every chapter by
          * entry priority, PRIORITY keeps the highest-priority copy of each number.
@@ -22,6 +28,7 @@ data class MergeSettings(
         fun isReorderEnabled(chapterSortMode: Int): Boolean =
             chapterSortMode == CHAPTER_SORT_NONE ||
                 chapterSortMode == CHAPTER_SORT_NO_DEDUPE ||
-                chapterSortMode == CHAPTER_SORT_PRIORITY
+                chapterSortMode == CHAPTER_SORT_PRIORITY /* TNK --> */ ||
+                chapterSortMode == CHAPTER_SORT_CONCATENATE /* TNK <-- */
     }
 }

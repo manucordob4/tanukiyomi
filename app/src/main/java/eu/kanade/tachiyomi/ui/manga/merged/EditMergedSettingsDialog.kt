@@ -63,6 +63,7 @@ import tachiyomi.domain.manga.model.MergeSettings
 import tachiyomi.domain.manga.model.MergedEntry
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 
@@ -502,6 +503,13 @@ private val DedupeModes = listOf(
         label = SYMR.strings.merge_dedupe_highest,
         summary = SYMR.strings.merge_dedupe_highest_summary,
     ),
+    // TNK -->
+    DedupeMode(
+        sortModes = listOf(MergeSettings.CHAPTER_SORT_CONCATENATE),
+        label = TNKMR.strings.merge_dedupe_concatenate,
+        summary = TNKMR.strings.merge_dedupe_concatenate_summary,
+    ),
+    // TNK <--
 )
 
 private const val DISABLED_ALPHA = 0.5f
