@@ -107,4 +107,5 @@
     <string name="pref_reader_show_clock">Show clock</string>
     <string name="action_undo_page_jump">Back to the page before the jump</string>
     <string name="pref_volume_keys_delay">Delay between volume key page turns</string>
+    <string name="action_sort_download_count">Download count</string>
 </resources>

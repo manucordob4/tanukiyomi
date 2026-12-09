@@ -663,6 +663,15 @@ class LibraryViewModel(
                     manga1IndexOfTag.compareTo(manga2IndexOfTag)
                 }
                 // SY <--
+                // TNK -->
+                LibrarySort.Type.DownloadCount -> when {
+                    // Like the unread count, entries without downloads go last in both directions
+                    manga1.downloadCount == manga2.downloadCount -> 0
+                    manga1.downloadCount == 0 -> if (sort.isAscending) 1 else -1
+                    manga2.downloadCount == 0 -> if (sort.isAscending) -1 else 1
+                    else -> manga1.downloadCount.compareTo(manga2.downloadCount)
+                }
+                // TNK <--
             }
         }
 

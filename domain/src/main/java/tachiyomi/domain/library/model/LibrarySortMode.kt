@@ -37,6 +37,10 @@ data class LibrarySort(
         data object TagList : Type(0b00100100)
         // SY <--
 
+        // TNK -->
+        data object DownloadCount : Type(0b00111000)
+        // TNK <--
+
         companion object {
             fun valueOf(flag: Long): Type {
                 return types.find { type -> type.flag == flag and type.mask } ?: default.type
@@ -84,6 +88,7 @@ data class LibrarySort(
                 Type.TrackerMean,
                 Type.Random,
                 /* SY -->*/ Type.TagList, /* SY <--*/
+                /* TNK --> */ Type.DownloadCount, /* TNK <-- */
             )
         }
         val directions by lazy { setOf(Direction.Ascending, Direction.Descending) }
@@ -115,6 +120,9 @@ data class LibrarySort(
                     // SY -->
                     "TAG_LIST" -> Type.TagList
                     // SY <--
+                    // TNK -->
+                    "DOWNLOAD_COUNT" -> Type.DownloadCount
+                    // TNK <--
                     else -> Type.Alphabetical
                 }
                 val ascending = if (values[1] == "ASCENDING") Direction.Ascending else Direction.Descending
@@ -140,6 +148,9 @@ data class LibrarySort(
             // SY -->
             Type.TagList -> "TAG_LIST"
             // SY <--
+            // TNK -->
+            Type.DownloadCount -> "DOWNLOAD_COUNT"
+            // TNK <--
         }
         val direction = if (direction == Direction.Ascending) "ASCENDING" else "DESCENDING"
         return "$type,$direction"
