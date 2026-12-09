@@ -36,6 +36,7 @@ import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -69,6 +70,7 @@ fun UpdateScreen(
     // TNK -->
     expandedGroups: Set<String>,
     onToggleExpanded: (UpdatesItem) -> Unit,
+    onClearClicked: () -> Unit,
     // TNK <--
 ) {
     BackHandler(enabled = state.selectionMode) {
@@ -83,6 +85,9 @@ fun UpdateScreen(
                 onCalendarClicked = { onCalendarClicked() },
                 onUpdateLibrary = { scope.launch { onUpdateLibrary() } },
                 onFilterClicked = { onFilterClicked() },
+                // TNK -->
+                onClearClicked = onClearClicked,
+                // TNK <--
                 hasFilters = hasActiveFilters,
                 actionModeCounter = state.selected.size,
                 onSelectAll = { onSelectAll(true) },
@@ -170,6 +175,9 @@ private fun UpdatesAppBar(
     onCalendarClicked: () -> Unit,
     onUpdateLibrary: () -> Unit,
     onFilterClicked: () -> Unit,
+    // TNK -->
+    onClearClicked: () -> Unit,
+    // TNK <--
     hasFilters: Boolean,
     // For action mode
     actionModeCounter: Int,
@@ -201,6 +209,12 @@ private fun UpdatesAppBar(
                         icon = MaterialSymbols.Rounded.Refresh,
                         onClick = onUpdateLibrary,
                     ),
+                    // TNK -->
+                    AppBar.OverflowAction(
+                        title = stringResource(TNKMR.strings.action_clear_updates),
+                        onClick = onClearClicked,
+                    ),
+                    // TNK <--
                 ),
             )
         },

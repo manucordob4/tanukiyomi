@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.updates.UpdateScreen
+import eu.kanade.presentation.updates.UpdatesClearConfirmationDialog
 import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.UpdatesFilterDialog
 import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
@@ -63,6 +64,7 @@ fun UpdatesTab() {
         // TNK -->
         expandedGroups = expandedGroups,
         onToggleExpanded = viewModel::toggleExpanded,
+        onClearClicked = viewModel::showClearDialog,
         // TNK <--
     )
 
@@ -80,6 +82,14 @@ fun UpdatesTab() {
                 viewModel = settingsViewModel,
             )
         }
+        // TNK -->
+        is UpdatesViewModel.Dialog.ClearConfirmation -> {
+            UpdatesClearConfirmationDialog(
+                onDismissRequest = onDismissDialog,
+                onConfirm = viewModel::clearUpdates,
+            )
+        }
+        // TNK <--
         null -> {}
     }
 

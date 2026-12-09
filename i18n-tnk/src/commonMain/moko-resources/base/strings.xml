@@ -108,4 +108,6 @@
     <string name="action_undo_page_jump">Back to the page before the jump</string>
     <string name="pref_volume_keys_delay">Delay between volume key page turns</string>
     <string name="action_sort_download_count">Download count</string>
+    <string name="action_clear_updates">Clear updates</string>
+    <string name="confirm_clear_updates">Remove every chapter from the Updates list? Chapters stay in your library, and new ones show up here again.</string>
 </resources>

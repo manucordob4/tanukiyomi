@@ -49,4 +49,10 @@ class UpdatesPreferences(
         "pref_filter_updates_excluded_categories",
         emptyList(),
     )
+
+    // TNK -->
+
+    /** Epoch millis of the last "Clear"; the Updates list hides chapters fetched up to then. */
+    val clearedAt: Preference<Long> = preferenceStore.getLong(Preference.appStateKey("updates_cleared_at"), 0L)
+    // TNK <--
 }

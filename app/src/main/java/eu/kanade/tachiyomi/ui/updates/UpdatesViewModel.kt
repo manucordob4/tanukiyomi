@@ -197,8 +197,14 @@ class UpdatesViewModel(
         getUpdatesItemPreferenceFlow().distinctUntilChanged { old, new ->
             old.filterDownloaded == new.filterDownloaded
         },
-    ) { updates, _, _, itemPreferences ->
+        // TNK -->
+        updatesPreferences.clearedAt.changes(),
+        // TNK <--
+    ) { updates, _, _, itemPreferences, /* TNK --> */ clearedAt /* TNK <-- */ ->
         updates
+            // TNK -->
+            .filter { it.dateFetch.toEpochMilliseconds() > clearedAt }
+            // TNK <--
             .toUpdateItems()
             .applyFilters(itemPreferences)
             // TNK -->
@@ -523,6 +529,16 @@ class UpdatesViewModel(
         dialog.update { Dialog.FilterSheet }
     }
 
+    // TNK -->
+    fun showClearDialog() {
+        dialog.update { Dialog.ClearConfirmation }
+    }
+
+    fun clearUpdates() {
+        updatesPreferences.clearedAt.set(Clock.System.now().toEpochMilliseconds())
+    }
+    // TNK <--
+
     @Immutable
     private data class ItemPreferences(
         val filterDownloaded: TriState,
@@ -570,6 +586,10 @@ class UpdatesViewModel(
     sealed interface Dialog {
         data class DeleteConfirmation(val toDelete: List<UpdatesItem>) : Dialog
         data object FilterSheet : Dialog
+
+        // TNK -->
+        data object ClearConfirmation : Dialog
+        // TNK <--
     }
 
     sealed interface Event {
