@@ -24,7 +24,8 @@ class ChapterPageOffsetRepositoryImpl(
     }
 
     override suspend fun set(chapterId: Long, offset: Double) {
-        database.chapterQueries.setLastPageOffset(offset = offset, chapterId = chapterId)
+        val safeOffset = offset.takeIf { it.isFinite() }?.coerceIn(-1.0, 1.0) ?: 0.0
+        database.chapterQueries.setLastPageOffset(offset = safeOffset, chapterId = chapterId)
     }
 
     override suspend fun getByMangaIds(mangaIds: List<Long>): Map<Long, Map<String, Double>> {

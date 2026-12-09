@@ -15,6 +15,9 @@ data class RestoreOptions(
     val savedSearches: Boolean = true,
     val sourceCategories: Boolean = true,
     // SY <--
+    // TNK -->
+    val customCovers: Boolean = true,
+    // TNK <--
 ) {
 
     fun asBooleanArray() = booleanArrayOf(
@@ -27,6 +30,9 @@ data class RestoreOptions(
         savedSearches,
         sourceCategories,
         // SY <--
+        // TNK -->
+        customCovers,
+        // TNK <--
     )
 
     fun canRestore() =
@@ -77,6 +83,13 @@ data class RestoreOptions(
                 setter = { options, enabled -> options.copy(sourceCategories = enabled) },
             ),
             // SY <--
+            // TNK -->
+            Entry(
+                label = TNKMR.strings.backup_custom_covers,
+                getter = RestoreOptions::customCovers,
+                setter = { options, enabled -> options.copy(customCovers = enabled) },
+            ),
+            // TNK <--
         )
 
         fun fromBooleanArray(array: BooleanArray) = RestoreOptions(
@@ -89,6 +102,9 @@ data class RestoreOptions(
             savedSearches = array[5],
             sourceCategories = array[6],
             // SY <--
+            // TNK -->
+            customCovers = array.getOrElse(7) { true },
+            // TNK <--
         )
     }
 

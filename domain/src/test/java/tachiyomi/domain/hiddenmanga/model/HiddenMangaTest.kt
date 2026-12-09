@@ -33,5 +33,9 @@ class HiddenMangaTest {
             incoming = listOf(shownLater, hiddenElsewhere, shownElsewhere),
         ) shouldBe listOf(shownLater, hiddenElsewhere)
         hiddenMangaNewerThanLocal(local = listOf(hiddenHere), incoming = listOf(olderHide)) shouldBe emptyList()
+
+        // On a timestamp tie, deleted = true (shown) wins
+        val shownTie = hiddenHere.copy(deleted = true)
+        hiddenMangaNewerThanLocal(local = listOf(hiddenHere), incoming = listOf(hiddenHere, shownTie)) shouldBe listOf(shownTie)
     }
 }

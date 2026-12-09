@@ -67,6 +67,7 @@ class ChapterPageOffsetRepositoryTest {
         )
 
         offsetRepository.get(chapter.id) shouldBe 0.0
+        localChapter().version shouldBe chapter.version + 1
     }
 
     @Test

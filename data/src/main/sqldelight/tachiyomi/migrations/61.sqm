@@ -1,0 +1,16 @@
+-- Tanukiyomi-specific file
+
+CREATE INDEX IF NOT EXISTS chapter_manga_id_read_index ON chapter(manga_id, user_read);
+CREATE INDEX IF NOT EXISTS manga_category_category_position_index ON manga_category(category_id, position);
+
+-- Compensate for the secondary firing of update_chapter_version when resetting page offset
+DROP TRIGGER IF EXISTS reset_chapter_page_offset;
+CREATE TRIGGER reset_chapter_page_offset AFTER UPDATE OF user_last_page_read ON chapter
+WHEN new.user_last_page_read != old.user_last_page_read AND new.user_last_page_offset = old.user_last_page_offset AND new.user_last_page_offset != 0
+BEGIN
+    UPDATE chapter
+    SET
+        user_last_page_offset = 0,
+        state_version = CASE WHEN new.state_is_syncing = 0 THEN state_version - 1 ELSE state_version END
+    WHERE id = new.id;
+END;

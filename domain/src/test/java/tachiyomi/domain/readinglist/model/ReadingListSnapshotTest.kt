@@ -47,6 +47,20 @@ class ReadingListSnapshotTest {
         newerThanLocal(listOf(list(uid = 1, at = 10)), listOf(list(uid = 1, at = 20), later)) shouldBe listOf(later)
     }
 
+    @Test
+    fun `on a timestamp tie the copy with more entries wins`() {
+        val fuller = ReadingListSnapshot(
+            uid = 1,
+            name = "l",
+            lastModifiedAt = 10,
+            deleted = false,
+            entries = listOf(ReadingListEntryKey(1, "/a"), ReadingListEntryKey(1, "/b")),
+        )
+        val local = fuller.copy(entries = listOf(ReadingListEntryKey(1, "/a")))
+
+        newerThanLocal(listOf(local), listOf(local, fuller)) shouldBe listOf(fuller)
+    }
+
     private fun list(uid: Long, at: Long, name: String = "l", deleted: Boolean = false) = ReadingListSnapshot(
         uid = uid,
         name = name,

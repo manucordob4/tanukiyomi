@@ -251,13 +251,19 @@ class RestoreRepositoryImpl(
                     ?: // New chapter
                     return@mapNotNull chapter/* TNK --> */.also { urlsTakingOffset += it.url } /* TNK <-- */
 
-                if (chapter.forComparison() == dbChapter.forComparison()) {
-                    // Same state; skip
-                    return@mapNotNull null
-                }
                 // SY -->
                 if (isSync && dbChapter.version > chapter.version) return@mapNotNull null
                 // SY <--
+
+                if (chapter.forComparison() == dbChapter.forComparison()) {
+                    // TNK -->
+                    if (isSync && (chapter.version > dbChapter.version || chapter.url in pageOffsets)) {
+                        urlsTakingOffset += chapter.url
+                    }
+                    // TNK <--
+                    // Same state; skip
+                    return@mapNotNull null
+                }
                 // TNK -->
                 if (isSync || chapter.lastPageRead > dbChapter.lastPageRead) urlsTakingOffset += chapter.url
                 // TNK <--
@@ -317,7 +323,8 @@ class RestoreRepositoryImpl(
         }
         // TNK -->
         urlsTakingOffset.forEach { url ->
-            database.chapterQueries.setLastPageOffsetByUrl(offset = pageOffsets[url] ?: 0.0, mangaId = manga.id, url = url)
+            val offset = (pageOffsets[url] ?: 0.0).takeIf { it.isFinite() }?.coerceIn(-1.0, 1.0) ?: 0.0
+            database.chapterQueries.setLastPageOffsetByUrl(offset = offset, mangaId = manga.id, url = url)
         }
         // TNK <--
     }

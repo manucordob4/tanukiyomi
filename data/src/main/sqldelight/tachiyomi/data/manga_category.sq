@@ -13,6 +13,9 @@ CREATE TABLE manga_category(
 );
 
 CREATE INDEX manga_category_category_id_index ON manga_category(category_id);
+-- TNK -->
+CREATE INDEX manga_category_category_position_index ON manga_category(category_id, position);
+-- TNK <--
 
 -- SY -->
 CREATE TRIGGER insert_manga_category_update_version AFTER INSERT ON manga_category

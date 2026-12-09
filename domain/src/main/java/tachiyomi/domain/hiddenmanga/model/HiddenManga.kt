@@ -18,12 +18,14 @@ data class HiddenManga(
 /** The entries from [incoming] that are newer than the local entry for the same series, or hidden and new here. */
 fun hiddenMangaNewerThanLocal(local: List<HiddenManga>, incoming: List<HiddenManga>): List<HiddenManga> {
     val localByKey = local.associateBy { it.source to it.url }
+    val copyComparator = compareBy<HiddenManga> { it.lastModifiedAt }.thenBy { it.deleted }
     return incoming
         .groupBy { it.source to it.url }
-        .map { (_, copies) -> copies.maxBy { it.lastModifiedAt } }
+        .map { (_, copies) -> copies.maxWith(copyComparator) }
         .filter { entry ->
             val localEntry = localByKey[entry.source to entry.url] ?: return@filter !entry.deleted
-            entry.lastModifiedAt > localEntry.lastModifiedAt
+            entry.lastModifiedAt > localEntry.lastModifiedAt ||
+                (entry.lastModifiedAt == localEntry.lastModifiedAt && entry.deleted && !localEntry.deleted)
         }
 }
 

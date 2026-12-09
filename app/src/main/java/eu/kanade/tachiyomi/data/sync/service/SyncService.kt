@@ -171,6 +171,14 @@ abstract class SyncService(
                     mergedCategoriesMapByName[category.name]?.order
                 }
             }
+            // TNK -->
+            theManga.categoryPositions = theManga.categoryPositions.mapNotNull { (order, position) ->
+                val mappedOrder = theMap[order]?.let { category ->
+                    mergedCategoriesMapByName[category.name]?.order
+                } ?: return@mapNotNull null
+                mappedOrder to position
+            }.toMap()
+            // TNK <--
         }
 
         logcat(LogPriority.DEBUG, logTag) {

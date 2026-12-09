@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.data.sync.service
 
 import eu.kanade.tachiyomi.network.await
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -83,11 +85,13 @@ internal class RetryingHttp(
         retrying({ it.answer.isServerError }) { sendOnceStreaming(request, read) }
 
     suspend fun <T : Any> sendOnceStreaming(request: Request, read: (BufferedSource) -> T): StreamedAnswer<T> {
-        return client.newCall(request).await().use { response ->
-            if (response.isSuccessful) {
-                StreamedAnswer(HttpAnswer(response.code, response.headers, ByteArray(0)), read(response.body.source()))
-            } else {
-                StreamedAnswer(HttpAnswer(response.code, response.headers, response.peekBody(BODY_LIMIT_BYTES).bytes()), null)
+        return withContext(Dispatchers.IO) {
+            client.newCall(request).await().use { response ->
+                if (response.isSuccessful) {
+                    StreamedAnswer(HttpAnswer(response.code, response.headers, ByteArray(0)), read(response.body.source()))
+                } else {
+                    StreamedAnswer(HttpAnswer(response.code, response.headers, response.peekBody(BODY_LIMIT_BYTES).bytes()), null)
+                }
             }
         }
     }

@@ -56,16 +56,24 @@ class ReadingListRepositoryImpl(
     }
 
     override suspend fun add(listId: Long, mangaIds: List<Long>) {
+        if (mangaIds.isEmpty()) return
         database.transaction {
-            mangaIds.forEach { database.reading_listQueries.insertEntry(listId = listId, mangaId = it) }
-            touch(listId)
+            val existing = database.reading_listQueries.getEntryMangaIds(listId).awaitAsList().toHashSet()
+            val toAdd = mangaIds.filter { it !in existing }.distinct()
+            if (toAdd.isNotEmpty()) {
+                toAdd.forEach { database.reading_listQueries.insertEntry(listId = listId, mangaId = it) }
+                touch(listId)
+            }
         }
     }
 
     override suspend fun remove(listId: Long, mangaId: Long) {
         database.transaction {
-            database.reading_listQueries.deleteEntry(listId = listId, mangaId = mangaId)
-            touch(listId)
+            val existing = database.reading_listQueries.getEntryMangaIds(listId).awaitAsList()
+            if (mangaId in existing) {
+                database.reading_listQueries.deleteEntry(listId = listId, mangaId = mangaId)
+                touch(listId)
+            }
         }
     }
 
@@ -95,9 +103,9 @@ class ReadingListRepositoryImpl(
     }
 
     override suspend fun apply(snapshots: List<ReadingListSnapshot>) {
-        val newer = newerThanLocal(getSnapshots(), snapshots)
-        if (newer.isEmpty()) return
+        if (snapshots.isEmpty()) return
         database.transaction {
+            val newer = newerThanLocal(getSnapshots(), snapshots)
             newer.forEach { snapshot ->
                 val deleted = if (snapshot.deleted) 1L else 0L
                 val localId = database.reading_listQueries.getListByUid(snapshot.uid).awaitAsOneOrNull()?.id
@@ -110,10 +118,13 @@ class ReadingListRepositoryImpl(
                     database.reading_listQueries.deleteEntries(localId)
                     localId
                 }
-                snapshot.entries.forEach { entry ->
-                    val manga = database.mangaQueries.getMangaByUrlAndSource(entry.source, entry.url).awaitAsOneOrNull()
-                        ?: return@forEach
-                    database.reading_listQueries.insertEntry(listId = listId, mangaId = manga.id)
+                if (!snapshot.deleted) {
+                    var position = 0L
+                    snapshot.entries.forEach { entry ->
+                        val manga = database.mangaQueries.getMangaByUrlAndSource(entry.source, entry.url).awaitAsOneOrNull()
+                            ?: return@forEach
+                        database.reading_listQueries.insertEntryAt(listId = listId, mangaId = manga.id, position = position++)
+                    }
                 }
             }
         }

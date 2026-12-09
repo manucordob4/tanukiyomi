@@ -13,8 +13,10 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import exh.source.MERGED_SOURCE_ID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import logcat.LogPriority
 import mihon.core.common.extensions.toByteArray
 import mihon.core.common.extensions.toEpochMillisOrZero
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.category.repository.MangaPositionRepository
 import tachiyomi.domain.chapter.repository.ChapterPageOffsetRepository
@@ -46,7 +48,8 @@ class MangaBackupCreator(
      * Builds the entries a chunk at a time, so only one chunk's chapters are held at once.
      */
     operator fun invoke(mangas: List<Manga>, options: BackupOptions): Flow<BackupManga> = flow {
-        mangas.chunked(CHUNK_SIZE).forEach { chunk ->
+        val chunkSize = if (options.customCovers) COVER_CHUNK_SIZE else CHUNK_SIZE
+        mangas.chunked(chunkSize).forEach { chunk ->
             backupMangas(chunk, options).forEach { emit(it) }
         }
     }
@@ -110,7 +113,14 @@ class MangaBackupCreator(
 
             // TNK -->
             if (options.customCovers && coverCache.hasCustomCover(manga.id)) {
-                mangaObject.customCover = coverCache.getCustomCoverFile(manga.id).readBytes()
+                runCatching {
+                    val file = coverCache.getCustomCoverFile(manga.id)
+                    if (file.exists() && file.length() in 1..MAX_CUSTOM_COVER_BYTES) {
+                        mangaObject.customCover = file.readBytes()
+                    }
+                }.onFailure { e ->
+                    logcat(LogPriority.WARN, e) { "Couldn't read custom cover for ${manga.ogTitle}" }
+                }
             }
             // TNK <--
 
@@ -152,6 +162,8 @@ class MangaBackupCreator(
 
     private companion object {
         const val CHUNK_SIZE = 100
+        const val COVER_CHUNK_SIZE = 20
+        const val MAX_CUSTOM_COVER_BYTES = 10L * 1024 * 1024
     }
 }
 

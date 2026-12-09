@@ -47,6 +47,11 @@ FROM reading_list_manga RLM
 JOIN manga M ON M.id = RLM.manga_id
 ORDER BY RLM.list_id, RLM.position;
 
+getEntryMangaIds:
+SELECT manga_id
+FROM reading_list_manga
+WHERE list_id = :listId;
+
 getEntries:
 SELECT
     M.id, M.source_id, M.remote_url, M.remote_title, M.remote_author, M.remote_artist, M.remote_description,
@@ -74,6 +79,11 @@ WHERE id = :id;
 insertEntry:
 INSERT INTO reading_list_manga (list_id, manga_id, position)
 VALUES (:listId, :mangaId, (SELECT coalesce(max(position) + 1, 0) FROM reading_list_manga WHERE list_id = :listId))
+ON CONFLICT (list_id, manga_id) DO NOTHING;
+
+insertEntryAt:
+INSERT INTO reading_list_manga (list_id, manga_id, position)
+VALUES (:listId, :mangaId, :position)
 ON CONFLICT (list_id, manga_id) DO NOTHING;
 
 setEntryPosition:

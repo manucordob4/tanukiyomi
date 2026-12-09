@@ -61,11 +61,16 @@ END;
 -- SY <--
 
 -- TNK -->
+CREATE INDEX IF NOT EXISTS chapter_manga_id_read_index ON chapter(manga_id, user_read);
+
 -- An offset is into the page it was saved with, whatever moves the last page read
 CREATE TRIGGER reset_chapter_page_offset AFTER UPDATE OF user_last_page_read ON chapter
-WHEN new.user_last_page_read != old.user_last_page_read AND new.user_last_page_offset = old.user_last_page_offset
+WHEN new.user_last_page_read != old.user_last_page_read AND new.user_last_page_offset = old.user_last_page_offset AND new.user_last_page_offset != 0
 BEGIN
-    UPDATE chapter SET user_last_page_offset = 0
+    UPDATE chapter
+    SET
+        user_last_page_offset = 0,
+        state_version = CASE WHEN new.state_is_syncing = 0 THEN state_version - 1 ELSE state_version END
     WHERE id = new.id;
 END;
 -- TNK <--

@@ -12,6 +12,7 @@ import exh.metadata.metadata.syMetadata
 import exh.metadata.metadata.withSyMetadata
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.domain.backup.model.RestoredHistory
 import tachiyomi.domain.backup.model.RestoredManga
 import tachiyomi.domain.backup.model.RestoredMergeSettings
@@ -61,6 +62,9 @@ class MangaRestorer(
         // SY -->
         replacesCategories: Boolean = false,
         // SY <--
+        // TNK -->
+        restoreCustomCovers: Boolean = true,
+        // TNK <--
     ) {
         val dbCategoriesByName = getCategories.await().associateBy { it.name }
         val backupCategoriesByOrder = backupCategories.associateBy { it.order }
@@ -112,7 +116,7 @@ class MangaRestorer(
                     categoryId to position
                 }.toMap(),
                 chapterPageOffsets = backupManga.chapters
-                    .filter { it.lastPageOffset != 0.0 }
+                    .filter { it.lastPageOffset != 0.0 && it.lastPageOffset.isFinite() }
                     .associate { it.url to it.lastPageOffset.coerceIn(-1.0, 1.0) },
                 // TNK <--
             )
@@ -128,7 +132,9 @@ class MangaRestorer(
         }
 
         // TNK -->
-        restoreCustomCovers(backupMangas)
+        if (restoreCustomCovers) {
+            restoreCustomCovers(backupMangas.zip(entries))
+        }
         // TNK <--
 
         // SY -->
@@ -140,10 +146,11 @@ class MangaRestorer(
     }
 
     // TNK -->
-    private suspend fun restoreCustomCovers(backupMangas: List<BackupManga>) {
-        backupMangas.forEach { backupManga ->
+    private suspend fun restoreCustomCovers(restored: List<Pair<BackupManga, RestoredManga>>) {
+        restored.forEach { (backupManga, entry) ->
             val cover = backupManga.customCover ?: return@forEach
-            val manga = mangaRepository.getMangaByUrlAndSourceId(backupManga.url, backupManga.source)
+            if (cover.isEmpty() || ImageUtil.findImageType(cover.inputStream()) == null) return@forEach
+            val manga = mangaRepository.getMangaByUrlAndSourceId(entry.manga.url, entry.manga.source)
                 ?: return@forEach
             coverCache.setCustomCoverToCache(manga, cover.inputStream())
             updateManga.awaitUpdateCoverLastModified(manga.id)

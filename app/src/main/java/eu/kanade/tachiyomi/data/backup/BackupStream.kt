@@ -62,7 +62,7 @@ class BackupReader(
             val tag = source.readVarint()
             val fieldNumber = tag ushr 3
             val wireType = (tag and 0x7).toInt()
-            if (fieldNumber == 0L) throw IOException("Invalid field number 0")
+            if (fieldNumber == 0L) throw malformed("Invalid field number 0")
 
             if (tag == ENTRY_TAG) {
                 entryLength = source.readLength()
@@ -79,7 +79,7 @@ class BackupReader(
                     metadata.write(source, length)
                 }
                 WIRE_TYPE_FIXED32 -> metadata.write(source, 4)
-                else -> throw IOException("Unsupported wire type $wireType")
+                else -> throw malformed("Unsupported wire type $wireType")
             }
         }
         return false
@@ -148,14 +148,16 @@ private fun BufferedSource.readVarint(): Long {
         result = result or ((byte and 0x7F).toLong() shl shift)
         if ((byte and 0x80) == 0) return result
     }
-    throw IOException("Malformed varint")
+    throw malformed("Malformed varint")
 }
 
 private fun BufferedSource.readLength(): Long {
     val length = readVarint()
-    if (length !in 0..Int.MAX_VALUE) throw IOException("Invalid length $length")
+    if (length !in 0..MAX_ENTRY_BYTES) throw malformed("Invalid length $length")
     return length
 }
+
+private fun malformed(message: String): IOException = IOException(SerializationException(message))
 
 private fun BufferedSink.writeVarint(value: Long) {
     var remaining = value
@@ -175,3 +177,4 @@ private const val WIRE_TYPE_FIXED32 = 5
 private const val ENTRY_TAG = 1L shl 3 or WIRE_TYPE_LENGTH_DELIMITED.toLong()
 
 private const val NO_ENTRY = -1L
+private const val MAX_ENTRY_BYTES = 64L * 1024 * 1024

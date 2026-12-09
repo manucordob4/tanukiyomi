@@ -22,7 +22,7 @@ data class BackupOptions(
     val sourceCategories: Boolean = true,
     // SY <--
     // TNK -->
-    val customCovers: Boolean = true,
+    val customCovers: Boolean = false,
     // TNK <--
 ) {
 
@@ -157,7 +157,7 @@ data class BackupOptions(
             sourceCategories = array[12],
             // SY <--
             // TNK -->
-            customCovers = array[13],
+            customCovers = array.getOrElse(13) { false },
             // TNK <--
         )
     }

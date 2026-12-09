@@ -27,11 +27,13 @@ data class ReadingListEntryKey(val source: Long, val url: String)
 /** The snapshots from [incoming] that are newer than the local list with the same uid, or that are new here. */
 fun newerThanLocal(local: List<ReadingListSnapshot>, incoming: List<ReadingListSnapshot>): List<ReadingListSnapshot> {
     val localByUid = local.associateBy { it.uid }
+    val copyComparator = compareBy<ReadingListSnapshot> { it.lastModifiedAt }.thenBy { it.entries.size }
     return incoming
         .groupBy { it.uid }
-        .map { (_, copies) -> copies.maxBy { it.lastModifiedAt } }
+        .map { (_, copies) -> copies.maxWith(copyComparator) }
         .filter { snapshot ->
             val localList = localByUid[snapshot.uid] ?: return@filter !snapshot.deleted
-            snapshot.lastModifiedAt > localList.lastModifiedAt
+            snapshot.lastModifiedAt > localList.lastModifiedAt ||
+                (snapshot.lastModifiedAt == localList.lastModifiedAt && snapshot.entries.size > localList.entries.size)
         }
 }

@@ -192,7 +192,9 @@ class BackupRestorer(
             if (options.sourceSettings) {
                 restoreSourcePreferences(backup.backupSourcePreferences)
                 // TNK -->
-                hiddenMangaRepository.apply(backup.backupHiddenManga.map { it.toHiddenManga() })
+                launch {
+                    hiddenMangaRepository.apply(backup.backupHiddenManga.map { it.toHiddenManga() })
+                }
                 // TNK <--
             }
             if (options.libraryEntries) {
@@ -200,6 +202,7 @@ class BackupRestorer(
                     uri,
                     if (options.categories) backup.backupCategories else emptyList(),
                     restoreCategoriesJob,
+                    /* TNK --> */ options.customCovers /* TNK <-- */,
                 )
             }
             if (options.extensionStores) {
@@ -280,6 +283,9 @@ class BackupRestorer(
         uri: Uri,
         backupCategories: List<BackupCategory>,
         categoriesRestoreJob: Job?,
+        // TNK -->
+        restoreCustomCovers: Boolean,
+        // TNK <--
     ) = launch {
         categoriesRestoreJob?.join()
 
@@ -299,11 +305,16 @@ class BackupRestorer(
         // SY <--
 
         backupMangas
-            .chunked(100)
+            .chunked(if (restoreCustomCovers && !isSync) 20 else 100)
             .collect { chunk ->
                 val restoredAsBatch = try {
                     ensureActive()
-                    mangaRestorer.restore(chunk, backupCategories, /* SY --> */ replacesMangaCategories /* SY <-- */)
+                    mangaRestorer.restore(
+                        chunk,
+                        backupCategories,
+                        /* SY --> */ replacesMangaCategories /* SY <-- */,
+                        /* TNK --> */ restoreCustomCovers /* TNK <-- */,
+                    )
                     true
                 } catch (e: Exception) {
                     ensureActive()
@@ -318,7 +329,12 @@ class BackupRestorer(
                         ensureActive()
 
                         try {
-                            mangaRestorer.restore(listOf(it), backupCategories, /* SY --> */ replacesMangaCategories /* SY <-- */)
+                            mangaRestorer.restore(
+                                listOf(it),
+                                backupCategories,
+                                /* SY --> */ replacesMangaCategories /* SY <-- */,
+                                /* TNK --> */ restoreCustomCovers /* TNK <-- */,
+                            )
                         } catch (e: Exception) {
                             ensureActive()
                             val sourceName = sourceMapping[it.source] ?: it.source.toString()

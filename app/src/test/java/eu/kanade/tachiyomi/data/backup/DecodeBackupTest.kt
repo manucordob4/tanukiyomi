@@ -54,8 +54,17 @@ class DecodeBackupTest {
     fun `content that isn't a backup is a serialization error`() {
         // An entry whose bytes are not a manga
         val notABackup = Buffer().writeByte(0x0A).writeByte(2).writeByte(0xFF).writeByte(0xFF)
+        val html = Buffer().writeUtf8("<html><body>Error</body></html>")
+        val json = Buffer().writeUtf8("""{"error":"bad request"}""")
+        val zeroField = Buffer().writeByte(0x00)
+        // Entry tag (0x0A) with length > 64 MiB (varint 128 MiB)
+        val hugeLength = Buffer().writeByte(0x0A).writeByte(0x80).writeByte(0x80).writeByte(0x80).writeByte(0x40)
 
         assertThrows<SerializationException> { decodeBackup(notABackup, parser) }
+        assertThrows<SerializationException> { decodeBackup(html, parser) }
+        assertThrows<SerializationException> { decodeBackup(json, parser) }
+        assertThrows<SerializationException> { decodeBackup(zeroField, parser) }
+        assertThrows<SerializationException> { decodeBackup(hugeLength, parser) }
     }
 
     @Test

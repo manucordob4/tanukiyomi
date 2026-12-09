@@ -132,17 +132,24 @@ readState:
 SELECT
     chapter.id AS chapterId,
     chapter.user_read AS chapterRead,
-    count(unread.id) AS entryUnreadCount
-FROM history
-JOIN chapter ON chapter.id = history.chapter_id
-LEFT JOIN chapter AS unread
-ON unread.manga_id = chapter.manga_id
-AND unread.user_read = 0
-AND NOT EXISTS (
-    SELECT 1
-    FROM excluded_scanlator
-    WHERE excluded_scanlator.manga_id = unread.manga_id
-    AND excluded_scanlator.scanlator = unread.remote_scanlator
-)
-GROUP BY chapter.id;
+    CASE WHEN EXISTS (
+        SELECT 1
+        FROM chapter AS unread
+        WHERE unread.manga_id = chapter.manga_id
+        AND unread.user_read = 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM excluded_scanlator
+            WHERE excluded_scanlator.manga_id = unread.manga_id
+            AND excluded_scanlator.scanlator = unread.remote_scanlator
+        )
+    ) THEN 1 ELSE 0 END AS entryUnreadCount
+FROM (
+    SELECT chapter.id AS chapter_id, MAX(history.read_at) AS max_read_at
+    FROM history
+    JOIN chapter ON chapter.id = history.chapter_id
+    WHERE history.read_at IS NOT NULL
+    GROUP BY chapter.manga_id
+) AS latest
+JOIN chapter ON chapter.id = latest.chapter_id;
 -- TNK <--

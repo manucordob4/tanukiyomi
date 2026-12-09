@@ -47,9 +47,9 @@ class HiddenMangaRepositoryImpl(
     }
 
     override suspend fun apply(entries: List<HiddenManga>) {
-        val newer = hiddenMangaNewerThanLocal(getAllWithDeleted(), entries)
-        if (newer.isEmpty()) return
+        if (entries.isEmpty()) return
         database.transaction {
+            val newer = hiddenMangaNewerThanLocal(getAllWithDeleted(), entries)
             newer.forEach { upsert(it) }
         }
     }
