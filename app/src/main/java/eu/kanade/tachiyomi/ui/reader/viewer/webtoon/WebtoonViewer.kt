@@ -304,6 +304,9 @@ class WebtoonViewer(
     override fun moveToPage(page: ReaderPage) {
         val position = adapter.items.indexOf(page)
         if (position != -1) {
+            // TNK -->
+            tracker.forgetCurrentPage()
+            // TNK <--
             layoutManager.scrollToPositionWithOffset(position, 0)
             if (layoutManager.findLastEndVisibleItemPosition() == -1) {
                 onScrolled(pos = position)
