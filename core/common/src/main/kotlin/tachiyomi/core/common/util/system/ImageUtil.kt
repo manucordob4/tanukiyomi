@@ -114,7 +114,7 @@ object ImageUtil {
      * Extract the 'side' part from [BufferedSource] and return it as [BufferedSource].
      */
     fun splitInHalf(imageSource: BufferedSource, side: Side, /* SY --> */sidePadding: Int/* SY <-- */): BufferedSource {
-        val imageBitmap = BitmapFactory.decodeStream(imageSource.inputStream())
+        val imageBitmap = /* TNK --> */ decodeBitmap(imageSource) /* TNK <-- */
         val height = imageBitmap.height
         val width = imageBitmap.width
 
@@ -135,7 +135,7 @@ object ImageUtil {
     }
 
     fun rotateImage(imageSource: BufferedSource, degrees: Float): BufferedSource {
-        val imageBitmap = BitmapFactory.decodeStream(imageSource.inputStream())
+        val imageBitmap = /* TNK --> */ decodeBitmap(imageSource) /* TNK <-- */
         val rotated = rotateBitMap(imageBitmap, degrees)
 
         val output = Buffer()
@@ -154,7 +154,7 @@ object ImageUtil {
      * new vertically-aligned image.
      */
     fun splitAndMerge(imageSource: BufferedSource, upperSide: Side): BufferedSource {
-        val imageBitmap = BitmapFactory.decodeStream(imageSource.inputStream())
+        val imageBitmap = /* TNK --> */ decodeBitmap(imageSource) /* TNK <-- */
         val height = imageBitmap.height
         val width = imageBitmap.width
 
@@ -479,10 +479,37 @@ object ImageUtil {
      * Used to check an image's dimensions without loading it in the memory.
      */
     private fun extractImageOptions(imageSource: BufferedSource): BitmapFactory.Options {
+        // TNK -->
+        try {
+            ImageDecoder.open(imageSource.peek().inputStream()).use { decoder ->
+                return BitmapFactory.Options().apply {
+                    outWidth = decoder.width
+                    outHeight = decoder.height
+                }
+            }
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Falling back to BitmapFactory for the image size" }
+        }
+        // TNK <--
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeStream(imageSource.peek().inputStream(), null, options)
         return options
     }
+
+    // TNK -->
+
+    /**
+     * Decodes [imageSource] with the custom decoder, which reads formats BitmapFactory can't, such as JXL.
+     */
+    private fun decodeBitmap(imageSource: BufferedSource): Bitmap {
+        try {
+            return ImageDecoder.open(imageSource.peek().inputStream()).use { it.decodeToBitmap() }
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Falling back to BitmapFactory to decode the image" }
+        }
+        return BitmapFactory.decodeStream(imageSource.inputStream())
+    }
+    // TNK <--
 
     // SY -->
     fun ImageDecoder.Frame.toBitmap(): Bitmap {
