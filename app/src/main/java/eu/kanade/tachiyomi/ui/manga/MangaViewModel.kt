@@ -106,6 +106,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
@@ -596,9 +598,13 @@ class MangaViewModel(
         relatedMangas.value = RelatedMangas(mangas = emptyList(), isLoading = true)
         try {
             val filters = source.getFilterList()
+            // Sources rate-limit, so don't fire every keyword search at once.
+            val searchPermits = Semaphore(2)
             coroutineScope {
                 relatedMangaKeywords(manga.ogTitle).forEach { keyword ->
-                    launch { searchRelatedMangas(manga, source, keyword, filters) }
+                    launch {
+                        searchPermits.withPermit { searchRelatedMangas(manga, source, keyword, filters) }
+                    }
                 }
             }
         } catch (e: Exception) {
@@ -626,19 +632,22 @@ class MangaViewModel(
     }
 
     /**
-     * The whole title, then each of its words that isn't a lone character or number.
+     * The longest of the whole title and its words, skipping stop words, lone characters and numbers.
      */
     private fun relatedMangaKeywords(title: String): List<String> {
         val words = title.replace(RELATED_KEYWORD_SEPARATORS, " ")
             .split(WHITESPACE)
             .map { it.replace(NUMBER_ONLY, "").lowercase() }
-            .filter { it.length > 1 }
-        return (listOf(title) + words).distinctBy { it.lowercase() }
+            .filter { it.length > 1 && it !in RELATED_KEYWORD_STOP_WORDS }
+        return (listOf(title) + words)
+            .distinctBy { it.lowercase() }
+            .sortedByDescending { it.length }
+            .take(MAX_RELATED_KEYWORDS)
     }
 
     @Composable
     fun getManga(initialManga: Manga): androidx.compose.runtime.State<Manga> {
-        return produceState(initialValue = initialManga) {
+        return produceState(initialValue = initialManga, key1 = initialManga.url, key2 = initialManga.source) {
             getManga.subscribe(initialManga.url, initialManga.source)
                 .filterNotNull()
                 .collectLatest { manga -> value = manga }
@@ -1932,4 +1941,11 @@ private val RELATED_KEYWORD_SEPARATORS =
     Regex("([!~#$%^&*+_|/\\\\,?:;'“”‘’\"<>(){}\\[\\]。・～：—！？、―«»《》〘〙【】「」｜]|\\s-|-\\s|\\s\\.|\\.\\s)")
 private val WHITESPACE = Regex("\\s+")
 private val NUMBER_ONLY = Regex("^\\d+$")
+private const val MAX_RELATED_KEYWORDS = 4
+private val RELATED_KEYWORD_STOP_WORDS = setOf(
+    "an", "and", "as", "at", "by", "for", "from", "in", "into", "is", "it", "my", "no", "of", "on", "or",
+    "the", "to", "with", "your",
+    "al", "con", "de", "del", "el", "en", "es", "la", "las", "lo", "los", "mi", "para", "por", "que", "se", "su",
+    "un", "una",
+)
 // TNK <--

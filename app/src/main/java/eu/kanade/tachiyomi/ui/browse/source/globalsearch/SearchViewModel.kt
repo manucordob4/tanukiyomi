@@ -105,7 +105,13 @@ abstract class SearchViewModel(
 
     @Composable
     fun getManga(initialManga: Manga): androidx.compose.runtime.State<Manga> {
-        return produceState(initialValue = initialManga) {
+        return produceState(
+            initialValue = initialManga,
+            // TNK -->
+            key1 = initialManga.url,
+            key2 = initialManga.source,
+            // TNK <--
+        ) {
             getManga.subscribe(initialManga.url, initialManga.source)
                 .filterNotNull()
                 .collectLatest { manga ->

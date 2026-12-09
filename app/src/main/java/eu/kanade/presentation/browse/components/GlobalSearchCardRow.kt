@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.library.components.CommonMangaItemDefaults
@@ -37,12 +38,16 @@ fun GlobalSearchCardRow(
         EmptyResultItem()
         return
     }
+    // TNK -->
+    // Feeds and recommendations can repeat an entry, and a repeated key crashes the row.
+    val uniqueTitles = remember(titles) { titles.distinctBy { it.key() } }
+    // TNK <--
 
     LazyRow(
         contentPadding = PaddingValues(MaterialTheme.padding.small),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
     ) {
-        items(titles) {
+        items(/* TNK --> */ uniqueTitles, key = { it.key() } /* TNK <-- */) {
             val title by getManga(it)
             MangaItem(
                 title = title.title,
@@ -57,6 +62,10 @@ fun GlobalSearchCardRow(
         }
     }
 }
+
+// TNK -->
+private fun Manga.key() = "$source:$url"
+// TNK <--
 
 @Composable
 private fun MangaItem(

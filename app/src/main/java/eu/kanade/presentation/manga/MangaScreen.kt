@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastFilter
@@ -1056,14 +1057,17 @@ private fun Modifier.draggableToSide(onMoved: (atStart: Boolean) -> Unit): Modif
     var offsetX by remember { mutableFloatStateOf(0f) }
     var centerX by remember { mutableFloatStateOf(0f) }
     val windowWidth = LocalWindowInfo.current.containerSize.width
+    val layoutDirection = LocalLayoutDirection.current
     val currentOnMoved by rememberUpdatedState(onMoved)
     return this
-        .offset { IntOffset(offsetX.roundToInt(), 0) }
+        // Drag amounts and window positions are absolute, so the offset must not mirror in RTL.
+        .absoluteOffset { IntOffset(offsetX.roundToInt(), 0) }
         .onGloballyPositioned { centerX = it.positionInWindow().x + it.size.width / 2f }
-        .pointerInput(Unit) {
+        .pointerInput(windowWidth, layoutDirection) {
             detectHorizontalDragGestures(
                 onDragEnd = {
-                    currentOnMoved(centerX < windowWidth / 2f)
+                    val isOnLeft = centerX < windowWidth / 2f
+                    currentOnMoved(if (layoutDirection == LayoutDirection.Rtl) !isOnLeft else isOnLeft)
                     offsetX = 0f
                 },
                 onDragCancel = { offsetX = 0f },
