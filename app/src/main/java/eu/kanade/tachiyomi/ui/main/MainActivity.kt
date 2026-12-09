@@ -649,7 +649,12 @@ class MainActivity : BaseActivity() {
             Constants.SHORTCUT_UPDATES -> TabEvent.Updates
             Constants.SHORTCUT_HISTORY -> TabEvent.History
             Constants.SHORTCUT_SOURCES -> TabEvent.Browse(false)
-            Constants.SHORTCUT_EXTENSIONS -> TabEvent.Browse(true)
+            Constants.SHORTCUT_EXTENSIONS -> {
+                // TNK -->
+                navigator.popToRoot()
+                // TNK <--
+                TabEvent.Browse(true)
+            }
             Constants.SHORTCUT_DOWNLOADS -> {
                 navigator.popToRoot()
                 TabEvent.More(toDownloads = true)

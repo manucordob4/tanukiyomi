@@ -80,7 +80,9 @@ fun BrowseTab() {
     }
 
     ResultEffect<BrowseShowExtensionsEvent> {
-        state.scrollToPage(/* SY --> */if (hideFeedTab) 1 else 2/* SY <-- */)
+        state.scrollToPage(
+            /* TNK --> */ tabs.indexOfFirst { tab -> tab.titleRes == MR.strings.label_extensions } /* TNK <-- */,
+        )
     }
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.Browse.reselectEventKey) {
