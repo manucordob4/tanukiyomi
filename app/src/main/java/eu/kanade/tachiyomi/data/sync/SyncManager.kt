@@ -100,26 +100,6 @@ class SyncManager(
 
         val syncOptions = syncPreferences.getSyncSettings()
 
-        val backupOptions = BackupOptions(
-            libraryEntries = syncOptions.libraryEntries,
-            categories = syncOptions.categories,
-            chapters = syncOptions.chapters,
-            tracking = syncOptions.tracking,
-            history = syncOptions.history,
-            extensionStores = syncOptions.extensionStores,
-            appSettings = syncOptions.appSettings,
-            sourceSettings = syncOptions.sourceSettings,
-            privateSettings = syncOptions.privateSettings,
-
-            customInfo = syncOptions.customInfo,
-            readEntries = syncOptions.readEntries,
-            savedSearches = syncOptions.savedSearches,
-            sourceCategories = syncOptions.sourceCategories,
-            // TNK -->
-            customCovers = false,
-            // TNK <--
-        )
-
         // Handle sync based on the selected service
         val syncService = when (val syncService = SyncService.fromInt(syncPreferences.syncService.get())) {
             SyncService.SYNCYOMI -> {
@@ -155,7 +135,16 @@ class SyncManager(
         }
 
         val itemsMode = syncPreferences.syncsItems()
-        val settingsAsDelta = syncPreferences.mergesOnServer()
+        val mergesOnServer = syncPreferences.mergesOnServer()
+        val serverKnownFieldKinds = if (mergesOnServer) syncPreferences.serverKnownFieldKinds.get() else emptySet()
+        val serverFeatures = syncPreferences.serverFeatures.get()
+        val uploadPlan = mangaUploadPlan(
+            options = syncOptions,
+            serverKinds = serverKnownFieldKinds,
+        )
+        val backupOptions = uploadPlan.backupOptions
+        if (mergesOnServer) raiseVersionsOfPartsTurnedOn(syncOptions)
+        val settingsAsDelta = mergesOnServer
         val settingsRecord = syncPreferences.syncedSettings()
         val settingsCoverage = syncOptions.settingsCoverage()
 
@@ -213,7 +202,7 @@ class SyncManager(
             backup = backup,
         )
 
-        val result: SyncResult = syncService?.doSync(syncData, full, itemsMode) ?: return SyncOutcome.FAILED
+        val result: SyncResult = syncService?.doSync(syncData, full, itemsMode, uploadPlan.knownFields) ?: return SyncOutcome.FAILED
         val remoteBackup = result.backup
 
         if (remoteBackup == null) {
@@ -259,7 +248,22 @@ class SyncManager(
             logcat(LogPriority.DEBUG) { "Skip restore, nothing new on the remote" }
             ApplyOutcome.NOTHING_TO_APPLY
         } else {
-            applyRemote(remoteBackup, remoteSettings, backup, localSettings, syncOptions, itemsMode, sourceCategories.sent)
+            val listsEveryMangaCategory = answerListsEveryMangaCategory(
+                protocolV2 = result.protocolV2,
+                syncsCategories = syncOptions.categories,
+                serverFeatures = serverFeatures,
+                serverKnownFieldKinds = serverKnownFieldKinds,
+            )
+            applyRemote(
+                remoteBackup,
+                remoteSettings,
+                backup,
+                localSettings,
+                syncOptions,
+                itemsMode,
+                sourceCategories.sent,
+                listsEveryMangaCategory,
+            )
         }
         val settledSettings = if (settingsAsDelta && result.protocolV2 && outcome.isSettled) {
             settledSettings(
@@ -306,6 +310,7 @@ class SyncManager(
         syncOptions: SyncSettings,
         itemsMode: Boolean,
         sentItems: Map<ItemId, SyncedItem>,
+        listsEveryMangaCategory: Boolean,
     ): ApplyOutcome {
         val changedManga = mangaToRestore(remoteBackup)
         val sourceCategoryPlan = planSourceCategories(
@@ -418,6 +423,7 @@ class SyncManager(
             context.workManager,
             backupUri,
             sync = true,
+            replacesMangaCategories = listsEveryMangaCategory,
             options = RestoreOptions(
                 appSettings = syncOptions.appSettings,
                 sourceSettings = syncOptions.sourceSettings,
@@ -478,6 +484,13 @@ class SyncManager(
             localSettings(sourceIds, options, forServerMerge = true).fingerprints(protoBuf)
         }
         return settledSettings(stored, covers, sent, answeredFingerprints, beforeFingerprints, afterFingerprints, answerIsFull)
+    }
+
+    private suspend fun raiseVersionsOfPartsTurnedOn(syncOptions: SyncSettings) {
+        val synced = syncOptions.mangaPartsSynced()
+        val turnedOn = mangaPartsTurnedOn(previous = syncPreferences.syncedMangaParts(), now = synced)
+        if (turnedOn.any) mangaRepository.raiseVersions(turnedOn.categories, turnedOn.tracking, turnedOn.customInfo)
+        syncPreferences.setSyncedMangaParts(synced)
     }
 
     private suspend fun settleSourceCategoryItems(answer: List<BackupSyncItem>, sent: Map<ItemId, SyncedItem>) {
