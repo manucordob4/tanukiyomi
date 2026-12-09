@@ -147,4 +147,14 @@
     <string name="action_unhide_series">Show again</string>
     <string name="label_hidden_series">Hidden series</string>
     <string name="information_no_hidden_series">You haven't hidden any series</string>
+    <string name="action_bulk_track">Link tracking</string>
+    <string name="bulk_track_searching">Searching %1$d of %2$d</string>
+    <string name="bulk_track_already_tracked">%d already linked to this tracker aren\'t shown</string>
+    <string name="information_bulk_track_all_tracked">Every selected series is already linked to this tracker</string>
+    <string name="action_bulk_track_bind">Link %d</string>
+    <string name="action_change">Change</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_include">Include</string>
+    <string name="bulk_track_summary">Linked %1$d of %2$d series</string>
+    <string name="bulk_track_failed">Couldn\'t link: %s</string>
 </resources>

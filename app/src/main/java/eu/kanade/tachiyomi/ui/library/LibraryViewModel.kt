@@ -1416,6 +1416,10 @@ class LibraryViewModel(
                 .forEach { tracker.setRemoteStatus(it.toDbTrack(), status) }
         }
     }
+
+    fun openBulkTrackDialog() {
+        dialog.update { Dialog.BulkTrack(selectedManga.map { it.id }, trackerManager.loggedInTrackers()) }
+    }
     // TNK <--
 
     fun closeDialog() {
@@ -1440,6 +1444,7 @@ class LibraryViewModel(
 
         // TNK -->
         data class SetTrackStatus(val tracks: List<Track>, val trackers: List<Tracker>) : Dialog
+        data class BulkTrack(val mangaIds: List<Long>, val trackers: List<Tracker>) : Dialog
         // TNK <--
     }
 

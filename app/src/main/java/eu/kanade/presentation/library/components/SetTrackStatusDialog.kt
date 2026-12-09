@@ -35,22 +35,7 @@ fun SetTrackStatusDialog(
     val selectedTracker = tracker
 
     if (selectedTracker == null) {
-        AlertDialog(
-            onDismissRequest = onDismissRequest,
-            confirmButton = {
-                TextButton(onClick = onDismissRequest) {
-                    Text(stringResource(MR.strings.action_cancel))
-                }
-            },
-            title = { Text(stringResource(SYMR.strings.select_tracker)) },
-            text = {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    trackers.forEach {
-                        TrackLogoIcon(it, onClick = { tracker = it })
-                    }
-                }
-            },
-        )
+        TrackerPickerDialog(trackers, onDismissRequest, onPick = { tracker = it })
         return
     }
 
@@ -69,4 +54,28 @@ fun SetTrackStatusDialog(
             onDismissRequest = onDismissRequest,
         )
     }
+}
+
+@Composable
+fun TrackerPickerDialog(
+    trackers: List<Tracker>,
+    onDismissRequest: () -> Unit,
+    onPick: (Tracker) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(stringResource(MR.strings.action_cancel))
+            }
+        },
+        title = { Text(stringResource(SYMR.strings.select_tracker)) },
+        text = {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                trackers.forEach {
+                    TrackLogoIcon(it, onClick = { onPick(it) })
+                }
+            }
+        },
+    )
 }

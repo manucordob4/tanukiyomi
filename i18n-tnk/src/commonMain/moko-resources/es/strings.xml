@@ -147,4 +147,14 @@
     <string name="action_unhide_series">Volver a mostrar</string>
     <string name="label_hidden_series">Series ocultas</string>
     <string name="information_no_hidden_series">No has ocultado ninguna serie</string>
+    <string name="action_bulk_track">Vincular seguimiento</string>
+    <string name="bulk_track_searching">Buscando %1$d de %2$d</string>
+    <string name="bulk_track_already_tracked">No se muestran %d ya vinculadas a este servicio</string>
+    <string name="information_bulk_track_all_tracked">Todas las series seleccionadas ya están vinculadas a este servicio</string>
+    <string name="action_bulk_track_bind">Vincular %d</string>
+    <string name="action_change">Cambiar</string>
+    <string name="action_skip">Omitir</string>
+    <string name="action_include">Incluir</string>
+    <string name="bulk_track_summary">Vinculadas %1$d de %2$d series</string>
+    <string name="bulk_track_failed">No se pudieron vincular: %s</string>
 </resources>

@@ -33,6 +33,7 @@ import eu.kanade.presentation.library.components.SetTrackStatusDialog
 import eu.kanade.presentation.library.components.SyncFavoritesConfirmDialog
 import eu.kanade.presentation.library.components.SyncFavoritesProgressDialog
 import eu.kanade.presentation.library.components.SyncFavoritesWarningDialog
+import eu.kanade.presentation.library.components.TrackerPickerDialog
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
@@ -247,6 +248,7 @@ fun LibraryTab() {
                 // SY <--
                 // TNK -->
                 onClickSetTrackStatus = viewModel::openSetTrackStatusDialog,
+                onClickBulkTrack = viewModel::openBulkTrackDialog,
                 // TNK <--
             )
         },
@@ -438,6 +440,17 @@ fun LibraryTab() {
                 trackers = dialog.trackers,
                 onDismissRequest = onDismissRequest,
                 onConfirm = { tracker, status -> viewModel.setTrackStatus(dialog.tracks, tracker, status) },
+            )
+        }
+        is LibraryViewModel.Dialog.BulkTrack -> {
+            TrackerPickerDialog(
+                trackers = dialog.trackers,
+                onDismissRequest = onDismissRequest,
+                onPick = { tracker ->
+                    onDismissRequest()
+                    viewModel.clearSelection()
+                    navigator.push(BulkTrackRoute(dialog.mangaIds, tracker.id))
+                },
             )
         }
         // TNK <--

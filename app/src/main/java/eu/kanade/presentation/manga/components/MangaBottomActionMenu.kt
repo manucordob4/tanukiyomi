@@ -249,6 +249,7 @@ fun LibraryBottomActionMenu(
     // SY <--
     // TNK -->
     onClickSetTrackStatus: (() -> Unit)?,
+    onClickBulkTrack: (() -> Unit)?,
     // TNK <--
     modifier: Modifier = Modifier,
 ) {
@@ -276,7 +277,7 @@ fun LibraryBottomActionMenu(
                 }
             }
             // SY -->
-            val showOverflow = /* TNK --> */ onClickSetTrackStatus != null || /* TNK <-- */ onClickCleanTitles != null ||
+            val showOverflow = /* TNK --> */ onClickSetTrackStatus != null || onClickBulkTrack != null || /* TNK <-- */ onClickCleanTitles != null ||
                 onClickAddToMangaDex != null ||
                 onClickResetInfo != null ||
                 onClickCollectRecommendations != null ||
@@ -403,6 +404,15 @@ fun LibraryBottomActionMenu(
                                 onClick = {
                                     overFlowOpen = false
                                     onClickSetTrackStatus()
+                                },
+                            )
+                        }
+                        if (onClickBulkTrack != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(TNKMR.strings.action_bulk_track)) },
+                                onClick = {
+                                    overFlowOpen = false
+                                    onClickBulkTrack()
                                 },
                             )
                         }
