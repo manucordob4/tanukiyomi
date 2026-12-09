@@ -76,6 +76,7 @@ import eu.kanade.presentation.manga.components.PagePreviews
 import eu.kanade.presentation.manga.components.SearchMetadataChips
 import eu.kanade.presentation.manga.components.VolumeHeaderListItem
 import eu.kanade.presentation.manga.components.indexOfChapterNumber
+import eu.kanade.presentation.manga.components.rememberCollapsedVolumes
 import eu.kanade.presentation.manga.components.scrollToChapter
 import eu.kanade.presentation.manga.components.withoutCollapsedVolumes
 import eu.kanade.presentation.util.formatChapterNumber
@@ -376,7 +377,7 @@ private fun MangaScreenSmallImpl(
     val chapterListState = rememberLazyListState()
     // TNK -->
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
-    var collapsedVolumes by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    var collapsedVolumes by rememberCollapsedVolumes(state.manga.id)
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // TNK <--
@@ -781,7 +782,7 @@ fun MangaScreenLargeImpl(
     val chapterListState = rememberLazyListState()
     // TNK -->
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
-    var collapsedVolumes by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    var collapsedVolumes by rememberCollapsedVolumes(state.manga.id)
     val visibleListItems = remember(listItem, collapsedVolumes) { listItem.withoutCollapsedVolumes(collapsedVolumes) }
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()

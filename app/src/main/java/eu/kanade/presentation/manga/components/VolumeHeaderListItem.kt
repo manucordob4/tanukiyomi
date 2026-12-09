@@ -13,10 +13,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.components.DropdownMenu
@@ -31,6 +35,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Tanukiyomi-specific file
@@ -118,4 +123,19 @@ fun List<ChapterList>.withoutCollapsedVolumes(collapsedVolumes: Set<String>): Li
         if (item is ChapterList.VolumeHeader) isInCollapsedVolume = item.key in collapsedVolumes
         item is ChapterList.VolumeHeader || !isInCollapsedVolume
     }
+}
+
+// shortcut: kept in memory only, so collapsed volumes reset when the app process ends; persist if that matters
+private val collapsedVolumesByManga = ConcurrentHashMap<Long, Set<String>>()
+
+/**
+ * Holds the collapsed volumes of [mangaId], remembered for the app session so leaving the series keeps them.
+ */
+@Composable
+fun rememberCollapsedVolumes(mangaId: Long): MutableState<Set<String>> {
+    val collapsedVolumes = rememberSaveable(mangaId) { mutableStateOf(collapsedVolumesByManga[mangaId].orEmpty()) }
+    LaunchedEffect(mangaId) {
+        snapshotFlow { collapsedVolumes.value }.collect { collapsedVolumesByManga[mangaId] = it }
+    }
+    return collapsedVolumes
 }
