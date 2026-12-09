@@ -57,9 +57,13 @@ class ContourPanelDetector : PanelDetector {
         // its panel (often with no outline, so nothing connects it to the frame), or a borderless
         // panel drawn straight on the paper. Both come out as several small components. Group them so
         // that stepping through the page neither cuts them off nor skips them.
-        val pieces = small.filter { maxOf(it.right - it.left, it.bottom - it.top) >= MIN_LOOSE_SIDE }
-        val outside = pieces.filter { piece -> kept.none { it.contains(piece) } }
-        if (outside.size <= MAX_LOOSE_COMPONENTS) {
+        val allPieces = small.filter { maxOf(it.right - it.left, it.bottom - it.top) >= MIN_LOOSE_SIDE }
+        val allOutside = allPieces.filter { piece -> kept.none { it.contains(piece) } }
+        if (allOutside.size <= MAX_LOOSE_COMPONENTS) {
+            // Grouping is quadratic in the pieces; specks inside the panels can run into the tens of thousands.
+            val pieces = allPieces.sortedByDescending { it.area }.take(MAX_GROUPED_PIECES)
+            val grouped = pieces.toHashSet()
+            val outside = allOutside.filter { it in grouped }
             val groups = groupWithNeighbours(outside, pieces, minOf(width, height) * SPILL_GAP_FRACTION)
             val maxSpillArea = imageArea * MAX_SPILL_AREA_FRACTION
             val loose = ArrayList<Box>()
@@ -140,10 +144,11 @@ class ContourPanelDetector : PanelDetector {
         frameArea /= 2
         if (frameArea <= 0 || frameArea > box.area * MAX_FRAME_FILL) return null
 
+        val edges = frameEdges(c)
         var outside = 0
         for (y in box.top..box.bottom) {
             for (x in box.left..box.right) {
-                if (outline.covers(x, y) && !insideFrame(c, x, y)) outside++
+                if (outline.covers(x, y) && !insideFrame(c, edges, x, y)) outside++
             }
         }
         return c.takeIf { outside <= outline.area * MAX_FRAME_CUT }
@@ -158,7 +163,7 @@ class ContourPanelDetector : PanelDetector {
     private class GutterFinder(
         private val labels: IntArray,
         private val width: Int,
-        height: Int,
+        private val height: Int,
         private var nextLabel: Int,
         private val minArea: Double,
     ) {
@@ -194,7 +199,11 @@ class ContourPanelDetector : PanelDetector {
 
         // An upright gutter runs along y and is searched across x; a lying one is the transpose.
         private fun inked(across: Int, along: Int, upright: Boolean): Boolean {
-            return (if (upright) labels[along * width + across] else labels[across * width + along]) != 0
+            val x = if (upright) across else along
+            val y = if (upright) along else across
+            // Lines beside a gutter reach past the image edge on small or narrow images.
+            if (x !in 0 until width || y !in 0 until height) return false
+            return labels[y * width + x] != 0
         }
 
         /** A gutter line from [first] to [last] (positions across the box at its two ends). */
@@ -326,6 +335,7 @@ class ContourPanelDetector : PanelDetector {
                 val along = if (atEnd) length - 1 - offset else offset
                 val across = acrossAt(first, last, along, length)
                 for (distance in 2..reach) {
+                    budget--
                     if (inked(across + side * distance, alongStart + along, upright)) {
                         found[count++] = distance
                         break
@@ -353,6 +363,7 @@ class ContourPanelDetector : PanelDetector {
                 checked++
                 val across = acrossAt(first, last, along, length)
                 for (distance in 2..reach) {
+                    budget--
                     if (inked(across + side * distance, alongStart + along, upright)) {
                         found++
                         break
@@ -758,9 +769,12 @@ class ContourPanelDetector : PanelDetector {
             outline = other.outline?.let { outline?.plus(it) }
             // The frame still holds if what joins the box already lies inside it (art within the panel).
             val frame = corners
-            val framed = frame != null &&
-                insideFrame(frame, other.left, other.top) && insideFrame(frame, other.right, other.top) &&
-                insideFrame(frame, other.right, other.bottom) && insideFrame(frame, other.left, other.bottom)
+            val edges = frame?.let(::frameEdges)
+            val framed = frame != null && edges != null &&
+                insideFrame(frame, edges, other.left, other.top) &&
+                insideFrame(frame, edges, other.right, other.top) &&
+                insideFrame(frame, edges, other.right, other.bottom) &&
+                insideFrame(frame, edges, other.left, other.bottom)
             if (!framed) corners = null
         }
     }
@@ -850,6 +864,9 @@ class ContourPanelDetector : PanelDetector {
         // Above this many components outside the panels the page is too noisy to group them.
         private const val MAX_LOOSE_COMPONENTS = 400
 
+        // At most this many components, the largest, are looked at when grouping those outside the panels.
+        private const val MAX_GROUPED_PIECES = 600
+
         // A component whose filled-in shape covers at least this fraction of its bounding box is a
         // panel, even with slanted edges.
         private const val MIN_PANEL_FILL = 0.6
@@ -933,14 +950,28 @@ class ContourPanelDetector : PanelDetector {
         private const val WHITE = 255
         private const val BLACK = 0
 
-        /** True if ([x], [y]) is inside the clockwise four-cornered frame [c], or within [FRAME_SLACK] pixels of it. */
-        fun insideFrame(c: IntArray, x: Int, y: Int): Boolean {
+        /** Per edge of the frame [c]: its x and y extent and how far a point may lie outside it. */
+        fun frameEdges(c: IntArray): DoubleArray {
+            val edges = DoubleArray(12)
             for (i in 0 until 4) {
                 val j = (i + 1) % 4
                 val edgeX = (c[2 * j] - c[2 * i]).toDouble()
                 val edgeY = (c[2 * j + 1] - c[2 * i + 1]).toDouble()
-                val cross = edgeX * (y - c[2 * i + 1]) - edgeY * (x - c[2 * i])
-                if (cross < -FRAME_SLACK * hypot(edgeX, edgeY)) return false
+                edges[3 * i] = edgeX
+                edges[3 * i + 1] = edgeY
+                edges[3 * i + 2] = -FRAME_SLACK * hypot(edgeX, edgeY)
+            }
+            return edges
+        }
+
+        /**
+         * True if ([x], [y]) is inside the clockwise four-cornered frame [c], or within [FRAME_SLACK]
+         * pixels of it. [edges] comes from [frameEdges] of [c].
+         */
+        fun insideFrame(c: IntArray, edges: DoubleArray, x: Int, y: Int): Boolean {
+            for (i in 0 until 4) {
+                val cross = edges[3 * i] * (y - c[2 * i + 1]) - edges[3 * i + 1] * (x - c[2 * i])
+                if (cross < edges[3 * i + 2]) return false
             }
             return true
         }

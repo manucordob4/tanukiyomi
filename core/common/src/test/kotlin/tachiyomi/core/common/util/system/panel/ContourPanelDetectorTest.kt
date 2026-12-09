@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import kotlin.math.abs
+import kotlin.random.Random
 
 /**
  * Tanukiyomi-specific file
@@ -278,6 +279,33 @@ class ContourPanelDetectorTest {
         val framed = Canvas(1024, 1024, WHITE)
         framed.fill(PixelRect(1, 1, 1023, 1023), BLACK)
         assertTrue(detector.detect(framed.toImage()).isEmpty())
+    }
+
+    @Test
+    fun `small and narrow images with art against their edges stay in bounds`() {
+        for ((width, height) in listOf(40 to 150, 150 to 40, 45 to 45, 60 to 240, 240 to 60, 30 to 400, 400 to 30)) {
+            val random = Random(width * 1000 + height)
+            repeat(20) {
+                val canvas = Canvas(width, height, WHITE)
+                // Two panels joined across the middle, plus scattered marks up to every edge.
+                canvas.fill(PixelRect(1, 1, width - 1, height / 2 - 1), GREY)
+                canvas.fill(PixelRect(1, height / 2 + 1, width - 1, height - 1), GREY)
+                repeat(12) {
+                    val left = random.nextInt(width)
+                    val top = random.nextInt(height)
+                    val right = minOf(width, left + 1 + random.nextInt(width / 2 + 1))
+                    val bottom = minOf(height, top + 1 + random.nextInt(height / 2 + 1))
+                    canvas.fill(PixelRect(left, top, right, bottom), if (random.nextBoolean()) BLACK else WHITE)
+                }
+
+                val rects = detector.detect(canvas.toImage())
+
+                assertTrue(
+                    rects.all { it.left in 0f..1f && it.right in 0f..1f && it.top in 0f..1f && it.bottom in 0f..1f },
+                    "${width}x$height: $rects",
+                )
+            }
+        }
     }
 
     private fun assertHasRect(rects: List<PanelRect>, expected: PanelRect) {
