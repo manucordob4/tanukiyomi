@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -36,8 +37,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,6 +70,13 @@ private val ContinueReadingButtonIconSizeLarge = 20.dp
 
 private val ContinueReadingButtonGridPadding = 6.dp
 private val ContinueReadingButtonListSpacing = 8.dp
+
+// TNK -->
+// Roughly a cover in three columns on a phone, the size the badges were designed for
+private val BadgeReferenceCoverWidth = 128.dp
+private const val BADGE_SCALE_MIN = 0.8f
+private const val BADGE_SCALE_MAX = 1.5f
+// TNK <--
 
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
 
@@ -261,30 +271,39 @@ private fun MangaGridCover(
     badgesEnd: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable (BoxScope.() -> Unit)? = null,
 ) {
-    Box(
+    /* TNK --> */ BoxWithConstraints /* TNK <-- */(
         modifier = modifier
             .fillMaxWidth()
             .aspectRatio(MangaCover.Book.ratio),
     ) {
         cover()
         content?.invoke(this)
-        if (badgesStart != null) {
-            BadgeGroup(
-                modifier = Modifier
-                    .padding(4.dp)
-                    .align(Alignment.TopStart),
-                content = badgesStart,
-            )
-        }
+        // TNK -->
+        // Scaling the density sizes the badges' text, icons and padding with the cover, whatever the column count
+        val density = LocalDensity.current
+        val badgeScale = (maxWidth / BadgeReferenceCoverWidth).coerceIn(BADGE_SCALE_MIN, BADGE_SCALE_MAX)
+        CompositionLocalProvider(LocalDensity provides Density(density.density * badgeScale, density.fontScale)) {
+            // TNK <--
+            if (badgesStart != null) {
+                BadgeGroup(
+                    modifier = Modifier
+                        .padding(4.dp)
+                        .align(Alignment.TopStart),
+                    content = badgesStart,
+                )
+            }
 
-        if (badgesEnd != null) {
-            BadgeGroup(
-                modifier = Modifier
-                    .padding(4.dp)
-                    .align(Alignment.TopEnd),
-                content = badgesEnd,
-            )
+            if (badgesEnd != null) {
+                BadgeGroup(
+                    modifier = Modifier
+                        .padding(4.dp)
+                        .align(Alignment.TopEnd),
+                    content = badgesEnd,
+                )
+            }
+            // TNK -->
         }
+        // TNK <--
     }
 }
 
