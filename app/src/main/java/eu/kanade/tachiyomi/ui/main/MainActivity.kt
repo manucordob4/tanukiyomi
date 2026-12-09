@@ -77,6 +77,7 @@ import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.download.DownloadCache
+import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
@@ -361,6 +362,7 @@ class MainActivity : BaseActivity() {
                             libraryUpdateProgress = libraryUpdateProgress,
                             restoreProgress = restoreProgress,
                             syncProgress = syncProgress,
+                            onCancelLibraryUpdate = { lifecycleScope.launch { LibraryUpdateWorker.stop(context) } },
                             // TNK <--
                         )
                     },

@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,8 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMaxBy
 import dev.icerock.moko.resources.StringResource
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Close
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import java.math.RoundingMode
@@ -77,6 +81,7 @@ fun AppStateBanners(
     libraryUpdateProgress: Float? = null,
     restoreProgress: Float? = null,
     syncProgress: Float? = null,
+    onCancelLibraryUpdate: (() -> Unit)? = null,
     // TNK <--
 ) {
     val density = LocalDensity.current
@@ -105,6 +110,7 @@ fun AppStateBanners(
                     modifier = Modifier.windowInsetsPadding(mainInsets),
                     // TNK -->
                     text = jobText ?: stringResource(MR.strings.download_notifier_cache_renewal),
+                    onCancel = onCancelLibraryUpdate.takeIf { libraryUpdateProgress != null },
                     // TNK <--
                 )
             }
@@ -187,6 +193,7 @@ private fun IncognitoModeBanner(modifier: Modifier = Modifier) {
 private fun IndexingDownloadBanner(
     // TNK -->
     text: String,
+    onCancel: (() -> Unit)?,
     // TNK <--
     modifier: Modifier = Modifier,
 ) {
@@ -195,6 +202,15 @@ private fun IndexingDownloadBanner(
         modifier = Modifier
             .background(color = IndexingBannerBackgroundColor)
             .fillMaxWidth()
+            // TNK -->
+            .then(
+                if (onCancel != null) {
+                    Modifier.clickable(onClickLabel = stringResource(MR.strings.action_cancel), onClick = onCancel)
+                } else {
+                    Modifier
+                },
+            )
+            // TNK <--
             .padding(8.dp)
             .then(modifier),
         horizontalArrangement = Arrangement.Center,
@@ -217,5 +233,16 @@ private fun IndexingDownloadBanner(
                 }
             },
         )
+        // TNK -->
+        if (onCancel != null) {
+            Spacer(modifier = Modifier.width(8.dp))
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Close,
+                contentDescription = null,
+                modifier = Modifier.requiredSize(textHeight),
+                tint = MaterialTheme.colorScheme.onSecondary,
+            )
+        }
+        // TNK <--
     }
 }
