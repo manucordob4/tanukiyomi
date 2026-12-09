@@ -310,6 +310,11 @@ fun BrowseSourceScreen(
                     navigator.push(MangaRoute(manga.id, true))
                     return@BrowseSourceContent
                 }
+                if (!manga.favorite) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    bulkFavoriteViewModel.onLongClick(manga, { navigator.push(MangaRoute(it.id, true)) }, canHide = true)
+                    return@BrowseSourceContent
+                }
                 // TNK <--
                 scope.launch(Dispatchers.IO) {
                     val duplicates = viewModel.getDuplicateLibraryManga(manga)

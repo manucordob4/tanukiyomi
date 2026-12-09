@@ -37,6 +37,7 @@ import mihon.core.metro.AppCoroutineScope
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
@@ -90,6 +91,9 @@ class BrowseRecommendsViewModel(
     insertFeedSavedSearch: InsertFeedSavedSearch,
     reorderSavedSearch: ReorderSavedSearch,
     getExhSavedSearch: GetExhSavedSearch,
+    // TNK -->
+    hiddenMangaRepository: HiddenMangaRepository,
+    // TNK <--
     @AppCoroutineScope appScope: CoroutineScope,
 ) : BrowseSourceViewModel(
     sourceId = when (args) {
@@ -122,6 +126,9 @@ class BrowseRecommendsViewModel(
     insertFeedSavedSearch = insertFeedSavedSearch,
     reorderSavedSearch = reorderSavedSearch,
     getExhSavedSearch = getExhSavedSearch,
+    // TNK -->
+    hiddenMangaRepository = hiddenMangaRepository,
+    // TNK <--
 ) {
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey

@@ -4,7 +4,9 @@
 package eu.kanade.presentation.browse.components
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,6 +87,20 @@ fun BulkFavoriteDialogs(viewModel: BulkFavoriteViewModel) {
             onDismissRequest = viewModel::dismissDialog,
             onConfirm = { viewModel.removeFromLibrary(dialog.manga) },
             mangaToRemove = dialog.manga,
+        )
+        is Dialog.AddOrHide -> AlertDialog(
+            onDismissRequest = viewModel::dismissDialog,
+            title = { Text(text = dialog.manga.title) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.toggleLibrary(dialog.manga) }) {
+                    Text(text = stringResource(MR.strings.add_to_library))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.hide(dialog.manga) }) {
+                    Text(text = stringResource(TNKMR.strings.action_hide_series))
+                }
+            },
         )
         null -> {}
     }

@@ -26,4 +26,7 @@ data class Backup(
     @ProtoNumber(11000) var deletions: List<BackupDeletedItem> = emptyList(),
     @ProtoNumber(11001) var items: List<BackupSyncItem> = emptyList(),
     // SY <--
+    // TNK -->
+    @ProtoNumber(12010) var backupHiddenManga: List<BackupHiddenManga> = emptyList(),
+    // TNK <--
 )

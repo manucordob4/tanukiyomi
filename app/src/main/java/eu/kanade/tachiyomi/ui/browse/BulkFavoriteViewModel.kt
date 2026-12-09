@@ -26,6 +26,8 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
+import tachiyomi.domain.hiddenmanga.model.HiddenManga
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
@@ -52,6 +54,7 @@ class BulkFavoriteViewModel(
     private val setMangaDefaultChapterFlags: SetMangaDefaultChapterFlags,
     private val updateManga: UpdateManga,
     private val addTracks: AddTracks,
+    private val hiddenMangaRepository: HiddenMangaRepository,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -89,9 +92,23 @@ class BulkFavoriteViewModel(
         if (state.value.selectionMode) toggleSelection(manga) else openManga(manga)
     }
 
-    /** Long press on an entry: opens it while selecting, adds it to or removes it from the library otherwise. */
-    fun onLongClick(manga: Manga, openManga: (Manga) -> Unit) {
-        if (state.value.selectionMode) openManga(manga) else toggleLibrary(manga)
+    /**
+     * Long press on an entry: opens it while selecting, adds it to or removes it from the library otherwise.
+     * With [canHide], an entry outside the library offers to hide it instead.
+     */
+    fun onLongClick(manga: Manga, openManga: (Manga) -> Unit, canHide: Boolean = false) {
+        when {
+            state.value.selectionMode -> openManga(manga)
+            canHide && !manga.favorite -> setDialog(Dialog.AddOrHide(manga))
+            else -> toggleLibrary(manga)
+        }
+    }
+
+    fun hide(manga: Manga) {
+        appScope.launch {
+            hiddenMangaRepository.insert(listOf(HiddenManga(source = manga.source, url = manga.url, title = manga.title)))
+        }
+        dismissDialog()
     }
 
     /**
@@ -133,7 +150,7 @@ class BulkFavoriteViewModel(
     }
 
     /** Removes [manga] from the library, or adds it after checking for duplicates. */
-    private fun toggleLibrary(manga: Manga) {
+    fun toggleLibrary(manga: Manga) {
         viewModelScope.launch {
             val current = getManga.await(manga.id) ?: manga
             if (current.favorite) {
@@ -231,6 +248,7 @@ class BulkFavoriteViewModel(
 
     sealed interface Dialog {
         data class RemoveManga(val manga: Manga) : Dialog
+        data class AddOrHide(val manga: Manga) : Dialog
         data class AddDuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
         data class BulkDuplicate(
             val manga: Manga,

@@ -77,7 +77,7 @@ fun GlobalSearchScreen(
             },
             // TNK -->
             onClickItem = { bulkFavoriteViewModel.onClick(it, openManga) },
-            onLongClickItem = { bulkFavoriteViewModel.onLongClick(it, openManga) },
+            onLongClickItem = { bulkFavoriteViewModel.onLongClick(it, openManga, canHide = true) },
             // TNK <--
             // SY -->
             onCategoryFilterChange = viewModel::setCategoryFilter,

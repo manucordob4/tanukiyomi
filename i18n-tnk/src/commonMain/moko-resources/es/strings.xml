@@ -143,4 +143,8 @@
     <string name="notification_backup_uploaded">Copia subida a Google Drive</string>
     <string name="notification_backup_upload_error">No se pudo subir la copia a Google Drive</string>
     <string name="backup_custom_covers">Portadas personalizadas</string>
+    <string name="action_hide_series">Ocultar esta serie</string>
+    <string name="action_unhide_series">Volver a mostrar</string>
+    <string name="label_hidden_series">Series ocultas</string>
+    <string name="information_no_hidden_series">No has ocultado ninguna serie</string>
 </resources>

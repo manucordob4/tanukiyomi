@@ -48,6 +48,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filter
@@ -68,6 +69,7 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
@@ -127,6 +129,9 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     private val reorderSavedSearch: ReorderSavedSearch,
     private val getExhSavedSearch: GetExhSavedSearch,
     // SY <--
+    // TNK -->
+    hiddenMangaRepository: HiddenMangaRepository,
+    // TNK <--
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -237,6 +242,13 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
                     .filter { !hideInLibraryItems || !it.value/* SY --> */.first/* SY <-- */.favorite }
             }
                 .cachedIn(viewModelScope)
+                // TNK -->
+                // Filtering the cached pages keeps paging intact and drops an entry as soon as it's hidden
+                .combine(hiddenMangaRepository.subscribeAll()) { pagingData, hidden ->
+                    val hiddenKeys = hidden.mapTo(HashSet()) { it.source to it.url }
+                    pagingData.filter { (it.value.first.source to it.value.first.url) !in hiddenKeys }
+                }
+            // TNK <--
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
 

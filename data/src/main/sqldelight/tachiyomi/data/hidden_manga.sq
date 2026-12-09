@@ -1,0 +1,21 @@
+-- Tanukiyomi-specific file
+
+CREATE TABLE hidden_manga (
+    source INTEGER NOT NULL,
+    url TEXT NOT NULL,
+    title TEXT NOT NULL,
+    PRIMARY KEY (source, url)
+);
+
+getAll:
+SELECT *
+FROM hidden_manga
+ORDER BY title COLLATE NOCASE;
+
+insert:
+INSERT OR REPLACE INTO hidden_manga (source, url, title)
+VALUES (:source, :url, :title);
+
+delete:
+DELETE FROM hidden_manga
+WHERE source = :source AND url = :url;

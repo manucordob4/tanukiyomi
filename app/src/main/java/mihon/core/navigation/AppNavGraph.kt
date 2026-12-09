@@ -30,6 +30,8 @@ import eu.kanade.presentation.more.settings.screen.debug.BackupSchemaScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
+import eu.kanade.tachiyomi.ui.browse.HiddenMangaRoute
+import eu.kanade.tachiyomi.ui.browse.HiddenMangaScreen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
@@ -195,6 +197,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<LibraryUpdateErrorsRoute> {
         LibraryUpdateErrorsScreen()
+    }
+    entry<HiddenMangaRoute> {
+        HiddenMangaScreen()
     }
     entry<ToBeUpdatedRoute> {
         ToBeUpdatedScreen()

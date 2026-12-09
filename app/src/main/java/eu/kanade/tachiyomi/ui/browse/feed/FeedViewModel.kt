@@ -38,6 +38,8 @@ import kotlinx.serialization.json.Json
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.manga.model.toDomainManga
 import tachiyomi.core.common.util.lang.SubscriberGate
+import tachiyomi.domain.hiddenmanga.model.withoutHidden
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.interactor.CountFeedSavedSearchGlobal
@@ -76,6 +78,9 @@ open class FeedViewModel(
     private val insertFeedSavedSearch: InsertFeedSavedSearch,
     private val deleteFeedSavedSearchById: DeleteFeedSavedSearchById,
     private val reorderFeed: ReorderFeed,
+    // TNK -->
+    private val hiddenMangaRepository: HiddenMangaRepository,
+    // TNK <--
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -114,6 +119,15 @@ open class FeedViewModel(
             }
             .catch { _events.send(Event.FailedFetchingSources) }
             .launchIn(viewModelScope + subscriberGate)
+        // TNK -->
+        hiddenMangaRepository.subscribeAll()
+            .onEach { hidden ->
+                mutableState.update { state ->
+                    state.copy(items = state.items?.map { it.copy(results = it.results?.withoutHidden(hidden)) })
+                }
+            }
+            .launchIn(viewModelScope)
+        // TNK <--
     }
 
     fun init() {
@@ -287,7 +301,10 @@ open class FeedViewModel(
 
                     val result = withContext(Dispatchers.IO) {
                         itemUI.copy(
-                            results = networkToLocalManga(page.map { it.toDomainManga(itemUI.source!!.id) }),
+                            results = networkToLocalManga(page.map { it.toDomainManga(itemUI.source!!.id) })
+                                // TNK -->
+                                .withoutHidden(hiddenMangaRepository.getAll()),
+                            // TNK <--
                         )
                     }
 

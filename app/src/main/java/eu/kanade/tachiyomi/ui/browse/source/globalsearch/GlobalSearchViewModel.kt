@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.source.globalsearch
 
+import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -10,8 +11,13 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.Source
+import kotlinx.coroutines.launch
+import tachiyomi.domain.hiddenmanga.model.HiddenManga
+import tachiyomi.domain.hiddenmanga.model.withoutHidden
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
+import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.repository.SourceCategoryRepository
 import tachiyomi.domain.source.service.SourceManager
 
@@ -32,6 +38,9 @@ class GlobalSearchViewModel(
     // SY -->
     sourceCategoryRepository: SourceCategoryRepository,
     // SY <--
+    // TNK -->
+    hiddenMangaRepository: HiddenMangaRepository,
+    // TNK <--
 ) : SearchViewModel(
     // SY -->
     initialState = State(searchQuery = initialQuery, categoryFilter = initialCategoryId),
@@ -56,8 +65,28 @@ class GlobalSearchViewModel(
         // SY <--
     }
 
+    // TNK -->
+    @Volatile
+    private var hiddenManga = emptyList<HiddenManga>()
+    // TNK <--
+
     init {
         // TNK -->
+        viewModelScope.launch {
+            hiddenMangaRepository.subscribeAll().collect { hidden ->
+                hiddenManga = hidden
+                updateState { state ->
+                    val items = state.items.mapValues { (_, result) ->
+                        if (result is SearchItemResult.Success) {
+                            SearchItemResult.Success(result.result.withoutHidden(hidden))
+                        } else {
+                            result
+                        }
+                    }
+                    state.copy(items = items)
+                }
+            }
+        }
         val savedSourceFilter = sourcePreferences.globalSearchPinnedState.get()
             .takeIf { pinnedSources.isNotEmpty() }
             ?: SourceFilter.All
@@ -86,6 +115,10 @@ class GlobalSearchViewModel(
         sourcePreferences.globalSearchPinnedState.set(filter)
         setSourceFilter(filter)
     }
+    // TNK <--
+
+    // TNK -->
+    override fun filterResults(titles: List<Manga>): List<Manga> = titles.withoutHidden(hiddenManga)
     // TNK <--
 
     override suspend fun getEnabledSources(): List<Source> {

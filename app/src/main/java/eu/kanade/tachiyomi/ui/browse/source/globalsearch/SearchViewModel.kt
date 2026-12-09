@@ -223,6 +223,9 @@ abstract class SearchViewModel(
                             .map { it.toDomainManga(source.id) }
                             .distinctBy { it.url }
                             .let { networkToLocalManga(it) }
+                            // TNK -->
+                            .let { filterResults(it) }
+                        // TNK <--
 
                         if (isActive) {
                             updateItem(source, SearchItemResult.Success(titles))
@@ -237,6 +240,10 @@ abstract class SearchViewModel(
                 .awaitAll()
         }
     }
+
+    // TNK -->
+    protected open fun filterResults(titles: List<Manga>): List<Manga> = titles
+    // TNK <--
 
     private fun updateItems(items: Map<Source, SearchItemResult>) {
         state.update {

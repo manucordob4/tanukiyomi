@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupExtensionStore
 import eu.kanade.tachiyomi.data.backup.models.BackupFeed
+import eu.kanade.tachiyomi.data.backup.models.BackupHiddenManga
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
@@ -37,6 +38,7 @@ import okio.sink
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.manga.interactor.GetMergedManga
 import tachiyomi.domain.manga.model.Manga
@@ -68,6 +70,9 @@ class BackupCreator(
     private val sourceCategoriesBackupCreator: SourceCategoriesBackupCreator,
     private val getMergedManga: GetMergedManga,
     // SY <--
+    // TNK -->
+    private val hiddenMangaRepository: HiddenMangaRepository,
+    // TNK <--
 ) {
     @AssistedFactory
     fun interface Factory {
@@ -133,6 +138,9 @@ class BackupCreator(
                             backupFeeds = backupFeeds(options),
                             backupSourceCategories = backupSourceCategories(options),
                             // SY <--
+                            // TNK -->
+                            backupHiddenManga = backupHiddenManga(options),
+                            // TNK <--
                         ),
                     )
                     if (writer.isEmpty) {
@@ -209,6 +217,14 @@ class BackupCreator(
         return sourceCategoriesBackupCreator()
     }
     // SY <--
+
+    // TNK -->
+    private suspend fun backupHiddenManga(options: BackupOptions): List<BackupHiddenManga> {
+        if (!options.sourceSettings) return emptyList()
+
+        return hiddenMangaRepository.getAll().map { BackupHiddenManga(source = it.source, url = it.url, title = it.title) }
+    }
+    // TNK <--
 
     companion object {
         /* TNK --> */ internal /* TNK <-- */ const val MAX_AUTO_BACKUPS: Int = 4

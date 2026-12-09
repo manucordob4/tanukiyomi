@@ -43,6 +43,8 @@ import kotlinx.coroutines.withContext
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.manga.model.toDomainManga
 import tachiyomi.core.common.util.lang.SubscriberGate
+import tachiyomi.domain.hiddenmanga.model.withoutHidden
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.interactor.CountFeedSavedSearchBySourceId
@@ -88,6 +90,9 @@ open class SourceFeedViewModel(
     private val getExhSavedSearch: GetExhSavedSearch,
     private val reorderFeed: ReorderFeed,
     private val reorderSavedSearch: ReorderSavedSearch,
+    // TNK -->
+    private val hiddenMangaRepository: HiddenMangaRepository,
+    // TNK <--
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -217,6 +222,9 @@ open class SourceFeedViewModel(
 
                     val titles = withContext(Dispatchers.IO) {
                         networkToLocalManga(page.map { it.toDomainManga(source.id) })
+                            // TNK -->
+                            .withoutHidden(hiddenMangaRepository.getAll())
+                        // TNK <--
                     }
 
                     mutableState.update { state ->

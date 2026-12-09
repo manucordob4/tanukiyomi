@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.fragment.app.FragmentActivity
 import eu.kanade.core.preference.asState
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.ui.browse.HiddenMangaRoute
 import eu.kanade.tachiyomi.util.system.AuthenticatorUtil.authenticate
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
@@ -133,6 +134,12 @@ data object SettingsBrowseScreen : SearchableSettings {
                         preference = sourcePreferences.hideInLibraryItems,
                         title = stringResource(MR.strings.pref_hide_in_library_items),
                     ),
+                    // TNK -->
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(TNKMR.strings.label_hidden_series),
+                        onClick = { navigator.push(HiddenMangaRoute) },
+                    ),
+                    // TNK <--
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.extensionStores),
                         subtitle = pluralStringResource(MR.plurals.num_repos, reposCount.toInt(), reposCount),

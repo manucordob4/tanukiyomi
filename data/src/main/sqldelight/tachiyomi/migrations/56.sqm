@@ -1,0 +1,8 @@
+-- Tanukiyomi-specific file
+
+CREATE TABLE hidden_manga (
+    source INTEGER NOT NULL,
+    url TEXT NOT NULL,
+    title TEXT NOT NULL,
+    PRIMARY KEY (source, url)
+);

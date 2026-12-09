@@ -28,6 +28,7 @@ import tachiyomi.data.source.BaseSourcePagingSource
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
+import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
@@ -75,6 +76,9 @@ class MangaDexFollowsViewModel(
     insertFeedSavedSearch: InsertFeedSavedSearch,
     reorderSavedSearch: ReorderSavedSearch,
     getExhSavedSearch: GetExhSavedSearch,
+    // TNK -->
+    hiddenMangaRepository: HiddenMangaRepository,
+    // TNK <--
     @AppCoroutineScope appScope: CoroutineScope,
 ) : BrowseSourceViewModel(
     sourceId = sourceId,
@@ -104,6 +108,9 @@ class MangaDexFollowsViewModel(
     insertFeedSavedSearch = insertFeedSavedSearch,
     reorderSavedSearch = reorderSavedSearch,
     getExhSavedSearch = getExhSavedSearch,
+    // TNK -->
+    hiddenMangaRepository = hiddenMangaRepository,
+    // TNK <--
 ) {
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey
