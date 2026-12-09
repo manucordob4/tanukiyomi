@@ -1542,7 +1542,7 @@ class MangaViewModel(
         selected: Boolean,
         fromLongPress: Boolean = false,
     ) {
-        val chapters = successState?.processedChapters ?: return
+        val chapters = successState?./* TNK --> */ chaptersInListOrder /* TNK <-- */ ?: return
         val selectedIndex = chapters.indexOfFirst { it.id == item.chapter.id }
         if (selectedIndex < 0) return
 
@@ -1764,6 +1764,12 @@ class MangaViewModel(
                 itemsByVolume.flatMap { (volume, items) ->
                     listOf(ChapterList.VolumeHeader(volume, items.filterIsInstance<ChapterList.Item>())) + items
                 }
+            }
+
+            /** The chapters in the order the list shows them, which grouping by volume can change. */
+            val chaptersInListOrder by lazy {
+                if (manga.chapterGrouping != Manga.CHAPTER_GROUP_BY_VOLUME) return@lazy processedChapters
+                chapterListItems.filterIsInstance<ChapterList.Item>()
             }
             // TNK <--
 
