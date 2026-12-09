@@ -192,7 +192,9 @@ object ImageUtil {
 
     /**
      * Decodes [imageSource] (not consumed, uses peek()) to a luminance image, longest side <= [maxSide].
-     * If [findCrop] is given, it runs on the full-res RGBA frame and the result is cropped to it first.
+     * The decoder already samples down to between [maxSide] and twice that, so a large page never
+     * lands in memory at full size. If [findCrop] is given, it runs on that RGBA frame and the result
+     * is cropped to it first.
      */
     fun decodeGrayForAnalysis(
         imageSource: BufferedSource,
@@ -202,7 +204,8 @@ object ImageUtil {
         return try {
             ImageDecoder.open(imageSource.peek().inputStream()).use { decoder ->
                 if (decoder.isHdr) return@use null
-                val res = decoder.decodeNext()
+                val sampleSize = max(1, max(decoder.width, decoder.height) / max(maxSide, 1))
+                val res = decoder.decode(null, sampleSize)
                 res.use {
                     val fullW = res.width
                     val fullH = res.height

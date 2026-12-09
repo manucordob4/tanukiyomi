@@ -18,10 +18,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import okio.Buffer
@@ -134,6 +137,8 @@ class PagerPageHolder(
         // TNK -->
         detectJob?.cancel()
         detectJob = null
+        // Also stops the progress and split launches; the scope itself stays usable if the view comes back.
+        scope.coroutineContext.cancelChildren()
         // TNK <--
     }
 
@@ -295,6 +300,8 @@ class PagerPageHolder(
             }
             // TNK -->
             if (analysisSource != null) {
+                // On double pages both halves finishing call this; only the last one's detection runs.
+                detectJob?.cancel()
                 detectJob = scope.launch(Dispatchers.Default) { detectPanels(analysisSource) }
             }
             // TNK <--
@@ -314,19 +321,22 @@ class PagerPageHolder(
      */
     private suspend fun detectPanels(analysisSource: BufferedSource) {
         try {
-            val gray = ImageUtil.decodeGrayForAnalysis(
-                analysisSource,
-                findCrop = if (viewer.paged.page.cropBorders) {
-                    { px, w, h -> CropBorders.findCropBorders(px, w, h) }
+            // One page at a time: the pages kept around the current one would otherwise decode and detect together.
+            val ordered = panelAnalysisSemaphore.withPermit {
+                val gray = ImageUtil.decodeGrayForAnalysis(
+                    analysisSource,
+                    findCrop = if (viewer.paged.page.cropBorders) {
+                        { px, w, h -> CropBorders.findCropBorders(px, w, h) }
+                    } else {
+                        null
+                    },
+                )
+                if (gray != null) {
+                    val found = ContourPanelDetector().detect(gray)
+                    PanelOrder.sort(found, rightToLeft = viewer is R2LPagerViewer, isSpread = gray.width > gray.height)
                 } else {
-                    null
-                },
-            )
-            val ordered = if (gray != null) {
-                val found = ContourPanelDetector().detect(gray)
-                PanelOrder.sort(found, rightToLeft = viewer is R2LPagerViewer, isSpread = gray.width > gray.height)
-            } else {
-                emptyList()
+                    emptyList()
+                }
             }
             withContext(Dispatchers.Main) {
                 panels = if (ordered.size >= 2) ordered else emptyList()
@@ -408,6 +418,10 @@ class PagerPageHolder(
         val background: Drawable?,
         val analysisSource: Buffer?,
     )
+
+    private companion object {
+        val panelAnalysisSemaphore = Semaphore(1)
+    }
     // TNK <--
 
     private fun process(page: ReaderPage, imageSource: BufferedSource): BufferedSource {
