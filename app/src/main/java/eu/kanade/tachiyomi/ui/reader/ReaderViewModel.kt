@@ -584,12 +584,12 @@ class ReaderViewModel(
     }
 
     // SY -->
-    fun loadNewChapterFromDialog(chapter: Chapter) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val newChapter = chapterList.firstOrNull { it.chapter.id == chapter.id } ?: return@launch
-            loadAdjacent(newChapter)
-        }
+    // TNK -->
+    suspend fun loadNewChapterFromDialog(chapter: Chapter) {
+        val newChapter = chapterList.firstOrNull { it.chapter.id == chapter.id } ?: return
+        loadAdjacent(newChapter)
     }
+    // TNK <--
     // SY <--
 
     /**

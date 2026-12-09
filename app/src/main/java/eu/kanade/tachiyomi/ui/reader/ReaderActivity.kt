@@ -426,7 +426,13 @@ class ReaderActivity : BaseActivity() {
                         viewModel = settingsViewModel,
                         chapters = chapters,
                         onClickChapter = {
-                            viewModel.loadNewChapterFromDialog(it)
+                            // TNK -->
+                            lifecycleScope.launch {
+                                viewModel.loadNewChapterFromDialog(it)
+                                // The viewer only scrolls to the requested page on its first layout
+                                moveToPageIndex(viewModel.state.value.currentChapter?.requestedPage ?: 0)
+                            }
+                            // TNK <--
                             onDismissRequest()
                         },
                         onBookmark = { chapter ->
