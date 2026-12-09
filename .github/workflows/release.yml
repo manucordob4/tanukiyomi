@@ -1,0 +1,103 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clone repo
+        uses: actions/checkout@v7
+        with:
+          # The changelog needs the previous tag and the commits since it
+          fetch-depth: 0
+
+      - name: Check that the tag matches versionName
+        run: |
+          version_name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          if [ "v$version_name" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match versionName $version_name in app/build.gradle.kts"
+            exit 1
+          fi
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: 25
+          distribution: temurin
+
+      - name: Set up gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Write google-services.json and client_secrets.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
+        run: |
+          # Both are optional: without the first the build leaves Firebase out, without the second Google Drive sync can't sign in
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+          if [ -n "$CLIENT_SECRETS_JSON" ]; then
+            printf '%s' "$CLIENT_SECRETS_JSON" > app/src/main/assets/client_secrets.json
+          fi
+
+      - name: Build release APKs
+        run: ./gradlew assembleRelease
+
+      - name: Sign APKs
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          build_tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          printf '%s' "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          for abi in universal arm64-v8a armeabi-v7a x86 x86_64; do
+            "$build_tools/apksigner" sign \
+              --ks "$RUNNER_TEMP/release.jks" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KEY_STORE_PASSWORD \
+              --key-pass env:KEY_PASSWORD \
+              --out "Tanukiyomi-$abi.apk" \
+              "app/build/outputs/apk/release/app-$abi-release-unsigned.apk"
+          done
+          rm "$RUNNER_TEMP/release.jks"
+
+      - name: Write changelog
+        run: |
+          previous_tag=$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          {
+            echo "If you're unsure which APK to download, take \`Tanukiyomi-universal.apk\`."
+            echo
+            echo "## Changes"
+            echo
+            if [ -n "$previous_tag" ]; then
+              git log --no-merges --pretty='- %s (%h)' "$previous_tag..$GITHUB_REF_NAME"
+            else
+              # The history before the first tag is mostly Mihon and TachiyomiSY
+              echo "- First Tanukiyomi release."
+            fi
+          } > "$RUNNER_TEMP/CHANGELOG.md"
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Tanukiyomi ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/CHANGELOG.md
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            Tanukiyomi-universal.apk
+            Tanukiyomi-arm64-v8a.apk
+            Tanukiyomi-armeabi-v7a.apk
+            Tanukiyomi-x86.apk
+            Tanukiyomi-x86_64.apk
