@@ -28,5 +28,6 @@ data class Backup(
     // SY <--
     // TNK -->
     @ProtoNumber(12010) var backupHiddenManga: List<BackupHiddenManga> = emptyList(),
+    @ProtoNumber(12040) var backupReadingLists: List<BackupReadingList> = emptyList(),
     // TNK <--
 )

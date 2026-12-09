@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourceCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.sync.mergeReadingLists
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
@@ -107,6 +108,12 @@ abstract class SyncService(
 
             backupSavedSearches = mergedSavedSearchesList,
             backupSourceCategories = mergedSourceCategoriesList,
+            // TNK -->
+            backupReadingLists = mergeReadingLists(
+                localSyncData.backup?.backupReadingLists.orEmpty(),
+                remoteSyncData.backup?.backupReadingLists.orEmpty(),
+            ),
+            // TNK <--
         )
 
         // Create the merged SData object

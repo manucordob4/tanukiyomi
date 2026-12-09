@@ -1,0 +1,90 @@
+-- Tanukiyomi-specific file
+
+CREATE TABLE reading_list (
+    id INTEGER NOT NULL PRIMARY KEY,
+    -- Names the list across devices, where ids differ
+    uid INTEGER NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    -- Epoch milliseconds of the last change to the name, the entries or their order
+    last_modified_at INTEGER NOT NULL,
+    -- A deleted list is kept, without entries, so sync can tell other devices it is gone
+    deleted INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE reading_list_manga (
+    list_id INTEGER NOT NULL,
+    manga_id INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (list_id, manga_id),
+    FOREIGN KEY (list_id) REFERENCES reading_list (id)
+    ON DELETE CASCADE,
+    FOREIGN KEY (manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX reading_list_manga_manga_id_index ON reading_list_manga(manga_id);
+
+getLists:
+SELECT RL.id, RL.name, count(RLM.manga_id) AS entry_count
+FROM reading_list RL
+LEFT JOIN reading_list_manga RLM ON RLM.list_id = RL.id
+WHERE RL.deleted = 0
+GROUP BY RL.id
+ORDER BY RL.name COLLATE NOCASE;
+
+getAllLists:
+SELECT *
+FROM reading_list;
+
+getListByUid:
+SELECT *
+FROM reading_list
+WHERE uid = :uid;
+
+getEntryKeys:
+SELECT RLM.list_id, M.source_id, M.remote_url
+FROM reading_list_manga RLM
+JOIN manga M ON M.id = RLM.manga_id
+ORDER BY RLM.list_id, RLM.position;
+
+getEntries:
+SELECT
+    M.id, M.source_id, M.remote_url, M.remote_title, M.remote_author, M.remote_artist, M.remote_description,
+    M.remote_genre, M.remote_status, M.remote_cover, M.remote_update_strategy, M.remote_memo,
+    M.user_favorite_at, M.user_notes, M.user_reader_flags, M.user_chapter_flags,
+    M.state_chapter_last_update, M.state_chapter_next_update, M.state_chapter_fetch_interval,
+    M.state_cover_last_modified, M.state_initialized,
+    M.state_last_modified_at, M.state_version, M.state_is_syncing,
+    M.user_title, M.user_author, M.user_artist, M.user_thumbnail_url, M.user_description, M.user_genre, M.user_status
+FROM reading_list_manga RLM
+JOIN manga M ON M.id = RLM.manga_id
+WHERE RLM.list_id = :listId
+ORDER BY RLM.position;
+
+insertList:
+INSERT INTO reading_list (uid, name, last_modified_at, deleted)
+VALUES (:uid, :name, :lastModifiedAt, :deleted)
+RETURNING id;
+
+updateList:
+UPDATE reading_list
+SET name = coalesce(:name, name), last_modified_at = :lastModifiedAt, deleted = coalesce(:deleted, deleted)
+WHERE id = :id;
+
+insertEntry:
+INSERT INTO reading_list_manga (list_id, manga_id, position)
+VALUES (:listId, :mangaId, (SELECT coalesce(max(position) + 1, 0) FROM reading_list_manga WHERE list_id = :listId))
+ON CONFLICT (list_id, manga_id) DO NOTHING;
+
+setEntryPosition:
+UPDATE reading_list_manga
+SET position = :position
+WHERE list_id = :listId AND manga_id = :mangaId;
+
+deleteEntry:
+DELETE FROM reading_list_manga
+WHERE list_id = :listId AND manga_id = :mangaId;
+
+deleteEntries:
+DELETE FROM reading_list_manga
+WHERE list_id = :listId;

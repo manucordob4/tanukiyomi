@@ -66,6 +66,10 @@ import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
+import eu.kanade.tachiyomi.ui.readinglist.ReadingListRoute
+import eu.kanade.tachiyomi.ui.readinglist.ReadingListScreen
+import eu.kanade.tachiyomi.ui.readinglist.ReadingListsRoute
+import eu.kanade.tachiyomi.ui.readinglist.ReadingListsScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
@@ -207,6 +211,12 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<LibraryReorderRoute> { route ->
         LibraryReorderScreen(route)
+    }
+    entry<ReadingListsRoute> {
+        ReadingListsScreen()
+    }
+    entry<ReadingListRoute> { route ->
+        ReadingListScreen(route)
     }
     entry<ToBeUpdatedRoute> {
         ToBeUpdatedScreen()

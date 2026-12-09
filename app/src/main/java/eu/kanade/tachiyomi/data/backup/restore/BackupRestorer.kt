@@ -40,6 +40,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.hiddenmanga.model.HiddenManga
 import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
+import tachiyomi.domain.readinglist.repository.ReadingListRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
@@ -74,6 +75,7 @@ class BackupRestorer(
     // SY <--
     // TNK -->
     private val hiddenMangaRepository: HiddenMangaRepository,
+    private val readingListRepository: ReadingListRepository,
     // TNK <--
 ) {
 
@@ -201,6 +203,13 @@ class BackupRestorer(
 
             // TODO: optionally trigger online library + tracker update
         }
+
+        // TNK -->
+        // After the entries, which the lists point to
+        if (options.categories) {
+            readingListRepository.apply(backup.backupReadingLists.map { it.toSnapshot() })
+        }
+        // TNK <--
     }
 
     // Without a stub, a source that isn't installed has no name for the next backup to write

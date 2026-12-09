@@ -169,4 +169,15 @@
     <string name="action_download_volume">Descargar volumen</string>
     <string name="action_sort_manual">Manual</string>
     <string name="action_reorder">Reordenar</string>
+    <string name="label_reading_lists">Listas</string>
+    <string name="action_add_to_reading_list">Añadir a una lista</string>
+    <string name="action_new_reading_list">Nueva lista</string>
+    <string name="action_rename_reading_list">Renombrar lista</string>
+    <string name="action_delete_reading_list">Borrar lista</string>
+    <string name="delete_reading_list_confirmation">¿Borrar la lista «%1$s»? Sus series siguen en tu Biblioteca.</string>
+    <string name="action_continue_reading_list">Continuar</string>
+    <string name="information_no_reading_lists">Aún no has creado ninguna lista de lectura</string>
+    <string name="information_empty_reading_list">Esta lista está vacía. Añade series desde su menú o desde una selección en la Biblioteca.</string>
+    <string name="information_reading_list_finished">Has leído todas las series de esta lista</string>
+    <string name="added_to_reading_list">Añadida a %1$s</string>
 </resources>

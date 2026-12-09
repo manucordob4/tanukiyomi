@@ -119,6 +119,9 @@ fun CategoryRenameDialog(
     onRename: (String) -> Unit,
     categories: List<String>,
     category: String,
+    // TNK -->
+    title: String = stringResource(MR.strings.action_rename_category),
+    // TNK <--
 ) {
     val nameState = rememberTextFieldState(category)
     val name = nameState.text.toString()
@@ -146,7 +149,7 @@ fun CategoryRenameDialog(
             }
         },
         title = {
-            Text(text = stringResource(MR.strings.action_rename_category))
+            Text(text = /* TNK --> */ title /* TNK <-- */)
         },
         text = {
             OutlinedTextField(

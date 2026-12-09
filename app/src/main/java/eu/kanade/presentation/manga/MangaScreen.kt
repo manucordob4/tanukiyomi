@@ -95,6 +95,7 @@ import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.ui.manga.MangaViewModel
 import eu.kanade.tachiyomi.ui.manga.MergedMangaData
 import eu.kanade.tachiyomi.ui.manga.PagePreviewState
+import eu.kanade.tachiyomi.ui.readinglist.AddToReadingListDialog
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import exh.metadata.MetadataUtil
 import exh.source.MERGED_SOURCE_ID
@@ -376,6 +377,7 @@ private fun MangaScreenSmallImpl(
     // TNK -->
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
     var collapsedVolumes by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // TNK <--
 
@@ -445,6 +447,8 @@ private fun MangaScreenSmallImpl(
                     collapsedVolumes = emptySet()
                     showJumpToChapter = true
                 },
+                // Sync and the cleanup of entries outside the library only keep library entries
+                onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
                 // TNK <--
                 actionModeCounter = state.selectedChapters.size,
                 onCancelActionMode = { onAllChapterSelected(false) },
@@ -497,6 +501,12 @@ private fun MangaScreenSmallImpl(
     ) { contentPadding ->
         val topPadding = contentPadding.calculateTopPadding()
         // TNK -->
+        if (showAddToReadingList) {
+            AddToReadingListDialog(
+                mangaIds = listOf(state.manga.id),
+                onDismissRequest = { showAddToReadingList = false },
+            )
+        }
         if (showJumpToChapter) {
             val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
             JumpToChapterDialog(
@@ -773,6 +783,7 @@ fun MangaScreenLargeImpl(
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
     var collapsedVolumes by rememberSaveable { mutableStateOf(emptySet<String>()) }
     val visibleListItems = remember(listItem, collapsedVolumes) { listItem.withoutCollapsedVolumes(collapsedVolumes) }
+    var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // TNK <--
 
@@ -812,6 +823,8 @@ fun MangaScreenLargeImpl(
                     collapsedVolumes = emptySet()
                     showJumpToChapter = true
                 },
+                // Sync and the cleanup of entries outside the library only keep library entries
+                onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
                 // TNK <--
                 onCancelActionMode = { onAllChapterSelected(false) },
                 actionModeCounter = state.selectedChapters.size,
@@ -868,6 +881,12 @@ fun MangaScreenLargeImpl(
         // TNK <--
     ) { contentPadding ->
         // TNK -->
+        if (showAddToReadingList) {
+            AddToReadingListDialog(
+                mangaIds = listOf(state.manga.id),
+                onDismissRequest = { showAddToReadingList = false },
+            )
+        }
         if (showJumpToChapter) {
             JumpToChapterDialog(
                 onDismissRequest = { showJumpToChapter = false },

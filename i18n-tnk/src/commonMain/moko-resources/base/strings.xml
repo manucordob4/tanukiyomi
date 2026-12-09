@@ -169,4 +169,15 @@
     <string name="action_download_volume">Download volume</string>
     <string name="action_sort_manual">Manual</string>
     <string name="action_reorder">Reorder</string>
+    <string name="label_reading_lists">Reading lists</string>
+    <string name="action_add_to_reading_list">Add to reading list</string>
+    <string name="action_new_reading_list">New list</string>
+    <string name="action_rename_reading_list">Rename list</string>
+    <string name="action_delete_reading_list">Delete list</string>
+    <string name="delete_reading_list_confirmation">Delete the list \"%1$s\"? Its series stay in your library.</string>
+    <string name="action_continue_reading_list">Continue</string>
+    <string name="information_no_reading_lists">You haven\'t made any reading lists yet</string>
+    <string name="information_empty_reading_list">This list is empty. Add series from their menu or from a selection in the library.</string>
+    <string name="information_reading_list_finished">You\'ve read every series in this list</string>
+    <string name="added_to_reading_list">Added to %1$s</string>
 </resources>

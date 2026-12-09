@@ -10,8 +10,10 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -42,6 +44,7 @@ import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.readinglist.AddToReadingListDialog
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
 import exh.favorites.FavoritesSyncStatus
@@ -94,6 +97,9 @@ fun LibraryTab() {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
+    // TNK -->
+    var readingListMangaIds by remember { mutableStateOf<List<Long>?>(null) }
+    // TNK <--
 
     val onClickRefresh: suspend (Category?) -> Boolean = { category ->
         // SY -->
@@ -258,6 +264,10 @@ fun LibraryTab() {
                 // TNK -->
                 onClickSetTrackStatus = viewModel::openSetTrackStatusDialog,
                 onClickBulkTrack = viewModel::openBulkTrackDialog,
+                onClickAddToReadingList = {
+                    readingListMangaIds = state.selection.toList()
+                    viewModel.clearSelection()
+                },
                 // TNK <--
             )
         },
@@ -324,6 +334,12 @@ fun LibraryTab() {
             }
         }
     }
+
+    // TNK -->
+    readingListMangaIds?.let { mangaIds ->
+        AddToReadingListDialog(mangaIds = mangaIds, onDismissRequest = { readingListMangaIds = null })
+    }
+    // TNK <--
 
     val onDismissRequest = viewModel::closeDialog
     when (val dialog = state.dialog) {

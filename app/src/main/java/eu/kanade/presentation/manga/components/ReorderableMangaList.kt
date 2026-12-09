@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,16 +24,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.DragHandle
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.asMangaCover
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Tanukiyomi-specific file
- * Entries the user drags into order by their handle.
+ * Entries the user drags into order by their handle, with an optional remove button.
  */
 @Composable
 fun ReorderableMangaList(
@@ -40,6 +44,7 @@ fun ReorderableMangaList(
     contentPadding: PaddingValues,
     onReorder: (orderedMangaIds: List<Long>) -> Unit,
     onClick: (Manga) -> Unit,
+    onRemove: ((Manga) -> Unit)? = null,
 ) {
     val lazyListState = rememberLazyListState()
     val entriesState = remember { entries.toMutableStateList() }
@@ -89,6 +94,14 @@ fun ReorderableMangaList(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
+                    if (onRemove != null) {
+                        IconButton(onClick = { onRemove(manga) }) {
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.Close,
+                                contentDescription = stringResource(MR.strings.action_remove),
+                            )
+                        }
+                    }
                 }
             }
         }

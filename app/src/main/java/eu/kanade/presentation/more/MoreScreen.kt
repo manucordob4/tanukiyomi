@@ -17,6 +17,7 @@ import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Error
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
+import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
@@ -62,6 +63,7 @@ fun MoreScreen(
     // SY <--
     // TNK -->
     onClickLibraryUpdateErrors: () -> Unit,
+    onClickReadingLists: () -> Unit,
     onClickLibrary: () -> Unit,
     onClickBrowse: () -> Unit,
     // TNK <--
@@ -188,6 +190,13 @@ fun MoreScreen(
                     title = stringResource(TNKMR.strings.label_library_update_errors),
                     icon = MaterialSymbols.Rounded.Error,
                     onPreferenceClick = onClickLibraryUpdateErrors,
+                )
+            }
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(TNKMR.strings.label_reading_lists),
+                    icon = MaterialSymbols.Rounded.FormatListNumbered,
+                    onPreferenceClick = onClickReadingLists,
                 )
             }
             // TNK <--

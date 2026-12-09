@@ -24,10 +24,12 @@ import eu.kanade.tachiyomi.data.backup.models.BackupFeed
 import eu.kanade.tachiyomi.data.backup.models.BackupHiddenManga
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
+import eu.kanade.tachiyomi.data.backup.models.BackupReadingList
 import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourceCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.backup.models.toBackupReadingList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -43,6 +45,7 @@ import tachiyomi.domain.manga.interactor.GetFavorites
 import tachiyomi.domain.manga.interactor.GetMergedManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.repository.MangaRepository
+import tachiyomi.domain.readinglist.repository.ReadingListRepository
 import tachiyomi.i18n.MR
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
@@ -72,6 +75,7 @@ class BackupCreator(
     // SY <--
     // TNK -->
     private val hiddenMangaRepository: HiddenMangaRepository,
+    private val readingListRepository: ReadingListRepository,
     // TNK <--
 ) {
     @AssistedFactory
@@ -140,6 +144,7 @@ class BackupCreator(
                             // SY <--
                             // TNK -->
                             backupHiddenManga = backupHiddenManga(options),
+                            backupReadingLists = backupReadingLists(options),
                             // TNK <--
                         ),
                     )
@@ -219,6 +224,12 @@ class BackupCreator(
     // SY <--
 
     // TNK -->
+    suspend fun backupReadingLists(options: BackupOptions): List<BackupReadingList> {
+        if (!options.categories) return emptyList()
+
+        return readingListRepository.getSnapshots().map { it.toBackupReadingList() }
+    }
+
     private suspend fun backupHiddenManga(options: BackupOptions): List<BackupHiddenManga> {
         if (!options.sourceSettings) return emptyList()
 

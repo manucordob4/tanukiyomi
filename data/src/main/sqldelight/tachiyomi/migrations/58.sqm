@@ -1,0 +1,25 @@
+-- Tanukiyomi-specific file
+
+CREATE TABLE reading_list (
+    id INTEGER NOT NULL PRIMARY KEY,
+    -- Names the list across devices, where ids differ
+    uid INTEGER NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    -- Epoch milliseconds of the last change to the name, the entries or their order
+    last_modified_at INTEGER NOT NULL,
+    -- A deleted list is kept, without entries, so sync can tell other devices it is gone
+    deleted INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE reading_list_manga (
+    list_id INTEGER NOT NULL,
+    manga_id INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    PRIMARY KEY (list_id, manga_id),
+    FOREIGN KEY (list_id) REFERENCES reading_list (id)
+    ON DELETE CASCADE,
+    FOREIGN KEY (manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+CREATE INDEX reading_list_manga_manga_id_index ON reading_list_manga(manga_id);
