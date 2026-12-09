@@ -41,6 +41,7 @@ import eu.kanade.tachiyomi.util.system.isPreviewBuildType
 import kotlinx.coroutines.flow.map
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Label
+import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.Person
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Sync
@@ -252,7 +253,7 @@ private fun ColumnScope.SortPage(
     }.collectAsState(initial = viewModel.libraryPreferences.sortTagsForLibrary.get().isNotEmpty())
     // SY <--
 
-    val options = remember(trackers.isEmpty()/* SY --> */, hasSortTags/* SY <-- */) {
+    val options = remember(trackers.isEmpty()/* SY --> */, hasSortTags/* SY <-- *//* TNK --> */, viewModel.grouping/* TNK <-- */) {
         val trackerMeanPair = if (trackers.isNotEmpty()) {
             MR.strings.action_sort_tracker_score to LibrarySort.Type.TrackerMean
         } else {
@@ -282,6 +283,11 @@ private fun ColumnScope.SortPage(
             tagSortPair,
             // SY <--
             MR.strings.action_sort_random to LibrarySort.Type.Random,
+            // TNK -->
+            // Grouped pages aren't categories, so they have no order of their own
+            (TNKMR.strings.action_sort_manual to LibrarySort.Type.Manual)
+                .takeIf { viewModel.grouping == LibraryGroup.BY_DEFAULT },
+            // TNK <--
         )
     }
 
@@ -297,6 +303,16 @@ private fun ColumnScope.SortPage(
             )
             return@map
         }
+        // TNK -->
+        if (mode == LibrarySort.Type.Manual) {
+            BaseSortItem(
+                label = stringResource(titleRes),
+                icon = MaterialSymbols.Rounded.DragHandle.takeIf { sortingMode == LibrarySort.Type.Manual },
+                onClick = { viewModel.setSort(category, mode, LibrarySort.Direction.Ascending) },
+            )
+            return@map
+        }
+        // TNK <--
         SortItem(
             label = stringResource(titleRes),
             sortDescending = sortDescending.takeIf { sortingMode == mode },

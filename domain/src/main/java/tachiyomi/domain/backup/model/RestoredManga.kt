@@ -16,6 +16,10 @@ data class RestoredManga(
     val mergedEntries: List<RestoredMergedEntry> = emptyList(),
     val mergeSettings: RestoredMergeSettings? = null,
     // SY <--
+    // TNK -->
+    /** Category id to the entry's manual position in it. */
+    val categoryPositions: Map<Long, Long> = emptyMap(),
+    // TNK <--
 )
 
 data class RestoredHistory(

@@ -1,0 +1,14 @@
+-- Tanukiyomi-specific file
+
+ALTER TABLE manga_category ADD COLUMN position INTEGER NOT NULL DEFAULT 0;
+
+-- The rowid follows the order entries were added in, which is where a new entry goes too
+UPDATE manga_category SET position = rowid;
+
+CREATE TRIGGER update_manga_category_position_version AFTER UPDATE OF position ON manga_category
+WHEN new.position != old.position
+BEGIN
+    UPDATE manga
+    SET state_version = state_version + 1
+    WHERE id = new.manga_id AND (SELECT state_is_syncing FROM manga WHERE id = new.manga_id) = 0;
+END;

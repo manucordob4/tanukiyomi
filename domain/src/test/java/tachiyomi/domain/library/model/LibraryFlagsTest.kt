@@ -12,7 +12,7 @@ class LibraryFlagsTest {
     @Test
     fun `Check the amount of flags`() {
         LibraryDisplayMode.values.size shouldBe /* TNK --> */ 5 /* TNK <-- */
-        /* SY --> */LibrarySort.types.size shouldBe /* TNK --> */ 12 /* TNK <-- *//* SY <-- */
+        /* SY --> */LibrarySort.types.size shouldBe /* TNK --> */ 13 /* TNK <-- *//* SY <-- */
         LibrarySort.directions.size shouldBe 2
     }
 
@@ -25,6 +25,14 @@ class LibraryFlagsTest {
         LibrarySort.valueOf(sort.flag) shouldBe sort
         LibrarySort.Serializer.serialize(sort) shouldBe "DOWNLOAD_COUNT,DESCENDING"
         LibrarySort.Serializer.deserialize("DOWNLOAD_COUNT,DESCENDING") shouldBe sort
+    }
+
+    @Test
+    fun `Manual sort round-trips through its flag and its serialized form`() {
+        val sort = LibrarySort(LibrarySort.Type.Manual, LibrarySort.Direction.Ascending)
+
+        LibrarySort.valueOf(sort.flag) shouldBe sort
+        LibrarySort.Serializer.deserialize(LibrarySort.Serializer.serialize(sort)) shouldBe sort
     }
 
     @Test

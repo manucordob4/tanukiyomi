@@ -100,6 +100,14 @@ class MangaRestorer(
                 },
                 mergeSettings = resolveMergeSettings(backupManga),
                 // SY <--
+                // TNK -->
+                categoryPositions = backupManga.categoryPositions.mapNotNull { (backupCategoryOrder, position) ->
+                    val categoryId = backupCategoriesByOrder[backupCategoryOrder]
+                        ?.let { dbCategoriesByName[it.name]?.id }
+                        ?: return@mapNotNull null
+                    categoryId to position
+                }.toMap(),
+                // TNK <--
             )
         }
 

@@ -167,4 +167,6 @@
     <string name="chapter_volume">Volumen %1$s</string>
     <string name="chapter_no_volume">Sin volumen</string>
     <string name="action_download_volume">Descargar volumen</string>
+    <string name="action_sort_manual">Manual</string>
+    <string name="action_reorder">Reordenar</string>
 </resources>

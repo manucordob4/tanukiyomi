@@ -39,6 +39,9 @@ data class LibrarySort(
 
         // TNK -->
         data object DownloadCount : Type(0b00111000)
+
+        /** The order the user dragged the entries of a category into. */
+        data object Manual : Type(0b00101100)
         // TNK <--
 
         companion object {
@@ -88,7 +91,7 @@ data class LibrarySort(
                 Type.TrackerMean,
                 Type.Random,
                 /* SY -->*/ Type.TagList, /* SY <--*/
-                /* TNK --> */ Type.DownloadCount, /* TNK <-- */
+                /* TNK --> */ Type.DownloadCount, Type.Manual, /* TNK <-- */
             )
         }
         val directions by lazy { setOf(Direction.Ascending, Direction.Descending) }
@@ -122,6 +125,7 @@ data class LibrarySort(
                     // SY <--
                     // TNK -->
                     "DOWNLOAD_COUNT" -> Type.DownloadCount
+                    "MANUAL" -> Type.Manual
                     // TNK <--
                     else -> Type.Alphabetical
                 }
@@ -150,6 +154,7 @@ data class LibrarySort(
             // SY <--
             // TNK -->
             Type.DownloadCount -> "DOWNLOAD_COUNT"
+            Type.Manual -> "MANUAL"
             // TNK <--
         }
         val direction = if (direction == Direction.Ascending) "ASCENDING" else "DESCENDING"

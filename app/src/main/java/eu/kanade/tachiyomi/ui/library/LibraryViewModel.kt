@@ -97,6 +97,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.category.repository.MangaPositionRepository
 import tachiyomi.domain.chapter.interactor.GetBookmarkedChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.GetMergedChaptersByMangaId
@@ -169,6 +170,7 @@ class LibraryViewModel(
     // SY <--
     // TNK -->
     private val hideFilteredChapters: HideFilteredChapters,
+    private val mangaPositionRepository: MangaPositionRepository,
     // TNK <--
 ) : ViewModel() {
 
@@ -276,7 +278,7 @@ class LibraryViewModel(
         searchQuery.debounce(0.25.seconds),
         getCategories.subscribe(),
         getFavoritesFlow(),
-        combine(tracks, getTrackingFiltersFlow(), ::Pair),
+        combine(tracks, getTrackingFiltersFlow(), /* TNK --> */ mangaPositionRepository.getAllAsFlow(), ::Triple /* TNK <-- */),
         // SY -->
         combine(
             getLibraryItemPreferencesFlow(),
@@ -287,7 +289,7 @@ class LibraryViewModel(
             // TNK <--
         ),
 
-    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters), (itemPreferences, libraryPrefs, /* TNK --> */ hiddenCategoryIds /* TNK <-- */) ->
+    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters, /* TNK --> */ positions /* TNK <-- */), (itemPreferences, libraryPrefs, /* TNK --> */ hiddenCategoryIds /* TNK <-- */) ->
         val (groupType, sortingMode, /* TNK --> */ removeArticles /* TNK <-- */) = libraryPrefs
         // SY <--
         val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
@@ -317,6 +319,7 @@ class LibraryViewModel(
             // TNK -->
             removeArticles = removeArticles,
             hiddenCategoryIds = hiddenCategoryIds,
+            positions = positions,
             // TNK <--
         )
     }
@@ -345,6 +348,7 @@ class LibraryViewModel(
                         // SY <--
                         // TNK -->
                         data.removeArticles,
+                        data.positions,
                         // TNK <--
                     ),
                 // SY <--
@@ -581,6 +585,7 @@ class LibraryViewModel(
         // SY <--
         // TNK -->
         removeArticles: Boolean = false,
+        positions: Map<Long, Map<Long, Long>> = emptyMap(),
         // TNK <--
     ): Map<Category, List</* LibraryItem */ Long>> {
         // SY -->
@@ -690,6 +695,8 @@ class LibraryViewModel(
                     manga2.downloadCount == 0 -> if (sort.isAscending) -1 else 1
                     else -> manga1.downloadCount.compareTo(manga2.downloadCount)
                 }
+                // Sorted by position before this comparator is reached
+                LibrarySort.Type.Manual -> 0
                 // TNK <--
             }
         }
@@ -701,6 +708,22 @@ class LibraryViewModel(
                 // SY <--
                 return@mapValues value.shuffled(Random(libraryPreferences.randomSortSeed.get()))
             }
+            // TNK -->
+            if (sort.type == LibrarySort.Type.Manual) {
+                // Grouped pages aren't categories, and the default category has no positions: both fall back to
+                // the date added, which also puts entries without a position yet last
+                val categoryPositions = if (groupSort == null) positions[key.id].orEmpty() else emptyMap()
+                return@mapValues value
+                    .mapNotNull { favoritesById[it] }
+                    .sortedWith(
+                        compareBy<LibraryItem>(
+                            { categoryPositions[it.id] ?: Long.MAX_VALUE },
+                            { it.libraryManga.manga.favoriteAt },
+                        ),
+                    )
+                    .map { it.id }
+            }
+            // TNK <--
 
             val manga = value.mapNotNull { favoritesById[it] }
 
@@ -1649,6 +1672,7 @@ class LibraryViewModel(
         // TNK -->
         val removeArticles: Boolean = false,
         val hiddenCategoryIds: Set<Long> = emptySet(),
+        val positions: Map</* Category */ Long, Map</* Manga */ Long, Long>> = emptyMap(),
         // TNK <--
     ) {
         val favoritesById by lazy { favorites.associateBy { it.id } }

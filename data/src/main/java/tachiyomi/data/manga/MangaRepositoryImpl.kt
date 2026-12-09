@@ -158,7 +158,10 @@ class MangaRepositoryImpl(
 
     override suspend fun setMangaCategories(mangaId: Long, categoryIds: List<Long>) {
         database.transaction {
-            database.manga_categoryQueries.deleteMangaCategoryByMangaId(mangaId)
+            // TNK -->
+            // Categories the entry stays in keep its manual position
+            database.manga_categoryQueries.deleteMangaCategoriesNotIn(mangaId, categoryIds)
+            // TNK <--
             categoryIds.forEach { categoryId ->
                 database.manga_categoryQueries.insert(mangaId = mangaId, categoryId = categoryId)
             }

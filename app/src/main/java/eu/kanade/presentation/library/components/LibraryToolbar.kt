@@ -42,6 +42,7 @@ fun LibraryToolbar(
     onClickOpenRandomMangaFromLibrary: () -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
+    onClickReorder: (() -> Unit)?,
     // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
@@ -71,6 +72,7 @@ fun LibraryToolbar(
         onClickOpenRandomMangaFromLibrary = onClickOpenRandomMangaFromLibrary,
         incognitoMode = incognitoMode,
         onIncognitoModeChange = onIncognitoModeChange,
+        onClickReorder = onClickReorder,
         // TNK <--
         // SY -->
         onClickSyncNow = onClickSyncNow,
@@ -95,6 +97,7 @@ private fun LibraryRegularToolbar(
     onClickOpenRandomMangaFromLibrary: () -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
+    onClickReorder: (() -> Unit)?,
     // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
@@ -159,6 +162,16 @@ private fun LibraryRegularToolbar(
                     // TNK <--
                 )./* SY --> */toMutableList().apply {
                     /* SY <-- */
+                    // TNK -->
+                    if (onClickReorder != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(TNKMR.strings.action_reorder),
+                                onClick = onClickReorder,
+                            ),
+                        )
+                    }
+                    // TNK <--
                     // SY -->
                     if (onClickSyncExh != null) {
                         add(

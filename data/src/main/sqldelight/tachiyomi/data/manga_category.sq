@@ -1,6 +1,10 @@
 CREATE TABLE manga_category(
     manga_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
+    -- TNK -->
+    -- Only the order within a category counts; rows from before positions existed keep their rowid
+    position INTEGER NOT NULL DEFAULT 0,
+    -- TNK <--
     UNIQUE(manga_id, category_id),
     FOREIGN KEY(category_id) REFERENCES category (id)
     ON DELETE CASCADE,
@@ -26,11 +30,49 @@ BEGIN
 END;
 -- SY <--
 
+-- TNK -->
+CREATE TRIGGER update_manga_category_position_version AFTER UPDATE OF position ON manga_category
+WHEN new.position != old.position
+BEGIN
+    UPDATE manga
+    SET state_version = state_version + 1
+    WHERE id = new.manga_id AND (SELECT state_is_syncing FROM manga WHERE id = new.manga_id) = 0;
+END;
+-- TNK <--
+
 insert:
-INSERT INTO manga_category(manga_id, category_id)
-VALUES (:mangaId, :categoryId)
+INSERT INTO manga_category(manga_id, category_id
+-- TNK -->
+, position
+-- TNK <--
+)
+VALUES (:mangaId, :categoryId
+-- TNK -->
+, (SELECT coalesce(max(position) + 1, 0) FROM manga_category WHERE category_id = :categoryId)
+-- TNK <--
+)
 ON CONFLICT(manga_id, category_id) DO NOTHING;
 
 deleteMangaCategoryByMangaId:
 DELETE FROM manga_category
 WHERE manga_id = :mangaId;
+
+-- TNK -->
+deleteMangaCategoriesNotIn:
+DELETE FROM manga_category
+WHERE manga_id = :mangaId AND category_id NOT IN :categoryIds;
+
+getPositions:
+SELECT manga_id, category_id, position
+FROM manga_category;
+
+getPositionsByMangaIds:
+SELECT manga_id, category_id, position
+FROM manga_category
+WHERE manga_id IN :mangaIds;
+
+setPosition:
+UPDATE manga_category
+SET position = :position
+WHERE manga_id = :mangaId AND category_id = :categoryId AND position != :position;
+-- TNK <--

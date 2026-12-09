@@ -78,6 +78,8 @@ class BackupManga(
     // TNK -->
     // The image file the user set as cover, since a dead source can't give it back
     @ProtoNumber(12020) var customCover: ByteArray? = null,
+    // Category order, as in [categories], to the entry's manual position in it
+    @ProtoNumber(12030) var categoryPositions: Map<Long, Long> = emptyMap(),
     // TNK <--
 
 ) {

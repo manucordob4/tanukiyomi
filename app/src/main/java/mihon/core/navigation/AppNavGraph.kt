@@ -54,6 +54,8 @@ import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.library.BulkTrackRoute
 import eu.kanade.tachiyomi.ui.library.BulkTrackScreen
+import eu.kanade.tachiyomi.ui.library.LibraryReorderRoute
+import eu.kanade.tachiyomi.ui.library.LibraryReorderScreen
 import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsScreen
@@ -202,6 +204,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<HiddenMangaRoute> {
         HiddenMangaScreen()
+    }
+    entry<LibraryReorderRoute> { route ->
+        LibraryReorderScreen(route)
     }
     entry<ToBeUpdatedRoute> {
         ToBeUpdatedScreen()

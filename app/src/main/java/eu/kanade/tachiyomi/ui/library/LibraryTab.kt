@@ -68,6 +68,8 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryGroup
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.library.model.LibrarySort
+import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
@@ -166,6 +168,13 @@ fun LibraryTab() {
                 },
                 incognitoMode = viewModel.incognitoMode,
                 onIncognitoModeChange = { viewModel.incognitoMode = it },
+                onClickReorder = state.activeCategory
+                    ?.takeIf {
+                        state.groupType == LibraryGroup.BY_DEFAULT &&
+                            !it.isSystemCategory &&
+                            it.sort.type == LibrarySort.Type.Manual
+                    }
+                    ?.let { category -> { navigator.push(LibraryReorderRoute(category.id, category.name)) } },
                 // TNK <--
                 // SY -->
                 onClickSyncNow = {

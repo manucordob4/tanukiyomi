@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.flow
 import mihon.core.common.extensions.toByteArray
 import mihon.core.common.extensions.toEpochMillisOrZero
 import tachiyomi.domain.category.repository.CategoryRepository
+import tachiyomi.domain.category.repository.MangaPositionRepository
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.manga.model.Manga
@@ -35,6 +36,7 @@ class MangaBackupCreator(
     // SY <--
     // TNK -->
     private val coverCache: CoverCache,
+    private val mangaPositionRepository: MangaPositionRepository,
     // TNK <--
 ) {
 
@@ -62,6 +64,9 @@ class MangaBackupCreator(
         } else {
             emptyMap()
         }
+        // TNK -->
+        val positionsByMangaId = if (options.categories) mangaPositionRepository.getByMangaIds(mangaIds) else emptyMap()
+        // TNK <--
         // SY -->
         val tracksByMangaId = if (options.tracking) {
             trackRepository.getTracksByMangaIds(mangaIds).groupBy { it.mangaId }
@@ -112,6 +117,12 @@ class MangaBackupCreator(
 
             if (options.categories) {
                 mangaObject.categories = categoriesByMangaId[manga.id].orEmpty().map { it.order }
+                // TNK -->
+                val positions = positionsByMangaId[manga.id].orEmpty()
+                mangaObject.categoryPositions = categoriesByMangaId[manga.id].orEmpty()
+                    .mapNotNull { category -> positions[category.id]?.let { category.order to it } }
+                    .toMap()
+                // TNK <--
             }
 
             if (options.tracking) {

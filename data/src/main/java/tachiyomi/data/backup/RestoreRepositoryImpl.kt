@@ -80,6 +80,11 @@ class RestoreRepositoryImpl(
 
         if (entry.categoryIds.isNotEmpty() /* SY --> */ && !keepsLocalManga /* SY <-- */) {
             mangaRepository.setMangaCategories(manga.id, entry.categoryIds)
+            // TNK -->
+            entry.categoryPositions.forEach { (categoryId, position) ->
+                database.manga_categoryQueries.setPosition(position = position, mangaId = manga.id, categoryId = categoryId)
+            }
+            // TNK <--
         }
         restoreChapters(manga, entry.chapters, /* SY --> */ syncingFlag /* SY <-- */)
         restoreTracking(manga, entry.tracks)
