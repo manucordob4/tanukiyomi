@@ -25,6 +25,7 @@ import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
 import tachiyomi.domain.hiddenmanga.model.HiddenManga
 import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
@@ -50,6 +51,7 @@ class BulkFavoriteViewModel(
     private val getManga: GetManga,
     private val getDuplicateLibraryManga: GetDuplicateLibraryManga,
     private val getCategories: GetCategories,
+    private val categoryRepository: CategoryRepository,
     private val setMangaCategories: SetMangaCategories,
     private val setMangaDefaultChapterFlags: SetMangaDefaultChapterFlags,
     private val updateManga: UpdateManga,
@@ -80,10 +82,13 @@ class BulkFavoriteViewModel(
         state.update { it.copy(selection = it.selection + mangas.associateBy { manga -> manga.id }) }
     }
 
+    /** Like [selectAll], only touches [mangas] and keeps whatever else was selected. */
     fun invertSelection(mangas: List<Manga>) {
         state.update { current ->
+            val shownIds = mangas.mapTo(HashSet()) { it.id }
+            val kept = current.selection.filterKeys { it !in shownIds }
             val inverted = mangas.filterNot { it.id in current.selection }.associateBy { it.id }
-            current.copy(selection = inverted)
+            current.copy(selection = kept + inverted)
         }
     }
 
@@ -116,8 +121,8 @@ class BulkFavoriteViewModel(
      * library so the user can decide what to do with it.
      */
     fun addSelectionToLibrary(startIndex: Int = 0) {
+        if (!startRunning()) return
         viewModelScope.launch {
-            state.update { it.copy(isRunning = true) }
             val selected = state.value.selection.values.toList()
             for (index in startIndex..selected.lastIndex) {
                 val manga = selected[index]
@@ -132,11 +137,13 @@ class BulkFavoriteViewModel(
     }
 
     fun allowAllDuplicates() {
+        if (!startRunning()) return
         viewModelScope.launch { chooseCategories(state.value.selection.values.toList()) }
     }
 
     /** Keeps the entries before [index], which the user already chose to add, and drops later ones with duplicates. */
     fun skipAllDuplicates(index: Int) {
+        if (!startRunning()) return
         viewModelScope.launch {
             val selected = state.value.selection.values.toList()
             val laterWithoutDuplicates = selected.drop(index).filter { getDuplicateLibraryManga(it).isEmpty() }
@@ -145,7 +152,7 @@ class BulkFavoriteViewModel(
     }
 
     fun skipDuplicate(manga: Manga, index: Int) {
-        state.update { it.copy(selection = it.selection - manga.id) }
+        state.update { it.copy(selection = it.selection - manga.id, dialog = null) }
         addSelectionToLibrary(index)
     }
 
@@ -201,7 +208,10 @@ class BulkFavoriteViewModel(
             // Automatic 'Default' or no categories
             defaultCategoryId == 0 || categories.isEmpty() -> setCategories(mangas, emptyList(), emptyList())
             else -> {
-                val categoryIdsPerManga = mangas.map { manga -> getCategories.await(manga.id).map { it.id }.toSet() }
+                val categoriesByManga = categoryRepository.getCategoriesByMangaIds(mangas.map { it.id })
+                val categoryIdsPerManga = mangas.map { manga ->
+                    categoriesByManga[manga.id].orEmpty().map { it.id }.toSet()
+                }
                 val common = categoryIdsPerManga.reduce { acc, ids -> acc intersect ids }
                 val mixed = categoryIdsPerManga.flatten().toSet() - common
                 val preselection = categories.map<Category, CheckboxState<Category>> {
@@ -220,8 +230,10 @@ class BulkFavoriteViewModel(
     /** Adds [addCategories] to and removes [removeCategories] from each entry, then puts it in the library. */
     fun setCategories(mangas: List<Manga>, addCategories: List<Long>, removeCategories: List<Long>) {
         appScope.launch {
+            val categoriesByManga = categoryRepository.getCategoriesByMangaIds(mangas.map { it.id })
             mangas.forEach { manga ->
-                val categoryIds = getCategories.await(manga.id).map { it.id } - removeCategories.toSet() + addCategories
+                val currentCategoryIds = categoriesByManga[manga.id].orEmpty().map { it.id }
+                val categoryIds = currentCategoryIds - removeCategories.toSet() + addCategories
                 setMangaCategories.await(manga.id, categoryIds.distinct())
 
                 val current = getManga.await(manga.id) ?: manga
@@ -238,12 +250,20 @@ class BulkFavoriteViewModel(
         state.update { it.copy(selectionMode = false, selection = emptyMap(), isRunning = false, dialog = null) }
     }
 
+    /** Marks a bulk add as running, or returns false if one already is, so a double tap can't start it twice. */
+    private fun startRunning(): Boolean {
+        if (state.value.isRunning) return false
+        state.update { it.copy(isRunning = true, dialog = null) }
+        return true
+    }
+
     private fun setDialog(dialog: Dialog) {
         state.update { it.copy(dialog = dialog, isRunning = false) }
     }
 
+    // Leaves isRunning alone: a dialog's buttons dismiss it before starting their action, which must stay guarded.
     fun dismissDialog() {
-        state.update { it.copy(dialog = null, isRunning = false) }
+        state.update { it.copy(dialog = null) }
     }
 
     sealed interface Dialog {

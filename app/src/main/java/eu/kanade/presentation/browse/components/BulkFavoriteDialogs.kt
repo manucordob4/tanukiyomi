@@ -47,7 +47,10 @@ fun BulkFavoriteDialogs(viewModel: BulkFavoriteViewModel) {
         is Dialog.ChangeCategory -> ChangeCategoryDialog(
             initialSelection = dialog.initialSelection,
             onDismissRequest = viewModel::dismissDialog,
-            onEditCategories = { navigator.push(CategoryRoute) },
+            onEditCategories = {
+                viewModel.dismissDialog()
+                navigator.push(CategoryRoute)
+            },
             onConfirm = { include, exclude -> viewModel.setCategories(dialog.mangas, include, exclude) },
         )
         is Dialog.AddDuplicateManga -> DuplicateMangaDialog(
