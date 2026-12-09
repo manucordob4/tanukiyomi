@@ -367,6 +367,9 @@ fun MangaScreen(
                 // TNK <--
                 onSortModeChanged = viewModel::setSorting,
                 onDisplayModeChanged = viewModel::setDisplayMode,
+                // TNK -->
+                onGroupByVolumeChanged = viewModel::setGroupByVolume,
+                // TNK <--
                 onSetAsDefault = viewModel::setCurrentSettingsAsDefault,
                 onResetToDefault = viewModel::resetToDefaultSettings,
                 scanlatorFilterActive = successState.scanlatorFilterActive,

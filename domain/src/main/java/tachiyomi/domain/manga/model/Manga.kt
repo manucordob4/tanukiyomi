@@ -102,6 +102,9 @@ data class Manga(
     // TNK -->
     val subChapterFilterRaw: Long
         get() = chapterFlags and CHAPTER_SUB_CHAPTER_MASK
+
+    val chapterGrouping: Long
+        get() = chapterFlags and CHAPTER_GROUPING_MASK
     // TNK <--
 
     val unreadFilter: TriState
@@ -155,6 +158,10 @@ data class Manga(
         const val CHAPTER_SHOW_SUB_CHAPTER = 0x00000400L
         const val CHAPTER_SHOW_NOT_SUB_CHAPTER = 0x00000800L
         const val CHAPTER_SUB_CHAPTER_MASK = 0x00000C00L
+
+        const val CHAPTER_NO_GROUPING = 0x00000000L
+        const val CHAPTER_GROUP_BY_VOLUME = 0x00001000L
+        const val CHAPTER_GROUPING_MASK = 0x00001000L
         // TNK <--
 
         const val CHAPTER_SORTING_SOURCE = 0x00000000L

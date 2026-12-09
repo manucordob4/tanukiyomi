@@ -130,6 +130,7 @@ import tachiyomi.domain.chapter.interactor.UpdateChapter
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
 import tachiyomi.domain.chapter.model.NoChaptersException
+import tachiyomi.domain.chapter.service.VolumeRecognition
 import tachiyomi.domain.chapter.service.calculateChapterGap
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.chapter.service.missingChaptersCount
@@ -1481,6 +1482,15 @@ class MangaViewModel(
             setMangaChapterFlags.awaitSetSubChapterFilter(manga, flag)
         }
     }
+
+    fun setGroupByVolume(enabled: Boolean) {
+        val manga = successState?.manga ?: return
+        val flag = if (enabled) Manga.CHAPTER_GROUP_BY_VOLUME else Manga.CHAPTER_NO_GROUPING
+
+        appScope.launch {
+            setMangaChapterFlags.awaitSetGrouping(manga, flag)
+        }
+    }
     // TNK <--
 
     /**
@@ -1737,7 +1747,27 @@ class MangaViewModel(
                 processedChapters.fastMap { it.chapter.chapterNumber }.missingChaptersCount()
             }
 
+            // TNK -->
             val chapterListItems by lazy {
+                if (manga.chapterGrouping != Manga.CHAPTER_GROUP_BY_VOLUME) return@lazy ungroupedChapterListItems
+                val volumes = processedChapters.associate {
+                    it.id to VolumeRecognition.parseVolume(manga.title, it.chapter.name)
+                }
+                val itemsByVolume = LinkedHashMap<String?, MutableList<ChapterList>>()
+                ungroupedChapterListItems.forEachIndexed { index, item ->
+                    // A missing count goes with the chapter after it, or before it at the end of the list
+                    val chapter = item as? ChapterList.Item
+                        ?: ungroupedChapterListItems.getOrNull(index + 1) as? ChapterList.Item
+                        ?: ungroupedChapterListItems[index - 1] as ChapterList.Item
+                    itemsByVolume.getOrPut(volumes[chapter.id]) { mutableListOf() }.add(item)
+                }
+                itemsByVolume.flatMap { (volume, items) ->
+                    listOf(ChapterList.VolumeHeader(volume, items.filterIsInstance<ChapterList.Item>())) + items
+                }
+            }
+            // TNK <--
+
+            private val /* TNK --> */ ungroupedChapterListItems /* TNK <-- */ by lazy {
                 if (hideMissingChapters) {
                     return@lazy processedChapters
                 }
@@ -1813,6 +1843,20 @@ sealed class ChapterList {
         val id: String,
         val count: Int,
     ) : ChapterList()
+
+    // TNK -->
+
+    /**
+     * Heads the [chapters] of a [volume], `null` for those without one.
+     */
+    @Immutable
+    data class VolumeHeader(
+        val volume: String?,
+        val chapters: List<Item>,
+    ) : ChapterList() {
+        val key = volume.orEmpty()
+    }
+    // TNK <--
 
     @Immutable
     data class Item(

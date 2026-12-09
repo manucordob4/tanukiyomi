@@ -33,6 +33,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.RadioItem
 import tachiyomi.presentation.core.components.SortItem
@@ -55,6 +56,9 @@ fun ChapterSettingsDialog(
     onScanlatorFilterClicked: (() -> Unit),
     onSortModeChanged: (Long) -> Unit,
     onDisplayModeChanged: (Long) -> Unit,
+    // TNK -->
+    onGroupByVolumeChanged: (Boolean) -> Unit,
+    // TNK <--
     onSetAsDefault: (applyToExistingManga: Boolean) -> Unit,
     onResetToDefault: () -> Unit,
 ) {
@@ -125,6 +129,14 @@ fun ChapterSettingsDialog(
                         displayMode = manga?.displayMode ?: 0,
                         onItemSelected = onDisplayModeChanged,
                     )
+                    // TNK -->
+                    val groupByVolume = manga?.chapterGrouping == Manga.CHAPTER_GROUP_BY_VOLUME
+                    CheckboxItem(
+                        label = stringResource(TNKMR.strings.action_group_by_volume),
+                        checked = groupByVolume,
+                        onClick = { onGroupByVolumeChanged(!groupByVolume) },
+                    )
+                    // TNK <--
                 }
             }
         }

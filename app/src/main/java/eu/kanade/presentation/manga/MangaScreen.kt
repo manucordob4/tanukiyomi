@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
+import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastMap
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
@@ -73,8 +74,10 @@ import eu.kanade.presentation.manga.components.MissingChapterCountListItem
 import eu.kanade.presentation.manga.components.PagePreviewItems
 import eu.kanade.presentation.manga.components.PagePreviews
 import eu.kanade.presentation.manga.components.SearchMetadataChips
+import eu.kanade.presentation.manga.components.VolumeHeaderListItem
 import eu.kanade.presentation.manga.components.indexOfChapterNumber
 import eu.kanade.presentation.manga.components.scrollToChapter
+import eu.kanade.presentation.manga.components.withoutCollapsedVolumes
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.Source
@@ -372,6 +375,7 @@ private fun MangaScreenSmallImpl(
     val chapterListState = rememberLazyListState()
     // TNK -->
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
+    var collapsedVolumes by rememberSaveable { mutableStateOf(emptySet<String>()) }
     val scope = rememberCoroutineScope()
     // TNK <--
 
@@ -382,6 +386,9 @@ private fun MangaScreenSmallImpl(
             third = state.isAnySelected,
         )
     }
+    // TNK -->
+    val visibleListItems = remember(listItem, collapsedVolumes) { listItem.withoutCollapsedVolumes(collapsedVolumes) }
+    // TNK <--
     // SY -->
     val metadataDescription = metadataDescription(state.source)
     var maxWidth by remember {
@@ -433,7 +440,11 @@ private fun MangaScreenSmallImpl(
                 onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
                 // SY <--
                 // TNK -->
-                onClickJumpToChapter = { showJumpToChapter = true },
+                onClickJumpToChapter = {
+                    // Chapters of collapsed volumes aren't in the list to jump to
+                    collapsedVolumes = emptySet()
+                    showJumpToChapter = true
+                },
                 // TNK <--
                 actionModeCounter = state.selectedChapters.size,
                 onCancelActionMode = { onAllChapterSelected(false) },
@@ -490,10 +501,10 @@ private fun MangaScreenSmallImpl(
             val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
             JumpToChapterDialog(
                 onDismissRequest = { showJumpToChapter = false },
-                indexOf = listItem::indexOfChapterNumber,
+                indexOf = /* TNK --> */ visibleListItems /* TNK <-- */::indexOfChapterNumber,
                 onJump = { index ->
                     // The list draws under the top bar, so leave the chapter below it
-                    scope.launch { chapterListState.scrollToChapter(listItem, index, -topPaddingPx) }
+                    scope.launch { chapterListState.scrollToChapter(/* TNK --> */ visibleListItems /* TNK <-- */, index, -topPaddingPx) }
                 },
             )
         }
@@ -650,7 +661,7 @@ private fun MangaScreenSmallImpl(
                         // SY -->
                         mergedData = state.mergedData,
                         // SY <--
-                        chapters = listItem,
+                        chapters = /* TNK --> */ visibleListItems /* TNK <-- */,
                         isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
                         chapterSwipeStartAction = chapterSwipeStartAction,
                         chapterSwipeEndAction = chapterSwipeEndAction,
@@ -662,6 +673,9 @@ private fun MangaScreenSmallImpl(
                         downloadProgressProvider = downloadProgressProvider,
                         // TNK -->
                         isStubSource = state.source is StubSource,
+                        collapsedVolumes = collapsedVolumes,
+                        onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
+                        onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
                         // TNK <--
                         onChapterSelected = onChapterSelected,
                         onChapterSwipe = onChapterSwipe,
@@ -757,6 +771,8 @@ fun MangaScreenLargeImpl(
     val chapterListState = rememberLazyListState()
     // TNK -->
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
+    var collapsedVolumes by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    val visibleListItems = remember(listItem, collapsedVolumes) { listItem.withoutCollapsedVolumes(collapsedVolumes) }
     val scope = rememberCoroutineScope()
     // TNK <--
 
@@ -791,7 +807,11 @@ fun MangaScreenLargeImpl(
                 onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
                 // SY <--
                 // TNK -->
-                onClickJumpToChapter = { showJumpToChapter = true },
+                onClickJumpToChapter = {
+                    // Chapters of collapsed volumes aren't in the list to jump to
+                    collapsedVolumes = emptySet()
+                    showJumpToChapter = true
+                },
                 // TNK <--
                 onCancelActionMode = { onAllChapterSelected(false) },
                 actionModeCounter = state.selectedChapters.size,
@@ -851,8 +871,8 @@ fun MangaScreenLargeImpl(
         if (showJumpToChapter) {
             JumpToChapterDialog(
                 onDismissRequest = { showJumpToChapter = false },
-                indexOf = listItem::indexOfChapterNumber,
-                onJump = { index -> scope.launch { chapterListState.scrollToChapter(listItem, index) } },
+                indexOf = /* TNK --> */ visibleListItems /* TNK <-- */::indexOfChapterNumber,
+                onJump = { index -> scope.launch { chapterListState.scrollToChapter(/* TNK --> */ visibleListItems /* TNK <-- */, index) } },
             )
         }
         // TNK <--
@@ -979,7 +999,7 @@ fun MangaScreenLargeImpl(
                                 // SY -->
                                 mergedData = state.mergedData,
                                 // SY <--
-                                chapters = listItem,
+                                chapters = /* TNK --> */ visibleListItems /* TNK <-- */,
                                 isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
                                 chapterSwipeStartAction = chapterSwipeStartAction,
                                 chapterSwipeEndAction = chapterSwipeEndAction,
@@ -991,6 +1011,9 @@ fun MangaScreenLargeImpl(
                                 downloadProgressProvider = downloadProgressProvider,
                                 // TNK -->
                                 isStubSource = state.source is StubSource,
+                                collapsedVolumes = collapsedVolumes,
+                                onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
+                                onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
                                 // TNK <--
                                 onChapterSelected = onChapterSelected,
                                 onChapterSwipe = onChapterSwipe,
@@ -1095,6 +1118,9 @@ private fun LazyListScope.sharedChapterItems(
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     // TNK -->
     isStubSource: Boolean,
+    collapsedVolumes: Set<String>,
+    onVolumeClicked: (String) -> Unit,
+    onMultiMarkAsReadClicked: (List<Chapter>, markAsRead: Boolean) -> Unit,
     // TNK <--
     downloadProgressProvider: (chapterId: Long) -> Int,
     onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
@@ -1106,6 +1132,9 @@ private fun LazyListScope.sharedChapterItems(
             when (item) {
                 is ChapterList.MissingCount -> "missing-count-${item.id}"
                 is ChapterList.Item -> "chapter-${item.id}"
+                // TNK -->
+                is ChapterList.VolumeHeader -> "volume-${item.key}"
+                // TNK <--
             }
         },
         contentType = { MangaScreenItem.CHAPTER },
@@ -1116,6 +1145,25 @@ private fun LazyListScope.sharedChapterItems(
             is ChapterList.MissingCount -> {
                 MissingChapterCountListItem(count = item.count)
             }
+            // TNK -->
+            is ChapterList.VolumeHeader -> {
+                val volumeChapters = item.chapters.fastMap { it.chapter }
+                val toDownload = item.chapters.fastFilter { it.downloadState != Download.State.DOWNLOADED }
+                VolumeHeaderListItem(
+                    volume = item.volume,
+                    chapterCount = item.chapters.size,
+                    collapsed = item.key in collapsedVolumes,
+                    onClick = { onVolumeClicked(item.key) },
+                    onMarkAsReadClicked = { onMultiMarkAsReadClicked(volumeChapters, true) }
+                        .takeIf { volumeChapters.fastAny { !it.read } },
+                    onMarkAsUnreadClicked = { onMultiMarkAsReadClicked(volumeChapters, false) }
+                        .takeIf { volumeChapters.fastAny { it.read } },
+                    onDownloadClicked = onDownloadChapter
+                        ?.let { { it(toDownload, ChapterDownloadAction.START) } }
+                        ?.takeIf { !isStubSource && toDownload.isNotEmpty() },
+                )
+            }
+            // TNK <--
             is ChapterList.Item -> {
                 MangaChapterListItem(
                     title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {

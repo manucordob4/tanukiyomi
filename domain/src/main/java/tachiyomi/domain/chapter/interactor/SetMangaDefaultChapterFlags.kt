@@ -30,6 +30,7 @@ class SetMangaDefaultChapterFlags(
                 bookmarkedFilter = filterChapterByBookmarked.get(),
                 // TNK -->
                 subChapterFilter = filterChapterBySubChapter.get(),
+                grouping = groupChapterByVolume.get(),
                 // TNK <--
                 sortingMode = sortChapterBySourceOrNumber.get(),
                 sortingDirection = sortChapterByAscendingOrDescending.get(),

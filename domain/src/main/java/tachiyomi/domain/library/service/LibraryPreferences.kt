@@ -220,6 +220,11 @@ class LibraryPreferences(
         "default_chapter_filter_by_sub_chapter",
         Manga.SHOW_ALL,
     )
+
+    val groupChapterByVolume: Preference<Long> = preferenceStore.getLong(
+        "default_chapter_group_by_volume",
+        Manga.CHAPTER_NO_GROUPING,
+    )
     // TNK <--
 
     // and upload date
@@ -244,6 +249,7 @@ class LibraryPreferences(
         filterChapterByBookmarked.set(manga.bookmarkedFilterRaw)
         // TNK -->
         filterChapterBySubChapter.set(manga.subChapterFilterRaw)
+        groupChapterByVolume.set(manga.chapterGrouping)
         // TNK <--
         sortChapterBySourceOrNumber.set(manga.sorting)
         displayChapterByNameOrNumber.set(manga.displayMode)

@@ -59,6 +59,22 @@ class SubChapterFilterTest {
         }
 
         @Test
+        fun `Volume grouping mask overlaps no other chapter flag`() {
+            val otherMasks = listOf(
+                Manga.CHAPTER_SORT_DIR_MASK,
+                Manga.CHAPTER_UNREAD_MASK,
+                Manga.CHAPTER_DOWNLOADED_MASK,
+                Manga.CHAPTER_BOOKMARKED_MASK,
+                Manga.CHAPTER_SUB_CHAPTER_MASK,
+                Manga.CHAPTER_SORTING_MASK,
+                Manga.CHAPTER_DISPLAY_MASK,
+            )
+            otherMasks.forEach { (it and Manga.CHAPTER_GROUPING_MASK) shouldBe 0L }
+            manga(Manga.CHAPTER_GROUP_BY_VOLUME or Manga.CHAPTER_SHOW_UNREAD).chapterGrouping shouldBe
+                Manga.CHAPTER_GROUP_BY_VOLUME
+        }
+
+        @Test
         fun `Flags map to the filter state`() {
             manga(0L).subChapterFilter shouldBe TriState.DISABLED
             manga(Manga.CHAPTER_SHOW_SUB_CHAPTER).subChapterFilter shouldBe TriState.ENABLED_IS
