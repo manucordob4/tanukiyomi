@@ -46,6 +46,8 @@ jobs:
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           fi
           if [ -n "$CLIENT_SECRETS_JSON" ]; then
+            # The folder holds only this gitignored file, so a fresh clone lacks it
+            mkdir -p app/src/main/assets
             printf '%s' "$CLIENT_SECRETS_JSON" > app/src/main/assets/client_secrets.json
           fi
 
