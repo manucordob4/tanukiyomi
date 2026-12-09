@@ -3,9 +3,12 @@ package eu.kanade.presentation.more.settings.screen
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.provider.Settings
+import android.webkit.CookieManager
 import android.webkit.WebStorage
 import android.webkit.WebView
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -43,6 +46,8 @@ import eu.kanade.tachiyomi.network.PREF_DOH_NJALLA
 import eu.kanade.tachiyomi.network.PREF_DOH_QUAD101
 import eu.kanade.tachiyomi.network.PREF_DOH_QUAD9
 import eu.kanade.tachiyomi.network.PREF_DOH_SHECAN
+import eu.kanade.tachiyomi.network.importUrl
+import eu.kanade.tachiyomi.network.parseCookieFile
 import eu.kanade.tachiyomi.source.AndroidSourceManager
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
@@ -76,6 +81,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -237,6 +243,28 @@ data object SettingsAdvancedScreen : SearchableSettings {
         val userAgentPref = networkPreferences.defaultUserAgent
         val userAgent by userAgentPref.collectAsState()
 
+        // TNK -->
+        val chooseCookieFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch(Dispatchers.IO) {
+                val result = try {
+                    val text = context.contentResolver.openInputStream(uri)!!.use { it.reader().readText() }
+                    parseCookieFile(text)
+                } catch (e: Exception) {
+                    logcat(LogPriority.ERROR, e)
+                    withContext(Dispatchers.Main) { context.toast(TNKMR.strings.cookies_import_error) }
+                    return@launch
+                }
+                result.cookies.forEach { networkHelper.cookieJar.saveFromResponse(it.importUrl(), listOf(it)) }
+                // Persist now so the cookies survive the app being killed right after the import
+                CookieManager.getInstance().flush()
+                withContext(Dispatchers.Main) {
+                    context.toast(context.stringResource(TNKMR.strings.cookies_imported, result.cookies.size, result.skipped))
+                }
+            }
+        }
+        // TNK <--
+
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_network),
             preferenceItems = listOf(
@@ -247,6 +275,13 @@ data object SettingsAdvancedScreen : SearchableSettings {
                         context.toast(MR.strings.cookies_cleared)
                     },
                 ),
+                // TNK -->
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TNKMR.strings.pref_import_cookies),
+                    subtitle = stringResource(TNKMR.strings.pref_import_cookies_summary),
+                    onClick = { chooseCookieFile.launch(arrayOf("*/*")) },
+                ),
+                // TNK <--
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_clear_webview_data),
                     onClick = {

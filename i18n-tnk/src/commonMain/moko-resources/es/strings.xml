@@ -123,4 +123,8 @@
     <string name="chapter_number_hint">Número de capítulo</string>
     <string name="no_chapter_with_number">No existe el capítulo %1$s</string>
     <string name="action_page_grid">Cuadrícula de páginas</string>
+    <string name="pref_import_cookies">Importar cookies</string>
+    <string name="pref_import_cookies_summary">Desde un archivo cookies.txt o JSON exportado de un navegador</string>
+    <string name="cookies_imported">%1$d cookies importadas, %2$d omitidas</string>
+    <string name="cookies_import_error">No se pudo leer el archivo de cookies</string>
 </resources>
