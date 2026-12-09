@@ -211,8 +211,9 @@ class BackupCreator(
     // SY <--
 
     companion object {
-        private const val MAX_AUTO_BACKUPS: Int = 4
-        private val FILENAME_REGEX =
+        /* TNK --> */ internal /* TNK <-- */ const val MAX_AUTO_BACKUPS: Int = 4
+
+        /* TNK --> */ internal /* TNK <-- */ val FILENAME_REGEX =
             """${BuildConfig.APPLICATION_ID}_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d{2})?\.tachibk""".toRegex()
 
         fun getFilename(): String {

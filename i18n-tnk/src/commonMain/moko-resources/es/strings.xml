@@ -136,4 +136,10 @@
     <string name="pref_first_page_alone_summary">En páginas dobles, la primera página de cada capítulo, normalmente la portada, se muestra sola y las parejas empiezan en la segunda</string>
     <string name="pref_long_press_zoom">Mantener pulsado para hacer zoom</string>
     <string name="pref_long_press_zoom_summary">Mantén un dedo sobre una página para acercarla ahí y levántalo para alejarla. Sustituye a las acciones de página de la pulsación larga, que siguen abriéndose con una pulsación larga mientras se ve el menú del lector</string>
+    <string name="pref_backup_upload_google_drive">Subir las copias automáticas a Google Drive</string>
+    <string name="pref_backup_upload_google_drive_summary">Copia cada copia automática en una carpeta de tu Drive y guarda tantas como en este dispositivo</string>
+    <string name="pref_backup_google_drive_sign_in">Iniciar sesión en Google Drive</string>
+    <string name="action_backup_upload_now">Subir una copia ahora</string>
+    <string name="notification_backup_uploaded">Copia subida a Google Drive</string>
+    <string name="notification_backup_upload_error">No se pudo subir la copia a Google Drive</string>
 </resources>

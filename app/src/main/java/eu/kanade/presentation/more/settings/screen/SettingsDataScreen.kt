@@ -85,6 +85,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -200,6 +201,9 @@ data object SettingsDataScreen : SearchableSettings {
         val scope = rememberCoroutineScope()
 
         val lastAutoBackup by backupPreferences.lastAutoBackupTimestamp.collectAsState()
+        // TNK -->
+        val uploadToGoogleDrive by backupPreferences.uploadToGoogleDrive.collectAsState()
+        // TNK <--
 
         val chooseBackup = rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocument(),
@@ -289,6 +293,25 @@ data object SettingsDataScreen : SearchableSettings {
                     stringResource(MR.strings.backup_info) + "\n\n" +
                         stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup)),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = backupPreferences.uploadToGoogleDrive,
+                    title = stringResource(TNKMR.strings.pref_backup_upload_google_drive),
+                    subtitle = stringResource(TNKMR.strings.pref_backup_upload_google_drive_summary),
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TNKMR.strings.pref_backup_google_drive_sign_in),
+                    visible = uploadToGoogleDrive,
+                    onClick = {
+                        context.startActivityOrToast(context.appGraph.googleDriveService.getSignInIntent())
+                    },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TNKMR.strings.action_backup_upload_now),
+                    visible = uploadToGoogleDrive,
+                    onClick = { BackupCreateWorker.uploadNow(context) },
+                ),
+                // TNK <--
             ),
         )
     }

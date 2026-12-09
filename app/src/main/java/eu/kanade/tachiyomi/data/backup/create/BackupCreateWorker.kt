@@ -31,6 +31,7 @@ import mihon.app.di.AppGraph
 import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.storage.service.StorageManager
 import java.util.concurrent.TimeUnit
 
@@ -46,6 +47,12 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
     private lateinit var storageManager: StorageManager
 
     @Inject private lateinit var notifier: BackupNotifier
+
+    // TNK -->
+    @Inject private lateinit var backupPreferences: BackupPreferences
+
+    @Inject private lateinit var googleDriveBackupUploader: GoogleDriveBackupUploader
+    // TNK <--
 
     override suspend fun doWork(): Result {
         graph.inject(this)
@@ -71,6 +78,12 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             if (!isAutoBackup) {
                 notifier.showBackupComplete(UniFile.fromUri(context, location.toUri())!!)
             }
+            // TNK -->
+            val uploadNow = inputData.getBoolean(UPLOAD_NOW_KEY, false)
+            if (isAutoBackup && (uploadNow || backupPreferences.uploadToGoogleDrive.get())) {
+                uploadToGoogleDrive(location, notifyOnSuccess = uploadNow)
+            }
+            // TNK <--
             Result.success()
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
@@ -92,6 +105,19 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             },
         )
     }
+
+    // TNK -->
+    // The local backup is already written, so an upload failure only notifies and never fails the work.
+    private suspend fun uploadToGoogleDrive(location: String, notifyOnSuccess: Boolean) {
+        try {
+            googleDriveBackupUploader.upload(UniFile.fromUri(context, location.toUri())!!)
+            if (notifyOnSuccess) notifier.showGoogleDriveUploadComplete()
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e)
+            notifier.showGoogleDriveUploadError(e.message)
+        }
+    }
+    // TNK <--
 
     private fun getAutomaticBackupLocation(): Uri? {
         return storageManager.getAutomaticBackupsDirectory()?.uri
@@ -140,12 +166,32 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
                 .build()
             context.workManager.enqueueUniqueWork(TAG_MANUAL, ExistingWorkPolicy.KEEP, request)
         }
+
+        // TNK -->
+
+        /** Writes an automatic backup now and uploads it to Google Drive. */
+        fun uploadNow(context: Context) {
+            val request = OneTimeWorkRequestBuilder<BackupCreateWorker>()
+                .addTag(TAG_UPLOAD)
+                .setInputData(workDataOf(IS_AUTO_BACKUP_KEY to true, UPLOAD_NOW_KEY to true))
+                .build()
+            context.workManager.enqueueUniqueWork(TAG_UPLOAD, ExistingWorkPolicy.KEEP, request)
+        }
+        // TNK <--
     }
 }
 
 private const val TAG_AUTO = "BackupCreator"
 private const val TAG_MANUAL = "$TAG_AUTO:manual"
 
+// TNK -->
+private const val TAG_UPLOAD = "$TAG_AUTO:upload"
+// TNK <--
+
 private const val IS_AUTO_BACKUP_KEY = "is_auto_backup" // Boolean
 private const val LOCATION_URI_KEY = "location_uri" // String
 private const val OPTIONS_KEY = "options" // BooleanArray
+
+// TNK -->
+private const val UPLOAD_NOW_KEY = "upload_now" // Boolean
+// TNK <--

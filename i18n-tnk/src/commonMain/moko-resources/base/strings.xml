@@ -136,4 +136,10 @@
     <string name="pref_first_page_alone_summary">With double pages, the first page of each chapter, usually the cover, shows alone and pairs start from the second one</string>
     <string name="pref_long_press_zoom">Hold to zoom</string>
     <string name="pref_long_press_zoom_summary">Hold a finger on a page to zoom in there and lift it to zoom back out. It replaces the long press page actions, which a long press still opens while the reader menu shows</string>
+    <string name="pref_backup_upload_google_drive">Upload automatic backups to Google Drive</string>
+    <string name="pref_backup_upload_google_drive_summary">Copies each automatic backup to a folder in your Drive and keeps as many as on this device</string>
+    <string name="pref_backup_google_drive_sign_in">Sign in to Google Drive</string>
+    <string name="action_backup_upload_now">Upload a backup now</string>
+    <string name="notification_backup_uploaded">Backup uploaded to Google Drive</string>
+    <string name="notification_backup_upload_error">Couldn\'t upload the backup to Google Drive</string>
 </resources>

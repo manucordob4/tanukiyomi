@@ -19,6 +19,7 @@ import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
@@ -93,6 +94,28 @@ class BackupNotifier(
             show(Notifications.ID_BACKUP_COMPLETE)
         }
     }
+
+    // TNK -->
+    fun showGoogleDriveUploadComplete() {
+        with(completeNotificationBuilder) {
+            setContentTitle(context.stringResource(TNKMR.strings.notification_backup_uploaded))
+            setContentText(null)
+            clearActions()
+
+            show(Notifications.ID_BACKUP_COMPLETE)
+        }
+    }
+
+    fun showGoogleDriveUploadError(error: String?) {
+        with(completeNotificationBuilder) {
+            setContentTitle(context.stringResource(TNKMR.strings.notification_backup_upload_error))
+            setContentText(error)
+            clearActions()
+
+            show(Notifications.ID_BACKUP_COMPLETE)
+        }
+    }
+    // TNK <--
 
     /* SY --> */ @Synchronized /* SY <-- */
     fun showRestoreProgress(

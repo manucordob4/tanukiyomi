@@ -18,4 +18,8 @@ class BackupPreferences(
         Preference.appStateKey("last_auto_backup_timestamp"),
         0L,
     )
+
+    // TNK -->
+    val uploadToGoogleDrive: Preference<Boolean> = preferenceStore.getBoolean("backup_upload_google_drive", false)
+    // TNK <--
 }
