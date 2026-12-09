@@ -157,4 +157,6 @@
     <string name="action_include">Include</string>
     <string name="bulk_track_summary">Linked %1$d of %2$d series</string>
     <string name="bulk_track_failed">Couldn\'t link: %s</string>
+    <string name="pref_compress_pages_jxl">Compress pages to JPEG XL</string>
+    <string name="pref_compress_pages_jxl_summary">Re-encodes downloaded pages without losing quality to save space. Downloads take longer, and pages that don\'t get smaller stay as they are</string>
 </resources>

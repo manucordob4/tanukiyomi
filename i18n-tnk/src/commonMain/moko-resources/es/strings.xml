@@ -157,4 +157,6 @@
     <string name="action_include">Incluir</string>
     <string name="bulk_track_summary">Vinculadas %1$d de %2$d series</string>
     <string name="bulk_track_failed">No se pudieron vincular: %s</string>
+    <string name="pref_compress_pages_jxl">Comprimir páginas a JPEG XL</string>
+    <string name="pref_compress_pages_jxl_summary">Recodifica las páginas descargadas sin perder calidad para ahorrar espacio. Las descargas tardan más, y las páginas que no se reducen se quedan como están</string>
 </resources>

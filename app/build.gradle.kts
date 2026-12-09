@@ -277,6 +277,9 @@ dependencies {
         exclude(module = "image-decoder")
     }
     implementation(libs.image.decoder)
+    // TNK -->
+    implementation(sylibs.jxlCoder)
+    // TNK <--
 
     implementation(libs.webgpuviewer)
 

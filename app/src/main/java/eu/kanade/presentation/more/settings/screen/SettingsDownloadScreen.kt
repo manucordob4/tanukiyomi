@@ -47,6 +47,13 @@ data object SettingsDownloadScreen : SearchableSettings {
                 preference = downloadPreferences.saveChaptersAsCBZ,
                 title = stringResource(MR.strings.save_chapter_as_cbz),
             ),
+            // TNK -->
+            Preference.PreferenceItem.SwitchPreference(
+                preference = downloadPreferences.compressPagesToJxl,
+                title = stringResource(TNKMR.strings.pref_compress_pages_jxl),
+                subtitle = stringResource(TNKMR.strings.pref_compress_pages_jxl_summary),
+            ),
+            // TNK <--
             Preference.PreferenceItem.SliderPreference(
                 preference = downloadPreferences.parallelSourceLimit,
                 valueRange = 1..10,

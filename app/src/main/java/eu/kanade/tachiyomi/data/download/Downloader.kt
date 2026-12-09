@@ -572,6 +572,12 @@ class Downloader(
                 else -> copyImageFromCache(page.imageUrl!!, tmpDir, filename)
                     ?: downloadImage(page, download.source, tmpDir, filename, /* SY --> */ dataSaver /* SY <-- */)
             }
+                // TNK -->
+                .let { newFile ->
+                    val compress = imageFile == null && downloadPreferences.compressPagesToJxl.get()
+                    if (compress) JxlPageCompressor.compress(newFile) else newFile
+                }
+            // TNK <--
 
             // When the page is ready, set page path, progress (just in case) and status
             page.uri = file.uri
