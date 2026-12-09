@@ -84,6 +84,7 @@ import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderNavigationOverlay
 import eu.kanade.presentation.reader.ReaderNavigationOverlayState
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
+import eu.kanade.presentation.reader.ReaderPageGrid
 import eu.kanade.presentation.reader.ReaderPageIndicator
 import eu.kanade.presentation.reader.ReadingModeSelectDialog
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
@@ -438,6 +439,22 @@ class ReaderActivity : BaseActivity() {
                         // SY <--
                     )
                 }
+                // TNK -->
+                is ReaderViewModel.Dialog.PageGrid -> {
+                    val pages = state.currentChapter?.pages
+                    if (pages != null) {
+                        ReaderPageGrid(
+                            pages = pages,
+                            currentPageIndex = state.currentPage - 1,
+                            onClickPage = {
+                                moveToPageIndex(it)
+                                onDismissRequest()
+                            },
+                            onDismissRequest = onDismissRequest,
+                        )
+                    }
+                }
+                // TNK <--
                 // SY -->
                 is ReaderViewModel.Dialog.ChapterList -> {
                     var chapters by remember {
@@ -1067,6 +1084,9 @@ class ReaderActivity : BaseActivity() {
             dualPageSplitEnabled = dualPageSplitPaged,
             doublePages = state.doublePages,
             onClickChapterList = viewModel::openChapterListDialog,
+            // TNK -->
+            onClickPageGrid = viewModel::openPageGridDialog,
+            // TNK <--
             onClickPageLayout = {
                 if (readerPreferences.pageLayout.get() == PagerConfig.PageLayout.AUTOMATIC) {
                     (viewer as? PagerViewer)?.config?.let { config ->

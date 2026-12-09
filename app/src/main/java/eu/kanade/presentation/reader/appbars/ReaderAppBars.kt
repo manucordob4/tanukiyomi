@@ -101,6 +101,9 @@ fun ReaderAppBars(
     onClickPageLayout: () -> Unit,
     onClickShiftPage: () -> Unit,
     // SY <--
+    // TNK -->
+    onClickPageGrid: () -> Unit,
+    // TNK <--
 ) {
     val backgroundColor = MaterialTheme.colorScheme
         .surfaceColorAtElevation(3.dp)
@@ -275,6 +278,7 @@ fun ReaderAppBars(
                     // TNK -->
                     bookmarked = bookmarked,
                     onToggleBookmarked = onToggleBookmarked,
+                    onClickPageGrid = onClickPageGrid,
                     // TNK <--
                 )
             }

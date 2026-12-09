@@ -21,11 +21,13 @@ import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Share
 import mihon.icons.materialsymbols.roundedfilled.Bookmark
+import mihon.icons.materialsymbols.roundedfilled.ViewModule
 import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.rounded.Input
 import mihon.icons.sy.materialsymbols.roundedfilled.MenuBook
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -54,6 +56,7 @@ fun ReaderBottomBar(
     // TNK -->
     bookmarked: Boolean,
     onToggleBookmarked: () -> Unit,
+    onClickPageGrid: () -> Unit,
     // TNK <--
     modifier: Modifier = Modifier,
 ) {
@@ -85,6 +88,15 @@ fun ReaderBottomBar(
                     contentDescription = stringResource(
                         if (bookmarked) MR.strings.action_remove_bookmark else MR.strings.action_bookmark,
                     ),
+                )
+            }
+        }
+
+        if (ReaderBottomButton.PageGrid.isIn(enabledButtons)) {
+            IconButton(onClick = onClickPageGrid) {
+                Icon(
+                    imageVector = MaterialSymbols.RoundedFilled.ViewModule,
+                    contentDescription = stringResource(TNKMR.strings.action_page_grid),
                 )
             }
         }

@@ -1235,6 +1235,12 @@ class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.ChapterList) }
     }
 
+    // TNK -->
+    fun openPageGridDialog() {
+        mutableState.update { it.copy(dialog = Dialog.PageGrid) }
+    }
+    // TNK <--
+
     fun setDoublePages(doublePages: Boolean) {
         mutableState.update { it.copy(doublePages = doublePages) }
     }
@@ -1602,6 +1608,10 @@ class ReaderViewModel(
         // SY -->
         data object ChapterList : Dialog
         // SY <--
+
+        // TNK -->
+        data object PageGrid : Dialog
+        // TNK <--
 
         data class PageActions(
             val page: ReaderPage/* SY --> */,

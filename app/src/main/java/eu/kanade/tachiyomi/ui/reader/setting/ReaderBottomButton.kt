@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.setting
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 
 /**
  * SY-specific file
@@ -21,6 +22,7 @@ enum class ReaderBottomButton(val value: String, val stringRes: StringResource) 
 
     // TNK -->
     Bookmark("bm", MR.strings.action_bookmark),
+    PageGrid("pg", TNKMR.strings.action_page_grid),
     // TNK <--
     ;
 
@@ -33,6 +35,9 @@ enum class ReaderBottomButton(val value: String, val stringRes: StringResource) 
             CropBordersPager,
             CropBordersContinuesVertical,
             PageLayout,
+            // TNK -->
+            PageGrid,
+            // TNK <--
         ).map { it.value }.toSet()
     }
 }
