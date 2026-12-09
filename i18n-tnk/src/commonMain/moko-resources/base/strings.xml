@@ -182,4 +182,19 @@
     <string name="added_to_reading_list">Added to %1$s</string>
     <string name="tracker_picker_none_logged_in">Log in to a tracker in Settings → Tracking first</string>
     <string name="backup_source_categories">Source categories</string>
+    <string name="pref_backup_upload_webdav">Upload automatic backups to WebDAV</string>
+    <string name="pref_backup_upload_webdav_summary">Copies each automatic backup to a folder on your WebDAV server and keeps as many as on this device</string>
+    <string name="pref_webdav_url">Server URL</string>
+    <string name="pref_webdav_username">Username</string>
+    <string name="pref_webdav_password">Password</string>
+    <string name="pref_webdav_folder">Folder</string>
+    <string name="action_webdav_test_connection">Test connection</string>
+    <string name="webdav_connection_ok">Connected to the WebDAV server</string>
+    <string name="notification_backup_uploaded_webdav">Backup uploaded to WebDAV</string>
+    <string name="notification_backup_upload_error_webdav">Couldn\'t upload the backup to WebDAV</string>
+    <string name="webdav_error_invalid_url">Enter a server URL that starts with http:// or https://</string>
+    <string name="webdav_error_unauthorized">The server rejected the username or password</string>
+    <string name="webdav_error_not_found">The server URL or the folder doesn\'t exist</string>
+    <string name="webdav_error_storage_full">The server has no space left</string>
+    <string name="webdav_error_http">The server answered with error %1$d</string>
 </resources>

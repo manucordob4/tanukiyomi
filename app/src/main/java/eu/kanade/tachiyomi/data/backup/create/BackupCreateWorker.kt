@@ -16,6 +16,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.hippo.unifile.UniFile
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
@@ -33,6 +34,7 @@ import mihon.core.metro.metroGraph
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.storage.service.StorageManager
+import tachiyomi.i18n.tnk.TNKMR
 import java.util.concurrent.TimeUnit
 
 class BackupCreateWorker(private val context: Context, workerParams: WorkerParameters) :
@@ -52,6 +54,8 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
     @Inject private lateinit var backupPreferences: BackupPreferences
 
     @Inject private lateinit var googleDriveBackupUploader: GoogleDriveBackupUploader
+
+    @Inject private lateinit var webDavBackupClient: WebDavBackupClient
     // TNK <--
 
     override suspend fun doWork(): Result {
@@ -80,8 +84,21 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             }
             // TNK -->
             val uploadNow = inputData.getBoolean(UPLOAD_NOW_KEY, false)
-            if (isAutoBackup && (uploadNow || backupPreferences.uploadToGoogleDrive.get())) {
-                uploadToGoogleDrive(location, notifyOnSuccess = uploadNow)
+            if (isAutoBackup && backupPreferences.uploadToGoogleDrive.get()) {
+                upload(
+                    location,
+                    TNKMR.strings.notification_backup_uploaded,
+                    TNKMR.strings.notification_backup_upload_error,
+                    notifyOnSuccess = uploadNow,
+                ) { googleDriveBackupUploader.upload(it) }
+            }
+            if (isAutoBackup && backupPreferences.uploadToWebDav.get()) {
+                upload(
+                    location,
+                    TNKMR.strings.notification_backup_uploaded_webdav,
+                    TNKMR.strings.notification_backup_upload_error_webdav,
+                    notifyOnSuccess = uploadNow,
+                ) { webDavBackupClient.upload(it) }
             }
             // TNK <--
             Result.success()
@@ -108,13 +125,19 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
 
     // TNK -->
     // The local backup is already written, so an upload failure only notifies and never fails the work.
-    private suspend fun uploadToGoogleDrive(location: String, notifyOnSuccess: Boolean) {
+    private suspend fun upload(
+        location: String,
+        uploadedTitle: StringResource,
+        errorTitle: StringResource,
+        notifyOnSuccess: Boolean,
+        uploadFile: suspend (UniFile) -> Unit,
+    ) {
         try {
-            googleDriveBackupUploader.upload(UniFile.fromUri(context, location.toUri())!!)
-            if (notifyOnSuccess) notifier.showGoogleDriveUploadComplete()
+            uploadFile(UniFile.fromUri(context, location.toUri())!!)
+            if (notifyOnSuccess) notifier.showBackupUploadComplete(uploadedTitle)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            notifier.showGoogleDriveUploadError(e.message)
+            notifier.showBackupUploadError(errorTitle, e.message)
         }
     }
     // TNK <--
@@ -169,7 +192,7 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
 
         // TNK -->
 
-        /** Writes an automatic backup now and uploads it to Google Drive. */
+        /** Writes an automatic backup now and uploads it wherever uploads are turned on. */
         fun uploadNow(context: Context) {
             val request = OneTimeWorkRequestBuilder<BackupCreateWorker>()
                 .addTag(TAG_UPLOAD)

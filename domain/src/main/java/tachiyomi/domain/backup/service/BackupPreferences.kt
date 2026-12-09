@@ -21,5 +21,19 @@ class BackupPreferences(
 
     // TNK -->
     val uploadToGoogleDrive: Preference<Boolean> = preferenceStore.getBoolean("backup_upload_google_drive", false)
+
+    val uploadToWebDav: Preference<Boolean> = preferenceStore.getBoolean("backup_upload_webdav", false)
+    val webDavUrl: Preference<String> = preferenceStore.getString(Preference.privateKey("backup_webdav_url"), "")
+    val webDavUsername: Preference<String> = preferenceStore.getString(
+        Preference.privateKey("backup_webdav_username"),
+        "",
+    )
+
+    // App state so the password never lands in a backup or a sync, not even with private settings.
+    val webDavPassword: Preference<String> = preferenceStore.getString(
+        Preference.appStateKey("backup_webdav_password"),
+        "",
+    )
+    val webDavFolder: Preference<String> = preferenceStore.getString("backup_webdav_folder", "Tanukiyomi")
     // TNK <--
 }

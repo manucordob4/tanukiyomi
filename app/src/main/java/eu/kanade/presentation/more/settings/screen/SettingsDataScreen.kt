@@ -204,6 +204,7 @@ data object SettingsDataScreen : SearchableSettings {
         val lastAutoBackup by backupPreferences.lastAutoBackupTimestamp.collectAsState()
         // TNK -->
         val uploadToGoogleDrive by backupPreferences.uploadToGoogleDrive.collectAsState()
+        val uploadToWebDav by backupPreferences.uploadToWebDav.collectAsState()
         // TNK <--
 
         val chooseBackup = rememberLauncherForActivityResult(
@@ -307,9 +308,62 @@ data object SettingsDataScreen : SearchableSettings {
                         context.startActivityOrToast(context.appGraph.googleDriveService.getSignInIntent())
                     },
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = backupPreferences.uploadToWebDav,
+                    title = stringResource(TNKMR.strings.pref_backup_upload_webdav),
+                    subtitle = stringResource(TNKMR.strings.pref_backup_upload_webdav_summary),
+                ),
+                Preference.PreferenceItem.EditTextPreference(
+                    preference = backupPreferences.webDavUrl,
+                    title = stringResource(TNKMR.strings.pref_webdav_url),
+                    visible = uploadToWebDav,
+                ),
+                Preference.PreferenceItem.EditTextPreference(
+                    preference = backupPreferences.webDavUsername,
+                    title = stringResource(TNKMR.strings.pref_webdav_username),
+                    visible = uploadToWebDav,
+                ),
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(TNKMR.strings.pref_webdav_password),
+                ) {
+                    if (uploadToWebDav) {
+                        val password by backupPreferences.webDavPassword.collectAsState()
+                        EditTextPreferenceWidget(
+                            title = stringResource(TNKMR.strings.pref_webdav_password),
+                            subtitle = if (password.isEmpty()) null else "••••••••",
+                            icon = null,
+                            value = password,
+                            secure = true,
+                            onConfirm = {
+                                backupPreferences.webDavPassword.set(it)
+                                true
+                            },
+                        )
+                    }
+                },
+                Preference.PreferenceItem.EditTextPreference(
+                    preference = backupPreferences.webDavFolder,
+                    title = stringResource(TNKMR.strings.pref_webdav_folder),
+                    visible = uploadToWebDav,
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(TNKMR.strings.action_webdav_test_connection),
+                    visible = uploadToWebDav,
+                    onClick = {
+                        scope.launch {
+                            try {
+                                context.appGraph.webDavBackupClient.testConnection()
+                                context.toast(TNKMR.strings.webdav_connection_ok)
+                            } catch (e: Exception) {
+                                if (e is CancellationException) throw e
+                                context.toast(e.message)
+                            }
+                        }
+                    },
+                ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(TNKMR.strings.action_backup_upload_now),
-                    visible = uploadToGoogleDrive,
+                    visible = uploadToGoogleDrive || uploadToWebDav,
                     onClick = { BackupCreateWorker.uploadNow(context) },
                 ),
                 // TNK <--

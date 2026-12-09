@@ -7,6 +7,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +36,9 @@ fun EditTextPreferenceWidget(
     // SY -->
     widget: @Composable (() -> Unit)? = null,
     // SY <--
+    // TNK -->
+    secure: Boolean = false,
+    // TNK <--
     onConfirm: suspend (String) -> Boolean,
 ) {
     var isDialogShown by remember { mutableStateOf(false) }
@@ -58,6 +62,12 @@ fun EditTextPreferenceWidget(
             onDismissRequest = onDismissRequest,
             title = { Text(text = title) },
             text = {
+                // TNK -->
+                if (secure) {
+                    OutlinedSecureTextField(state = textFieldState, modifier = Modifier.fillMaxWidth())
+                    return@AlertDialog
+                }
+                // TNK <--
                 OutlinedTextField(
                     state = textFieldState,
                     trailingIcon = {

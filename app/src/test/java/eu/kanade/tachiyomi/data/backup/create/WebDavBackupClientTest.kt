@@ -1,0 +1,90 @@
+package eu.kanade.tachiyomi.data.backup.create
+
+import eu.kanade.tachiyomi.BuildConfig
+import io.kotest.matchers.shouldBe
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import org.junit.jupiter.api.Test
+
+/**
+ * Tanukiyomi-specific file
+ */
+class WebDavBackupClientTest {
+
+    private val folder = "https://dav.example.com/remote.php/dav/files/me/Tanukiyomi/".toHttpUrl()
+
+    @Test
+    fun `parses file names and skips folders`() {
+        val xml = """
+            <?xml version="1.0" encoding="utf-8"?>
+            <d:multistatus xmlns:d="DAV:">
+              <d:response>
+                <d:href>/remote.php/dav/files/me/Tanukiyomi/</d:href>
+                <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>/remote.php/dav/files/me/Tanukiyomi/a%20backup.tachibk</d:href>
+                <d:propstat><d:prop><d:resourcetype/></d:prop></d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>https://dav.example.com/remote.php/dav/files/me/Tanukiyomi/other.tachibk</d:href>
+                <d:propstat><d:prop><d:resourcetype/></d:prop></d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>/remote.php/dav/files/me/Tanukiyomi/sub/</d:href>
+                <d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop></d:propstat>
+              </d:response>
+            </d:multistatus>
+        """.trimIndent()
+
+        parsePropfindFileNames(xml, folder) shouldBe listOf("a backup.tachibk", "other.tachibk")
+    }
+
+    @Test
+    fun `parses any namespace prefix or none`() {
+        val prefixed = """
+            <D:multistatus xmlns:D="DAV:">
+              <D:response><D:href>backup.tachibk</D:href><D:propstat><D:prop><D:resourcetype/></D:prop></D:propstat></D:response>
+            </D:multistatus>
+        """.trimIndent()
+        val unprefixed = """
+            <multistatus xmlns="DAV:">
+              <response><href>backup.tachibk</href><propstat><prop><resourcetype/></prop></propstat></response>
+            </multistatus>
+        """.trimIndent()
+
+        parsePropfindFileNames(prefixed, folder) shouldBe listOf("backup.tachibk")
+        parsePropfindFileNames(unprefixed, folder) shouldBe listOf("backup.tachibk")
+    }
+
+    @Test
+    fun `keeps the newest automatic backups and ignores other files`() {
+        val prefix = BuildConfig.APPLICATION_ID
+        val names = listOf(
+            "${prefix}_2026-01-03_10-00.tachibk",
+            "${prefix}_2026-01-05_10-00.tachibk",
+            "${prefix}_2026-01-01_10-00.tachibk",
+            "${prefix}_2026-01-04_10-00.tachibk",
+            "${prefix}_2026-01-02_10-00.tachibk",
+            "${prefix}_2026-01-06_10-00-30.tachibk",
+            "manual.tachibk",
+            "notes.txt",
+        )
+
+        backupsToDelete(names) shouldBe listOf(
+            "${prefix}_2026-01-02_10-00.tachibk",
+            "${prefix}_2026-01-01_10-00.tachibk",
+        )
+        backupsToDelete(names.take(3)) shouldBe emptyList()
+    }
+
+    @Test
+    fun `builds the folder and file URLs`() {
+        val server = "http://192.168.1.10:8080".toHttpUrl()
+
+        folderUrl(server, "Tanukiyomi").toString() shouldBe "http://192.168.1.10:8080/Tanukiyomi/"
+        folderUrl(server, "/backups/my phone/").toString() shouldBe "http://192.168.1.10:8080/backups/my%20phone/"
+        folderUrl("https://host/dav/".toHttpUrl(), "").toString() shouldBe "https://host/dav/"
+        fileUrl(folderUrl(server, "Tanukiyomi"), "a.tachibk").toString() shouldBe
+            "http://192.168.1.10:8080/Tanukiyomi/a.tachibk"
+    }
+}

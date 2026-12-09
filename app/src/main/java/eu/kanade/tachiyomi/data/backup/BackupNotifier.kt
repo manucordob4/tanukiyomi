@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import com.hippo.unifile.UniFile
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
@@ -19,7 +20,6 @@ import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.tnk.TNKMR
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
@@ -96,9 +96,9 @@ class BackupNotifier(
     }
 
     // TNK -->
-    fun showGoogleDriveUploadComplete() {
+    fun showBackupUploadComplete(title: StringResource) {
         with(completeNotificationBuilder) {
-            setContentTitle(context.stringResource(TNKMR.strings.notification_backup_uploaded))
+            setContentTitle(context.stringResource(title))
             setContentText(null)
             clearActions()
 
@@ -106,9 +106,9 @@ class BackupNotifier(
         }
     }
 
-    fun showGoogleDriveUploadError(error: String?) {
+    fun showBackupUploadError(title: StringResource, error: String?) {
         with(completeNotificationBuilder) {
-            setContentTitle(context.stringResource(TNKMR.strings.notification_backup_upload_error))
+            setContentTitle(context.stringResource(title))
             setContentText(error)
             clearActions()
 

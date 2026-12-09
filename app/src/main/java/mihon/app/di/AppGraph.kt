@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
+import eu.kanade.tachiyomi.data.backup.create.WebDavBackupClient
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.cache.PagePreviewCache
@@ -190,6 +191,7 @@ interface AppGraph : ViewModelGraph {
     // TNK -->
     val getNextChapters: GetNextChapters
     val hideFilteredChapters: HideFilteredChapters
+    val webDavBackupClient: WebDavBackupClient
     // TNK <--
 
     val getExtensionStoreCountAsFlow: GetExtensionStoreCountAsFlow
