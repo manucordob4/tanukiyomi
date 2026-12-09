@@ -202,6 +202,13 @@ data object SettingsTrackingScreen : SearchableSettings {
                         login = { context.openInBrowser(ComickApi.authUrl(), forceDefaultBrowser = true) },
                         logout = { dialog = LogoutDialog(trackerManager.comick) },
                     ),
+                    // TNK -->
+                    Preference.PreferenceItem.TrackerPreference(
+                        tracker = trackerManager.local,
+                        login = trackerManager.local::loginNoop,
+                        logout = trackerManager.local::logout,
+                    ),
+                    // TNK <--
                     Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.tracking_info)),
                 ),
             ),

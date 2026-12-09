@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.data.track.hikka.Hikka
 import eu.kanade.tachiyomi.data.track.kavita.Kavita
 import eu.kanade.tachiyomi.data.track.kitsu.Kitsu
 import eu.kanade.tachiyomi.data.track.komga.Komga
+import eu.kanade.tachiyomi.data.track.local.LocalTracker
 import eu.kanade.tachiyomi.data.track.mangabaka.MangaBaka
 import eu.kanade.tachiyomi.data.track.mangaupdates.MangaUpdates
 import eu.kanade.tachiyomi.data.track.mdlist.MdList
@@ -36,6 +37,9 @@ class TrackerManager(
     val hikka: Hikka,
     val mangaBaka: MangaBaka,
     val comick: Comick,
+    // TNK -->
+    val local: LocalTracker,
+    // TNK <--
 ) {
 
     // SY -->
@@ -61,6 +65,9 @@ class TrackerManager(
         suwayomi,
         hikka,
         comick,
+        // TNK -->
+        local,
+        // TNK <--
     )
 
     fun loggedInTrackers() = trackers.filter { it.isLoggedIn }
