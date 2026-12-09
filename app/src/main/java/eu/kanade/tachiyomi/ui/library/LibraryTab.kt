@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -98,7 +99,7 @@ fun LibraryTab() {
 
     val snackbarHostState = remember { SnackbarHostState() }
     // TNK -->
-    var readingListMangaIds by remember { mutableStateOf<List<Long>?>(null) }
+    var readingListMangaIds by rememberSaveable { mutableStateOf<List<Long>?>(null) }
     // TNK <--
 
     val onClickRefresh: suspend (Category?) -> Boolean = { category ->
