@@ -6,7 +6,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -116,6 +115,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.Action
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.fitsDoublePages
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonViewer
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.openInBrowser
@@ -559,8 +559,7 @@ class ReaderActivity : BaseActivity() {
                         when (readerPreferences.pageLayout.get()) {
                             PagerConfig.PageLayout.DOUBLE_PAGES -> true
                             PagerConfig.PageLayout.AUTOMATIC ->
-                                resources.configuration.orientation ==
-                                    Configuration.ORIENTATION_LANDSCAPE
+                                /* TNK --> */ fitsDoublePages(resources.configuration) /* TNK <-- */
 
                             else -> false
                         },
@@ -1206,9 +1205,8 @@ class ReaderActivity : BaseActivity() {
     }
 
     private fun setDoublePageMode(viewer: PagerViewer) {
-        val currentOrientation = resources.configuration.orientation
         // A paired holder renders only its first page in split mode, dropping the sibling.
-        viewer.config.doublePages = currentOrientation == Configuration.ORIENTATION_LANDSCAPE &&
+        viewer.config.doublePages = /* TNK --> */ fitsDoublePages(resources.configuration) /* TNK <-- */ &&
             !viewer.simplePaged.dualPageSplit
         viewModel.setDoublePages(viewer.config.doublePages)
     }

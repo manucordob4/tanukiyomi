@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import android.content.res.Configuration
 import android.graphics.Color
 import androidx.annotation.ColorInt
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -78,3 +79,17 @@ class PagerConfig(settings: SimplePagedSettings, theme: ReaderPreferences.Reader
     }
 }
 // SY <--
+
+// TNK -->
+
+/**
+ * Whether the automatic page layout shows double pages in a window of [configuration]'s size. Besides landscape,
+ * near-square windows like an unfolded foldable's fit two pages, while a portrait tablet doesn't.
+ */
+fun fitsDoublePages(configuration: Configuration) = fitsDoublePages(
+    configuration.screenWidthDp,
+    configuration.screenHeightDp,
+)
+
+internal fun fitsDoublePages(widthDp: Int, heightDp: Int) = widthDp >= heightDp * 0.8f
+// TNK <--
