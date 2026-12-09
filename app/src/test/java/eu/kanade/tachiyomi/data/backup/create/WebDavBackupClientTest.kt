@@ -87,4 +87,16 @@ class WebDavBackupClientTest {
         fileUrl(folderUrl(server, "Tanukiyomi"), "a.tachibk").toString() shouldBe
             "http://192.168.1.10:8080/Tanukiyomi/a.tachibk"
     }
+
+    @Test
+    fun `keeps credentials only on the same host without leaving https`() {
+        val https = "https://dav.example.com/a".toHttpUrl()
+        val http = "http://dav.example.com/a".toHttpUrl()
+
+        redirectKeepsCredentials(https, "https://dav.example.com/b".toHttpUrl()) shouldBe true
+        redirectKeepsCredentials(http, "https://dav.example.com/b".toHttpUrl()) shouldBe true
+        redirectKeepsCredentials(http, "http://dav.example.com/b".toHttpUrl()) shouldBe true
+        redirectKeepsCredentials(https, http) shouldBe false
+        redirectKeepsCredentials(https, "https://other.example.com/a".toHttpUrl()) shouldBe false
+    }
 }

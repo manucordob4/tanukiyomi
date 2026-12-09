@@ -148,8 +148,7 @@ class WebDavBackupClient(
             val target = current.url.resolve(location) ?: throw IOException("Invalid redirect to $location")
             current = current.newBuilder()
                 .url(target)
-                // Credentials only go to the server they were entered for.
-                .apply { if (target.host != request.url.host) removeHeader("Authorization") }
+                .apply { if (!redirectKeepsCredentials(request.url, target)) removeHeader("Authorization") }
                 .build()
         }
         throw IOException("Too many redirects")
@@ -167,6 +166,11 @@ class WebDavBackupClient(
     }
 
     private class WebDavException(message: String) : IOException(message)
+}
+
+/** Credentials only follow a redirect to the same host, and never from https down to plain http. */
+internal fun redirectKeepsCredentials(original: HttpUrl, target: HttpUrl): Boolean {
+    return target.host == original.host && (target.isHttps || !original.isHttps)
 }
 
 /** The folder as a collection URL, ending in a slash. */
