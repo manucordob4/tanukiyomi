@@ -35,7 +35,7 @@ android {
     defaultConfig {
         applicationId = /* TNK --> */ "app.tanukiyomi" /* TNK <-- */
 
-        versionCode = 86
+        versionCode = 87
         versionName = "1.13.2"
 
         buildConfigField("String", "UPSTREAM_VERSION", """"0.21.3"""")
