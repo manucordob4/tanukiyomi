@@ -79,6 +79,10 @@ object Notifications {
     const val ID_UPDATES_TO_EXTS = -401
     const val ID_EXTENSION_INSTALLER = -402
 
+    // TNK -->
+    const val ID_OBSOLETE_EXTS = -403
+    // TNK <--
+
     private val deprecatedChannels = listOf(
         "downloader_channel",
         "downloader_complete_channel",

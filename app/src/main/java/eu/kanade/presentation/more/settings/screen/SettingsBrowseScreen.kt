@@ -145,6 +145,13 @@ data object SettingsBrowseScreen : SearchableSettings {
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.pref_category_extensions),
                 preferenceItems = listOf(
+                    // TNK -->
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.notifyObsoleteExtensions,
+                        title = stringResource(TNKMR.strings.pref_notify_obsolete_extensions),
+                        subtitle = stringResource(TNKMR.strings.pref_notify_obsolete_extensions_summary),
+                    ),
+                    // TNK <--
                     Preference.PreferenceItem.MultiSelectListPreference(
                         preference = sourcePreferences.enabledContentWarnings,
                         entries = mapOf(

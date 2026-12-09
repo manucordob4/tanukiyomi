@@ -98,4 +98,7 @@
     <string name="download_rename_failed">Could not move the downloaded chapter into place</string>
     <string name="pref_local_source_prefer_file_names">Name local chapters by file</string>
     <string name="pref_local_source_prefer_file_names_summary">Use the file or folder name instead of the title in ComicInfo or EPUB metadata</string>
+    <string name="pref_notify_obsolete_extensions">Notify about orphaned extensions</string>
+    <string name="pref_notify_obsolete_extensions_summary">When checking for extension updates, also notify about installed extensions no store lists anymore</string>
+    <string name="notification_obsolete_extensions">Orphaned extensions installed</string>
 </resources>

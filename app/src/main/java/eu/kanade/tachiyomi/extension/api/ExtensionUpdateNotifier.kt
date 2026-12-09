@@ -11,7 +11,9 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.notify
 import tachiyomi.core.common.i18n.pluralStringResource
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
 
 @Inject
@@ -42,6 +44,25 @@ class ExtensionUpdateNotifier(
             setAutoCancel(true)
         }
     }
+
+    // TNK -->
+    fun promptObsolete(names: List<String>) {
+        context.notify(
+            Notifications.ID_OBSOLETE_EXTS,
+            Notifications.CHANNEL_EXTENSIONS_UPDATE,
+        ) {
+            setContentTitle(context.stringResource(TNKMR.strings.notification_obsolete_extensions))
+            if (!securityPreferences.hideNotificationContent.get()) {
+                val extNames = names.joinToString(", ")
+                setContentText(extNames)
+                setStyle(NotificationCompat.BigTextStyle().bigText(extNames))
+            }
+            setSmallIcon(MaterialSymbolsR.drawable.rounded_filled_extension)
+            setContentIntent(NotificationReceiver.openExtensionsPendingActivity(context))
+            setAutoCancel(true)
+        }
+    }
+    // TNK <--
 
     fun dismiss() {
         context.cancelNotification(Notifications.ID_UPDATES_TO_EXTS)

@@ -74,6 +74,10 @@ class SourcePreferences(
     val disabledRepos: Preference<Set<String>> = preferenceStore.getStringSet("disabled_repos", emptySet())
     // TNK <--
 
+    // TNK -->
+    val notifyObsoleteExtensions: Preference<Boolean> = preferenceStore.getBoolean("notify_obsolete_extensions", false)
+    // TNK <--
+
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)
 
     val trustedExtensions: Preference<Set<String>> = preferenceStore.getStringSet(

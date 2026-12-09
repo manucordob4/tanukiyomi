@@ -275,6 +275,17 @@ class ExtensionManager(
         if (names.isNotEmpty()) {
             extensionUpdateNotifier.promptUpdates(names)
         }
+
+        // TNK -->
+        if (preferences.notifyObsoleteExtensions.get()) {
+            val obsoleteNames = loadedExtensionMapFlow.value.values
+                .filter { it.isObsolete }
+                .map { it.name }
+            if (obsoleteNames.isNotEmpty()) {
+                extensionUpdateNotifier.promptObsolete(obsoleteNames)
+            }
+        }
+        // TNK <--
     }
 
     private suspend fun fetchExtensions(): List<Extension.Available> {
