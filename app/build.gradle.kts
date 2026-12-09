@@ -22,7 +22,13 @@ plugins {
     id("com.github.ben-manes.versions")
 }
 
-if (gradle.startParameter.taskRequests.toString().contains("Release")) {
+// TNK -->
+// Without the file a release build leaves Firebase out instead of failing, and FirebaseConfig.init fails harmlessly
+// TNK <--
+if (
+    gradle.startParameter.taskRequests.toString().contains("Release") /* TNK --> */ &&
+    file("google-services.json").exists() /* TNK <-- */
+) {
     pluginManager.apply {
         apply(libs.plugins.google.services.get().pluginId)
         apply(libs.plugins.firebase.crashlytics.get().pluginId)
