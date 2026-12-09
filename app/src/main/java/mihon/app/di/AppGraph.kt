@@ -7,6 +7,7 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.chapter.interactor.HideFilteredChapters
 import eu.kanade.domain.extension.interactor.TrustExtension
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.sync.SyncPreferences
@@ -188,6 +189,7 @@ interface AppGraph : ViewModelGraph {
 
     // TNK -->
     val getNextChapters: GetNextChapters
+    val hideFilteredChapters: HideFilteredChapters
     // TNK <--
 
     val getExtensionStoreCountAsFlow: GetExtensionStoreCountAsFlow

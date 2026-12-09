@@ -106,6 +106,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import mihon.app.di.appGraph
 import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
 import tachiyomi.core.common.Constants
@@ -750,7 +751,13 @@ class ReaderViewModel(
             )
             if (!isNextChapterDownloaded) return@launch
 
-            val chaptersToDownload = getNextChapters.await(manga.id, nextChapter.id).run {
+            val chaptersToDownload = getNextChapters.await(
+                manga.id,
+                nextChapter.id,
+                // TNK -->
+                chapterFilter = context.appGraph.hideFilteredChapters.forDownloads,
+                // TNK <--
+            ).run {
                 if (readerPreferences.skipDupe.get()) {
                     removeDuplicates(nextChapter)
                 } else {

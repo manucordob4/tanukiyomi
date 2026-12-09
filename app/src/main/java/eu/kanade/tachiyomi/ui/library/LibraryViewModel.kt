@@ -17,6 +17,7 @@ import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.core.preference.asState
 import eu.kanade.core.util.fastFilterNot
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.chapter.interactor.HideFilteredChapters
 import eu.kanade.domain.chapter.interactor.SetReadStatus
 import eu.kanade.domain.manga.interactor.SmartSearchMerge
 import eu.kanade.domain.manga.interactor.UpdateManga
@@ -160,6 +161,9 @@ class LibraryViewModel(
     val recommendationSearch: RecommendationSearchHelper,
     private val context: Context,
     // SY <--
+    // TNK -->
+    private val hideFilteredChapters: HideFilteredChapters,
+    // TNK <--
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -886,7 +890,7 @@ class LibraryViewModel(
                 if (manga.source == MERGED_SOURCE_ID) {
                     val mergedMangas = getMergedMangaById.await(manga.id)
                         .associateBy { it.id }
-                    getNextChapters.await(manga.id)
+                    getNextChapters.await(manga.id, /* TNK --> */ chapterFilter = hideFilteredChapters.forDownloads /* TNK <-- */)
                         .let { if (amount != null) it.take(amount) else it }
                         .groupBy { it.mangaId }
                         .forEach ab@{ (mangaId, chapters) ->
@@ -900,7 +904,7 @@ class LibraryViewModel(
                 }
                 // SY <--
 
-                val chapters = getNextChapters.await(manga.id)
+                val chapters = getNextChapters.await(manga.id, /* TNK --> */ chapterFilter = hideFilteredChapters.forDownloads /* TNK <-- */)
                     .filterNotQueuedOrDownloaded(manga)
                     .let { if (amount != null) it.take(amount) else it }
 

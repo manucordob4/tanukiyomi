@@ -224,7 +224,12 @@ fun HomeScreen() {
                                 when (recentsNavLongPress) {
                                     RecentsNavLongPress.DOWNLOAD_QUEUE -> navigator.push(DownloadQueueRoute)
                                     RecentsNavLongPress.RESUME_READING -> scope.launch {
-                                        val chapter = context.appGraph.getNextChapters.await(onlyUnread = false)
+                                        val chapter = context.appGraph.getNextChapters.await(
+                                            onlyUnread = false,
+                                            // TNK -->
+                                            chapterFilter = context.appGraph.hideFilteredChapters,
+                                            // TNK <--
+                                        )
                                             .firstOrNull()
                                         if (chapter != null) {
                                             context.startActivity(
