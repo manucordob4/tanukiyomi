@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.library.LibraryUpdateNotifier
 import eu.kanade.tachiyomi.data.notification.NotificationHandler
 import eu.kanade.tachiyomi.network.HttpException
+import eu.kanade.tachiyomi.network.isAntiBotChallenge
 import eu.kanade.tachiyomi.source.UnmeteredSource
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -619,6 +620,13 @@ class Downloader(
 
             try {
                 source.getImage(page, file.length(), /* SY --> */ dataSaver /* SY <-- */).use {
+                    // TNK -->
+                    val subtype = it.body.contentType()?.subtype
+                    if (it.isAntiBotChallenge() || subtype == "html" || subtype == "xhtml+xml") {
+                        file.delete()
+                        throw IOException("Downloaded page is HTML instead of an image")
+                    }
+                    // TNK <--
                     it.body.source().saveTo(
                         // If the server supports partial downloads (HTTP 206),
                         // append to the existing file.
@@ -766,9 +774,11 @@ class Downloader(
         val zip = mangaDir.createFile("$dirname.cbz$TMP_DIR_SUFFIX")
             ?: throw Exception(context.stringResource(MR.strings.download_cbz_create_error))
         ZipWriter(context, zip, /* SY --> */ encryptInfo /* SY <-- */).use { writer ->
-            tmpDir.listFiles()?.forEach { file ->
-                writer.write(file)
-            }
+            tmpDir.listFiles()
+                /* TNK --> */?.filterNot { it.name.orEmpty().endsWith(".tmp") } /* TNK <-- */
+                ?.forEach { file ->
+                    writer.write(file)
+                }
         }
         // TNK -->
         // Keeps the pages in tmpDir so a retry doesn't download them again.

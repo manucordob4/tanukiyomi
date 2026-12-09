@@ -94,7 +94,10 @@ class DownloadCache(
     /**
      * The last time the cache was refreshed.
      */
+    @Volatile
     private var lastRenew = 0L
+
+    @Volatile
     private var renewalJob: Job? = null
     private val initJob: Job
 

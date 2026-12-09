@@ -7,8 +7,10 @@ import com.awxkee.jxlcoder.JxlChannelsConfiguration
 import com.awxkee.jxlcoder.JxlCoder
 import com.awxkee.jxlcoder.JxlCompressionOption
 import com.hippo.unifile.UniFile
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
@@ -33,7 +35,9 @@ object JxlPageCompressor {
             logcat(LogPriority.WARN, e) { "Couldn't read ${page.name} to compress it" }
             return page
         }
-        val jxl = smallerOrNull(original.size) { encode(original) } ?: return page
+        val jxl = withContext(Dispatchers.Default) {
+            smallerOrNull(original.size) { encode(original) }
+        } ?: return page
 
         val dir = page.parentFile ?: return page
         val pageName = page.name?.substringBeforeLast('.') ?: return page
@@ -78,8 +82,11 @@ object JxlPageCompressor {
         return when (ImageUtil.findImageType(bytes.inputStream())) {
             // Lossless transcoding: the JPEG can be rebuilt bit for bit from the JPEG XL file
             ImageUtil.ImageType.JPEG -> JxlCoder.Convenience.construct(bytes)
-            ImageUtil.ImageType.PNG -> if (isApng(bytes)) null else encodePixels(bytes)
-            ImageUtil.ImageType.WEBP -> encodePixels(bytes)
+            ImageUtil.ImageType.PNG -> {
+                val flags = readPngFlags(bytes)
+                if (!flags.valid || flags.hasAcTL || flags.hasExif) null else encodePixels(bytes)
+            }
+            // Lossy WebP images (most webtoons) expand dramatically under lossless JXL, so skip WebP
             else -> null
         }
     }
@@ -100,13 +107,57 @@ object JxlPageCompressor {
         }
     }
 
-    // An APNG declares its animation in an acTL chunk before the image data
-    private fun isApng(bytes: ByteArray): Boolean = bytes.indexOf("acTL") in 0..<bytes.indexOf("IDAT")
+    internal data class PngFlags(
+        val valid: Boolean,
+        val hasAcTL: Boolean = false,
+        val hasExif: Boolean = false,
+    )
 
-    private fun ByteArray.indexOf(chunkType: String): Int {
-        val target = chunkType.toByteArray()
-        return (0..size - target.size).firstOrNull { start ->
-            target.indices.all { this[start + it] == target[it] }
-        } ?: -1
+    /**
+     * Walks PNG chunk headers up to `IDAT` / `IEND` so animation (`acTL`) and EXIF (`eXIf`) detection
+     * inspects chunk types rather than arbitrary payload or text bytes.
+     */
+    internal fun readPngFlags(bytes: ByteArray): PngFlags {
+        if (bytes.size < PNG_SIGNATURE.size || !PNG_SIGNATURE.indices.all { bytes[it] == PNG_SIGNATURE[it] }) {
+            return PngFlags(valid = false)
+        }
+        var offset = PNG_SIGNATURE.size
+        var hasAcTL = false
+        var hasExif = false
+        while (offset + 8 <= bytes.size) {
+            val length =
+                ((bytes[offset].toLong() and 0xFF) shl 24) or
+                    ((bytes[offset + 1].toLong() and 0xFF) shl 16) or
+                    ((bytes[offset + 2].toLong() and 0xFF) shl 8) or
+                    (bytes[offset + 3].toLong() and 0xFF)
+            val nextOffset = offset.toLong() + 12L + length
+            if (length < 0 || nextOffset > bytes.size) {
+                return PngFlags(valid = false)
+            }
+            val type =
+                ((bytes[offset + 4].toInt() and 0xFF) shl 24) or
+                    ((bytes[offset + 5].toInt() and 0xFF) shl 16) or
+                    ((bytes[offset + 6].toInt() and 0xFF) shl 8) or
+                    (bytes[offset + 7].toInt() and 0xFF)
+            when (type) {
+                CHUNK_ACTL -> hasAcTL = true
+                CHUNK_EXIF -> hasExif = true
+                CHUNK_IDAT, CHUNK_IEND -> return PngFlags(valid = true, hasAcTL = hasAcTL, hasExif = hasExif)
+            }
+            offset = nextOffset.toInt()
+        }
+        return PngFlags(valid = false)
     }
+
+    private fun fourCc(a: Char, b: Char, c: Char, d: Char): Int =
+        ((a.code and 0xFF) shl 24) or
+            ((b.code and 0xFF) shl 16) or
+            ((c.code and 0xFF) shl 8) or
+            (d.code and 0xFF)
+
+    private val PNG_SIGNATURE = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+    private val CHUNK_ACTL = fourCc('a', 'c', 'T', 'L')
+    private val CHUNK_EXIF = fourCc('e', 'X', 'I', 'f')
+    private val CHUNK_IDAT = fourCc('I', 'D', 'A', 'T')
+    private val CHUNK_IEND = fourCc('I', 'E', 'N', 'D')
 }
