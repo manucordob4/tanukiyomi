@@ -1,36 +1,122 @@
-| Preview Builds | Release Builds | Mihon Support Server |
-|-------|----------|----------|
-| [![Preview](https://github.com/jobobby04/TachiyomiSYPreview/workflows/Remote%20Dispatch%20Build%20App/badge.svg)](https://github.com/jobobby04/TachiyomiSYPreview/releases) | [![stable release](https://img.shields.io/github/release/jobobby04/tachiyomisy.svg?maxAge=3600&label=download)](https://github.com/jobobby04/tachiyomisy/releases/latest) | [![Discord](https://img.shields.io/discord/1195734228319617024.svg?label=discord&labelColor=7289da&color=2c2f33&style=flat)](https://discord.gg/mihon) |
+# Tanukiyomi
 
-
-# ![app icon](./.github/readme-images/app-icon.png)TachiyomiSY
-Mihon is a free and open source manga reader for Android 8.0 and above. This version of Mihon, TachiyomiSY was based off TachiyomiAZ. This version is meant to push forward in the ways of usability and features. TachiyomiSY tries to push forward where it can, but staying in a place where it can easily grab updates and features from the main app, it tries to make new features, or take features from other forks like J2K and Neko.
-
-![screenshots of app](./.github/readme-images/screens.png)
+Tanukiyomi is a free and open source manga reader for Android 8.0 and above. It is a fork of
+[TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), which is itself based on [Mihon](https://github.com/mihonapp/mihon).
+It keeps everything from SY and Mihon, regularly cherry-picks their updates, and adds features from other forks such as
+[Komikku](https://github.com/komikku-app/komikku), [Yōkai](https://github.com/null2264/yokai) and J2K, plus long-requested
+features from the Mihon and SY issue trackers.
 
 ## Features
 
-Features of Mihon(original) include:
-* Online reading from a variety of sources
-* Local reading of downloaded content
-* A configurable reader with multiple viewers, reading directions and other settings.
-* Tracker support: [MangaBaka](https://mangabaka.org), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.app/), [MangaUpdates](https://mangaupdates.com), [Shikimori](https://shikimori.one), [Bangumi](https://bgm.tv/), and [Hikka](https://hikka.io/) support.
-* Categories to organize your library
-* Light and dark themes
-* Schedule updating your library for new chapters
-* Create backups locally to read offline or to your desired cloud service
+<div align="left">
 
-Features of TachiyomiSY include:
+### Tanukiyomi's own features
+
+#### Library
+- Unread count shown as a small dot instead of a number, optionally.
+- Source icon and source language flag on library entries.
+- `Panorama comfortable grid` that fits wide covers.
+- Cover badges that scale with the size of the grid.
+- Group the library by tag, author or language.
+- Hide categories from the library; show hidden ones on demand.
+- Include and exclude categories in the library filter, with excluded categories' tabs hidden too.
+- Hide empty categories while searching or filtering.
+- Ignore leading articles ("A", "An", "The") when sorting by title.
+- Sort by number of downloaded chapters.
+- Undo a removal from the library.
+- Open a random entry from the whole library.
+- Toggle incognito mode from the library's overflow menu.
+- Set the tracking status of several selected entries at once.
+
+#### Browse, sources and extensions
+- Search box and an "18+ only" filter in the sources list.
+- Set a reading mode per source, used when an entry has no mode of its own.
+- Hide series from browse, global search and feeds, and manage them in Settings → Browse → Hidden series.
+- Sources in a source category come first in global search and migration, in category order.
+- Remember the pinned-only filter in global search.
+- `Feed` supports any source, up to 20 entries.
+- Add entries to the library in bulk from browse, global search, feeds and recommendations.
+- Browse listing chips in a floating toolbar.
+- Detect anti-bot verification pages (Cloudflare, DDoS-Guard) while browsing, searching or refreshing an entry, and
+  offer to open the WebView.
+- Import cookies from a `cookies.txt` (Netscape) or JSON file exported from a browser.
+- Disable an extension store without removing it.
+- Optionally install extension updates automatically with the Shizuku or private installer.
+- Optionally get notified about orphaned extensions no store lists anymore.
+- Confirm before revoking trust in unknown extensions.
+
+#### Entry screen
+- Theme the entry screen after its cover.
+- Panorama and top-aligned covers, and a read button that can be moved to either side.
+- Suggestions from the same source, loaded automatically or only when asked for.
+- Jump to a chapter by its number.
+- Hide sub-chapters such as 1.1 and 1.2, or show only them.
+- Sync reading progress from trackers when an entry opens or refreshes.
+- Merge mode that reads merged entries one after another, for sequels.
+- Offer smart search when migrating a single entry.
+
+#### Reader
+- Page grid with thumbnails of the current chapter's pages.
+- Jump to a chapter by number from the reader's chapter list; the current chapter is highlighted.
+- Long-press a chapter in the reader's list to toggle it read.
+- Chapters left in the top bar, an optional clock and an optional bookmark button.
+- Undo a jump made with the page slider.
+- Optional delay between volume key page turns.
+- Smaller tap zones, disabling zoom, and double tap to zoom in the paged viewer.
+- Hold a finger on a page to zoom in, release to zoom back out.
+- Show the first page of a chapter alone in double pages.
+- Double pages automatically on near-square screens, such as unfolded foldables.
+- Narrow the long strip to a phone's width on wide screens, including a negative side padding.
+- Split, rotate and measure wide JXL pages.
+
+#### Updates and History
+- New chapters of the same entry and day grouped in Updates.
+- Clear the Updates list.
+- Lists of the entries whose last update failed and of those the next update will check.
+- Cancel a running library update by tapping its banner.
+- In-app banner while the library updates, restores or syncs, and an Android 16 Live Update for library updates.
+- Filter History by unfinished entries and chapters.
+- History shows the page reached for partly read chapters.
+- Select several History entries to remove them at once.
+- Resume from the furthest read chapter instead of the last one read, optionally.
+- Resuming skips chapters hidden by the chapter filters.
+
+#### Downloads and local source
+- Configurable refresh interval for the download index.
+- Downloads stay found when a source renames a chapter's scanlator.
+- Downloads whose files can't be moved into place fail instead of looking complete.
+- Delete downloads of an uninstalled extension.
+- Local series inside grouping folders, such as `local/Group/Series`.
+- Name local chapters by their file instead of ComicInfo or EPUB metadata, optionally.
+
+#### Tracking
+- `Local` tracker that needs no account and stores status, score, progress and dates on the device.
+
+#### Backups
+- Upload automatic backups to Google Drive.
+- Custom covers are kept in backups.
+
+#### Appearance and navigation
+- Themes: Tanukiyomi, Yōkai, Doki, Cloudflare, Cotton Candy, Doom, Matrix, Mocha and Sapphire.
+- Custom theme built from a picked seed color, with palette styles.
+- Choose and order the navigation bar tabs.
+- Choose what long-pressing Browse, Updates and History does.
+- Launcher shortcut to the manga last read.
+- Spanish translation of everything Tanukiyomi adds.
+
+<details>
+  <summary><h3>Features from TachiyomiSY</h3></summary>
+
 * Latest tab, store up to 5 sources where you can easily view the latest manga by viewing the tab
 * Automatic webtoon detection, allowing the reader to switch to webtoon mode automatically when viewing one
-* Manga recommendations, uses MAL and Anilist, as well as Neko Similar Manga for Mangadex manga(Thanks to Az, She11Shocked, Carlos, and Goldbattle)
+* Manga recommendations, uses MAL and Anilist, as well as Neko Similar Manga for Mangadex manga
 * Lewd filter, hide the lewd manga in your library when you want to
-* Tracking filter, filter your tracked manga so you can see them or see non-tracked manga, made by She11Shocked
-* Search tracking status in library, made by She11Shocked
-* Custom categories for sources, liked the pinned sources, but you can make your own versions and put any sources in them
+* Tracking filter, filter your tracked manga so you can see them or see non-tracked manga
+* Search tracking status in library
+* Custom categories for sources, like the pinned sources, but you can make your own versions and put any sources in them
 * Manga info edit
-* Manga Cover view + share and save
-* Dynamic Categories, view the library in multiple ways
+* Manga cover view, share and save
+* Dynamic categories, view the library in multiple ways
 * Smart background for reading modes like LTR or Vertical, changes the background based on the page color
 * Force disable webtoon zoom
 * Continue reading button in library
@@ -47,14 +133,14 @@ Features of TachiyomiSY include:
 * Merge multiple of the same manga from different sources
 * Drag and drop library sorting
 * Library search engine, includes exclude, quotes as absolute, and a bunch of other ways to search
-* New E-Hentai/ExHentai features, such as language settings and watched list settings
-* Enhanced views for internal and integrated sources
-* Enhanced usability for internal and delegated sources
+* E-Hentai/ExHentai features, such as language settings and watched list settings
+* Enhanced views and usability for internal and delegated sources
+* Sync of library and progress between devices
 
 Custom sources:
 * E-Hentai/ExHentai
 
-Additional features for some extensions, features include custom description, opening in app, batch add to library, and a bunch of other things based on the source:
+Additional features for some extensions, such as custom description, opening in app and batch add to library:
 * 8Muses (EroMuse)
 * HentaiNexus
 * Hitomi.la
@@ -64,64 +150,60 @@ Additional features for some extensions, features include custom description, op
 * Puruin
 * LANraragi
 
-## Download
-Get the app from our [releases page](https://github.com/jobobby04/tachiyomisy/releases/latest).
-
-If you want to try new features before they get to the stable release, you can download the preview version [here](https://github.com/jobobby04/tachiyomisypreview/releases).
-
-## Translation
-Feel free to translate the project on [Weblate](https://hosted.weblate.org/projects/mihon/tachiyomisy/)
-
-<details><summary>Translation Progress</summary>
-<a href="https://hosted.weblate.org/engage/mihon/">
-<img src="https://hosted.weblate.org/widgets/mihon/-/tachiyomisy/multi-auto.svg" alt="Translation status" />
-</a>
 </details>
 
-## Issues, Feature Requests and Contributing
+<details>
+  <summary><h3>Features from Mihon</h3></summary>
 
-Please make sure to read the full guidelines. Your issue may be closed without warning if you do not.
-
-<details><summary>Issues</summary>
-
-1. **Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://github.com/jobobby04/tachiyomisy/releases) and the already opened [issues](https://github.com/jobobby04/tachiyomisy/issues).**
-2. If you are unsure, ask here: [![Discord](https://img.shields.io/discord/1195734228319617024.svg)](https://discord.gg/mihon)
+* Online reading from a variety of sources
+* Local reading of downloaded content
+* A configurable reader with multiple viewers, reading directions and other settings
+* Tracker support: [MangaBaka](https://mangabaka.org), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/),
+  [Kitsu](https://kitsu.app/), [MangaUpdates](https://mangaupdates.com), [Shikimori](https://shikimori.one),
+  [Bangumi](https://bgm.tv/) and [Hikka](https://hikka.io/), plus Komga, Kavita and Suwayomi
+* Categories to organize your library
+* Light and dark themes
+* Schedule updating your library for new chapters
+* Create backups locally to read offline or to your desired cloud service
 
 </details>
 
-<details><summary>Bugs</summary>
+</div>
 
-* Include version (More → About → Version)
-* If not latest, try updating, it may have already been solved
-* Preview version is equal to the number of commits as seen on the main page
-* Include steps to reproduce (if not obvious from description)
-* Include screenshot (if needed)
-* If it could be device-dependent, try reproducing on another device (if possible)
-* Don't group unrelated requests into one issue
+## Building
 
-Use the [issue forms](https://github.com/jobobby04/TachiyomiSY/issues/new/choose) to submit a bug.
+Debug builds need no extra files:
 
-</details>
+```bash
+./gradlew assembleDebug
+```
 
-<details><summary>Feature Requests</summary>
+Release builds need `app/google-services.json`, which is not in the repository.
 
-* Write a detailed issue, explaining what it should do or how. Avoid writing just "like X app does"
-* Include screenshot (if needed)
+## Credits
 
-Source requests are not accepted.
-</details>
+Tanukiyomi builds on the work of [Mihon](https://github.com/mihonapp/mihon),
+[TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), [Komikku](https://github.com/komikku-app/komikku),
+[Yōkai](https://github.com/null2264/yokai), [TachiyomiJ2K](https://github.com/Jays2Kings/tachiyomiJ2K) and their
+contributors. Commits that port their code name its authors.
 
-<details><summary>Contributing</summary>
+## Disclaimer
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
-</details>
+The developers of this application have no affiliation with the content providers available, and this application
+hosts no content.
 
-<details><summary>Code of Conduct</summary>
+## License
 
-See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
-</details>
+    Copyright 2015 Javier Tomás
 
-## FAQ
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
 
-[See our website.](https://mihon.app/)
-You can also reach out to us on [Discord](https://discord.gg/mihon).
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
