@@ -62,6 +62,31 @@ class ExtensionUpdateNotifier(
             setAutoCancel(true)
         }
     }
+
+    fun promptAutoUpdated(updated: List<String>, failed: List<String>) {
+        context.notify(
+            Notifications.ID_AUTO_UPDATED_EXTS,
+            Notifications.CHANNEL_EXTENSIONS_UPDATE,
+        ) {
+            setContentTitle(context.stringResource(TNKMR.strings.notification_extensions_auto_updated))
+            if (!securityPreferences.hideNotificationContent.get()) {
+                val text = listOfNotNull(
+                    updated.takeIf { it.isNotEmpty() }?.let {
+                        context.stringResource(TNKMR.strings.notification_extensions_updated, it.joinToString(", "))
+                    },
+                    failed.takeIf { it.isNotEmpty() }?.let {
+                        context.stringResource(TNKMR.strings.notification_extensions_update_failed, it.joinToString(", "))
+                    },
+                )
+                    .joinToString("\n")
+                setContentText(text)
+                setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            }
+            setSmallIcon(MaterialSymbolsR.drawable.rounded_filled_extension)
+            setContentIntent(NotificationReceiver.openExtensionsPendingActivity(context))
+            setAutoCancel(true)
+        }
+    }
     // TNK <--
 
     fun dismiss() {

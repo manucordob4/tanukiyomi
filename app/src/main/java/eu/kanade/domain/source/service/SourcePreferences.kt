@@ -76,6 +76,8 @@ class SourcePreferences(
 
     // TNK -->
     val notifyObsoleteExtensions: Preference<Boolean> = preferenceStore.getBoolean("notify_obsolete_extensions", false)
+
+    val autoUpdateExtensions: Preference<Boolean> = preferenceStore.getBoolean("auto_update_extensions", false)
     // TNK <--
 
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)

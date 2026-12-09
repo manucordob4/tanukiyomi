@@ -1,20 +1,24 @@
 package eu.kanade.tachiyomi.extension
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import androidx.core.content.ContextCompat
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.extension.interactor.TrustExtension
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.extension.api.ExtensionUpdateNotifier
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.util.ExtensionInstallReceiver
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
+import eu.kanade.tachiyomi.extension.util.canInstallUpdateSilently
 import eu.kanade.tachiyomi.util.system.toast
 import exh.log.xLogD
 import exh.source.BlacklistedSources
@@ -32,6 +36,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
@@ -46,6 +51,7 @@ import mihon.core.metro.AppCoroutineScope
 import mihon.domain.extension.interactor.UpdateExtensionStores
 import mihon.domain.extension.model.ExtensionStore
 import mihon.domain.extension.repository.ExtensionStoreRepository
+import rikka.shizuku.Shizuku
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
@@ -70,6 +76,11 @@ class ExtensionManager(
     private val updateExtensionStores: UpdateExtensionStores,
     private val installer: ExtensionInstaller,
     private val extensionUpdateNotifier: ExtensionUpdateNotifier,
+    // TNK -->
+    private val basePreferences: BasePreferences,
+    // Lazy because the download manager reaches this one through the source manager
+    private val downloadManager: Lazy<DownloadManager>,
+    // TNK <--
 ) {
 
     private val initialized = CompletableDeferred<Unit>()
@@ -267,10 +278,24 @@ class ExtensionManager(
         initialized.await()
         setAvailableExtensions(extensions)
 
-        val names = (loadedExtensionMapFlow.value.values + notLoadedExtensionMapFlow.value.values)
+        val updatable = (loadedExtensionMapFlow.value.values + notLoadedExtensionMapFlow.value.values)
             .filter {
                 it.hasUpdate /* SY --> */ && !it.isBlacklisted() /* SY <-- */
             }
+        // TNK -->
+        val autoUpdates = if (preferences.autoUpdateExtensions.get()) {
+            updatable.filter { it.canAutoUpdate() }
+        } else {
+            emptyList()
+        }
+        if (autoUpdates.isNotEmpty()) {
+            scope.launch { installAutoUpdates(autoUpdates) }
+        }
+        // TNK <--
+        val names = updatable
+            // TNK -->
+            .filterNot { it in autoUpdates }
+            // TNK <--
             .map { it.name }
         if (names.isNotEmpty()) {
             extensionUpdateNotifier.promptUpdates(names)
@@ -287,6 +312,31 @@ class ExtensionManager(
         }
         // TNK <--
     }
+
+    // TNK -->
+    private fun Extension.Installed.canAutoUpdate(): Boolean {
+        val installer = basePreferences.extensionInstaller.get()
+        if (!canInstallUpdateSilently(installer, isShared, ::isShizukuReady)) return false
+
+        // A running download keeps using the source instance that the update replaces
+        val sourceIds = (this as? Extension.Loaded)?.sources.orEmpty().map { it.id }
+        return downloadManager.value.queueState.value.none { it.source.id in sourceIds }
+    }
+
+    // Without the permission, the Shizuku installer would ask for it
+    private fun isShizukuReady(): Boolean {
+        return Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+    }
+
+    // One at a time, so a failure is told apart from the next install cancelling it
+    private suspend fun installAutoUpdates(extensions: List<Extension.Installed>) {
+        val (updated, failed) = extensions.partition { extension ->
+            val result = updateExtension(extension).firstOrNull { it.isCompleted() }
+            result == InstallStep.Installed
+        }
+        extensionUpdateNotifier.promptAutoUpdated(updated.map { it.name }, failed.map { it.name })
+    }
+    // TNK <--
 
     private suspend fun fetchExtensions(): List<Extension.Available> {
         // TNK -->

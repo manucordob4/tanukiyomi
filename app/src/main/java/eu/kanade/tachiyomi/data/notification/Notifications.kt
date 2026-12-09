@@ -81,6 +81,7 @@ object Notifications {
 
     // TNK -->
     const val ID_OBSOLETE_EXTS = -403
+    const val ID_AUTO_UPDATED_EXTS = -404
     // TNK <--
 
     private val deprecatedChannels = listOf(
