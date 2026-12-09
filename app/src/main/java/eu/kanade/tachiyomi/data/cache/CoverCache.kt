@@ -4,6 +4,7 @@ import android.content.Context
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.data.coil.CoverColors
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -104,6 +105,9 @@ class CoverCache(
             customCoverNames.add(file.name)
             deletedWhileIndexing.remove(file.name)
         }
+        // TNK -->
+        CoverColors.invalidate(manga.id)
+        // TNK <--
     }
 
     /**
@@ -140,6 +144,9 @@ class CoverCache(
             customCoverNames.remove(file.name)
             if (!customCoversIndexed) deletedWhileIndexing.add(file.name)
         }
+        // TNK -->
+        mangaId?.let(CoverColors::invalidate)
+        // TNK <--
         return deleted
     }
 

@@ -18,6 +18,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.data.coil.CoverColors
 import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
@@ -142,6 +143,10 @@ class MangaCoverViewModel(
             context.contentResolver.openInputStream(data)?.use {
                 try {
                     manga.editCover(coverManager, it, updateManga, coverCache)
+                    // TNK -->
+                    // Local covers are replaced without going through CoverCache
+                    CoverColors.invalidate(manga.id)
+                    // TNK <--
                     notifyCoverUpdated(context)
                 } catch (e: Exception) {
                     notifyFailedCoverUpdate(context, e)

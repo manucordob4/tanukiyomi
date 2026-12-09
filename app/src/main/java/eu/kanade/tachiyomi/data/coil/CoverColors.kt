@@ -6,6 +6,7 @@ package eu.kanade.tachiyomi.data.coil
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -31,26 +32,35 @@ import java.util.concurrent.ConcurrentHashMap
  * Seed colors picked from entry covers, to theme the entry screen after its cover.
  *
  * Covers shown in the library or while browsing fill it in [preload], so an entry opened from there is themed at
- * once. It's only kept in memory.
+ * once. Only the most recent ones are kept, in memory.
  */
 object CoverColors {
 
-    private val colors = ConcurrentHashMap<Long, Int>()
+    private val colors = LruCache<Long, Int>(MAX_COLORS)
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val inFlight = ConcurrentHashMap.newKeySet<Long>()
+
+    // Decoding is CPU-bound and runs for every cover shown, so it mustn't crowd out the rest of the app
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(2))
 
     operator fun get(mangaId: Long): Color? = colors[mangaId]?.let(::Color)
 
+    fun invalidate(mangaId: Long) {
+        colors.remove(mangaId)
+    }
+
     fun preload(mangaId: Long, file: File) {
-        if (colors.containsKey(mangaId)) return
+        if (colors[mangaId] != null || !inFlight.add(mangaId)) return
         scope.launch {
             try {
                 val options = BitmapFactory.Options().apply { inSampleSize = PRELOAD_SUB_SAMPLE }
                 val bitmap = BitmapFactory.decodeFile(file.path, options) ?: return@launch
-                bitmap.seedColor()?.let { colors[mangaId] = it }
+                bitmap.seedColor()?.let { colors.put(mangaId, it) }
             } catch (e: Exception) {
                 // Colors are optional, and a disk cache entry can be evicted while it's read
                 logcat(LogPriority.WARN, e) { "Failed to pick a color from cover of $mangaId" }
+            } finally {
+                inFlight.remove(mangaId)
             }
         }
     }
@@ -67,12 +77,13 @@ object CoverColors {
             .build()
         val image = (context.imageLoader.execute(request) as? SuccessResult)?.image ?: return null
         val color = withContext(Dispatchers.Default) { image.toBitmap().seedColor() } ?: return null
-        colors[manga.id] = color
+        colors.put(manga.id, color)
         return Color(color)
     }
 
     private fun Bitmap.seedColor(): Int? = asImageBitmap().themeColorOrNull()?.toArgb()
 
+    private const val MAX_COLORS = 500
     private const val PRELOAD_SUB_SAMPLE = 4
     private const val LOAD_SIZE = 256
 }
