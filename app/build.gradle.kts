@@ -96,9 +96,15 @@ android {
 
     sourceSets {
         // TNK -->
+        val releaseSources = if (hasGoogleServices) "src/release/java" else "src/foss/java"
+        // Kotlin keeps its own list with src/release/java in it, so both lists must be replaced
         getByName("release").java.directories.apply {
             clear()
-            add(if (hasGoogleServices) "src/release/java" else "src/foss/java")
+            add(releaseSources)
+        }
+        getByName("release").kotlin.directories.apply {
+            clear()
+            add(releaseSources)
         }
         // TNK <--
         getByName("foss").java.directories.add("src/foss/java")
