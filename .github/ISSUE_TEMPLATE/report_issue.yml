@@ -1,5 +1,5 @@
 name: 🐞 Issue report
-description: Report an issue in TachiyomiSY
+description: Report an issue in Tanukiyomi
 labels: [Bug]
 body:
 
@@ -48,12 +48,12 @@ body:
         You can upload the crash log file as an attachment, or paste the crash logs in plain text if needed.
 
   - type: input
-    id: tachiyomisy-version
+    id: tanukiyomi-version
     attributes:
-      label: TachiyomiSY version
-      description: You can find your TachiyomiSY version in **More → About**.
+      label: Tanukiyomi version
+      description: You can find your Tanukiyomi version in **More → About**.
       placeholder: |
-        Example: "1.13.2"
+        Example: "1.0.0"
     validations:
       required: true
 
@@ -94,11 +94,11 @@ body:
           required: true
         - label: I have written a short but informative title.
           required: true
-        - label: I have gone through the [FAQ](https://mihon.app/docs/faq/general) and [troubleshooting guide](https://mihon.app/docs/guides/troubleshooting/).
+        - label: I have gone through the [README](https://github.com/manucordob4/tanukiyomi#readme) and the Mihon [troubleshooting guide](https://mihon.app/docs/guides/troubleshooting/).
           required: true
-        - label: I have updated the app to version **[1.13.2](https://github.com/jobobby04/tachiyomisy/releases/latest)**.
+        - label: I have updated the app to the [latest release](https://github.com/manucordob4/tanukiyomi/releases/latest).
           required: true
         - label: I have filled out all of the requested information in this form, including specific version numbers.
           required: true
-        - label: I understand that **TachiyomiSY does not have or fix any extensions**, and I **will not receive help** for any issues related to sources or extensions.
+        - label: I understand that **Tanukiyomi does not have or fix any extensions**, and I **will not receive help** for any issues related to sources or extensions.
           required: true

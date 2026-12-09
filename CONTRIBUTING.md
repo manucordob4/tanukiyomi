@@ -2,14 +2,14 @@ Looking to report an issue/bug or make a feature request? Please refer to the [R
 
 ---
 
-Thanks for your interest in contributing to Tachiyomi!
+Thanks for your interest in contributing to Tanukiyomi!
 
 
 # Code contributions
 
 Pull requests are welcome!
 
-If you're interested in taking on [an open issue](https://github.com/jobobby04/TachiyomiSY/issues), please comment on it so others are aware.
+If you're interested in taking on [an open issue](https://github.com/manucordob4/tanukiyomi/issues), please comment on it so others are aware.
 You do not need to ask for permission nor an assignment.
 
 ## Prerequisites
@@ -26,11 +26,12 @@ Before you start, please note that the ability to use following technologies is 
 
 ## Getting help
 
-- Join [the Discord server](https://discord.gg/mihon) for online help and to ask questions while developing.
+- Ask in [the issue tracker](https://github.com/manucordob4/tanukiyomi/issues).
 
 # Translations
 
-Translations are done externally via Weblate. See [our website](https://mihon.app/docs/contribute#translation) for more details.
+Strings shared with Mihon and TachiyomiSY are translated upstream on their Weblate projects and come in with cherry-picks.
+Tanukiyomi's own strings live in `i18n-tnk`; send changes to them as pull requests.
 
 
 # Forks

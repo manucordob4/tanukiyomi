@@ -6,6 +6,13 @@ It keeps everything from SY and Mihon, regularly cherry-picks their updates, and
 [Komikku](https://github.com/komikku-app/komikku), [Yōkai](https://github.com/null2264/yokai) and J2K, plus long-requested
 features from the Mihon and SY issue trackers.
 
+## Download
+
+Get the latest APK from the [releases page](https://github.com/manucordob4/tanukiyomi/releases/latest).
+If you're unsure which file to pick, take `Tanukiyomi-universal.apk`. The app checks that page for updates.
+
+Report bugs and request features in the [issue tracker](https://github.com/manucordob4/tanukiyomi/issues).
+
 ## Features
 
 <div align="left">
@@ -186,7 +193,15 @@ Debug builds need no extra files:
 ./gradlew assembleDebug
 ```
 
-Release builds need `app/google-services.json`, which is not in the repository.
+Release builds use Firebase (Analytics and Crashlytics) only when `app/google-services.json` is present; without it
+they build and run with Firebase turned off. See [PUBLISHING.md](PUBLISHING.md) for signing and releasing.
+
+## Privacy
+
+Tanukiyomi has no servers of its own. Release builds made with a Firebase configuration can send crash reports and
+anonymous usage data to Firebase; turn both off in **More → Settings → Security and privacy**. Debug builds and
+builds without Firebase send nothing. Sources, trackers and sync services you sign in to get the data they need
+to work.
 
 ## Credits
 
