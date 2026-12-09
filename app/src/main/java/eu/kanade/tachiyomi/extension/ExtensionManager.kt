@@ -46,6 +46,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.domain.extension.interactor.UpdateExtensionStores
@@ -57,6 +58,7 @@ import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * The manager of extensions installed as another apk which extend the available sources. It handles
@@ -331,7 +333,10 @@ class ExtensionManager(
     // One at a time, so a failure is told apart from the next install cancelling it
     private suspend fun installAutoUpdates(extensions: List<Extension.Installed>) {
         val (updated, failed) = extensions.partition { extension ->
-            val result = updateExtension(extension).firstOrNull { it.isCompleted() }
+            // An installer that never reports back would otherwise hold up the rest and the notification
+            val result = withTimeoutOrNull(5.minutes) {
+                updateExtension(extension).firstOrNull { it.isCompleted() }
+            }
             result == InstallStep.Installed
         }
         extensionUpdateNotifier.promptAutoUpdated(updated.map { it.name }, failed.map { it.name })
