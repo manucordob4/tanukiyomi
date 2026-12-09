@@ -196,6 +196,13 @@ class MangaCoverFetcher(
             response.close()
             throw IOException(response.message)
         }
+        // TNK -->
+        // Bot checks answer 200 with an HTML page, which would be cached as the cover
+        if (response.body.contentType()?.subtype == "html") {
+            response.close()
+            throw IOException("Cover response is an HTML page")
+        }
+        // TNK <--
         return response
     }
 
