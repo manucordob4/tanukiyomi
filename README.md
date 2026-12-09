@@ -107,7 +107,7 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - `Local` tracker that needs no account and stores status, score, progress and dates on the device.
 
 #### Backups
-- Upload automatic backups to Google Drive.
+- Upload automatic backups to Google Drive or a WebDAV server, and restore from WebDAV.
 - Custom covers are kept in backups.
 - Sync decodes downloaded data as it arrives, so huge libraries don't run out of memory.
 
