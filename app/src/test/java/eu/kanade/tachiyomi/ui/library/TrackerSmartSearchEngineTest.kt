@@ -30,6 +30,13 @@ class TrackerSmartSearchEngineTest {
     }
 
     @Test
+    fun `rejects an unrelated single result`() = runTest {
+        TrackerSmartSearchEngine().smartSearch({ listOf(result("Completely Different Manga")) }, "One Piece") shouldBe
+            null
+        TrackerSmartSearchEngine().smartSearch({ listOf(result("ONE PIECE")) }, "One Piece")?.title shouldBe "ONE PIECE"
+    }
+
+    @Test
     fun `searches with the original title`() = runTest {
         var query: String? = null
 

@@ -23,8 +23,12 @@ class ChapterNumberMatchTest {
     }
 
     @Test
-    fun `whole number falls back to a sub-chapter`() {
+    fun `whole number falls back to the lowest sub-chapter and handles float noise`() {
         find("16") shouldBe 5
+
+        val descendingAndFloat = listOf(17.5, 17.10000038, 15.10000038)
+        descendingAndFloat.indexOfChapterNumber("17") { it } shouldBe 1
+        descendingAndFloat.indexOfChapterNumber("15.1") { it } shouldBe 2
     }
 
     @Test

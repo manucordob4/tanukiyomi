@@ -24,6 +24,7 @@ class LocalSourceFileSystem(
         // TNK -->
         // A series inside grouping folders has its path from the base directory as its name
         return name.split('/')
+            .filter { it.isNotEmpty() }
             .fold(getBaseDirectory()) { directory, segment -> directory?.findFile(segment) }
             // TNK <--
             ?.takeIf { it.isDirectory }

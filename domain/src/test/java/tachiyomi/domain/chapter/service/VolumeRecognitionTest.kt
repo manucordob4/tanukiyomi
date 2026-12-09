@@ -73,7 +73,18 @@ class VolumeRecognitionTest {
         volume("Ch.5 v2") shouldBe null
         volume("c010 v2") shouldBe null
         volume("Chapter 12 v3: Fixed") shouldBe null
+        volume("#12 v2") shouldBe null
+        volume("005 v2") shouldBe null
+        volume("第12話 v2") shouldBe null
+        volume("Part 1 v2") shouldBe null
+        volume("Oneshot v2") shouldBe null
         volume("Vol.1 Ch.5 v2") shouldBe "1"
+    }
+
+    @Test
+    fun `Underscore-separated names and short manga titles`() {
+        volume("One_Piece_Vol1_Ch2", title = "One Piece") shouldBe "1"
+        volume("Vol.3 Ch.12", title = "V") shouldBe "3"
     }
 
     @Test

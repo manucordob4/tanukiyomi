@@ -66,7 +66,7 @@ fun JumpToChapterDialog(
     onJump: (Int) -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
-    val index = remember(query) { indexOf(query) }
+    val index = remember(query, indexOf) { indexOf(query) }
     val jump = {
         onJump(index)
         onDismissRequest()

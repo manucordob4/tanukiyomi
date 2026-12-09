@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.library
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,8 +48,10 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.track.TrackerSearch
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
+import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
+import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +61,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -65,6 +70,7 @@ import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.core.navigation.LocalNavigator
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
@@ -96,12 +102,20 @@ fun BulkTrackScreen(mangaIds: List<Long>, trackerId: Long) {
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toBind = state.entries.count { it.match != null && !it.skipped }
+    val tracker = viewModel.tracker
+
+    LaunchedEffect(tracker) {
+        if (tracker == null || !tracker.isLoggedIn) {
+            navigator.pop()
+        }
+    }
+    if (tracker == null || !tracker.isLoggedIn) return
 
     Scaffold(
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(TNKMR.strings.action_bulk_track),
-                subtitle = viewModel.tracker.name,
+                subtitle = tracker.name,
                 navigateUp = navigator::pop,
                 scrollBehavior = scrollBehavior,
             )
@@ -155,7 +169,8 @@ fun BulkTrackScreen(mangaIds: List<Long>, trackerId: Long) {
                 items(items = state.entries, key = { it.manga.id }) { entry ->
                     BulkTrackItem(
                         entry = entry,
-                        canChange = viewModel.tracker !is EnhancedTracker,
+                        canChange = tracker !is EnhancedTracker,
+                        actionsEnabled = !state.isBinding,
                         onChange = { viewModel.startChange(entry.manga) },
                         onToggleSkip = { viewModel.toggleSkip(entry.manga.id) },
                     )
@@ -176,7 +191,7 @@ fun BulkTrackScreen(mangaIds: List<Long>, trackerId: Long) {
                 onSelectedChange = viewModel::selectChange,
                 onConfirmSelection = viewModel::confirmChange,
                 onDismissRequest = viewModel::cancelChange,
-                supportsPrivateTracking = viewModel.tracker.supportsPrivateTracking,
+                supportsPrivateTracking = tracker.supportsPrivateTracking,
             )
         }
     }
@@ -206,6 +221,7 @@ fun BulkTrackScreen(mangaIds: List<Long>, trackerId: Long) {
 private fun BulkTrackItem(
     entry: BulkTrackViewModel.Entry,
     canChange: Boolean,
+    actionsEnabled: Boolean,
     onChange: () -> Unit,
     onToggleSkip: () -> Unit,
 ) {
@@ -254,12 +270,12 @@ private fun BulkTrackItem(
         if (entry.searched) {
             Row(modifier = Modifier.align(Alignment.End)) {
                 if (canChange) {
-                    TextButton(onClick = onChange) {
+                    TextButton(onClick = onChange, enabled = actionsEnabled) {
                         Text(stringResource(TNKMR.strings.action_change))
                     }
                 }
                 if (match != null) {
-                    TextButton(onClick = onToggleSkip) {
+                    TextButton(onClick = onToggleSkip, enabled = actionsEnabled) {
                         Text(
                             stringResource(if (entry.skipped) TNKMR.strings.action_include else TNKMR.strings.action_skip),
                         )
@@ -275,6 +291,7 @@ class BulkTrackViewModel(
     @Assisted mangaIds: List<Long>,
     @Assisted trackerId: Long,
     @AppCoroutineScope private val appScope: CoroutineScope,
+    private val context: Context,
     trackerManager: TrackerManager,
     private val getManga: GetManga,
     private val getTracks: GetTracks,
@@ -289,10 +306,11 @@ class BulkTrackViewModel(
         fun create(mangaIds: List<Long>, trackerId: Long): BulkTrackViewModel
     }
 
-    val tracker = trackerManager.get(trackerId)!!
+    val tracker: Tracker? = trackerManager.get(trackerId)
 
-    // These trackers don't limit their own requests, so the bulk flow paces them one at a time
-    private val hasNoClientRateLimit = tracker == trackerManager.myAnimeList || tracker == trackerManager.mangaUpdates
+    // Only trackers with a client rateLimit() interceptor throttle themselves; others must be paced here
+    private val hasNoClientRateLimit = tracker != null &&
+        tracker.id !in setOf(trackerManager.aniList.id, trackerManager.comick.id, trackerManager.kitsu.id)
 
     val state: StateFlow<State>
         field = MutableStateFlow(State())
@@ -303,14 +321,18 @@ class BulkTrackViewModel(
 
     init {
         viewModelScope.launch {
+            val activeTracker = tracker?.takeIf { it.isLoggedIn } ?: run {
+                state.update { it.copy(isLoading = false) }
+                return@launch
+            }
             val trackedIds = getTracks.await(mangaIds)
-                .filterValues { tracks -> tracks.any { it.trackerId == tracker.id } }
+                .filterValues { tracks -> tracks.any { it.trackerId == activeTracker.id } }
                 .keys
             val entries = mangaIds.filterNot { it in trackedIds }
                 .mapNotNull { getManga.await(it) }
                 .map { Entry(it) }
             state.update {
-                it.copy(isLoading = false, entries = entries, alreadyTracked = mangaIds.size - entries.size)
+                it.copy(isLoading = false, entries = entries, alreadyTracked = trackedIds.size)
             }
 
             // Trackers rate limit their API, some only server side, so searches stay few and spaced out
@@ -318,7 +340,7 @@ class BulkTrackViewModel(
             entries.forEach { entry ->
                 launch {
                     val match = permits.withPermit {
-                        findMatch(entry.manga).also { delay(SEARCH_SPACING) }
+                        findMatch(activeTracker, entry.manga).also { delay(SEARCH_SPACING) }
                     }
                     state.update { old ->
                         old.copy(
@@ -331,7 +353,7 @@ class BulkTrackViewModel(
         }
     }
 
-    private suspend fun findMatch(manga: Manga): TrackSearch? = withContext(Dispatchers.IO) {
+    private suspend fun findMatch(tracker: Tracker, manga: Manga): TrackSearch? = withContext(Dispatchers.IO) {
         try {
             if (tracker is EnhancedTracker) {
                 val source = sourceManager.get(manga.source)
@@ -347,21 +369,26 @@ class BulkTrackViewModel(
     }
 
     fun toggleSkip(mangaId: Long) {
+        if (state.value.isBinding) return
         state.update { old -> old.copy(entries = old.entries.updateEntry(mangaId) { it.copy(skipped = !it.skipped) }) }
     }
 
     fun startChange(manga: Manga) {
+        if (state.value.isBinding) return
         state.update { it.copy(changing = manga) }
         changeSearch(manga.title)
     }
 
     fun changeSearch(query: String) {
+        val activeTracker = tracker ?: return
         changeJob?.cancel()
         changeJob = viewModelScope.launch {
             state.update { it.copy(changeResult = null, changeSelected = null) }
             val result = withContext(Dispatchers.IO) {
                 try {
-                    Result.success(tracker.search(query).distinctBy { it.remote_id })
+                    val results = activeTracker.search(query)
+                        .distinctBy { it.remote_id.takeIf { id -> id != 0L } ?: it.title }
+                    Result.success(results)
                 } catch (e: Throwable) {
                     if (e is CancellationException) throw e
                     Result.failure(e)
@@ -371,7 +398,10 @@ class BulkTrackViewModel(
                 val current = old.entries.find { it.manga.id == old.changing?.id }?.match
                 old.copy(
                     changeResult = result,
-                    changeSelected = result.getOrNull()?.find { it.remote_id == current?.remote_id },
+                    changeSelected = result.getOrNull()?.find {
+                        (it.remote_id != 0L && it.remote_id == current?.remote_id) ||
+                            (it.remote_id == 0L && it.title == current?.title)
+                    },
                 )
             }
         }
@@ -385,9 +415,9 @@ class BulkTrackViewModel(
         state.update { old ->
             val selected = old.changeSelected ?: return@update old
             val mangaId = old.changing?.id ?: return@update old
-            selected.private = private
+            val updated = selected.copyWithPrivate(private)
             old.copy(
-                entries = old.entries.updateEntry(mangaId) { it.copy(match = selected, skipped = false) },
+                entries = old.entries.updateEntry(mangaId) { it.copy(match = updated, skipped = false) },
                 changing = null,
             )
         }
@@ -399,15 +429,21 @@ class BulkTrackViewModel(
     }
 
     fun bind() {
+        val activeTracker = tracker ?: return
+        if (state.value.isBinding) return
         val toBind = state.value.entries.filter { it.match != null && !it.skipped }
+        if (toBind.isEmpty()) return
         state.update { it.copy(isBinding = true) }
-        viewModelScope.launch {
-            // Finish binding even if the screen is left; one at a time to respect rate limits
-            val failed = appScope.async {
-                toBind.filterNot { entry ->
-                    bindEntry(entry.manga.id, entry.match!!).also { if (hasNoClientRateLimit) delay(SEARCH_SPACING) }
+        // Finish binding even if the screen is left; one at a time to respect rate limits
+        val bindJob = appScope.async {
+            toBind.filterNot { entry ->
+                bindEntry(activeTracker, entry.manga.id, entry.match!!.copyWithPrivate(entry.match.private)).also {
+                    if (hasNoClientRateLimit) delay(SEARCH_SPACING)
                 }
-            }.await()
+            }
+        }
+        viewModelScope.launch {
+            val failed = bindJob.await()
             state.update {
                 it.copy(
                     isBinding = false,
@@ -415,10 +451,21 @@ class BulkTrackViewModel(
                 )
             }
         }
+        appScope.launch {
+            val failed = bindJob.await()
+            if (!viewModelScope.isActive) {
+                val message = if (failed.isEmpty()) {
+                    context.stringResource(TNKMR.strings.bulk_track_summary, toBind.size, toBind.size)
+                } else {
+                    context.stringResource(TNKMR.strings.bulk_track_failed, failed.joinToString { it.manga.title })
+                }
+                withContext(Dispatchers.Main) { context.toast(message) }
+            }
+        }
     }
 
     /** Binds like [eu.kanade.tachiyomi.data.track.Tracker.register], but reports failure instead of toasting it. */
-    private suspend fun bindEntry(mangaId: Long, item: TrackSearch): Boolean {
+    private suspend fun bindEntry(tracker: Tracker, mangaId: Long, item: TrackSearch): Boolean {
         item.manga_id = mangaId
         return try {
             addTracks.bind(tracker, item, mangaId)
@@ -428,6 +475,29 @@ class BulkTrackViewModel(
             logcat(LogPriority.ERROR, e) { "Couldn't link $mangaId to ${tracker.name}" }
             false
         }
+    }
+
+    private fun TrackSearch.copyWithPrivate(private: Boolean): TrackSearch = TrackSearch.create(tracker_id).also { copy ->
+        copy.id = id
+        copy.manga_id = manga_id
+        copy.remote_id = remote_id
+        copy.library_id = library_id
+        copy.title = title
+        copy.last_chapter_read = last_chapter_read
+        copy.total_chapters = total_chapters
+        copy.score = score
+        copy.status = status
+        copy.started_reading_date = started_reading_date
+        copy.finished_reading_date = finished_reading_date
+        copy.private = private
+        copy.tracking_url = tracking_url
+        copy.authors = authors
+        copy.artists = artists
+        copy.cover_url = cover_url
+        copy.summary = summary
+        copy.publishing_status = publishing_status
+        copy.publishing_type = publishing_type
+        copy.start_date = start_date
     }
 
     private fun List<Entry>.updateEntry(mangaId: Long, transform: (Entry) -> Entry) =

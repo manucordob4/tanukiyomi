@@ -24,10 +24,15 @@ class HideFilteredChapters(
     private val getMergedMangaById: GetMergedMangaById,
 ) : ChapterViewFilter {
 
-    /** For picking chapters to download, where the downloaded filter would hide exactly those chapters. */
+    val skipFiltered: Boolean
+        get() = readerPreferences.skipFiltered.get()
+
+    /** For picking chapters to download, where the downloaded or read-only filter shouldn't hide unread candidates. */
     val forDownloads = ChapterViewFilter { manga, chapters ->
-        val flagsWithoutDownloaded = manga.chapterFlags and Manga.CHAPTER_DOWNLOADED_MASK.inv()
-        filter(manga.copy(chapterFlags = flagsWithoutDownloaded), chapters, downloadedOnly = false)
+        val flags = manga.chapterFlags and
+            Manga.CHAPTER_DOWNLOADED_MASK.inv() and
+            Manga.CHAPTER_UNREAD_MASK.inv()
+        filter(manga.copy(chapterFlags = flags), chapters, downloadedOnly = false)
     }
 
     override suspend fun filter(manga: Manga, chapters: List<Chapter>): List<Chapter> {

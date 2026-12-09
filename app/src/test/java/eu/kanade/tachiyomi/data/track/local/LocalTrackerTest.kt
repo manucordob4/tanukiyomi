@@ -34,6 +34,9 @@ class LocalTrackerTest {
 
         updated.status shouldBe LocalTracker.COMPLETED
         updated.finished_reading_date shouldNotBe 0L
+
+        val overshoot = tracker.update(track(LocalTracker.READING, lastRead = 12.5, total = 12), didReadChapter = true)
+        overshoot.status shouldBe LocalTracker.COMPLETED
     }
 
     @Test

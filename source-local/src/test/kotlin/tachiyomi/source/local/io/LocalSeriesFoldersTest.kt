@@ -61,6 +61,13 @@ class LocalSeriesFoldersTest {
     fun `Hidden folders and files are ignored`() {
         val hiddenSeries = folder(".trash", folder("Ch. 1", file("001.jpg")))
         isGroupFolder(listOf(hiddenSeries, file(".hidden.cbz"))) shouldBe false
+        isGroupFolder(listOf(hiddenSeries), allowHiddenFiles = true) shouldBe true
+    }
+
+    @Test
+    fun `Non-cover artwork alongside chapters stays a group`() {
+        val series = folder("Series", file("banner.jpg"), file("fanart.png"), folder("Ch. 1", file("001.jpg")))
+        isGroupFolder(listOf(series)) shouldBe true
     }
 
     private fun file(name: String): UniFile = mockk {

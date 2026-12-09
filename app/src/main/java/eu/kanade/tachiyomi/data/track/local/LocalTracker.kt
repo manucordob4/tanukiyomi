@@ -66,7 +66,7 @@ class LocalTracker(
 
     override suspend fun update(track: Track, didReadChapter: Boolean): Track {
         if (didReadChapter && track.status != COMPLETED) {
-            if (track.total_chapters > 0 && track.last_chapter_read.toLong() == track.total_chapters) {
+            if (track.total_chapters > 0 && track.last_chapter_read >= track.total_chapters) {
                 track.status = COMPLETED
                 track.finished_reading_date = System.currentTimeMillis()
             } else if (track.status != REREADING) {

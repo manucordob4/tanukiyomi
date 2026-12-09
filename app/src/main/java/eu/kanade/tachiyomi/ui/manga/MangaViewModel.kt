@@ -569,7 +569,7 @@ class MangaViewModel(
                 isRefreshingData.value = false
             }
             // TNK -->
-            syncProgressFromTrackers()
+            syncProgressFromTrackers(showErrorToast = false)
             // TNK <--
         }
     }
@@ -680,7 +680,7 @@ class MangaViewModel(
             )
             isRefreshingData.value = false
             // TNK -->
-            syncProgressFromTrackers()
+            syncProgressFromTrackers(showErrorToast = manualFetch)
             // TNK <--
         }
     }
@@ -1156,6 +1156,7 @@ class MangaViewModel(
             successState.downloadedOnly,
             // TNK -->
             fromFurthestRead = libraryPreferences.resumeFromFurthestRead.get(),
+            skipFiltered = skipFiltered,
             // TNK <--
         )
     }
@@ -1324,27 +1325,34 @@ class MangaViewModel(
     }
 
     // TNK -->
-    private suspend fun syncProgressFromTrackers() {
+    private suspend fun syncProgressFromTrackers(showErrorToast: Boolean = true) {
         if (!autoSyncProgressFromTrackers.get()) return
-        refreshTrackers(syncFromTrackers = true)
+        refreshTrackers(syncFromTrackers = true, showErrorToast = showErrorToast)
     }
     // TNK <--
 
-    private suspend fun refreshTrackers(/* TNK --> */ syncFromTrackers: Boolean = false /* TNK <-- */) {
+    private suspend fun refreshTrackers(
+        // TNK -->
+        syncFromTrackers: Boolean = false,
+        showErrorToast: Boolean = true,
+        // TNK <--
+    ) {
         refreshTracks.await(mangaId, /* TNK --> */ syncFromTrackers /* TNK <-- */)
             .filter { it.first != null }
             .forEach { (track, e) ->
                 logcat(LogPriority.ERROR, e) {
                     "Failed to refresh track data mangaId=$mangaId for service ${track!!.id}"
                 }
-                withContext(Dispatchers.Main) {
-                    context.toast(
-                        context.stringResource(
-                            MR.strings.track_error,
-                            track!!.name,
-                            e.message ?: "",
-                        ),
-                    )
+                if (showErrorToast) {
+                    withContext(Dispatchers.Main) {
+                        context.toast(
+                            context.stringResource(
+                                MR.strings.track_error,
+                                track!!.name,
+                                e.message ?: "",
+                            ),
+                        )
+                    }
                 }
             }
     }
@@ -1750,19 +1758,30 @@ class MangaViewModel(
             // TNK -->
             val chapterListItems by lazy {
                 if (manga.chapterGrouping != Manga.CHAPTER_GROUP_BY_VOLUME) return@lazy ungroupedChapterListItems
-                val volumes = processedChapters.associate {
-                    it.id to VolumeRecognition.parseVolume(manga.title, it.chapter.name)
+                val descending = manga.sortDescending()
+                val grouped = processedChapters.groupBy {
+                    VolumeRecognition.parseVolume(manga.title, it.chapter.name)
                 }
-                val itemsByVolume = LinkedHashMap<String?, MutableList<ChapterList>>()
-                ungroupedChapterListItems.forEachIndexed { index, item ->
-                    // A missing count goes with the chapter after it, or before it at the end of the list
-                    val chapter = item as? ChapterList.Item
-                        ?: ungroupedChapterListItems.getOrNull(index + 1) as? ChapterList.Item
-                        ?: ungroupedChapterListItems[index - 1] as ChapterList.Item
-                    itemsByVolume.getOrPut(volumes[chapter.id]) { mutableListOf() }.add(item)
+                val sortedGroups = grouped.entries.sortedWith { (volA, _), (volB, _) ->
+                    when {
+                        volA == volB -> 0
+                        volA == null -> 1
+                        volB == null -> -1
+                        else -> {
+                            val numA = volA.toBigDecimalOrNull()
+                            val numB = volB.toBigDecimalOrNull()
+                            val cmp = if (numA != null && numB != null) numA.compareTo(numB) else volA.compareTo(volB)
+                            if (descending) -cmp else cmp
+                        }
+                    }
                 }
-                itemsByVolume.flatMap { (volume, items) ->
-                    listOf(ChapterList.VolumeHeader(volume, items.filterIsInstance<ChapterList.Item>())) + items
+                sortedGroups.flatMap { (volume, items) ->
+                    val withGaps = items.withMissingCount(
+                        sortDescending = descending,
+                        hideMissingChapters = hideMissingChapters,
+                        includeInitialGap = false,
+                    )
+                    listOf(ChapterList.VolumeHeader(volume, items)) + withGaps
                 }
             }
 
@@ -1774,17 +1793,28 @@ class MangaViewModel(
             // TNK <--
 
             private val /* TNK --> */ ungroupedChapterListItems /* TNK <-- */ by lazy {
-                if (hideMissingChapters) {
-                    return@lazy processedChapters
-                }
+                processedChapters.withMissingCount(
+                    sortDescending = manga.sortDescending(),
+                    hideMissingChapters = hideMissingChapters,
+                    includeInitialGap = true,
+                )
+            }
 
-                processedChapters.insertSeparators { before, after ->
-                    val (lowerChapter, higherChapter) = if (manga.sortDescending()) {
+            // TNK -->
+            private fun List<ChapterList.Item>.withMissingCount(
+                sortDescending: Boolean,
+                hideMissingChapters: Boolean,
+                includeInitialGap: Boolean,
+            ): List<ChapterList> {
+                if (hideMissingChapters) return this
+                return insertSeparators { before, after ->
+                    val (lowerChapter, higherChapter) = if (sortDescending) {
                         after to before
                     } else {
                         before to after
                     }
                     if (higherChapter == null) return@insertSeparators null
+                    if (lowerChapter == null && !includeInitialGap) return@insertSeparators null
 
                     if (lowerChapter == null) {
                         floor(higherChapter.chapter.chapterNumber)
@@ -1803,6 +1833,7 @@ class MangaViewModel(
                         }
                 }
             }
+            // TNK <--
 
             val scanlatorFilterActive: Boolean
                 get() = excludedScanlators.intersect(availableScanlators).isNotEmpty()

@@ -1,6 +1,7 @@
 package tachiyomi.domain.chapter.interactor
 
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -28,13 +29,20 @@ class GetMergedChaptersByMangaId(
         applyScanlatorFilter: Boolean = false,
     ): List<Chapter> {
         return try {
-            val sortMode = if (dedupe) sortModeOf(getMergeSettings.await(mangaId)) else MergeSettings.CHAPTER_SORT_NONE
+            val rawSortMode = sortModeOf(getMergeSettings.await(mangaId))
+            val sortMode = if (dedupe || rawSortMode == MergeSettings.CHAPTER_SORT_CONCATENATE) {
+                rawSortMode
+            } else {
+                MergeSettings.CHAPTER_SORT_NONE
+            }
             val chapters = chapterRepository.getDedupedMergedChapters(
                 mangaId,
                 /* TNK --> */ querySortMode(sortMode) /* TNK <-- */,
                 applyScanlatorFilter,
             )
             applyPriorityOrder(chapters, dedupe, sortMode)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             emptyList()
@@ -47,7 +55,14 @@ class GetMergedChaptersByMangaId(
         applyScanlatorFilter: Boolean = false,
     ): Flow<List<Chapter>> {
         return getMergeSettings.subscribe(mangaId)
-            .map { settings -> if (dedupe) sortModeOf(settings) else MergeSettings.CHAPTER_SORT_NONE }
+            .map { settings ->
+                val rawSortMode = sortModeOf(settings)
+                if (dedupe || rawSortMode == MergeSettings.CHAPTER_SORT_CONCATENATE) {
+                    rawSortMode
+                } else {
+                    MergeSettings.CHAPTER_SORT_NONE
+                }
+            }
             .distinctUntilChanged()
             .flatMapLatest { sortMode ->
                 chapterRepository.getDedupedMergedChaptersAsFlow(
@@ -58,6 +73,7 @@ class GetMergedChaptersByMangaId(
                     .map { chapters -> applyPriorityOrder(chapters, dedupe, sortMode) }
             }
             .catch { e ->
+                if (e is CancellationException) throw e
                 logcat(LogPriority.ERROR, e)
                 emit(emptyList())
             }
@@ -85,7 +101,7 @@ class GetMergedChaptersByMangaId(
 
     private fun applyPriorityOrder(chapters: List<Chapter>, dedupe: Boolean, sortMode: Int): List<Chapter> {
         // TNK -->
-        if (dedupe && sortMode == MergeSettings.CHAPTER_SORT_CONCATENATE) return applyConcatenatedOrder(chapters)
+        if (sortMode == MergeSettings.CHAPTER_SORT_CONCATENATE) return applyConcatenatedOrder(chapters)
         // TNK <--
         return if (!dedupe || sortMode != MergeSettings.CHAPTER_SORT_PRIORITY) {
             chapters

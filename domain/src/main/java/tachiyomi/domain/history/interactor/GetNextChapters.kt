@@ -45,14 +45,16 @@ class GetNextChapters(
     ): List<Chapter> {
         val manga = getManga.await(mangaId) ?: return emptyList()
         // TNK -->
-        if (chapterFilter != null) {
-            return await(mangaId, onlyUnread).filterVisible(manga, chapterFilter)
+        return chaptersFor(manga, onlyUnread).let { chapters ->
+            if (chapterFilter != null) chapters.filterVisible(manga, chapterFilter, onlyUnread) else chapters
         }
         // TNK <--
+    }
 
+    private suspend fun chaptersFor(manga: Manga, onlyUnread: Boolean): List<Chapter> {
         // SY -->
         if (manga.source == MERGED_SOURCE_ID) {
-            val chapters = getMergedChaptersByMangaId.await(mangaId, applyScanlatorFilter = true)
+            val chapters = getMergedChaptersByMangaId.await(manga.id, applyScanlatorFilter = true)
                 .sortedWith(getChapterSort(manga, sortDescending = false))
 
             return if (onlyUnread) {
@@ -62,7 +64,7 @@ class GetNextChapters(
             }
         }
         if (manga.isEhBasedManga()) {
-            val chapters = getChaptersByMangaId.await(mangaId, applyScanlatorFilter = true)
+            val chapters = getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true)
                 .sortedWith(getChapterSort(manga, sortDescending = false))
 
             return if (onlyUnread) {
@@ -73,7 +75,7 @@ class GetNextChapters(
         }
         // SY <--
 
-        val chapters = getChaptersByMangaId.await(mangaId, applyScanlatorFilter = true)
+        val chapters = getChaptersByMangaId.await(manga.id, applyScanlatorFilter = true)
             .sortedWith(getChapterSort(manga, sortDescending = false))
 
         return if (onlyUnread) {
@@ -91,42 +93,51 @@ class GetNextChapters(
         chapterFilter: ChapterViewFilter? = null,
         // TNK <--
     ): List<Chapter> {
-        // TNK -->
-        if (chapterFilter != null) {
-            val manga = getManga.await(mangaId) ?: return emptyList()
-            return await(mangaId, fromChapterId, onlyUnread).filterVisible(manga, chapterFilter)
-        }
-        // TNK <--
-        val chapters = await(mangaId, onlyUnread)
-        // TNK -->
-        if (!onlyUnread && libraryPreferences.resumeFromFurthestRead.get()) {
-            return chapters.afterFurthestRead()
-        }
-        // TNK <--
-        val currChapterIndex = chapters.indexOfFirst { it.id == fromChapterId }
-        val nextChapters = chapters.subList(max(0, currChapterIndex), chapters.size)
+        val manga = getManga.await(mangaId) ?: return emptyList()
+        val chapters = chaptersFor(manga, onlyUnread)
+        val filtered = when {
+            // TNK -->
+            !onlyUnread && libraryPreferences.resumeFromFurthestRead.get() -> chapters.afterFurthestRead()
+            // TNK <--
+            else -> {
+                val currChapterIndex = chapters.indexOfFirst { it.id == fromChapterId }
+                val nextChapters = chapters.subList(max(0, currChapterIndex), chapters.size)
 
-        if (onlyUnread) {
-            return nextChapters
+                if (onlyUnread) {
+                    nextChapters
+                } else {
+                    // The "next chapter" is either:
+                    // - The current chapter if it isn't completely read
+                    // - The chapters after the current chapter if the current one is completely read
+                    val fromChapter = chapters.getOrNull(currChapterIndex)
+                    if (fromChapter != null && !fromChapter.read) {
+                        nextChapters
+                    } else {
+                        nextChapters.drop(1)
+                    }
+                }
+            }
         }
-
-        // The "next chapter" is either:
-        // - The current chapter if it isn't completely read
-        // - The chapters after the current chapter if the current one is completely read
-        val fromChapter = chapters.getOrNull(currChapterIndex)
-        return if (fromChapter != null && !fromChapter.read) {
-            nextChapters
-        } else {
-            nextChapters.drop(1)
-        }
+        // TNK -->
+        return if (chapterFilter != null) filtered.filterVisible(manga, chapterFilter, onlyUnread) else filtered
+        // TNK <--
     }
 
     // TNK -->
 
     /** Keeps the order of this list, which the filter may not; falls back to all chapters if it hides every one. */
-    private suspend fun List<Chapter>.filterVisible(manga: Manga, chapterFilter: ChapterViewFilter): List<Chapter> {
+    private suspend fun List<Chapter>.filterVisible(
+        manga: Manga,
+        chapterFilter: ChapterViewFilter,
+        onlyUnread: Boolean,
+    ): List<Chapter> {
         if (isEmpty()) return this
-        val visibleIds = chapterFilter.filter(manga, this).mapTo(HashSet()) { it.id }
+        val effectiveManga = if (onlyUnread) {
+            manga.copy(chapterFlags = manga.chapterFlags and Manga.CHAPTER_UNREAD_MASK.inv())
+        } else {
+            manga
+        }
+        val visibleIds = chapterFilter.filter(effectiveManga, this).mapTo(HashSet()) { it.id }
         return filter { it.id in visibleIds }.ifEmpty { this }
     }
     // TNK <--

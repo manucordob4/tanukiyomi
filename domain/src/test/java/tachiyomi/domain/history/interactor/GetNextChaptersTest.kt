@@ -27,6 +27,12 @@ class GetNextChaptersTest {
 
     private var resumeFromFurthestRead = false
 
+    private val libraryPreferences = mockk<LibraryPreferences>().also {
+        every { it.resumeFromFurthestRead } returns mockk<Preference<Boolean>>().also { pref ->
+            every { pref.get() } answers { resumeFromFurthestRead }
+        }
+    }
+
     private val getNextChapters = GetNextChapters(
         getChaptersByMangaId = mockk<GetChaptersByMangaId>().also {
             coEvery { it.await(1L, applyScanlatorFilter = true) } returns chapters
@@ -34,11 +40,7 @@ class GetNextChaptersTest {
         getMergedChaptersByMangaId = mockk(),
         getManga = mockk<GetManga>().also { coEvery { it.await(1L) } returns manga },
         historyRepository = mockk(),
-        libraryPreferences = mockk<LibraryPreferences>().also {
-            every { it.resumeFromFurthestRead } returns mockk<Preference<Boolean>>().also { pref ->
-                every { pref.get() } answers { resumeFromFurthestRead }
-            }
-        },
+        libraryPreferences = libraryPreferences,
     )
 
     // Hides the descending-sorted odd ids, to check the result keeps reading order.
@@ -61,6 +63,32 @@ class GetNextChaptersTest {
     @Test
     fun `without a filter nothing changes`() = runTest {
         getNextChapters.await(1L, fromChapterId = 2L, onlyUnread = false).map { it.id } shouldBe listOf(3L, 4L, 5L)
+    }
+
+    @Test
+    fun `strips unread mask when onlyUnread is true so other filters still apply`() = runTest {
+        val readFilteredManga = manga.copy(chapterFlags = Manga.CHAPTER_SHOW_READ or Manga.CHAPTER_SHOW_BOOKMARKED)
+        val mockGetManga = mockk<GetManga>().also { coEvery { it.await(1L) } returns readFilteredManga }
+        val interactor = GetNextChapters(
+            getChaptersByMangaId = mockk<GetChaptersByMangaId>().also {
+                coEvery { it.await(1L, applyScanlatorFilter = true) } returns chapters.map {
+                    it.copy(bookmark = it.id == 4L)
+                }
+            },
+            getMergedChaptersByMangaId = mockk(),
+            getManga = mockGetManga,
+            historyRepository = mockk(),
+            libraryPreferences = libraryPreferences,
+        )
+        val filter = ChapterViewFilter { m, list ->
+            val withUnread = if (m.unreadFilter != tachiyomi.core.common.preference.TriState.DISABLED) {
+                emptyList()
+            } else {
+                list.filter { it.bookmark }
+            }
+            withUnread
+        }
+        interactor.await(1L, onlyUnread = true, chapterFilter = filter).map { it.id } shouldBe listOf(4L)
     }
 
     @Test

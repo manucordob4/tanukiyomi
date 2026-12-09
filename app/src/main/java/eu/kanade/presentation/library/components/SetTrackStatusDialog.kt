@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -33,15 +34,15 @@ fun SetTrackStatusDialog(
     onDismissRequest: () -> Unit,
     onConfirm: (Tracker, Long) -> Unit,
 ) {
-    var tracker by remember { mutableStateOf(trackers.singleOrNull()) }
-    val selectedTracker = tracker
+    var selectedTrackerId by rememberSaveable { mutableStateOf(trackers.singleOrNull()?.id) }
+    val selectedTracker = trackers.find { it.id == selectedTrackerId }
 
     if (selectedTracker == null) {
-        TrackerPickerDialog(trackers, onDismissRequest, onPick = { tracker = it })
+        TrackerPickerDialog(trackers, onDismissRequest, onPick = { selectedTrackerId = it.id })
         return
     }
 
-    var status by remember(selectedTracker) { mutableStateOf<Long?>(null) }
+    var status by rememberSaveable(selectedTracker.id) { mutableStateOf<Long?>(null) }
     Dialog(onDismissRequest = onDismissRequest) {
         // The selector is only the dialog's content; sheets elsewhere give it its background
         Surface(
@@ -85,7 +86,10 @@ fun TrackerPickerDialog(
             if (trackers.isEmpty()) {
                 Text(stringResource(TNKMR.strings.tracker_picker_none_logged_in))
             } else {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     trackers.forEach {
                         TrackLogoIcon(it, onClick = { onPick(it) })
                     }

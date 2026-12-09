@@ -51,7 +51,8 @@ import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
-import tachiyomi.source.local.io.isGroupFolder
+import tachiyomi.source.local.io.MAX_GROUP_DEPTH
+import tachiyomi.source.local.io.findGroupSubfolderChildren
 import tachiyomi.source.local.metadata.fillMetadata
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
@@ -126,6 +127,7 @@ class LocalSource(
         val seriesPaths = findSeriesFolders(fileSystem.getFilesInBaseDirectory(), null, allowLocalSourceHiddenFolders)
             .distinctBy { (_, path) -> path }
             .toMap()
+        // TNK <--
         var mangaDirs = seriesPaths.keys.toList()
             // TNK <--
             .filter {
@@ -186,18 +188,71 @@ class LocalSource(
         folders: List<UniFile>,
         parentPath: String?,
         allowHiddenFolders: Boolean,
+        depth: Int = 0,
+        visited: MutableSet<String> = mutableSetOf(),
     ): List<Pair<UniFile, String>> {
         return folders
             .filter { it.isDirectory && (allowHiddenFolders || !it.name.orEmpty().startsWith('.')) }
             .flatMap { folder ->
+                val uriKey = folder.uri.toString()
+                if (!visited.add(uriKey)) return@flatMap emptyList()
                 val path = listOfNotNull(parentPath, folder.name.orEmpty()).joinToString("/")
                 val children = folder.listFiles().orEmpty().toList()
-                if (isGroupFolder(children)) {
-                    findSeriesFolders(children, path, allowHiddenFolders)
-                } else {
-                    listOf(folder to path)
+                if (depth < MAX_GROUP_DEPTH) {
+                    val groupedChildren = findGroupSubfolderChildren(children, allowHiddenFolders)
+                    if (groupedChildren != null) {
+                        return@flatMap groupedChildren.entries.flatMap { (subfolder, grandchildren) ->
+                            val subKey = subfolder.uri.toString()
+                            if (!visited.add(subKey)) return@flatMap emptyList()
+                            val subPath = "$path/${subfolder.name.orEmpty()}"
+                            val deeper = if (depth + 1 < MAX_GROUP_DEPTH) {
+                                findGroupSubfolderChildren(grandchildren, allowHiddenFolders)
+                            } else {
+                                null
+                            }
+                            if (deeper != null) {
+                                deeper.entries.flatMap { (grandchild, greatGrandchildren) ->
+                                    findSeriesFromChildren(
+                                        grandchild,
+                                        greatGrandchildren,
+                                        "$subPath/${grandchild.name.orEmpty()}",
+                                        allowHiddenFolders,
+                                        depth + 2,
+                                        visited,
+                                    )
+                                }
+                            } else {
+                                listOf(subfolder to subPath)
+                            }
+                        }
+                    }
                 }
+                listOf(folder to path)
             }
+    }
+
+    private fun findSeriesFromChildren(
+        folder: UniFile,
+        children: List<UniFile>,
+        path: String,
+        allowHiddenFolders: Boolean,
+        depth: Int,
+        visited: MutableSet<String>,
+    ): List<Pair<UniFile, String>> {
+        if (!visited.add(folder.uri.toString())) return emptyList()
+        if (depth >= MAX_GROUP_DEPTH) return listOf(folder to path)
+        val groupedChildren = findGroupSubfolderChildren(children, allowHiddenFolders)
+            ?: return listOf(folder to path)
+        return groupedChildren.entries.flatMap { (subfolder, grandchildren) ->
+            findSeriesFromChildren(
+                subfolder,
+                grandchildren,
+                "$path/${subfolder.name.orEmpty()}",
+                allowHiddenFolders,
+                depth + 1,
+                visited,
+            )
+        }
     }
     // TNK <--
 
@@ -491,11 +546,16 @@ class LocalSource(
     fun getFormat(chapter: SChapter): Format {
         try {
             // TNK -->
-            val mangaDirName = chapter.url.substringBeforeLast('/')
-            val chapterName = chapter.url.substringAfterLast('/')
-            return fileSystem.getMangaDirectory(mangaDirName)
+            val slash = chapter.url.lastIndexOf('/')
+            val chapterFile = if (slash > 0) {
+                val mangaDirName = chapter.url.substring(0, slash)
+                val chapterName = chapter.url.substring(slash + 1)
+                fileSystem.getMangaDirectory(mangaDirName)?.findFile(chapterName)
+            } else {
+                fileSystem.getBaseDirectory()?.findFile(chapter.url.removePrefix("/"))
+            }
+            return chapterFile
                 // TNK <--
-                ?.findFile(chapterName)
                 ?.let(Format.Companion::valueOf)
                 ?: throw Exception(context.stringResource(MR.strings.chapter_not_found))
         } catch (e: Format.UnknownFormatException) {

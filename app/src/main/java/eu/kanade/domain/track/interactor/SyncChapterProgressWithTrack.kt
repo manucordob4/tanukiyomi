@@ -5,11 +5,14 @@ import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
+import exh.source.MERGED_SOURCE_ID
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
+import tachiyomi.domain.chapter.interactor.GetMergedChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.UpdateChapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
+import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.track.interactor.UpsertTrack
 import tachiyomi.domain.track.model.Track
 import kotlin.math.max
@@ -19,6 +22,10 @@ class SyncChapterProgressWithTrack(
     private val updateChapter: UpdateChapter,
     private val upsertTrack: UpsertTrack,
     private val getChaptersByMangaId: GetChaptersByMangaId,
+    // TNK -->
+    private val getMergedChaptersByMangaId: GetMergedChaptersByMangaId,
+    private val getManga: GetManga,
+    // TNK <--
 ) {
 
     suspend fun await(
@@ -60,26 +67,22 @@ class SyncChapterProgressWithTrack(
      *
      * @return the tracker's last read chapter, or null when no chapter changed.
      */
-    suspend fun syncFromTracker(mangaId: Long, remoteTrack: Track): Int? {
+    suspend fun syncFromTracker(mangaId: Long, remoteTrack: Track): Double? {
         // A tracker without progress would otherwise mark a chapter 0 read
         if (remoteTrack.lastChapterRead <= 0) return null
 
-        var previousNumber = Double.NEGATIVE_INFINITY
-        val chapterUpdates = getChaptersByMangaId.await(mangaId)
-            .filter { it.isRecognizedNumber }
-            // Oldest first by source order: chapter numbers can restart, e.g. in a new volume, and stop the sync there
-            .sortedByDescending { it.sourceOrder }
-            .takeWhile { chapter ->
-                val inOrder = chapter.chapterNumber >= previousNumber
-                previousNumber = chapter.chapterNumber
-                inOrder && chapter.chapterNumber <= remoteTrack.lastChapterRead
-            }
-            .filterNot { it.read }
+        val chapters = if (getManga.await(mangaId)?.source == MERGED_SOURCE_ID) {
+            getMergedChaptersByMangaId.await(mangaId)
+        } else {
+            getChaptersByMangaId.await(mangaId)
+        }
+        val chapterUpdates = chapters
+            .filter { it.isRecognizedNumber && !it.read && it.chapterNumber in 0.0..remoteTrack.lastChapterRead }
             .map { ChapterUpdate(it.id) { read = true } }
         if (chapterUpdates.isEmpty()) return null
 
         updateChapter.awaitAll(chapterUpdates)
-        return remoteTrack.lastChapterRead.toInt()
+        return remoteTrack.lastChapterRead
     }
     // TNK <--
 }

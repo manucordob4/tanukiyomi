@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.data.track.hikka.Hikka
 import eu.kanade.tachiyomi.data.track.kavita.Kavita
 import eu.kanade.tachiyomi.data.track.kitsu.Kitsu
 import eu.kanade.tachiyomi.data.track.komga.Komga
+import eu.kanade.tachiyomi.data.track.local.LocalTracker
 import eu.kanade.tachiyomi.data.track.mangabaka.MangaBaka
 import eu.kanade.tachiyomi.data.track.mangaupdates.MangaUpdates
 import eu.kanade.tachiyomi.data.track.myanimelist.MyAnimeList
@@ -164,6 +165,19 @@ enum class TrackStatus(val int: Int, val res: StringResource) {
                         else -> null
                     }
                 }
+                // TNK -->
+                trackerManager.local.id -> {
+                    when (status) {
+                        LocalTracker.READING -> READING
+                        LocalTracker.COMPLETED -> COMPLETED
+                        LocalTracker.ON_HOLD -> PAUSED
+                        LocalTracker.DROPPED -> DROPPED
+                        LocalTracker.PLAN_TO_READ -> PLAN_TO_READ
+                        LocalTracker.REREADING -> REPEATING
+                        else -> null
+                    }
+                }
+                // TNK <--
                 else -> null
             }
         }

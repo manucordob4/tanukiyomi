@@ -61,6 +61,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -922,6 +923,7 @@ class LibraryViewModel(
                 mergedManga,
                 // TNK -->
                 fromFurthestRead = libraryPreferences.resumeFromFurthestRead.get(),
+                skipFiltered = hideFilteredChapters.skipFiltered,
                 // TNK <--
             )
         }
@@ -1435,10 +1437,35 @@ class LibraryViewModel(
     fun setTrackStatus(tracks: List<Track>, tracker: Tracker, status: Long) {
         clearSelection()
         appScope.launch {
-            tracks.filter { it.trackerId == tracker.id }
-                .forEach { tracker.setRemoteStatus(it.toDbTrack(), status) }
+            val matching = tracks.filter { it.trackerId == tracker.id }
+            val needsPacing = tracker.id !in setOf(trackerManager.aniList.id, trackerManager.comick.id, trackerManager.kitsu.id)
+            var lastError: Throwable? = null
+            var failed = 0
+            matching.forEachIndexed { index, track ->
+                try {
+                    tracker.setRemoteStatus(itToDb(track), status)
+                } catch (e: Throwable) {
+                    if (e is CancellationException) throw e
+                    failed++
+                    lastError = e
+                    logcat(LogPriority.ERROR, e) { "Failed to update track status on ${tracker.name}" }
+                }
+                if (needsPacing && index < matching.lastIndex) {
+                    delay(1000)
+                }
+            }
+            if (failed > 0) {
+                val message = preferences.context.stringResource(
+                    MR.strings.track_error,
+                    tracker.name,
+                    lastError?.message ?: "",
+                )
+                withContext(Dispatchers.Main) { preferences.context.toast(message) }
+            }
         }
     }
+
+    private fun itToDb(track: Track) = track.toDbTrack()
 
     fun openBulkTrackDialog() {
         dialog.update { Dialog.BulkTrack(selectedManga.map { it.id }, trackerManager.loggedInTrackers()) }

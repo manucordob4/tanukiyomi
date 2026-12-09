@@ -5,25 +5,38 @@ import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.storage.nameWithoutExtension
 import tachiyomi.core.common.util.system.ImageUtil
 
+internal const val MAX_GROUP_DEPTH = 4
+
 /**
  * Tanukiyomi-specific file
- * Whether a folder with these [children] only groups series folders instead of holding a series' chapters.
- *
- * A folder holds a series if it has chapter archives, or a subfolder with images in it. It groups series if a
- * subfolder has chapter archives or folders of its own. Anything else, like an empty folder, stays a series.
+ * Returns the subfolder -> children map when [children] only group series folders instead of holding
+ * a series' chapters, or `null` when this folder itself should be treated as a series.
  */
-internal fun isGroupFolder(children: List<UniFile>): Boolean {
-    val visibleChildren = children.filterNot(::isHidden)
-    if (visibleChildren.any(::isChapterFile)) return false
+internal fun findGroupSubfolderChildren(
+    children: List<UniFile>,
+    allowHiddenFiles: Boolean = false,
+): Map<UniFile, List<UniFile>>? {
+    val visibleChildren = if (allowHiddenFiles) children else children.filterNot(::isHidden)
+    if (visibleChildren.any(::isChapterFile)) return null
 
     var holdsSeries = false
+    val subfolderChildren = LinkedHashMap<UniFile, List<UniFile>>()
     for (subfolder in visibleChildren.filter { it.isDirectory }) {
-        val grandchildren = subfolder.listFiles().orEmpty().filterNot(::isHidden)
-        if (grandchildren.any(::isPageImage)) return false
-        if (grandchildren.any { it.isDirectory || isChapterFile(it) }) holdsSeries = true
+        val rawGrandchildren = subfolder.listFiles().orEmpty().toList()
+        val grandchildren = if (allowHiddenFiles) rawGrandchildren else rawGrandchildren.filterNot(::isHidden)
+        val hasNestedContent = grandchildren.any { it.isDirectory || isChapterFile(it) }
+        // Non-cover images alongside chapter folders/archives (e.g. banner.jpg, fanart.jpg) stay part of a series
+        if (!hasNestedContent && grandchildren.any(::isPageImage)) return null
+        if (hasNestedContent) holdsSeries = true
+        subfolderChildren[subfolder] = rawGrandchildren
     }
-    return holdsSeries
+    return subfolderChildren.takeIf { holdsSeries }
 }
+
+internal fun isGroupFolder(
+    children: List<UniFile>,
+    allowHiddenFiles: Boolean = false,
+): Boolean = findGroupSubfolderChildren(children, allowHiddenFiles) != null
 
 private fun isHidden(file: UniFile) = file.name.orEmpty().startsWith('.')
 
