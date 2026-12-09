@@ -291,6 +291,9 @@ class BulkTrackViewModel(
 
     val tracker = trackerManager.get(trackerId)!!
 
+    // These trackers don't limit their own requests, so the bulk flow paces them one at a time
+    private val hasNoClientRateLimit = tracker == trackerManager.myAnimeList || tracker == trackerManager.mangaUpdates
+
     val state: StateFlow<State>
         field = MutableStateFlow(State())
 
@@ -311,7 +314,7 @@ class BulkTrackViewModel(
             }
 
             // Trackers rate limit their API, some only server side, so searches stay few and spaced out
-            val permits = Semaphore(SEARCH_CONCURRENCY)
+            val permits = Semaphore(if (hasNoClientRateLimit) 1 else SEARCH_CONCURRENCY)
             entries.forEach { entry ->
                 launch {
                     val match = permits.withPermit {
@@ -401,7 +404,9 @@ class BulkTrackViewModel(
         viewModelScope.launch {
             // Finish binding even if the screen is left; one at a time to respect rate limits
             val failed = appScope.async {
-                toBind.filterNot { entry -> bindEntry(entry.manga.id, entry.match!!) }
+                toBind.filterNot { entry ->
+                    bindEntry(entry.manga.id, entry.match!!).also { if (hasNoClientRateLimit) delay(SEARCH_SPACING) }
+                }
             }.await()
             state.update {
                 it.copy(
