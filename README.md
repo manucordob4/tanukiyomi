@@ -99,7 +99,7 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - Configurable refresh interval for the download index.
 - Downloads stay found when a source renames a chapter's scanlator.
 - Downloads whose files can't be moved into place fail instead of looking complete.
-- Delete downloads of an uninstalled extension.
+- Delete downloads of an uninstalled extension per chapter.
 - Local series inside grouping folders, such as `local/Group/Series`.
 - Name local chapters by their file instead of ComicInfo or EPUB metadata, optionally.
 

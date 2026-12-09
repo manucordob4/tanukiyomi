@@ -1,3 +1,5 @@
+-- Adapted from https://github.com/komikku-app/komikku
+-- Copyright Cuong-Tran, Jobobby04, Apache-2.0
 -- Tanukiyomi-specific file
 
 CREATE TABLE library_update_error (
@@ -8,8 +10,10 @@ CREATE TABLE library_update_error (
 );
 
 getAll:
-SELECT *
-FROM library_update_error;
+SELECT library_update_error.manga_id, library_update_error.message
+FROM library_update_error
+JOIN manga ON manga.id = library_update_error.manga_id
+WHERE manga.user_favorite_at IS NOT NULL;
 
 upsert:
 INSERT OR REPLACE INTO library_update_error (manga_id, message)

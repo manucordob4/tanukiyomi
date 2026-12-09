@@ -103,22 +103,33 @@ Android installs an update only if it has a higher `versionCode` and the same si
 
 ### Versioning
 
-Tanukiyomi starts at `versionName` `1.0.0` and `versionCode` `88`. The code continues from TachiyomiSY's `87`
-instead of restarting at `1` because:
+Tanukiyomi starts at `versionName` `1.0.0` and `versionCode` `88`. The code continues past TachiyomiSY's `86` (and Tanukiyomi's `DeleteOldChapterCacheMigration` at `87`) instead of restarting at `1` because:
 
 - Android refuses to install a lower `versionCode` over an installed build, so the debug build already on your device
   (`app.tanukiyomi.debug`, code 87) would no longer update;
 - app migrations (`app/src/main/java/mihon/core/migration/migrations`) run when the stored code is below their
-  `version`; every existing one is at 86 or below, so going to 88 runs none of them again.
+  `version`; every existing one is at 87 or below, so going to 88 runs none of them again.
 
 When you cherry-pick a migration from Mihon or TachiyomiSY, set its `version` to the next Tanukiyomi `versionCode`,
 not the upstream number, or users who already passed that number never run it.
 
+### SQLDelight database migrations
+
+Tanukiyomi adds migrations `55.sqm`–`61.sqm` (`Database.Schema.version = 62`) on top of upstream `54.sqm`. That means Tanukiyomi has its own database schema lineage from `v1.0.0` onward:
+
+- When cherry-picking a schema change from Mihon or TachiyomiSY, **renumber the upstream `.sqm` file to the next Tanukiyomi migration (`62.sqm`, etc.)** — never overwrite `55.sqm`–`61.sqm`.
+- Users migrating from future upstream TachiyomiSY/Mihon releases whose DB version reached `55+` cannot upgrade in place and should transfer via backup/restore instead.
+
+### Native APK size
+
+`sylibs.jxlCoder` (`io.github.awxkee:jxl-coder:2.6.1`, used for optional lossless JPEG/PNG re-encoding on download) bundles ~5 MB of native `.so` libraries per ABI (~20.7 MB uncompressed / ~9.1 MB compressed in `Tanukiyomi-universal.apk`).
+
 ## 7. Firebase (optional)
 
-Release builds apply the Google Services and Crashlytics Gradle plugins only when `app/google-services.json` exists.
-Without the file they build normally and Firebase stays off: `FirebaseConfig.init` fails, the app catches it, and
-nothing is sent. The **Analytics and Crash logs** options in **Settings → Security and privacy** then have no effect.
+Release builds include the Google Services / Crashlytics plugins and SDKs only when `app/google-services.json` exists.
+Without the file, release and `foss` builds exclude the Firebase dependencies and `FirebaseConfig` stays disabled:
+`FirebaseApp.initializeApp` is skipped, nothing is initialized or sent, and the **Analytics and Crash logs** options in
+**Settings → Security and privacy** and onboarding are hidden.
 
 To use Firebase:
 
@@ -139,7 +150,8 @@ app works, but signing in to Google Drive fails.
 What the code needs, from `GoogleDriveSyncService.kt`:
 
 - redirect URI `eu.kanade.google.oauth:/oauth2redirect`, which `AndroidManifest.xml` routes to
-  `GoogleDriveLoginActivity`;
+  `GoogleDriveLoginActivity` (note: because TachiyomiSY and Komikku also register `eu.kanade.google.oauth`, having
+  multiple forks installed on the same device will prompt Android's app chooser on OAuth callback);
 - scopes `https://www.googleapis.com/auth/drive.file` and `https://www.googleapis.com/auth/drive.appdata`;
 - a file `GoogleClientSecrets.load` accepts:
 

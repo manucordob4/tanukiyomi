@@ -88,3 +88,44 @@ if __name__ == "__main__":
             f'<g clip-path="url(#m)"><rect width="108" height="108" fill="{BG}"/><g transform="{t}">{body}</g></g></svg>'
         )
         open(sys.argv[sys.argv.index("--preview") + 1], "w").write(svg)
+
+    # Legacy launcher PNGs (square and round mipmaps)
+    if "--mipmaps" in sys.argv:
+        import os
+        import subprocess
+        import tempfile
+        from PIL import Image, ImageDraw
+
+        # Adaptive icon inner 72/108 area corresponds to legacy launcher content
+        t = f"translate({TX:.2f} {TY:.2f}) scale({SCALE})"
+        body = "".join(f'<path fill="{c}" d="{d}"/>' for c, d in FG)
+        square_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 12 84 84" width="512" height="512">'
+            f'<rect x="12" y="12" width="84" height="84" rx="16" fill="{BG}"/>'
+            f'<g transform="{t}">{body}</g></svg>'
+        )
+        round_svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 12 84 84" width="512" height="512">'
+            '<clipPath id="m"><circle cx="54" cy="54" r="42"/></clipPath>'
+            f'<g clip-path="url(#m)"><rect x="12" y="12" width="84" height="84" fill="{BG}"/>'
+            f'<g transform="{t}">{body}</g></g></svg>'
+        )
+
+        densities = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind, svg in [("ic_launcher", square_svg), ("ic_launcher_round", round_svg)]:
+                svg_path = os.path.join(tmp, f"{kind}.svg")
+                with open(svg_path, "w") as f:
+                    f.write(svg)
+                subprocess.run(["/usr/bin/qlmanage", "-t", "-s", "512", "-o", tmp, svg_path], check=True)
+                png_path = os.path.join(tmp, f"{kind}.svg.png")
+                img = Image.open(png_path).convert("RGBA")
+                if kind == "ic_launcher_round":
+                    mask = Image.new("L", img.size, 0)
+                    ImageDraw.Draw(mask).ellipse((0, 0, img.width - 1, img.height - 1), fill=255)
+                    img.putalpha(mask)
+                for density, px in densities.items():
+                    out_path = f"app/src/main/res/mipmap-{density}/{kind}.png"
+                    resized = img.resize((px, px), Image.Resampling.LANCZOS)
+                    resized.save(out_path, optimize=True)
+        print("Generated legacy launcher PNGs in app/src/main/res/mipmap-*/")

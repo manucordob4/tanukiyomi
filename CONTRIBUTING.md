@@ -1,4 +1,4 @@
-Looking to report an issue/bug or make a feature request? Please refer to the [README file](/README.md#issues-feature-requests-and-contributing).
+Looking to report an issue/bug or make a feature request? Please refer to the [README file](/README.md#download).
 
 ---
 
@@ -62,47 +62,47 @@ When creating a fork, remember to:
 9. Go to API & Services -> Credentials
 10. Click Create credentials -> Oauth client ID
 11. Select Android, give it a name, and set `eu.kanade.google.oauth` as the package name
-12. To get the SHA-1 key, run `keytool -printcert -jarfile app-standard-universal-release.apk` on your apk, and copy the listed SHA-1
+12. To get the SHA-1 key, run `apksigner verify --print-certs Tanukiyomi-universal.apk` on your apk (or see [PUBLISHING.md](/PUBLISHING.md)), and copy the listed SHA-1
 13. Expand advanced settings, and enable Custom URL scheme
 14. After that just download the json, name it to `client_secrets.json` and put it in `app/src/main/assets/`
 
 
-## SY code markers
+## Upstream and Tanukiyomi code markers
 
-TachiyomiSY is a fork of [Mihon](https://github.com/mihonapp/mihon). Upstream commits are brought in by **cherry-picking**, so all SY-specific code must be wrapped in markers to survive merge conflicts.
+Tanukiyomi is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), which is based on [Mihon](https://github.com/mihonapp/mihon). Upstream commits are brought in by **cherry-picking**, so fork-specific code must be wrapped in markers (`SY -->` / `SY <--` for TachiyomiSY code, and `TNK -->` / `TNK <--` for Tanukiyomi code) to survive merge conflicts.
 
-**Any code not present in upstream Mihon** — new features, fields, branches, dependencies, whole files — must be marked. This applies to code outside of imports.
+**Any code not present in upstream** — new features, fields, branches, dependencies, whole files — must be marked. This applies to code outside of imports. Tanukiyomi-only strings go in `i18n-tnk`.
 
-### Block markers (entire lines are SY-specific)
+### Block markers (entire lines)
 
 ```kotlin
-// SY -->
+// TNK -->
 val historyUpdates = mutableListOf<HistoryUpdate>()
-// SY <--
+// TNK <--
 ```
 
-### Inline markers (part of a line is SY-specific)
+### Inline markers (part of a line)
 
 ```kotlin
-private val /* SY --> */ newName /* SY <-- */: Test
-restoreRepository.restoreManga(entries, /* SY --> */ isSync /* SY <-- */) { ... }
+private val /* TNK --> */ newName /* TNK <-- */: Test
+restoreRepository.restoreManga(entries, /* TNK --> */ isSync /* TNK <-- */) { ... }
 ```
 
 ### Rules
 
-- **Be as narrow as possible.** Mark only the SY-specific token, parameter, or statement — not the surrounding Mihon code. If only one argument in a call is SY-specific, mark that argument, not the whole call.
+- **Be as narrow as possible.** Mark only the fork-specific token, parameter, or statement — not the surrounding upstream code.
 - **Indentation.** Block markers must be indented to match the code they surround — not left-aligned to column zero.
 - **Language-aware comments.** Use the comment syntax of the language: `//` for Kotlin, `/* */` for inline Kotlin, `--` for SQL, `#` for shell/Python, `<!-- -->` for XML/HTML.
 
-### SY-specific files
+### Fork-specific files
 
-Whole files with no upstream Mihon counterpart do **not** use inline markers. Instead, place a file marker directly below the imports (after the last `import`, or after `package` if there are no imports), separated by a blank line:
+Whole files with no upstream counterpart do **not** use inline markers. Instead, place a file marker (`SY-specific file` or `Tanukiyomi-specific file`) directly below the imports (after the last `import`, or after `package` if there are no imports), separated by a blank line:
 
 ```kotlin
 import foo.bar
 
 /**
- * SY-specific file
+ * Tanukiyomi-specific file
  */
 class Baz { ... }
 ```

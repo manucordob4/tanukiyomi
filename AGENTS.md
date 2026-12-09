@@ -1,6 +1,6 @@
-# Mihon
+# Tanukiyomi
 
-TachiyomiSY is a fork of [Mihon](https://github.com/mihonapp/mihon) — an Android manga reader (Kotlin, Jetpack Compose, Gradle Kotlin DSL). All development happens on `master`. New Mihon commits are brought in by **cherry-picking** from the `mihon` remote (upstream), not by merging.
+Tanukiyomi is a fork of [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), which is itself a fork of [Mihon](https://github.com/mihonapp/mihon) — an Android manga reader (Kotlin, Jetpack Compose, Gradle Kotlin DSL). New upstream commits are brought in by **cherry-picking** from `mihon` / `tachiyomiSY`, not by merging. Wrap Tanukiyomi-specific changes outside imports with `TNK -->` / `TNK <--` markers (or `Tanukiyomi-specific file` for new files), and preserve existing `SY -->` / `SY <--` markers.
 
 IMPORTANT: When applicable, prefer using android-studio-index MCP tools for code navigation and refactoring.
 
@@ -33,7 +33,7 @@ IMPORTANT: When applicable, prefer using android-studio-index MCP tools for code
 ## Verification
 
 Run `./gradlew check` before committing and fix what fails; never skip or disable a check. If you can't run it,
-stop and tell the user.
+stop and tell the user. After changes to build config, dependencies, manifests, or i18n resources, also inspect the compiled `AndroidManifest.xml`, merged `values*.xml`, and `aboutlibraries.json` artifacts.
 
 A change to behaviour or UI isn't done when it compiles. Run it on a device or emulator through every path it
 touches, edge cases included. Report what you ran, what you saw and what you couldn't check.
@@ -171,7 +171,11 @@ class Baz { ... }
 
 ## Release builds (local gotcha)
 
-`assembleRelease` applies the Google Services + Crashlytics plugins and **fails without `app/google-services.json`**, which is gitignored and not in the repo. `app/src/main/assets/client_secrets.json` (Google Drive OAuth) is also gitignored. Debug builds (`assembleDebug`) work without these files. Signed releases are built in CI from the `release` branch using secrets.
+`assembleRelease` applies the Google Services + Crashlytics plugins only when `app/google-services.json` exists (and is gitignored). Without it, release builds succeed with Firebase stripped out. `app/src/main/assets/client_secrets.json` (Google Drive OAuth) is also gitignored. Debug builds (`assembleDebug`) work without these files. Signed releases are built in CI from tags using secrets.
+
+## SQLDelight migrations (cherry-pick rule)
+
+Tanukiyomi owns migrations `55.sqm` through `61.sqm` (`Database.Schema.version = 62`). When cherry-picking a schema migration from Mihon or TachiyomiSY, **do not overwrite `55.sqm`–`61.sqm`**; renumber the incoming migration to the next Tanukiyomi schema file (`62.sqm`, etc.).
 
 ## Dependency injection (Metro)
 
@@ -179,8 +183,8 @@ Metro generates a members injector **per class**: `AppGraph.inject(BaseClass)` o
 
 ## Modules & version catalogs
 
-- SY-only Gradle modules: `i18n-sy` (SY strings; moko-resources class `SYMR`) and `icons-sy/*` (`brands`, `custom-material-symbols`, `material-symbols`). Put new SY strings/icons here, not in `i18n` / `icons/*`.
-- Three version catalogs: `libs` (standard deps), `mihonx` (Mihon build config — SDK/Java/NDK versions), and `sylibs` (SY-only deps: sqlcipher, xlog, Google Drive, zxing, flexible-adapter, compose-ratingbar). Add new SY dependencies to `gradle/sy.versions.toml` and reference them as `sylibs.*`.
+- Fork-only Gradle modules: `i18n-sy` (`SYMR`), `i18n-tnk` (`TNKMR` — put new Tanukiyomi strings here, never duplicate `i18n`/`i18n-sy` keys), `flagkit`, and `icons-sy/*` (`brands`, `custom-material-symbols`, `material-symbols`). Put new SY/Tanukiyomi strings/icons here, not in `i18n` / `icons/*`.
+- Three version catalogs: `libs` (standard deps), `mihonx` (Mihon build config — SDK/Java/NDK versions), and `sylibs` (SY/Tanukiyomi deps: sqlcipher, xlog, Google Drive, zxing, flexible-adapter, compose-ratingbar, jxlCoder). Add new fork dependencies to `gradle/sy.versions.toml` and reference them as `sylibs.*`. When adding native/source-bundled deps, ensure `app/aboutlibraries/libraries/` has metadata if `aboutLibraries` doesn't pick them up automatically.
 - `app` is the application module; `core`, `data`, `domain`, `presentation-*`, `source-api`, `source-local` are the standard Mihon layers.
 
 ## Formatting

@@ -1,3 +1,5 @@
+// Adapted from https://github.com/Jays2Kings/tachiyomiJ2K
+// Copyright Jays2Kings, Apache-2.0
 package eu.kanade.tachiyomi.ui.library
 
 import android.content.Context

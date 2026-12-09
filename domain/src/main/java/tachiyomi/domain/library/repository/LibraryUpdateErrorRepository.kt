@@ -1,3 +1,5 @@
+// Adapted from https://github.com/komikku-app/komikku
+// Copyright Cuong-Tran, Jobobby04, Apache-2.0
 package tachiyomi.domain.library.repository
 
 import kotlinx.coroutines.flow.Flow

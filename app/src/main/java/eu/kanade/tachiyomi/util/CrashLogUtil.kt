@@ -35,7 +35,7 @@ class CrashLogUtil(
 
     suspend fun dumpLogs(exception: Throwable? = null) = withContext(Dispatchers.IO) {
         try {
-            val file = context.createFileInCacheDir(/* SY --> */"tachiyomi_sy_crash_logs.txt"/* SY <-- */)
+            val file = context.createFileInCacheDir(/* TNK --> */"tanukiyomi_crash_logs.txt"/* TNK <-- */)
 
             file.appendText(getDebugInfo() + "\n\n")
             getExtensionsInfo()?.let { file.appendText("$it\n\n") }

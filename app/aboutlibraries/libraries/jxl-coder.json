@@ -1,0 +1,11 @@
+{
+  "uniqueId": "io.github.awxkee:jxl-coder",
+  "developers": [
+    { "name": "Radzivon Bartoshyk" }
+  ],
+  "artifactVersion": "2.6.1",
+  "description": "JPEG XL encoder/decoder for Android (bundles libjxl under BSD-3-Clause and Brotli under MIT).",
+  "name": "JXL Coder",
+  "website": "https://github.com/awxkee/jxl-coder",
+  "licenses": ["Apache-2.0", "BSD-3-Clause"]
+}

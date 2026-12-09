@@ -1,3 +1,5 @@
+// Adapted from https://github.com/komikku-app/komikku
+// Copyright Cuong-Tran, Jobobby04, Apache-2.0
 package tachiyomi.data.library
 
 import dev.zacsweers.metro.AppScope

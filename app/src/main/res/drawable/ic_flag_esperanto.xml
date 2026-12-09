@@ -1,3 +1,5 @@
+<!-- Adapted from https://github.com/komikku-app/komikku -->
+<!-- Copyright Cuong-Tran, Apache-2.0 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="600dp"
     android:height="400dp"

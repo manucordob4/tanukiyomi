@@ -1,3 +1,5 @@
+// Adapted from https://github.com/komikku-app/komikku
+// Copyright Cuong-Tran, Apache-2.0
 package tachiyomi.domain.history.model
 
 /**
