@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -355,6 +357,8 @@ private fun NavigationSuiteItem(
     val haptic = LocalHapticFeedback.current
     LaunchedEffect(interactionSource) {
         interactionSource.interactions.filterIsInstance<PressInteraction>().collectLatest { interaction ->
+            // A cancelled press gets no click to clear the flag, which would swallow the next tap
+            if (interaction is PressInteraction.Cancel) longPressed = false
             if (interaction !is PressInteraction.Press) return@collectLatest
             longPressed = false
             val longClick = currentOnLongClick ?: return@collectLatest
@@ -364,6 +368,7 @@ private fun NavigationSuiteItem(
             longClick()
         }
     }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { longPressed = false }
     // TNK <--
 
     NavigationSuiteItem(

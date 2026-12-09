@@ -271,6 +271,20 @@ private fun MangaGridCover(
     badgesEnd: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable (BoxScope.() -> Unit)? = null,
 ) {
+    // TNK -->
+    // Without badges there's nothing to scale, so skip the subcomposition BoxWithConstraints costs every item
+    if (badgesStart == null && badgesEnd == null) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .aspectRatio(MangaCover.Book.ratio),
+        ) {
+            cover()
+            content?.invoke(this)
+        }
+        return
+    }
+    // TNK <--
     /* TNK --> */ BoxWithConstraints /* TNK <-- */(
         modifier = modifier
             .fillMaxWidth()
