@@ -95,6 +95,13 @@ data object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(SYMR.strings.pref_local_source_hidden_folders),
                         subtitle = stringResource(SYMR.strings.pref_local_source_hidden_folders_summery),
                     ),
+                    // TNK -->
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.localSourcePreferFileNames,
+                        title = stringResource(TNKMR.strings.pref_local_source_prefer_file_names),
+                        subtitle = stringResource(TNKMR.strings.pref_local_source_prefer_file_names_summary),
+                    ),
+                    // TNK <--
                 ),
             ),
             Preference.PreferenceGroup(

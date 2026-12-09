@@ -63,6 +63,14 @@ fun interface LocalSourceAllowHiddenFiles {
 }
 // SY <--
 
+// TNK -->
+
+/** Whether chapters keep their file name instead of the title in their ComicInfo or EPUB metadata. */
+fun interface LocalSourcePreferFileNames {
+    fun get(): Boolean
+}
+// TNK <--
+
 @Inject
 @SingleIn(AppScope::class)
 class LocalSource(
@@ -73,6 +81,9 @@ class LocalSource(
     private val localSourceAllowHiddenFiles: LocalSourceAllowHiddenFiles,
     private val cbzCrypto: CbzCrypto,
     // SY <--
+    // TNK -->
+    private val localSourcePreferFileNames: LocalSourcePreferFileNames,
+    // TNK <--
     private val json: Json,
     private val xml: XML,
 ) : Source, UnmeteredSource {
@@ -394,6 +405,9 @@ class LocalSource(
 
     // Chapters
     private suspend fun getChapterList(manga: SManga): List<SChapter> = withContext(Dispatchers.IO) {
+        // TNK -->
+        val preferFileNames = localSourcePreferFileNames.get()
+        // TNK <--
         val chapters = fileSystem.getFilesInMangaDirectory(manga.url)
             // Only keep supported formats
             .filterNot { it.name.orEmpty().startsWith('.') }
@@ -406,6 +420,9 @@ class LocalSource(
                     } else {
                         chapterFile.nameWithoutExtension
                     }.orEmpty()
+                    // TNK -->
+                    val fileName = name
+                    // TNK <--
                     date_upload = chapterFile.lastModified()
                     chapter_number = ChapterRecognition
                         .parseChapterNumber(manga.title, this.name, this.chapter_number.toDouble())
@@ -427,6 +444,9 @@ class LocalSource(
                     } catch (e: Exception) {
                         logcat(LogPriority.ERROR, e) { "Failed to read metadata for ${chapterFile.name}" }
                     }
+                    // TNK -->
+                    if (preferFileNames) name = fileName
+                    // TNK <--
                 }
             }
             .sortedWith { c1, c2 ->

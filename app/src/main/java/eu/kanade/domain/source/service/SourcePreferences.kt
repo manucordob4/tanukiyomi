@@ -130,6 +130,13 @@ class SourcePreferences(
 
     val allowLocalSourceHiddenFolders: Preference<Boolean> = preferenceStore.getBoolean("allow_local_source_hidden_folders", false)
 
+    // TNK -->
+    val localSourcePreferFileNames: Preference<Boolean> = preferenceStore.getBoolean(
+        "local_source_prefer_file_names",
+        false,
+    )
+    // TNK <--
+
     val preferredMangaDexId: Preference<String> = preferenceStore.getString("preferred_mangaDex_id", "0")
 
     val mangadexSyncToLibraryIndexes: Preference<Set<String>> = preferenceStore.getStringSet(

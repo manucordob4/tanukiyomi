@@ -18,6 +18,7 @@ import tachiyomi.domain.manga.repository.FavoritesEntryRepository
 import tachiyomi.domain.manga.repository.MangaMergeRepository
 import tachiyomi.domain.source.repository.FeedSavedSearchRepository
 import tachiyomi.source.local.LocalSourceAllowHiddenFiles
+import tachiyomi.source.local.LocalSourcePreferFileNames
 import xyz.nulldev.ts.api.http.serializer.FilterSerializer
 
 /**
@@ -36,6 +37,13 @@ object SYBindings {
     @SingleIn(AppScope::class)
     fun providesLocalSourceAllowHiddenFiles(sourcePreferences: SourcePreferences): LocalSourceAllowHiddenFiles =
         LocalSourceAllowHiddenFiles { sourcePreferences.allowLocalSourceHiddenFolders.get() }
+
+    // TNK -->
+    @Provides
+    @SingleIn(AppScope::class)
+    fun providesLocalSourcePreferFileNames(sourcePreferences: SourcePreferences): LocalSourcePreferFileNames =
+        LocalSourcePreferFileNames { sourcePreferences.localSourcePreferFileNames.get() }
+    // TNK <--
 
     @Provides
     @SingleIn(AppScope::class)
