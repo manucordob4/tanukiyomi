@@ -129,4 +129,7 @@
     <string name="cookies_import_error">No se pudo leer el archivo de cookies</string>
     <string name="action_set_tracking_status">Cambiar estado de seguimiento</string>
     <string name="no_selected_entry_tracked">Ninguna de las series seleccionadas tiene seguimiento</string>
+    <string name="pref_nav_tabs">Pestañas de navegación</string>
+    <string name="action_move_up">Subir</string>
+    <string name="action_move_down">Bajar</string>
 </resources>

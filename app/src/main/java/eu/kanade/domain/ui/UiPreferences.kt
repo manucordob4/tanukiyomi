@@ -7,6 +7,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.BrowseNavLongPress
+import eu.kanade.domain.ui.model.NavTab
 import eu.kanade.domain.ui.model.RecentsNavLongPress
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
@@ -97,6 +98,24 @@ class UiPreferences(
 
     val recentsNavLongPress: Preference<RecentsNavLongPress> =
         preferenceStore.getEnum("pref_recents_nav_long_press", RecentsNavLongPress.DOWNLOAD_QUEUE)
+
+    val showNavLibrary: Preference<Boolean> = preferenceStore.getBoolean("pref_show_library_button", true)
+
+    val showNavBrowse: Preference<Boolean> = preferenceStore.getBoolean("pref_show_browse_button", true)
+
+    val navTabOrder: Preference<List<NavTab>> = preferenceStore.getObjectFromString(
+        "pref_nav_tab_order",
+        NavTab.entries,
+        NavTab::serializeOrder,
+        NavTab::deserializeOrder,
+    )
+
+    fun showNavTab(tab: NavTab): Preference<Boolean> = when (tab) {
+        NavTab.LIBRARY -> showNavLibrary
+        NavTab.UPDATES -> showNavUpdates
+        NavTab.HISTORY -> showNavHistory
+        NavTab.BROWSE -> showNavBrowse
+    }
     // TNK <--
 
     // SY <--

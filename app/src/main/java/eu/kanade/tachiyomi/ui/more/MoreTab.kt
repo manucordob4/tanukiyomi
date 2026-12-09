@@ -51,6 +51,10 @@ fun MoreTab() {
         showNavUpdates = viewModel.showNavUpdates,
         showNavHistory = viewModel.showNavHistory,
         // SY <--
+        // TNK -->
+        showNavLibrary = viewModel.showNavLibrary,
+        showNavBrowse = viewModel.showNavBrowse,
+        // TNK <--
         onClickDownloadQueue = { navigator.push(DownloadQueueRoute) },
         onClickCategories = { navigator.push(CategoryRoute) },
         onClickStats = { navigator.push(StatsRoute) },
@@ -66,6 +70,8 @@ fun MoreTab() {
         // SY <--
         // TNK -->
         onClickLibraryUpdateErrors = { navigator.push(LibraryUpdateErrorsRoute) },
+        onClickLibrary = { navigator.push(TopLevelRoute.Library) },
+        onClickBrowse = { navigator.push(TopLevelRoute.Browse) },
         // TNK <--
     )
 
@@ -91,7 +97,12 @@ class MoreViewModel(
     // SY -->
     val showNavUpdates by uiPreferences.showNavUpdates.asState(viewModelScope)
     val showNavHistory by uiPreferences.showNavHistory.asState(viewModelScope)
+
     // SY <--
+    // TNK -->
+    val showNavLibrary by uiPreferences.showNavLibrary.asState(viewModelScope)
+    val showNavBrowse by uiPreferences.showNavBrowse.asState(viewModelScope)
+    // TNK <--
 
     private var _downloadQueueState: MutableStateFlow<DownloadQueueState> = MutableStateFlow(DownloadQueueState.Stopped)
     val downloadQueueState: StateFlow<DownloadQueueState> = _downloadQueueState.asStateFlow()

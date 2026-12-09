@@ -129,4 +129,7 @@
     <string name="cookies_import_error">Couldn\'t read the cookie file</string>
     <string name="action_set_tracking_status">Set tracking status</string>
     <string name="no_selected_entry_tracked">None of the selected entries is tracked</string>
+    <string name="pref_nav_tabs">Navigation tabs</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
 </resources>

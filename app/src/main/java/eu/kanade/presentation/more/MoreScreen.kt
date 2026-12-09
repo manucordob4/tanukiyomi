@@ -12,8 +12,10 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
 import mihon.icons.materialsymbols.automirroredrounded.Label
 import mihon.icons.materialsymbols.rounded.CloudOff
+import mihon.icons.materialsymbols.rounded.CollectionsBookmark
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Error
+import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
@@ -43,6 +45,10 @@ fun MoreScreen(
     showNavUpdates: Boolean,
     showNavHistory: Boolean,
     // SY <--
+    // TNK -->
+    showNavLibrary: Boolean,
+    showNavBrowse: Boolean,
+    // TNK <--
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
     onClickStats: () -> Unit,
@@ -56,6 +62,8 @@ fun MoreScreen(
     // SY <--
     // TNK -->
     onClickLibraryUpdateErrors: () -> Unit,
+    onClickLibrary: () -> Unit,
+    onClickBrowse: () -> Unit,
     // TNK <--
 ) {
     val uriHandler = LocalUriHandler.current
@@ -88,6 +96,17 @@ fun MoreScreen(
 
             item { HorizontalDivider() }
 
+            // TNK -->
+            if (!showNavLibrary) {
+                item {
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.label_library),
+                        icon = MaterialSymbols.Rounded.CollectionsBookmark,
+                        onPreferenceClick = onClickLibrary,
+                    )
+                }
+            }
+            // TNK <--
             // SY -->
             if (!showNavUpdates) {
                 item {
@@ -108,6 +127,17 @@ fun MoreScreen(
                 }
             }
             // SY <--
+            // TNK -->
+            if (!showNavBrowse) {
+                item {
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.browse),
+                        icon = MaterialSymbols.Rounded.Explore,
+                        onPreferenceClick = onClickBrowse,
+                    )
+                }
+            }
+            // TNK <--
 
             item {
                 val downloadQueueState = downloadQueueStateProvider()

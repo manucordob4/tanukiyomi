@@ -19,6 +19,7 @@ import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSui
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -38,7 +39,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
@@ -46,7 +46,9 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import eu.kanade.core.preference.asState
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.BrowseNavLongPress
+import eu.kanade.domain.ui.model.NavTab
 import eu.kanade.domain.ui.model.RecentsNavLongPress
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
@@ -61,9 +63,11 @@ import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
@@ -155,20 +159,19 @@ sealed interface TopLevelRoute : NavKey {
 
 @Composable
 fun HomeScreen() {
-    val tabNavigator = rememberNavigator(TopLevelRoute.Library)
+    val tabNavigator = rememberNavigator(/* TNK --> */ rememberStartTab() /* TNK <-- */)
     val navigator = LocalNavigator.current
 
     // SY -->
     val scope = rememberCoroutineScope()
     val uiPreferences = LocalContext.current.appGraph.uiPreferences
     val alwaysShowLabel by remember { uiPreferences.bottomBarLabels.asState(scope) }
-    val showNavUpdates by remember { uiPreferences.showNavUpdates.asState(scope) }
-    val showNavHistory by remember { uiPreferences.showNavHistory.asState(scope) }
     // SY <--
     // TNK -->
     val context = LocalContext.current
     val browseNavLongPress by remember { uiPreferences.browseNavLongPress.asState(scope) }
     val recentsNavLongPress by remember { uiPreferences.recentsNavLongPress.asState(scope) }
+    val shownTabs by remember { uiPreferences.shownTabsChanges() }.collectAsState(remember { uiPreferences.getShownTabs() })
     // TNK <--
     val resultEventBus = LocalResultEventBus.current
     val tabletUi = isTabletUi()
@@ -199,12 +202,7 @@ fun HomeScreen() {
         ),
         navigationItemVerticalArrangement = Arrangement.Center,
         navigationItems = {
-            TABS
-                // SY -->
-                .fastFilter {
-                    (it != TopLevelRoute.Updates || showNavUpdates) && (it != TopLevelRoute.History || showNavHistory)
-                }
-                // SY <--
+            /* TNK --> */ shownTabs /* TNK <-- */
                 .fastForEach {
                     // TNK -->
                     val onLongClick: (() -> Unit)? = when (it) {
@@ -483,10 +481,31 @@ private val spec = materialFadeThroughIn(
     durationMillis = TabFadeDuration,
 ) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
 
-private val TABS: List<TopLevelRoute> = listOf(
-    TopLevelRoute.Library,
-    TopLevelRoute.Updates,
-    TopLevelRoute.History,
-    TopLevelRoute.Browse,
-    TopLevelRoute.More,
-)
+// TNK -->
+private fun NavTab.route(): TopLevelRoute = when (this) {
+    NavTab.LIBRARY -> TopLevelRoute.Library
+    NavTab.UPDATES -> TopLevelRoute.Updates
+    NavTab.HISTORY -> TopLevelRoute.History
+    NavTab.BROWSE -> TopLevelRoute.Browse
+}
+
+/** The tabs shown in the navigation bar, in the user's order; More always shows, last. */
+private fun orderedShownTabs(order: List<NavTab>, isShown: (NavTab) -> Boolean): List<TopLevelRoute> =
+    order.filter(isShown).map { it.route() } + TopLevelRoute.More
+
+private fun UiPreferences.getShownTabs(): List<TopLevelRoute> = orderedShownTabs(navTabOrder.get()) { showNavTab(it).get() }
+
+private fun UiPreferences.shownTabsChanges(): Flow<List<TopLevelRoute>> {
+    val shownFlows = NavTab.entries.map { tab -> showNavTab(tab).changes().map { shown -> tab to shown } }
+    return combine(navTabOrder.changes(), combine(shownFlows) { it.toMap() }) { order, shown ->
+        orderedShownTabs(order) { shown.getValue(it) }
+    }
+}
+
+/** Opens on the first tab of the bar, which is Library unless the user hid or moved it. */
+@Composable
+private fun rememberStartTab(): TopLevelRoute {
+    val uiPreferences = LocalContext.current.appGraph.uiPreferences
+    return remember { uiPreferences.getShownTabs().first() }
+}
+// TNK <--

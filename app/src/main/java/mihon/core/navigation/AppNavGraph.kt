@@ -29,6 +29,7 @@ import eu.kanade.presentation.more.settings.screen.data.SyncTriggerOptionsScreen
 import eu.kanade.presentation.more.settings.screen.debug.BackupSchemaScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
+import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
@@ -49,6 +50,7 @@ import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
+import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsScreen
 import eu.kanade.tachiyomi.ui.library.ToBeUpdatedRoute
@@ -268,6 +270,14 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<TopLevelRoute.History> {
         HistoryTab()
     }
+    // TNK -->
+    entry<TopLevelRoute.Library> {
+        LibraryTab()
+    }
+    entry<TopLevelRoute.Browse> {
+        BrowseTab()
+    }
+    // TNK <--
     entry<SourcesRoute> { route ->
         SYSourcesScreen(route.smartSearchConfig)
     }
