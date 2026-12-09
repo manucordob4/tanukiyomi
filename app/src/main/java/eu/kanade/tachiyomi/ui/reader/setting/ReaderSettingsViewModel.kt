@@ -118,6 +118,10 @@ class ReaderSettingsViewModel(
         preferences.zoomStart,
         preferences.cropBorders,
         preferences.landscapeZoom,
+        // TNK -->
+        preferences.panelNavigation,
+        preferences.panelIsolation,
+        // TNK <--
         preferences.navigateToPan,
         preferences.navigationModePager,
         preferences.pagerNavInverted,
@@ -131,6 +135,10 @@ class ReaderSettingsViewModel(
                 zoomStart = ReaderPreferences.ZoomStartType.fromValue(zoomStart.get()),
                 cropBorders = cropBorders.get(),
                 landscapeZoom = landscapeZoom.get(),
+                // TNK -->
+                panelNavigation = panelNavigation.get(),
+                panelIsolation = panelIsolation.get(),
+                // TNK <--
             ),
             navigateToPan = navigateToPan.get(),
             navigation = NavigationSettings(

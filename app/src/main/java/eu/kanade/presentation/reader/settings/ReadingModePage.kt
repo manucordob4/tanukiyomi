@@ -136,6 +136,19 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
     )
 
     // TNK -->
+    val panelNavigation by viewModel.preferences.panelNavigation.collectAsState()
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.pref_panel_navigation),
+        pref = viewModel.preferences.panelNavigation,
+    )
+
+    if (panelNavigation) {
+        CheckboxItem(
+            label = stringResource(TNKMR.strings.pref_panel_isolation),
+            pref = viewModel.preferences.panelIsolation,
+        )
+    }
+
     CheckboxItem(
         label = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
         pref = viewModel.preferences.pagedDisableZoomIn,

@@ -18,6 +18,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.annotation.AttrRes
 import androidx.annotation.CallSuper
+import androidx.annotation.ColorInt
 import androidx.annotation.StyleRes
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.os.postDelayed
@@ -44,6 +45,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonStripImageView
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
 import okio.BufferedSource
+import tachiyomi.core.common.util.system.panel.PanelRect
 
 /**
  * A wrapper view for showing page image.
@@ -62,6 +64,12 @@ open class ReaderPageImageView @JvmOverloads constructor(
 ) : FrameLayout(context, attrs, defStyleAttrs, defStyleRes) {
 
     private var pageView: View? = null
+
+    // TNK -->
+
+    /** Overlay hiding everything outside the current panel. Only present above a pager SSIV. */
+    private var panelMask: PanelMaskView? = null
+    // TNK <--
 
     /**
      * The reader's grayscale and inverted colours for the page image alone, so the transition and error views
@@ -206,11 +214,26 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
     }
 
-    private fun SubsamplingScaleImageView.landscapeZoom(forward: Boolean) {
+    // TNK -->
+
+    /**
+     * Runs the landscape zoom regardless of the [Config.landscapeZoom] setting. All other guards still apply.
+     */
+    fun applyLandscapeZoom(forward: Boolean = true) {
+        (pageView as? SubsamplingScaleImageView)?.landscapeZoom(forward, ignoreConfigFlag = true)
+    }
+    // TNK <--
+
+    private fun SubsamplingScaleImageView.landscapeZoom(
+        forward: Boolean,
+        // TNK -->
+        ignoreConfigFlag: Boolean = false,
+        // TNK <--
+    ) {
         // SY -->
         val config = config
         if (config != null &&
-            config.landscapeZoom &&
+            (/* TNK --> */ ignoreConfigFlag || /* TNK <-- */ config.landscapeZoom) &&
             config.minimumScaleType == SCALE_TYPE_CENTER_INSIDE &&
             sWidth > sHeight &&
             scale == minScale
@@ -270,6 +293,56 @@ open class ReaderPageImageView @JvmOverloads constructor(
             it.isVisible = false
         }
     }
+
+    // TNK -->
+
+    /**
+     * Fit a normalised region (0..1 of SSIV's source space). Returns false (no-op) unless SSIV is ready.
+     * Animates with the double-tap animation speed; jumps when that is "No animation".
+     */
+    fun zoomToRegion(rect: PanelRect, animate: Boolean = true): Boolean {
+        val view = (pageView as? SubsamplingScaleImageView)?.takeIf { it.isReady } ?: return false
+        val sW = view.sWidth.toFloat()
+        val sH = view.sHeight.toFloat()
+        val padX = rect.width * 0.03f
+        val padY = rect.height * 0.03f
+        val left = (rect.left - padX).coerceIn(0f, 1f)
+        val right = (rect.right + padX).coerceIn(0f, 1f)
+        val top = (rect.top - padY).coerceIn(0f, 1f)
+        val bottom = (rect.bottom + padY).coerceIn(0f, 1f)
+        val regionW = (right - left) * sW
+        val regionH = (bottom - top) * sH
+        if (regionW <= 0f || regionH <= 0f) return false
+        val fit = minOf(view.width / regionW, view.height / regionH)
+        val scale = fit.coerceIn(view.minScale, view.minScale * 3f)
+        view.moveTo(scale, PointF(rect.centerX * sW, rect.centerY * sH), animate)
+        return true
+    }
+
+    /**
+     * Back to full-page fit (minScale, image centre). Returns false unless SSIV is ready.
+     * Animates with the double-tap animation speed; jumps when that is "No animation".
+     */
+    fun zoomToFullPage(animate: Boolean = true): Boolean {
+        val view = (pageView as? SubsamplingScaleImageView)?.takeIf { it.isReady } ?: return false
+        view.moveTo(view.minScale, PointF(view.sWidth / 2f, view.sHeight / 2f), animate)
+        return true
+    }
+
+    private fun SubsamplingScaleImageView.moveTo(scale: Float, center: PointF, animate: Boolean) {
+        val configured = config?.zoomDuration ?: 1
+        val duration = configured.getSystemScaledDuration()
+        if (animate && configured > 1 && duration > 1) {
+            animateScaleAndCenter(scale, center)!!
+                .withDuration(duration.toLong())
+                .withEasing(EASE_IN_OUT_QUAD)
+                .withInterruptible(true)
+                .start()
+        } else {
+            setScaleAndCenter(scale, center)
+        }
+    }
+    // TNK <--
 
     /**
      * Check if the image can be panned to the left
@@ -336,11 +409,16 @@ open class ReaderPageImageView @JvmOverloads constructor(
             setOnStateChangedListener(
                 object : SubsamplingScaleImageView.OnStateChangedListener {
                     override fun onScaleChanged(newScale: Float, origin: Int) {
+                        // TNK -->
+                        panelMask?.invalidate()
+                        // TNK <--
                         this@ReaderPageImageView.onScaleChanged(newScale)
                     }
 
                     override fun onCenterChanged(newCenter: PointF?, origin: Int) {
-                        // Not used
+                        // TNK -->
+                        panelMask?.invalidate()
+                        // TNK <--
                     }
                 },
             )
@@ -348,7 +426,36 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
         addView(pageView, MATCH_PARENT, MATCH_PARENT)
         applyPageColorFilter()
+        // TNK -->
+        removePanelMask()
+        if (!isWebtoon) {
+            panelMask = PanelMaskView(context).also {
+                it.ssiv = pageView as SubsamplingScaleImageView
+                addView(it, MATCH_PARENT, MATCH_PARENT)
+            }
+        }
+        // TNK <--
     }
+
+    // TNK -->
+    private fun removePanelMask() {
+        panelMask?.let {
+            it.ssiv = null
+            removeView(it)
+        }
+        panelMask = null
+    }
+
+    /**
+     * Hides everything outside [region] (normalised to SSIV's source space) with [color], or shows
+     * the whole image when [region] is null. No-op for animated and webtoon pages.
+     */
+    fun setPanelMask(region: PanelRect?, @ColorInt color: Int) {
+        val mask = panelMask ?: return
+        mask.color = color
+        mask.region = region
+    }
+    // TNK <--
 
     private fun SubsamplingScaleImageView.setupZoom(config: Config?) {
         // 5x zoom
@@ -453,6 +560,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
     private fun prepareAnimatedImageView() {
         if (pageView is AppCompatImageView) return
         removeView(pageView)
+        // TNK -->
+        removePanelMask()
+        // TNK <--
 
         pageView = if (isWebtoon) {
             AppCompatImageView(context)

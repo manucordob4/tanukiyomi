@@ -19,5 +19,9 @@ data class PagedSettings(
         val zoomStart: ReaderPreferences.ZoomStartType,
         val cropBorders: Boolean,
         val landscapeZoom: Boolean,
+        // TNK -->
+        val panelNavigation: Boolean,
+        val panelIsolation: Boolean,
+        // TNK <--
     )
 }

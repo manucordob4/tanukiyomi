@@ -256,6 +256,7 @@ data object SettingsReaderScreen : SearchableSettings {
         val rotateToFit by rotateToFitPref.collectAsState()
         // TNK -->
         val pagedDisableZoomIn by readerPreferences.pagedDisableZoomIn.collectAsState()
+        val panelNavigation by readerPreferences.panelNavigation.collectAsState()
         // TNK <--
 
         return Preference.PreferenceGroup(
@@ -315,6 +316,17 @@ data object SettingsReaderScreen : SearchableSettings {
                     visible = navMode != 5,
                 ),
                 // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.panelNavigation,
+                    title = stringResource(TNKMR.strings.pref_panel_navigation),
+                    subtitle = stringResource(TNKMR.strings.pref_panel_navigation_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.panelIsolation,
+                    title = stringResource(TNKMR.strings.pref_panel_isolation),
+                    subtitle = stringResource(TNKMR.strings.pref_panel_isolation_summary),
+                    visible = panelNavigation,
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.pagedDisableZoomIn,
                     title = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
