@@ -40,6 +40,8 @@ fun LibraryToolbar(
     onClickOpenRandomManga: () -> Unit,
     // TNK -->
     onClickOpenRandomMangaFromLibrary: () -> Unit,
+    incognitoMode: Boolean,
+    onIncognitoModeChange: (Boolean) -> Unit,
     // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
@@ -67,6 +69,8 @@ fun LibraryToolbar(
         onClickOpenRandomManga = onClickOpenRandomManga,
         // TNK -->
         onClickOpenRandomMangaFromLibrary = onClickOpenRandomMangaFromLibrary,
+        incognitoMode = incognitoMode,
+        onIncognitoModeChange = onIncognitoModeChange,
         // TNK <--
         // SY -->
         onClickSyncNow = onClickSyncNow,
@@ -89,6 +93,8 @@ private fun LibraryRegularToolbar(
     onClickOpenRandomManga: () -> Unit,
     // TNK -->
     onClickOpenRandomMangaFromLibrary: () -> Unit,
+    incognitoMode: Boolean,
+    onIncognitoModeChange: (Boolean) -> Unit,
     // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
@@ -144,6 +150,11 @@ private fun LibraryRegularToolbar(
                     AppBar.OverflowAction(
                         title = stringResource(TNKMR.strings.action_open_random_manga_library),
                         onClick = onClickOpenRandomMangaFromLibrary,
+                    ),
+                    AppBar.OverflowAction(
+                        title = stringResource(MR.strings.pref_incognito_mode),
+                        onClick = { onIncognitoModeChange(!incognitoMode) },
+                        checked = incognitoMode,
                     ),
                     // TNK <--
                 )./* SY --> */toMutableList().apply {

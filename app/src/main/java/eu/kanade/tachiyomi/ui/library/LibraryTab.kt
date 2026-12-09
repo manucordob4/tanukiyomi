@@ -162,6 +162,8 @@ fun LibraryTab() {
                         }
                     }
                 },
+                incognitoMode = viewModel.incognitoMode,
+                onIncognitoModeChange = { viewModel.incognitoMode = it },
                 // TNK <--
                 // SY -->
                 onClickSyncNow = {

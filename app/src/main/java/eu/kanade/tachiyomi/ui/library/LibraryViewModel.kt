@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.ui.library
 
 import android.content.Context
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastFilter
 import androidx.compose.ui.util.fastForEach
@@ -167,6 +169,10 @@ class LibraryViewModel(
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
+
+    // TNK -->
+    var incognitoMode by preferences.incognitoMode.asState(viewModelScope)
+    // TNK <--
 
     private val searchQuery = MutableStateFlow<String?>(null)
 
