@@ -38,6 +38,7 @@ fun EditTextPreferenceWidget(
     // SY <--
     // TNK -->
     secure: Boolean = false,
+    allowBlank: Boolean = false,
     // TNK <--
     onConfirm: suspend (String) -> Boolean,
 ) {
@@ -72,14 +73,16 @@ fun EditTextPreferenceWidget(
                     state = textFieldState,
                     trailingIcon = {
                         if (text.isBlank()) {
-                            Icon(imageVector = MaterialSymbols.RoundedFilled.Error, contentDescription = null)
+                            if (!allowBlank) {
+                                Icon(imageVector = MaterialSymbols.RoundedFilled.Error, contentDescription = null)
+                            }
                         } else {
                             IconButton(onClick = { textFieldState.clearText() }) {
                                 Icon(imageVector = MaterialSymbols.RoundedFilled.Cancel, contentDescription = null)
                             }
                         }
                     },
-                    isError = text.isBlank(),
+                    isError = !allowBlank && text.isBlank(),
                     lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -89,7 +92,7 @@ fun EditTextPreferenceWidget(
             ),
             confirmButton = {
                 TextButton(
-                    enabled = text != value && text.isNotBlank(),
+                    enabled = text != value && (allowBlank || text.isNotBlank()),
                     onClick = {
                         scope.launch {
                             if (onConfirm(text)) {

@@ -25,7 +25,10 @@ import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.workManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.app.di.AppGraph
@@ -62,12 +65,18 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
         graph.inject(this)
 
         val isAutoBackup = inputData.getBoolean(IS_AUTO_BACKUP_KEY, true)
+        // TNK -->
+        val uploadNow = inputData.getBoolean(UPLOAD_NOW_KEY, false)
+        // TNK <--
 
-        if (isAutoBackup && BackupRestoreWorker.isRunning(context.workManager)) return Result.retry()
+        if (isAutoBackup && !uploadNow && BackupRestoreWorker.isRunning(context.workManager)) return Result.retry()
 
         val uri = inputData.getString(LOCATION_URI_KEY)?.toUri()
             ?: withContext(Dispatchers.IO) { getAutomaticBackupLocation() }
-            ?: return Result.failure()
+            ?: run {
+                if (uploadNow) notifier.showBackupError(null)
+                return Result.failure()
+            }
 
         setForegroundSafely()
 
@@ -75,18 +84,21 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             ?: BackupOptions()
 
         return try {
-            val location =
+            // TNK -->
+            val location = backupMutex.withLock {
                 withContext(Dispatchers.IO) {
                     backupCreatorFactory.create(isAutoBackup = isAutoBackup).backup(uri, options)
                 }
+            }
+            // TNK <--
             if (!isAutoBackup) {
                 notifier.showBackupComplete(UniFile.fromUri(context, location.toUri())!!)
             }
             // TNK -->
-            val uploadNow = inputData.getBoolean(UPLOAD_NOW_KEY, false)
             if (isAutoBackup && backupPreferences.uploadToGoogleDrive.get()) {
                 upload(
                     location,
+                    Notifications.ID_BACKUP_UPLOAD_GDRIVE,
                     TNKMR.strings.notification_backup_uploaded,
                     TNKMR.strings.notification_backup_upload_error,
                     notifyOnSuccess = uploadNow,
@@ -95,6 +107,7 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             if (isAutoBackup && backupPreferences.uploadToWebDav.get()) {
                 upload(
                     location,
+                    Notifications.ID_BACKUP_UPLOAD_WEBDAV,
                     TNKMR.strings.notification_backup_uploaded_webdav,
                     TNKMR.strings.notification_backup_upload_error_webdav,
                     notifyOnSuccess = uploadNow,
@@ -102,9 +115,11 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             }
             // TNK <--
             Result.success()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            if (!isAutoBackup) notifier.showBackupError(e.message)
+            if (!isAutoBackup || uploadNow) notifier.showBackupError(e.message)
             Result.failure()
         } finally {
             context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
@@ -127,6 +142,7 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
     // The local backup is already written, so an upload failure only notifies and never fails the work.
     private suspend fun upload(
         location: String,
+        notificationId: Int,
         uploadedTitle: StringResource,
         errorTitle: StringResource,
         notifyOnSuccess: Boolean,
@@ -134,10 +150,12 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
     ) {
         try {
             uploadFile(UniFile.fromUri(context, location.toUri())!!)
-            if (notifyOnSuccess) notifier.showBackupUploadComplete(uploadedTitle)
+            if (notifyOnSuccess) notifier.showBackupUploadComplete(notificationId, uploadedTitle)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            notifier.showBackupUploadError(errorTitle, e.message)
+            notifier.showBackupUploadError(notificationId, errorTitle, e.message)
         }
     }
     // TNK <--
@@ -209,6 +227,7 @@ private const val TAG_MANUAL = "$TAG_AUTO:manual"
 
 // TNK -->
 private const val TAG_UPLOAD = "$TAG_AUTO:upload"
+private val backupMutex = Mutex()
 // TNK <--
 
 private const val IS_AUTO_BACKUP_KEY = "is_auto_backup" // Boolean

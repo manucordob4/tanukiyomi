@@ -89,7 +89,7 @@ class WebDavBackupClientTest {
     }
 
     @Test
-    fun `keeps credentials only on the same host without leaving https`() {
+    fun `keeps credentials only on the same host and port without leaving https`() {
         val https = "https://dav.example.com/a".toHttpUrl()
         val http = "http://dav.example.com/a".toHttpUrl()
 
@@ -97,6 +97,34 @@ class WebDavBackupClientTest {
         redirectKeepsCredentials(http, "https://dav.example.com/b".toHttpUrl()) shouldBe true
         redirectKeepsCredentials(http, "http://dav.example.com/b".toHttpUrl()) shouldBe true
         redirectKeepsCredentials(https, http) shouldBe false
+        redirectKeepsCredentials(https, "https://dav.example.com:8443/b".toHttpUrl()) shouldBe false
+        redirectKeepsCredentials("http://dav.example.com:8080/a".toHttpUrl(), "https://dav.example.com/b".toHttpUrl()) shouldBe false
         redirectKeepsCredentials(https, "https://other.example.com/a".toHttpUrl()) shouldBe false
+    }
+
+    @Test
+    fun `skips parent traversal, self hrefs, trailing slash folders, and non-2xx propstats`() {
+        val xml = """
+            <d:multistatus xmlns:d="DAV:">
+              <d:response>
+                <d:href>/remote.php/dav/files/me/Tanukiyomi</d:href>
+                <d:propstat><d:prop><d:resourcetype/></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>/remote.php/dav/files/me/Tanukiyomi/%2E%2E</d:href>
+                <d:propstat><d:prop><d:resourcetype/></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>/remote.php/dav/files/me/Tanukiyomi/missing.tachibk</d:href>
+                <d:propstat><d:prop><d:resourcetype/></d:prop><d:status>HTTP/1.1 404 Not Found</d:status></d:propstat>
+              </d:response>
+              <d:response>
+                <d:href>/remote.php/dav/files/me/Tanukiyomi/valid.tachibk</d:href>
+                <d:propstat><d:prop><d:resourcetype/></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>
+              </d:response>
+            </d:multistatus>
+        """.trimIndent()
+
+        parsePropfindFileNames(xml, folder) shouldBe listOf("valid.tachibk")
     }
 }

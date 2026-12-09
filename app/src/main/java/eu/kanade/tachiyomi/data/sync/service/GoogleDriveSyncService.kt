@@ -331,7 +331,7 @@ class GoogleDriveService(private val context: Context, private val syncPreferenc
             syncPreferences.googleDriveAccessToken.set(newAccessToken)
             setupGoogleDriveService(newAccessToken, credential.refreshToken)
         } catch (e: TokenResponseException) {
-            if (e.details.error == "invalid_grant") {
+            if (e.details?.error == "invalid_grant") {
                 // The refresh token is invalid, prompt the user to sign in again
                 this@GoogleDriveService.logcat(LogPriority.ERROR, throwable = e) {
                     "Refresh token is invalid, prompt user to sign in again"

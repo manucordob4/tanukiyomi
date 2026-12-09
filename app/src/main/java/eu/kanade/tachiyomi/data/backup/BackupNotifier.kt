@@ -96,23 +96,23 @@ class BackupNotifier(
     }
 
     // TNK -->
-    fun showBackupUploadComplete(title: StringResource) {
+    fun showBackupUploadComplete(notificationId: Int, title: StringResource) {
         with(completeNotificationBuilder) {
             setContentTitle(context.stringResource(title))
             setContentText(null)
             clearActions()
 
-            show(Notifications.ID_BACKUP_COMPLETE)
+            show(notificationId)
         }
     }
 
-    fun showBackupUploadError(title: StringResource, error: String?) {
+    fun showBackupUploadError(notificationId: Int, title: StringResource, error: String?) {
         with(completeNotificationBuilder) {
             setContentTitle(context.stringResource(title))
             setContentText(error)
             clearActions()
 
-            show(Notifications.ID_BACKUP_COMPLETE)
+            show(notificationId)
         }
     }
     // TNK <--

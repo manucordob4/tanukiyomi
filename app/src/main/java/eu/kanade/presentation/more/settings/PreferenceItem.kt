@@ -170,6 +170,9 @@ internal fun PreferenceItem(
                     subtitle = item.subtitle,
                     icon = item.icon,
                     value = values,
+                    // TNK -->
+                    allowBlank = item.allowBlank,
+                    // TNK <--
                     onConfirm = {
                         val accepted = item.onValueChanged(it)
                         if (accepted) item.preference.set(it)

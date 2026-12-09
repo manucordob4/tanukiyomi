@@ -2,14 +2,16 @@ package eu.kanade.tachiyomi.data.backup.create
 
 import android.content.Context
 import com.hippo.unifile.UniFile
+import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.network.NetworkHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Credentials
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -33,13 +35,16 @@ import kotlin.time.Duration.Companion.seconds
  * lists and downloads them for restoring.
  */
 @Inject
+@SingleIn(AppScope::class)
 class WebDavBackupClient(
     private val context: Context,
     private val backupPreferences: BackupPreferences,
+    private val passwordStore: WebDavPasswordStore,
+    networkHelper: NetworkHelper,
 ) {
 
     // Redirects are followed by hand: OkHttp turns a redirected PUT into a GET and drops PROPFIND on a 307 or 308.
-    private val client = OkHttpClient.Builder()
+    private val client = networkHelper.client.newBuilder()
         .connectTimeout(30.seconds)
         .readTimeout(2.minutes)
         .writeTimeout(2.minutes)
@@ -56,7 +61,7 @@ class WebDavBackupClient(
         val folderName = backupPreferences.webDavFolder.get()
         val folder = folderUrl(server, folderName)
         val existing = listFiles(folder) ?: createFolder(server, folderName)
-        val name = file.name!!
+        val name = file.name ?: throw IOException("Backup file has no name")
 
         val body = object : RequestBody() {
             override fun contentType() = BACKUP_MEDIA_TYPE
@@ -83,16 +88,27 @@ class WebDavBackupClient(
         files.filter { it.endsWith(BACKUP_EXTENSION) }.sortedDescending()
     }
 
-    /** Downloads a backup to the cache, replacing the one downloaded before. */
+    /** Downloads a backup to a unique cache file, removing previous WebDAV restore files first. */
     suspend fun download(name: String): File = withContext(Dispatchers.IO) {
         val folder = folderUrl(serverUrl(), backupPreferences.webDavFolder.get())
-        // A fixed name keeps a file name sent by the server from reaching the file system.
-        val target = File(context.cacheDir, "webdav_restore$BACKUP_EXTENSION")
-        execute(request(fileUrl(folder, name)).get().build()).use { response ->
-            response.requireSuccess()
-            target.outputStream().use { response.body.byteStream().copyTo(it) }
+        cleanOldRestoreCache()
+        val target = File.createTempFile("webdav_restore_", BACKUP_EXTENSION, context.cacheDir)
+        try {
+            execute(request(fileUrl(folder, name)).get().build()).use { response ->
+                response.requireSuccess()
+                target.outputStream().use { response.body.byteStream().copyTo(it) }
+            }
+            target
+        } catch (e: Throwable) {
+            target.delete()
+            throw e
         }
-        target
+    }
+
+    private fun cleanOldRestoreCache() {
+        context.cacheDir
+            .listFiles { file -> file.name.startsWith("webdav_restore_") && file.name.endsWith(BACKUP_EXTENSION) }
+            ?.forEach { it.delete() }
     }
 
     /** Null when the folder doesn't exist. */
@@ -100,8 +116,18 @@ class WebDavBackupClient(
         return execute(propfind(folder, depth = 1)).use { response ->
             if (response.code == 404) return null
             response.requireSuccess()
-            parsePropfindFileNames(response.body.string(), response.request.url)
+            val xml = readBoundedXml(response)
+            parsePropfindFileNames(xml, response.request.url)
         }
+    }
+
+    private fun readBoundedXml(response: Response): String {
+        val source = response.body.source()
+        source.request(MAX_PROPFIND_BYTES + 1L)
+        if (source.buffer.size > MAX_PROPFIND_BYTES) {
+            throw WebDavException("WebDAV response exceeded ${MAX_PROPFIND_BYTES / (1024 * 1024)} MiB")
+        }
+        return source.readUtf8()
     }
 
     private fun createFolder(server: HttpUrl, folder: String): List<String> {
@@ -125,7 +151,7 @@ class WebDavBackupClient(
         val username = backupPreferences.webDavUsername.get().trim()
         return Request.Builder().url(url).apply {
             if (username.isNotEmpty()) {
-                header("Authorization", Credentials.basic(username, backupPreferences.webDavPassword.get()))
+                header("Authorization", Credentials.basic(username, passwordStore.get()))
             }
         }
     }
@@ -146,10 +172,10 @@ class WebDavBackupClient(
             response.close()
 
             val target = current.url.resolve(location) ?: throw IOException("Invalid redirect to $location")
-            current = current.newBuilder()
-                .url(target)
-                .apply { if (!redirectKeepsCredentials(request.url, target)) removeHeader("Authorization") }
-                .build()
+            if (!redirectKeepsCredentials(request.url, target)) {
+                throw WebDavException("Refusing unsafe redirect to ${target.scheme}://${target.host}:${target.port}")
+            }
+            current = current.newBuilder().url(target).build()
         }
         throw IOException("Too many redirects")
     }
@@ -168,9 +194,15 @@ class WebDavBackupClient(
     private class WebDavException(message: String) : IOException(message)
 }
 
-/** Credentials only follow a redirect to the same host, and never from https down to plain http. */
+/** Redirects are only safe on the same host and port (or standard port 80→443 upgrade) without leaving https. */
 internal fun redirectKeepsCredentials(original: HttpUrl, target: HttpUrl): Boolean {
-    return target.host == original.host && (target.isHttps || !original.isHttps)
+    if (target.host != original.host) return false
+    if (original.isHttps && !target.isHttps) return false
+    val samePort = target.port == original.port
+    val defaultUpgrade = !original.isHttps && target.isHttps &&
+        original.port == HttpUrl.defaultPort(original.scheme) &&
+        target.port == HttpUrl.defaultPort(target.scheme)
+    return samePort || defaultUpgrade
 }
 
 /** The folder as a collection URL, ending in a slash. */
@@ -189,12 +221,25 @@ internal fun parsePropfindFileNames(xml: String, requestUrl: HttpUrl): List<Stri
     fun Element.descendants(localName: String) =
         getAllElements().filter { it.tagName().substringAfter(':').equals(localName, ignoreCase = true) }
 
+    val requestPathSegments = requestUrl.pathSegments.filter { it.isNotEmpty() }
+
     return Jsoup.parse(xml, "", Parser.xmlParser())
         .descendants("response")
-        .filter { it.descendants("collection").isEmpty() }
+        .filter { response ->
+            if (response.descendants("collection").isNotEmpty()) return@filter false
+            val statuses = response.descendants("propstat")
+                .flatMap { it.descendants("status") }
+                .map { it.text().trim() }
+            statuses.isEmpty() || statuses.any { it.contains(" 2") }
+        }
         .mapNotNull { response ->
             val href = response.descendants("href").firstOrNull()?.text()?.trim() ?: return@mapNotNull null
-            requestUrl.resolve(href)?.pathSegments?.lastOrNull { it.isNotEmpty() }
+            val resolved = requestUrl.resolve(href) ?: return@mapNotNull null
+            if (resolved.encodedPath.endsWith("/")) return@mapNotNull null
+            val segments = resolved.pathSegments.filter { it.isNotEmpty() }
+            if (segments == requestPathSegments) return@mapNotNull null
+            val name = segments.lastOrNull() ?: return@mapNotNull null
+            name.takeIf { it != "." && it != ".." && '/' !in it && '\\' !in it }
         }
 }
 
@@ -209,6 +254,7 @@ internal fun backupsToDelete(names: Collection<String>): List<String> {
 
 private const val BACKUP_EXTENSION = ".tachibk"
 private const val MAX_REDIRECTS = 5
+private const val MAX_PROPFIND_BYTES = 2 * 1024 * 1024
 private val REDIRECT_CODES = setOf(301, 302, 307, 308)
 private val BACKUP_MEDIA_TYPE = "application/octet-stream".toMediaType()
 private val XML_MEDIA_TYPE = "application/xml; charset=utf-8".toMediaType()

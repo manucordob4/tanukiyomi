@@ -65,6 +65,11 @@ object Notifications {
     const val ID_BACKUP_COMPLETE = -502
     const val ID_RESTORE_COMPLETE = -504
 
+    // TNK -->
+    const val ID_BACKUP_UPLOAD_GDRIVE = -505
+    const val ID_BACKUP_UPLOAD_WEBDAV = -506
+    // TNK <--
+
     /**
      * Notification channel used for Incognito Mode
      */

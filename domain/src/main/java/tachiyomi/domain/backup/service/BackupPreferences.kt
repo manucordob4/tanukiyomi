@@ -20,9 +20,16 @@ class BackupPreferences(
     )
 
     // TNK -->
-    val uploadToGoogleDrive: Preference<Boolean> = preferenceStore.getBoolean("backup_upload_google_drive", false)
+    // App state so upload toggles never activate on another device without its credentials
+    val uploadToGoogleDrive: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("backup_upload_google_drive"),
+        false,
+    )
 
-    val uploadToWebDav: Preference<Boolean> = preferenceStore.getBoolean("backup_upload_webdav", false)
+    val uploadToWebDav: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("backup_upload_webdav"),
+        false,
+    )
     val webDavUrl: Preference<String> = preferenceStore.getString(Preference.privateKey("backup_webdav_url"), "")
     val webDavUsername: Preference<String> = preferenceStore.getString(
         Preference.privateKey("backup_webdav_username"),

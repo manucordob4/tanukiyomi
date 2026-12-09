@@ -311,7 +311,12 @@ data object SettingsDataScreen : SearchableSettings {
                     title = stringResource(TNKMR.strings.pref_backup_google_drive_sign_in),
                     visible = uploadToGoogleDrive,
                     onClick = {
-                        context.startActivityOrToast(context.appGraph.googleDriveService.getSignInIntent())
+                        try {
+                            context.startActivityOrToast(context.appGraph.googleDriveService.getSignInIntent())
+                        } catch (e: Exception) {
+                            logcat(LogPriority.ERROR, e)
+                            context.toast(e.message)
+                        }
                     },
                 ),
                 Preference.PreferenceItem.SwitchPreference(
@@ -322,26 +327,30 @@ data object SettingsDataScreen : SearchableSettings {
                 Preference.PreferenceItem.EditTextPreference(
                     preference = backupPreferences.webDavUrl,
                     title = stringResource(TNKMR.strings.pref_webdav_url),
-                    visible = uploadToWebDav,
+                    allowBlank = true,
                 ),
                 Preference.PreferenceItem.EditTextPreference(
                     preference = backupPreferences.webDavUsername,
                     title = stringResource(TNKMR.strings.pref_webdav_username),
-                    visible = uploadToWebDav,
+                    visible = uploadToWebDav || webDavUrl.isNotBlank(),
+                    allowBlank = true,
                 ),
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(TNKMR.strings.pref_webdav_password),
                 ) {
-                    if (uploadToWebDav) {
-                        val password by backupPreferences.webDavPassword.collectAsState()
+                    if (uploadToWebDav || webDavUrl.isNotBlank()) {
+                        val passwordStore = remember { context.appGraph.webDavPasswordStore }
+                        val storedPassword by backupPreferences.webDavPassword.collectAsState()
+                        val password = remember(storedPassword) { passwordStore.get() }
                         EditTextPreferenceWidget(
                             title = stringResource(TNKMR.strings.pref_webdav_password),
                             subtitle = if (password.isEmpty()) null else "••••••••",
                             icon = null,
                             value = password,
                             secure = true,
+                            allowBlank = true,
                             onConfirm = {
-                                backupPreferences.webDavPassword.set(it)
+                                passwordStore.set(it)
                                 true
                             },
                         )
@@ -350,11 +359,12 @@ data object SettingsDataScreen : SearchableSettings {
                 Preference.PreferenceItem.EditTextPreference(
                     preference = backupPreferences.webDavFolder,
                     title = stringResource(TNKMR.strings.pref_webdav_folder),
-                    visible = uploadToWebDav,
+                    visible = uploadToWebDav || webDavUrl.isNotBlank(),
+                    allowBlank = true,
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(TNKMR.strings.action_webdav_test_connection),
-                    visible = uploadToWebDav,
+                    visible = uploadToWebDav || webDavUrl.isNotBlank(),
                     onClick = {
                         scope.launch {
                             try {
@@ -390,15 +400,20 @@ data object SettingsDataScreen : SearchableSettings {
         val scope = rememberCoroutineScope()
         val webDavBackupClient = remember { context.appGraph.webDavBackupClient }
         var backups by remember { mutableStateOf<List<String>?>(null) }
+        var isBusy by remember { mutableStateOf(false) }
 
         fun runOrToast(block: suspend () -> Unit) {
+            if (isBusy) return
             scope.launch {
+                isBusy = true
                 try {
                     block()
                 } catch (e: Exception) {
                     if (e is CancellationException) throw e
                     logcat(LogPriority.ERROR, e)
                     context.toast(e.message)
+                } finally {
+                    isBusy = false
                 }
             }
         }
@@ -423,7 +438,7 @@ data object SettingsDataScreen : SearchableSettings {
 
         val names = backups ?: return
         AlertDialog(
-            onDismissRequest = { backups = null },
+            onDismissRequest = { if (!isBusy) backups = null },
             title = { Text(stringResource(TNKMR.strings.action_webdav_restore)) },
             text = {
                 LazyColumn {
@@ -432,10 +447,10 @@ data object SettingsDataScreen : SearchableSettings {
                             text = name,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    backups = null
+                                .clickable(enabled = !isBusy) {
                                     runOrToast {
                                         val file = webDavBackupClient.download(name)
+                                        backups = null
                                         navigator.push(RestoreBackupRoute(file.toUri().toString()))
                                     }
                                 }
@@ -446,7 +461,7 @@ data object SettingsDataScreen : SearchableSettings {
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { backups = null }) {
+                TextButton(enabled = !isBusy, onClick = { backups = null }) {
                     Text(stringResource(MR.strings.action_cancel))
                 }
             },
@@ -747,7 +762,12 @@ data object SettingsDataScreen : SearchableSettings {
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(SYMR.strings.pref_google_drive_sign_in),
                 onClick = {
-                    context.startActivityOrToast(googleDriveSync.getSignInIntent())
+                    try {
+                        context.startActivityOrToast(googleDriveSync.getSignInIntent())
+                    } catch (e: Exception) {
+                        logcat(LogPriority.ERROR, e)
+                        context.toast(e.message)
+                    }
                 },
             ),
             getGoogleDrivePurge(),
