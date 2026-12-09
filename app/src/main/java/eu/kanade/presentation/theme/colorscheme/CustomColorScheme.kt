@@ -18,8 +18,8 @@ internal class CustomColorScheme(
     seed: Color,
     style: PaletteStyle,
 ) : BaseColorScheme() {
-    override val lightScheme = generateColorScheme(seed = seed, style = style, dark = false)
-    override val darkScheme = generateColorScheme(seed = seed, style = style, dark = true)
+    override val lightScheme by lazy { generateColorScheme(seed = seed, style = style, dark = false) }
+    override val darkScheme by lazy { generateColorScheme(seed = seed, style = style, dark = true) }
 
     private fun generateColorScheme(seed: Color, style: PaletteStyle, dark: Boolean): ColorScheme {
         return DynamicScheme(
