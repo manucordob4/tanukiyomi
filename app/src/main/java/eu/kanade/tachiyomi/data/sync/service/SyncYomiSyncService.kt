@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.BuildConfig
-import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.sync.SyncNotifier
 import eu.kanade.tachiyomi.data.sync.fingerprintsFor
 import eu.kanade.tachiyomi.data.sync.fullSyncDue
@@ -212,7 +211,19 @@ class SyncYomiSyncService(
 
     private suspend fun pullSyncData(): Pair<SyncData?, String> {
         val lastETag = syncPreferences.lastSyncEtag.get()
-        val response = api.pullContent(ifNoneMatch = lastETag)
+        // TNK -->
+        val pulled = try {
+            api.pullContent(ifNoneMatch = lastETag)
+        } catch (_: SerializationException) {
+            logcat(LogPriority.INFO) {
+                "Bad content responsed from server"
+            }
+            // the body is invalid
+            // return default value so we can overwrite it
+            return Pair(null, "")
+        }
+        val response = pulled.answer
+        // TNK <--
 
         if (response.code == HttpStatus.SC_NOT_MODIFIED) {
             // not modified
@@ -230,19 +241,9 @@ class SyncYomiSyncService(
             val newETag = response.headers["ETag"]
                 .takeIf { it?.isNotEmpty() == true } ?: throw SyncYomiException("Missing ETag")
 
-            val byteArray = response.body
-
-            return try {
-                val backup = protoBuf.decodeFromByteArray(Backup.serializer(), byteArray)
-                return Pair(SyncData(backup = backup), newETag)
-            } catch (_: SerializationException) {
-                logcat(LogPriority.INFO) {
-                    "Bad content responsed from server"
-                }
-                // the body is invalid
-                // return default value so we can overwrite it
-                Pair(null, "")
-            }
+            // TNK -->
+            return Pair(SyncData(backup = checkNotNull(pulled.value)), newETag)
+            // TNK <--
         } else {
             logcat(LogPriority.ERROR) { "SyncError: ${response.text()}" }
             notifier.showSyncError("Failed to download sync data: ${response.preview()}")

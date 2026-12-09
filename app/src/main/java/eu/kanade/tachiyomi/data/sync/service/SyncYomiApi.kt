@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.sync.service
 
+import eu.kanade.tachiyomi.data.backup.decodeBackup
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.POST
@@ -156,10 +157,16 @@ internal class SyncYomiApi(
         )
     }
 
-    suspend fun pullContent(ifNoneMatch: String): HttpAnswer {
+    suspend fun pullContent(ifNoneMatch: String): /* TNK --> */ StreamedAnswer<Backup> /* TNK <-- */ {
         val headers = baseHeaders()
         if (ifNoneMatch.isNotEmpty()) headers.add("If-None-Match", ifNoneMatch)
-        return notRedirected(http.sendOnce(GET(url = "$host/api/sync/content", headers = headers.build())))
+        // TNK -->
+        val pulled = http.sendOnceStreaming(GET(url = "$host/api/sync/content", headers = headers.build())) {
+            decodeBackup(it, protoBuf)
+        }
+        notRedirected(pulled.answer)
+        return pulled
+        // TNK <--
     }
 
     suspend fun pushContent(body: BackupRequestBody, ifMatch: String): HttpAnswer {
@@ -192,17 +199,20 @@ internal class SyncYomiApi(
             headers.add("X-Sync-Deleted-Source-Categories", request.deletedSourceCategories.joinToString(","))
         }
 
-        val answer = http.send(
+        // TNK -->
+        val streamed = http.sendStreaming(
             POST(
                 url = "$host/api/sync/v2/merge",
                 headers = headers.build(),
                 body = BackupRequestBody(request.backup, protoBuf, gzip = true),
             ),
-        )
+        ) { decodeBackup(it, protoBuf) }
+        val answer = streamed.answer
+        // TNK <--
         if (!answer.isSuccessful) throw rejection(answer)
 
         return MergeAnswer(
-            backup = protoBuf.decodeFromByteArray(Backup.serializer(), answer.body),
+            backup = /* TNK --> */ checkNotNull(streamed.value) /* TNK <-- */,
             cursor = answer.headers["X-Sync-Cursor"]?.toLongOrNull() ?: throw SyncYomiException("Missing X-Sync-Cursor"),
             changed = answer.headers["X-Sync-Changed"]?.toBoolean() ?: true,
             fullRequested = answer.headers["X-Sync-Full-Requested"]?.toBoolean() ?: false,

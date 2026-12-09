@@ -400,7 +400,7 @@ class SyncYomiApiTest {
     fun `a v1 pull sends the etag it holds and hands back the answer`() = runTest {
         val server = FakeSyncServer(reply(304))
 
-        val answer = api(server).pullContent(ifNoneMatch = "etag-1")
+        val answer = api(server).pullContent(ifNoneMatch = "etag-1").answer
 
         assertEquals(304, answer.code)
         val request = server.requests.single()
@@ -413,7 +413,7 @@ class SyncYomiApiTest {
     fun `a v1 pull without an etag sends no condition`() = runTest {
         val server = FakeSyncServer(reply(404))
 
-        val answer = api(server).pullContent(ifNoneMatch = "")
+        val answer = api(server).pullContent(ifNoneMatch = "").answer
 
         assertEquals(404, answer.code)
         assertNull(server.requests.single().headers["If-None-Match"])

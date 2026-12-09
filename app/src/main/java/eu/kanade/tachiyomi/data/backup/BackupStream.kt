@@ -122,6 +122,25 @@ class BackupReader(
     }
 }
 
+// TNK -->
+
+/**
+ * Decodes a whole [Backup] from [source] one entry at a time, so its encoded bytes are never held at once.
+ *
+ * Content that isn't a backup throws a [SerializationException]; an [IOException] is a failure to read.
+ */
+fun decodeBackup(source: BufferedSource, parser: ProtoBuf): Backup {
+    val reader = BackupReader(source, parser)
+    val entries = mutableListOf<BackupManga>()
+    try {
+        while (reader.nextEntry()) entries += reader.readEntry()
+        return reader.readMetadata().copy(backupManga = entries)
+    } catch (e: IOException) {
+        throw e.cause as? SerializationException ?: e
+    }
+}
+// TNK <--
+
 private fun BufferedSource.readVarint(): Long {
     var result = 0L
     for (shift in 0 until Long.SIZE_BITS step 7) {

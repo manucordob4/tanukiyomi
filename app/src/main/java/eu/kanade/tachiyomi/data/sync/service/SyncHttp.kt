@@ -7,6 +7,7 @@ import kotlinx.coroutines.ensureActive
 import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okio.BufferedSource
 import org.apache.http.HttpStatus
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -50,6 +51,15 @@ internal class HttpAnswer(val code: Int, val headers: Headers, val body: ByteArr
     fun preview(): String = text().take(ERROR_PREVIEW_LENGTH)
 }
 
+// TNK -->
+
+/**
+ * An answer whose body, when successful, was handed to a reader as it arrived instead of being held in memory, with
+ * what the reader made of it. Any other answer keeps the start of its body for the error message.
+ */
+internal class StreamedAnswer<T : Any>(val answer: HttpAnswer, val value: T?)
+// TNK <--
+
 private fun Throwable.causedByOutOfMemory(): Boolean = generateSequence(this) { it.cause }.any { it is OutOfMemoryError }
 
 internal fun Throwable.isTransientNetworkFailure(): Boolean = this is IOException && !causedByOutOfMemory()
@@ -59,21 +69,45 @@ internal class RetryingHttp(
     private val delays: List<Duration> = RETRY_DELAYS,
     private val pause: suspend (Duration) -> Unit = { delay(it) },
 ) {
-    suspend fun send(request: Request, callTimeout: Duration? = null, bodyLimit: Long = Long.MAX_VALUE): HttpAnswer {
+    suspend fun send(request: Request, callTimeout: Duration? = null, bodyLimit: Long = Long.MAX_VALUE): HttpAnswer =
+        /* TNK --> */ retrying(HttpAnswer::isServerError) {
+            /* TNK <-- */ sendOnce(request, callTimeout, bodyLimit)
+        }
+
+    // TNK -->
+
+    /**
+     * Like [send], but a successful body goes to [read] as it arrives, so it is never held in memory whole.
+     */
+    suspend fun <T : Any> sendStreaming(request: Request, read: (BufferedSource) -> T): StreamedAnswer<T> =
+        retrying({ it.answer.isServerError }) { sendOnceStreaming(request, read) }
+
+    suspend fun <T : Any> sendOnceStreaming(request: Request, read: (BufferedSource) -> T): StreamedAnswer<T> {
+        return client.newCall(request).await().use { response ->
+            if (response.isSuccessful) {
+                StreamedAnswer(HttpAnswer(response.code, response.headers, ByteArray(0)), read(response.body.source()))
+            } else {
+                StreamedAnswer(HttpAnswer(response.code, response.headers, response.peekBody(BODY_LIMIT_BYTES).bytes()), null)
+            }
+        }
+    }
+
+    private suspend fun <R> retrying(isServerError: (R) -> Boolean, attempt: suspend () -> R): R {
         var retries = 0
         while (true) {
             currentCoroutineContext().ensureActive()
-            val attempt = try {
-                Result.success(sendOnce(request, callTimeout, bodyLimit))
+            val result = try {
+                Result.success(attempt())
             } catch (e: IOException) {
                 if (!e.isTransientNetworkFailure()) throw e
                 Result.failure(e)
             }
-            val retryable = attempt.isFailure || attempt.getOrThrow().isServerError
-            if (!retryable || retries == delays.size) return attempt.getOrThrow()
+            val retryable = result.isFailure || isServerError(result.getOrThrow())
+            if (!retryable || retries == delays.size) return result.getOrThrow()
             pause(delays[retries++])
         }
     }
+    // TNK <--
 
     suspend fun sendOnce(request: Request, callTimeout: Duration? = null, bodyLimit: Long = Long.MAX_VALUE): HttpAnswer {
         val call = client.newCall(request)

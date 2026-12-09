@@ -19,7 +19,7 @@ import com.google.api.services.drive.DriveScopes
 import com.google.api.services.drive.model.File
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.sync.SyncPreferences
-import eu.kanade.tachiyomi.data.backup.models.Backup
+import eu.kanade.tachiyomi.data.backup.decodeBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -116,8 +116,9 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
 
         try {
             drive.files().get(gdriveFileId).executeMediaAsInputStream().use { inputStream ->
-                val byteArray = inputStream.source().gzip().buffer().use { it.readByteArray() }
-                val backup = protoBuf.decodeFromByteArray(Backup.serializer(), byteArray)
+                // TNK -->
+                val backup = inputStream.source().gzip().buffer().use { decodeBackup(it, protoBuf) }
+                // TNK <--
                 val deviceId = fileList[0].appProperties["deviceId"] ?: ""
                 return SyncData(deviceId = deviceId, backup = backup)
             }
