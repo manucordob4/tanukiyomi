@@ -24,7 +24,14 @@ private val CUSTOM_INFO_FIELDS = listOf(
 )
 
 /** Read from a backup but never written by the upload, so listing them would erase what another client stored. */
-private val NEVER_UPLOADED_FIELDS = listOf("favoriteModifiedAt", "flatMetadata")
+private val NEVER_UPLOADED_FIELDS = listOf(
+    "favoriteModifiedAt",
+    "flatMetadata",
+    // TNK -->
+    // Sync turns custom covers off in its backup options
+    "customCover",
+    // TNK <--
+)
 
 private const val PART_CATEGORIES = "categories"
 private const val PART_TRACKING = "tracking"
@@ -88,6 +95,9 @@ internal fun mangaFieldNumbers(): Map<String, Int> {
 internal fun mangaFieldsLeftOut(options: SyncSettings): List<String> = buildList {
     if (!options.chapters) add("chapters")
     if (!options.categories) add("categories")
+    // TNK -->
+    if (!options.categories) add("categoryPositions")
+    // TNK <--
     if (!options.tracking) add("tracking")
     if (!options.history) add("history")
     if (!options.customInfo) addAll(CUSTOM_INFO_FIELDS)

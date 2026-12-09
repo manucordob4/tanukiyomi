@@ -27,6 +27,9 @@ class SyncKnownFieldsTest {
                 "mergedEntries" to 600, "flatMetadata" to 601, "customStatus" to 602, "customThumbnailUrl" to 603,
                 "mergeSettings" to 604, "customTitle" to 800, "customArtist" to 801, "customAuthor" to 802,
                 "customDescription" to 804, "customGenre" to 805,
+                // TNK -->
+                "customCover" to 12020, "categoryPositions" to 12030,
+                // TNK <--
             ),
             mangaFieldNumbers(),
         )
@@ -36,19 +39,24 @@ class SyncKnownFieldsTest {
     fun `with every option on the header lists every field the upload writes`() {
         assertEquals(
             "manga=1,2,3,4,5,6,7,8,9,13,14,16,17,18,100,101,103,104,105,106,108,109,110,111,112,113," +
-                "600,602,603,604,800,801,802,804,805",
+                "600,602,603,604,800,801,802,804,805" /* TNK --> */ + ",12030" /* TNK <-- */,
             knownFieldsHeader(SyncSettings(), manga),
         )
     }
 
     @Test
     fun `fields the upload never writes are not listed whatever the options`() {
-        assertEquals(listOf("favoriteModifiedAt", "flatMetadata"), mangaFieldsNeverUploaded())
+        assertEquals(listOf("favoriteModifiedAt", "flatMetadata", /* TNK --> */ "customCover" /* TNK <-- */), mangaFieldsNeverUploaded())
         assertEquals(emptyList<String>(), mangaFieldsNeverUploaded() - mangaFieldNumbers().keys)
 
         val listed = numbers(knownFieldsHeader(SyncSettings(), manga))
 
-        assertEquals(emptyList<Int>(), listed.filter { it == 107 || it == 601 })
+        assertEquals(
+            emptyList<Int>(),
+            listed.filter {
+                it == 107 || it == 601 /* TNK --> */ || it == 12020 /* TNK <-- */
+            },
+        )
     }
 
     @Test
@@ -69,7 +77,8 @@ class SyncKnownFieldsTest {
     @Test
     fun `tracking and custom info turned off leave their fields out`() {
         assertEquals(
-            "manga=1,2,3,4,5,6,7,8,9,13,14,16,17,100,101,103,104,105,106,108,109,110,111,112,113,600,604",
+            "manga=1,2,3,4,5,6,7,8,9,13,14,16,17,100,101,103,104,105,106,108,109,110,111,112,113,600,604" +
+                /* TNK --> */ ",12030" /* TNK <-- */,
             knownFieldsHeader(SyncSettings(tracking = false, customInfo = false), manga),
         )
     }
@@ -120,7 +129,7 @@ class SyncKnownFieldsTest {
     fun `chapters and history turned off leave fields 16 and 104 out`() {
         val listed = numbers(knownFieldsHeader(SyncSettings(chapters = false, history = false), manga))
 
-        assertEquals(mangaFieldNumbers().values.toSet() - setOf(16, 104, 107, 601), listed.toSet())
+        assertEquals(mangaFieldNumbers().values.toSet() - setOf(16, 104, 107, 601, /* TNK --> */ 12020 /* TNK <-- */), listed.toSet())
     }
 
     @Test
