@@ -29,6 +29,7 @@ import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.MergeFinishedDialog
+import eu.kanade.presentation.library.components.SetTrackStatusDialog
 import eu.kanade.presentation.library.components.SyncFavoritesConfirmDialog
 import eu.kanade.presentation.library.components.SyncFavoritesProgressDialog
 import eu.kanade.presentation.library.components.SyncFavoritesWarningDialog
@@ -244,6 +245,9 @@ fun LibraryTab() {
                     }
                 },
                 // SY <--
+                // TNK -->
+                onClickSetTrackStatus = viewModel::openSetTrackStatusDialog,
+                // TNK <--
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -428,6 +432,15 @@ fun LibraryTab() {
             )
         }
         // SY <--
+        // TNK -->
+        is LibraryViewModel.Dialog.SetTrackStatus -> {
+            SetTrackStatusDialog(
+                trackers = dialog.trackers,
+                onDismissRequest = onDismissRequest,
+                onConfirm = { tracker, status -> viewModel.setTrackStatus(dialog.tracks, tracker, status) },
+            )
+        }
+        // TNK <--
         null -> {}
     }
 

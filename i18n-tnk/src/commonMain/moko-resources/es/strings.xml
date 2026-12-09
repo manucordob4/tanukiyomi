@@ -127,4 +127,6 @@
     <string name="pref_import_cookies_summary">Desde un archivo cookies.txt o JSON exportado de un navegador</string>
     <string name="cookies_imported">%1$d cookies importadas, %2$d omitidas</string>
     <string name="cookies_import_error">No se pudo leer el archivo de cookies</string>
+    <string name="action_set_tracking_status">Cambiar estado de seguimiento</string>
+    <string name="no_selected_entry_tracked">Ninguna de las series seleccionadas tiene seguimiento</string>
 </resources>

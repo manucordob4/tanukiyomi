@@ -1,0 +1,72 @@
+package eu.kanade.presentation.library.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import eu.kanade.presentation.track.TrackStatusSelector
+import eu.kanade.presentation.track.components.TrackLogoIcon
+import eu.kanade.tachiyomi.data.track.Tracker
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.i18n.stringResource
+
+/**
+ * Tanukiyomi-specific file
+ *
+ * Picks a tracker, skipped when there is only one, then the status to set on it.
+ */
+@Composable
+fun SetTrackStatusDialog(
+    trackers: List<Tracker>,
+    onDismissRequest: () -> Unit,
+    onConfirm: (Tracker, Long) -> Unit,
+) {
+    var tracker by remember { mutableStateOf(trackers.singleOrNull()) }
+    val selectedTracker = tracker
+
+    if (selectedTracker == null) {
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            confirmButton = {
+                TextButton(onClick = onDismissRequest) {
+                    Text(stringResource(MR.strings.action_cancel))
+                }
+            },
+            title = { Text(stringResource(SYMR.strings.select_tracker)) },
+            text = {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    trackers.forEach {
+                        TrackLogoIcon(it, onClick = { tracker = it })
+                    }
+                }
+            },
+        )
+        return
+    }
+
+    var status by remember(selectedTracker) { mutableLongStateOf(selectedTracker.getReadingStatus()) }
+    Dialog(onDismissRequest = onDismissRequest) {
+        TrackStatusSelector(
+            selection = status,
+            onSelectionChange = { status = it },
+            selections = remember(selectedTracker) {
+                selectedTracker.getStatusList().associateWith { selectedTracker.getStatus(it) }
+            },
+            onConfirm = {
+                onConfirm(selectedTracker, status)
+                onDismissRequest()
+            },
+            onDismissRequest = onDismissRequest,
+        )
+    }
+}

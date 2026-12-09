@@ -25,18 +25,21 @@ import eu.kanade.domain.manga.interactor.SmartSearchMerge
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.sync.SyncPreferences
+import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.presentation.library.components.LibraryToolbarTitle
 import eu.kanade.presentation.manga.DownloadAction
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.track.TrackStatus
+import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import eu.kanade.tachiyomi.util.removeCovers
+import eu.kanade.tachiyomi.util.system.toast
 import exh.favorites.FavoritesSyncHelper
 import exh.md.utils.FollowStatus
 import exh.md.utils.MdUtil
@@ -120,6 +123,7 @@ import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.isLocal
 import kotlin.random.Random
@@ -1389,6 +1393,31 @@ class LibraryViewModel(
         dialog.update { Dialog.DeleteManga(selectedManga) }
     }
 
+    // TNK -->
+    fun openSetTrackStatusDialog() {
+        val mangaIds = selectedManga.map { it.id }
+        viewModelScope.launch {
+            val tracks = getTracks.await(mangaIds).values.flatten()
+            val trackers = trackerManager.loggedInTrackers()
+                .filter { tracker -> tracks.any { it.trackerId == tracker.id } }
+            if (trackers.isEmpty()) {
+                context.toast(TNKMR.strings.no_selected_entry_tracked)
+                return@launch
+            }
+            dialog.update { Dialog.SetTrackStatus(tracks, trackers) }
+        }
+    }
+
+    /** Sets [status] on the [tracks] bound to [tracker], through the same path as the tracking sheet. */
+    fun setTrackStatus(tracks: List<Track>, tracker: Tracker, status: Long) {
+        clearSelection()
+        appScope.launch {
+            tracks.filter { it.trackerId == tracker.id }
+                .forEach { tracker.setRemoteStatus(it.toDbTrack(), status) }
+        }
+    }
+    // TNK <--
+
     fun closeDialog() {
         dialog.update { null }
     }
@@ -1408,6 +1437,10 @@ class LibraryViewModel(
         data class RecommendationSearchSheet(val manga: List<Manga>) : Dialog
         data class MergeFinished(val entries: List<Manga>, val mergedMangaId: Long) : Dialog
         // SY <--
+
+        // TNK -->
+        data class SetTrackStatus(val tracks: List<Track>, val trackers: List<Tracker>) : Dialog
+        // TNK <--
     }
 
     // SY -->

@@ -65,6 +65,7 @@ import mihon.icons.materialsymbols.rounded.RemoveDone
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.seconds
 
@@ -246,6 +247,9 @@ fun LibraryBottomActionMenu(
     onClickResetInfo: (() -> Unit)?,
     onClickMerge: (() -> Unit)?,
     // SY <--
+    // TNK -->
+    onClickSetTrackStatus: (() -> Unit)?,
+    // TNK <--
     modifier: Modifier = Modifier,
 ) {
     AnimatedVisibility(
@@ -272,7 +276,7 @@ fun LibraryBottomActionMenu(
                 }
             }
             // SY -->
-            val showOverflow = onClickCleanTitles != null ||
+            val showOverflow = /* TNK --> */ onClickSetTrackStatus != null || /* TNK <-- */ onClickCleanTitles != null ||
                 onClickAddToMangaDex != null ||
                 onClickResetInfo != null ||
                 onClickCollectRecommendations != null ||
@@ -392,6 +396,17 @@ fun LibraryBottomActionMenu(
                                 onClick = onClickMerge,
                             )
                         }
+                        // TNK -->
+                        if (onClickSetTrackStatus != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(TNKMR.strings.action_set_tracking_status)) },
+                                onClick = {
+                                    overFlowOpen = false
+                                    onClickSetTrackStatus()
+                                },
+                            )
+                        }
+                        // TNK <--
                     }
                 } else {
                     Button(
