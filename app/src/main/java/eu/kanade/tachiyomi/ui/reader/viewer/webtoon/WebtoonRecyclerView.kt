@@ -161,7 +161,12 @@ class WebtoonRecyclerView @JvmOverloads constructor(
         if (currentScale < 1) {
             return 0f
         }
-        val maxPositionX = ((halfWidth - sidePaddingPixels) * currentScale - halfWidth).coerceAtLeast(0f)
+        // TNK -->
+        // A negative padding's overflow is clipped to the strip, so it can't be panned into view
+        val visiblePadding = sidePaddingPixels.coerceAtLeast(0)
+        // TNK <--
+        val maxPositionX = ((halfWidth - /* TNK --> */ visiblePadding /* TNK <-- */) * currentScale - halfWidth)
+            .coerceAtLeast(0f)
         return positionX.coerceIn(-maxPositionX, maxPositionX)
     }
 

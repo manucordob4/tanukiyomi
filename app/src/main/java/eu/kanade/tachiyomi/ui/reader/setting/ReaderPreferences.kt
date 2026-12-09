@@ -109,7 +109,7 @@ class ReaderPreferences(
 
     val cropBordersWebtoon: Preference<Boolean> = preferenceStore.getBoolean("crop_borders_webtoon", false)
 
-    val webtoonSidePadding: Preference<Int> = preferenceStore.getInt("webtoon_side_padding", WEBTOON_PADDING_MIN)
+    val webtoonSidePadding: Preference<Int> = preferenceStore.getInt("webtoon_side_padding", /* TNK --> */ 0 /* TNK <-- */)
 
     val readerHideThreshold: Preference<ReaderHideThreshold> = preferenceStore.getEnum(
         "reader_hide_threshold",
@@ -488,7 +488,7 @@ class ReaderPreferences(
     }
 
     companion object {
-        const val WEBTOON_PADDING_MIN = 0
+        const val WEBTOON_PADDING_MIN = /* TNK --> */ -25 /* TNK <-- */
         const val WEBTOON_PADDING_MAX = 25
 
         const val MILLI_CONVERSION = 100
