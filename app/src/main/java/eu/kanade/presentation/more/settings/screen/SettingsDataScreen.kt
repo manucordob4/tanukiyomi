@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -36,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.google.zxing.client.android.Intents
 import com.hippo.unifile.UniFile
@@ -47,6 +51,7 @@ import eu.kanade.presentation.more.settings.screen.data.StorageInfo
 import eu.kanade.presentation.more.settings.widget.BasePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.PrefsHorizontalPadding
+import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TrailingWidgetBuffer
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
@@ -205,6 +210,7 @@ data object SettingsDataScreen : SearchableSettings {
         // TNK -->
         val uploadToGoogleDrive by backupPreferences.uploadToGoogleDrive.collectAsState()
         val uploadToWebDav by backupPreferences.uploadToWebDav.collectAsState()
+        val webDavUrl by backupPreferences.webDavUrl.collectAsState()
         // TNK <--
 
         val chooseBackup = rememberLauncherForActivityResult(
@@ -361,6 +367,11 @@ data object SettingsDataScreen : SearchableSettings {
                         }
                     },
                 ),
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(TNKMR.strings.action_webdav_restore),
+                ) {
+                    if (webDavUrl.isNotBlank()) WebDavRestoreItem()
+                },
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(TNKMR.strings.action_backup_upload_now),
                     visible = uploadToGoogleDrive || uploadToWebDav,
@@ -370,6 +381,78 @@ data object SettingsDataScreen : SearchableSettings {
             ),
         )
     }
+
+    // TNK -->
+    @Composable
+    private fun WebDavRestoreItem() {
+        val context = LocalContext.current
+        val navigator = LocalNavigator.current
+        val scope = rememberCoroutineScope()
+        val webDavBackupClient = remember { context.appGraph.webDavBackupClient }
+        var backups by remember { mutableStateOf<List<String>?>(null) }
+
+        fun runOrToast(block: suspend () -> Unit) {
+            scope.launch {
+                try {
+                    block()
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    logcat(LogPriority.ERROR, e)
+                    context.toast(e.message)
+                }
+            }
+        }
+
+        TextPreferenceWidget(
+            title = stringResource(TNKMR.strings.action_webdav_restore),
+            onPreferenceClick = {
+                runOrToast {
+                    if (BackupRestoreWorker.isRunning(context.workManager)) {
+                        context.toast(MR.strings.restore_in_progress)
+                        return@runOrToast
+                    }
+                    val found = webDavBackupClient.listBackups()
+                    if (found.isEmpty()) {
+                        context.toast(TNKMR.strings.webdav_no_backups)
+                    } else {
+                        backups = found
+                    }
+                }
+            },
+        )
+
+        val names = backups ?: return
+        AlertDialog(
+            onDismissRequest = { backups = null },
+            title = { Text(stringResource(TNKMR.strings.action_webdav_restore)) },
+            text = {
+                LazyColumn {
+                    items(names) { name ->
+                        Text(
+                            text = name,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    backups = null
+                                    runOrToast {
+                                        val file = webDavBackupClient.download(name)
+                                        navigator.push(RestoreBackupRoute(file.toUri().toString()))
+                                    }
+                                }
+                                .padding(vertical = 12.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { backups = null }) {
+                    Text(stringResource(MR.strings.action_cancel))
+                }
+            },
+        )
+    }
+    // TNK <--
 
     @Composable
     private fun getDataGroup(): Preference.PreferenceGroup {

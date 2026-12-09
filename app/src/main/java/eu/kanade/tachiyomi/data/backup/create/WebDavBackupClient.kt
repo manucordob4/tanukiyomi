@@ -22,13 +22,15 @@ import org.jsoup.parser.Parser
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.i18n.tnk.TNKMR
+import java.io.File
 import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
  * Tanukiyomi-specific file
- * Copies automatic backups to a WebDAV folder and keeps only the newest [BackupCreator.MAX_AUTO_BACKUPS] there.
+ * Copies automatic backups to a WebDAV folder, keeps only the newest [BackupCreator.MAX_AUTO_BACKUPS] there and
+ * lists and downloads them for restoring.
  */
 @Inject
 class WebDavBackupClient(
@@ -72,6 +74,25 @@ class WebDavBackupClient(
                 if (it.code != 404) it.requireSuccess()
             }
         }
+    }
+
+    /** Backup file names in the WebDAV folder, newest first. */
+    suspend fun listBackups(): List<String> = withContext(Dispatchers.IO) {
+        val folder = folderUrl(serverUrl(), backupPreferences.webDavFolder.get())
+        val files = listFiles(folder) ?: throw WebDavException(context.stringResource(TNKMR.strings.webdav_error_not_found))
+        files.filter { it.endsWith(BACKUP_EXTENSION) }.sortedDescending()
+    }
+
+    /** Downloads a backup to the cache, replacing the one downloaded before. */
+    suspend fun download(name: String): File = withContext(Dispatchers.IO) {
+        val folder = folderUrl(serverUrl(), backupPreferences.webDavFolder.get())
+        // A fixed name keeps a file name sent by the server from reaching the file system.
+        val target = File(context.cacheDir, "webdav_restore$BACKUP_EXTENSION")
+        execute(request(fileUrl(folder, name)).get().build()).use { response ->
+            response.requireSuccess()
+            target.outputStream().use { response.body.byteStream().copyTo(it) }
+        }
+        target
     }
 
     /** Null when the folder doesn't exist. */
@@ -182,6 +203,7 @@ internal fun backupsToDelete(names: Collection<String>): List<String> {
         .drop(BackupCreator.MAX_AUTO_BACKUPS)
 }
 
+private const val BACKUP_EXTENSION = ".tachibk"
 private const val MAX_REDIRECTS = 5
 private val REDIRECT_CODES = setOf(301, 302, 307, 308)
 private val BACKUP_MEDIA_TYPE = "application/octet-stream".toMediaType()

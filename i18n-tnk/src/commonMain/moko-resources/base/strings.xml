@@ -190,6 +190,8 @@
     <string name="pref_webdav_folder">Folder</string>
     <string name="action_webdav_test_connection">Test connection</string>
     <string name="webdav_connection_ok">Connected to the WebDAV server</string>
+    <string name="action_webdav_restore">Restore from WebDAV</string>
+    <string name="webdav_no_backups">There are no backups in the WebDAV folder</string>
     <string name="notification_backup_uploaded_webdav">Backup uploaded to WebDAV</string>
     <string name="notification_backup_upload_error_webdav">Couldn\'t upload the backup to WebDAV</string>
     <string name="webdav_error_invalid_url">Enter a server URL that starts with http:// or https://</string>
