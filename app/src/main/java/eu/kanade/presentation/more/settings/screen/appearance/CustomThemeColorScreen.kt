@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,9 +62,9 @@ fun CustomThemeColorScreen() {
     val currentColor = Color(colorThemePref.collectAsState().value)
 
     val initialHsv = remember { colorToHsv(currentColor) }
-    var hue by remember { mutableIntStateOf(initialHsv[0].roundToInt()) }
-    var saturation by remember { mutableIntStateOf((initialHsv[1] * 100).roundToInt()) }
-    var brightness by remember { mutableIntStateOf((initialHsv[2] * 100).roundToInt()) }
+    var hue by rememberSaveable { mutableIntStateOf(initialHsv[0].roundToInt()) }
+    var saturation by rememberSaveable { mutableIntStateOf((initialHsv[1] * 100).roundToInt()) }
+    var brightness by rememberSaveable { mutableIntStateOf((initialHsv[2] * 100).roundToInt()) }
     val selectedColor = Color.hsv(hue.toFloat(), saturation / 100f, brightness / 100f)
 
     fun select(color: Color) {

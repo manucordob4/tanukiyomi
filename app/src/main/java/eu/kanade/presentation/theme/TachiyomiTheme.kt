@@ -5,6 +5,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -35,6 +36,7 @@ import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YokaiColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
+import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
 fun TachiyomiTheme(
@@ -63,9 +65,9 @@ fun TachiyomiTheme(
 ) {
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
-    val appTheme = uiPreferences.appTheme.get()
-    val isAmoled = uiPreferences.themeDarkAmoled.get()
-    val style = uiPreferences.themeCoverBasedStyle.get()
+    val appTheme by uiPreferences.appTheme.collectAsState()
+    val isAmoled by uiPreferences.themeDarkAmoled.collectAsState()
+    val style by uiPreferences.themeCoverBasedStyle.collectAsState()
     val isDark = isSystemInDarkTheme()
     // One theme for both cases, so the content keeps its state when the color arrives
     MaterialExpressiveTheme(
