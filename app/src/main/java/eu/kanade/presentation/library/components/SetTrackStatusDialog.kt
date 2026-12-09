@@ -3,6 +3,8 @@ package eu.kanade.presentation.library.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,20 +43,27 @@ fun SetTrackStatusDialog(
 
     var status by remember(selectedTracker) { mutableStateOf<Long?>(null) }
     Dialog(onDismissRequest = onDismissRequest) {
-        TrackStatusSelector(
-            // No tracker uses -1 as a status, so nothing shows as selected
-            selection = status ?: -1L,
-            onSelectionChange = { status = it },
-            selections = remember(selectedTracker) {
-                selectedTracker.getStatusList().associateWith { selectedTracker.getStatus(it) }
-            },
-            onConfirm = {
-                status?.let { onConfirm(selectedTracker, it) }
-                onDismissRequest()
-            },
-            onDismissRequest = onDismissRequest,
-            confirmEnabled = status != null,
-        )
+        // The selector is only the dialog's content; sheets elsewhere give it its background
+        Surface(
+            shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor,
+            tonalElevation = AlertDialogDefaults.TonalElevation,
+        ) {
+            TrackStatusSelector(
+                // No tracker uses -1 as a status, so nothing shows as selected
+                selection = status ?: -1L,
+                onSelectionChange = { status = it },
+                selections = remember(selectedTracker) {
+                    selectedTracker.getStatusList().associateWith { selectedTracker.getStatus(it) }
+                },
+                onConfirm = {
+                    status?.let { onConfirm(selectedTracker, it) }
+                    onDismissRequest()
+                },
+                onDismissRequest = onDismissRequest,
+                confirmEnabled = status != null,
+            )
+        }
     }
 }
 
