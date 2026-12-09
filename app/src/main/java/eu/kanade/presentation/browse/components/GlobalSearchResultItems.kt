@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -97,7 +98,12 @@ fun GlobalSearchLoadingResultItem() {
 }
 
 @Composable
-fun GlobalSearchErrorResultItem(message: String?) {
+fun GlobalSearchErrorResultItem(
+    message: String?,
+    // TNK -->
+    onOpenInWebView: (() -> Unit)? = null,
+    // TNK <--
+) {
     Column(
         modifier = Modifier
             .padding(
@@ -114,5 +120,12 @@ fun GlobalSearchErrorResultItem(message: String?) {
             text = message ?: stringResource(MR.strings.unknown_error),
             textAlign = TextAlign.Center,
         )
+        // TNK -->
+        if (onOpenInWebView != null) {
+            TextButton(onClick = onOpenInWebView) {
+                Text(stringResource(MR.strings.action_open_in_web_view))
+            }
+        }
+        // TNK <--
     }
 }

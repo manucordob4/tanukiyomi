@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mihon.domain.manga.model.toDomainManga
 import tachiyomi.core.common.preference.toggle
+import tachiyomi.data.source.antiBotChallengeOr
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
@@ -228,7 +229,7 @@ abstract class SearchViewModel(
                         }
                     } catch (e: Exception) {
                         if (isActive) {
-                            updateItem(source, SearchItemResult.Error(e))
+                            updateItem(source, SearchItemResult.Error(/* TNK --> */source.antiBotChallengeOr(e)/* TNK <-- */))
                         }
                     }
                 }

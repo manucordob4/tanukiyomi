@@ -7,17 +7,21 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.browse.components.BulkSelectionToolbar
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
 import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchLoadingResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
+import eu.kanade.presentation.util.formattedMessage
+import eu.kanade.tachiyomi.network.AntiBotChallengeException
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
+import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -116,6 +120,9 @@ internal fun GlobalSearchContent(
     selection: Set<Long> = emptySet(),
     // TNK <--
 ) {
+    // TNK -->
+    val context = LocalContext.current
+    // TNK <--
     LazyColumn(
         contentPadding = contentPadding,
     ) {
@@ -145,7 +152,22 @@ internal fun GlobalSearchContent(
                             )
                         }
                         is SearchItemResult.Error -> {
-                            GlobalSearchErrorResultItem(message = result.throwable.message)
+                            // TNK -->
+                            val challenge = result.throwable as? AntiBotChallengeException
+                            // TNK <--
+                            GlobalSearchErrorResultItem(
+                                message = /* TNK --> */challenge?.let { with(context) { it.formattedMessage } }
+                                    ?: /* TNK <-- */result.throwable.message,
+                                // TNK -->
+                                onOpenInWebView = challenge?.let {
+                                    {
+                                        context.startActivity(
+                                            WebViewActivity.newIntent(context, it.url, source.id, source.name),
+                                        )
+                                    }
+                                },
+                                // TNK <--
+                            )
                         }
                     }
                 }
