@@ -1,12 +1,14 @@
 package eu.kanade.presentation.util
 
 import android.content.Context
+import eu.kanade.tachiyomi.network.AntiBotChallengeException
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.util.system.isOnline
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.data.source.NoResultsException
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import java.net.UnknownHostException
 
 context(context: Context)
@@ -24,6 +26,11 @@ val Throwable.formattedMessage: String
 
             is NoResultsException -> return context.stringResource(MR.strings.no_results_found)
             is SourceNotInstalledException -> return context.stringResource(MR.strings.loader_not_implemented_error)
+            // TNK -->
+            is AntiBotChallengeException -> {
+                return context.stringResource(TNKMR.strings.antibot_verification_needed, sourceName)
+            }
+            // TNK <--
         }
         return when (val className = this::class.simpleName) {
             "Exception", "IOException" -> message ?: className

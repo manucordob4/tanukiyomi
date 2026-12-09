@@ -66,11 +66,17 @@ abstract class BaseSourcePagingSource(
         params: LoadParams<Long>,
     ): LoadResult<Long, /* SY --> */Pair<Manga, RaisedSearchMetadata?>/* SY <-- */> {
         val page = params.key ?: 1
+        // TNK -->
+        var loadedSource: Source? = null
+        // TNK <--
 
         return try {
             // SY -->
             val source = source?.invoke()
             // SY <--
+            // TNK -->
+            loadedSource = source
+            // TNK <--
             val mangasPage = withContext(Dispatchers.IO) {
                 requestNextPage(source, page.toInt())
                     .takeIf { it.mangas.isNotEmpty() }
@@ -83,7 +89,7 @@ abstract class BaseSourcePagingSource(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            LoadResult.Error(e)
+            LoadResult.Error(/* TNK --> */loadedSource?.antiBotChallengeOr(e) ?: /* TNK <-- */e)
         }
     }
 

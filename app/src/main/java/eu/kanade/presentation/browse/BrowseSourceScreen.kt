@@ -18,6 +18,7 @@ import eu.kanade.presentation.browse.components.BrowseSourceEHentaiList
 import eu.kanade.presentation.browse.components.BrowseSourceList
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.formattedMessage
+import eu.kanade.tachiyomi.network.AntiBotChallengeException
 import eu.kanade.tachiyomi.source.Source
 import exh.metadata.metadata.RaisedSearchMetadata
 import exh.source.isEhBasedSource
@@ -73,14 +74,18 @@ fun BrowseSourceContent(
 
     LaunchedEffect(errorState) {
         if (mangaList.itemCount > 0 && errorState != null && errorState is LoadState.Error) {
+            // TNK -->
+            val openInWebView = onWebViewClick.takeIf { errorState.error is AntiBotChallengeException }
+            val actionRes = if (openInWebView != null) MR.strings.action_open_in_web_view else MR.strings.action_retry
+            // TNK <--
             val result = snackbarHostState.showSnackbar(
                 message = getErrorMessage(errorState),
-                actionLabel = context.stringResource(MR.strings.action_retry),
+                actionLabel = context.stringResource(/* TNK --> */actionRes/* TNK <-- */),
                 duration = SnackbarDuration.Indefinite,
             )
             when (result) {
                 SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-                SnackbarResult.ActionPerformed -> mangaList.retry()
+                SnackbarResult.ActionPerformed -> /* TNK --> */openInWebView?.invoke() ?: /* TNK <-- */mangaList.retry()
             }
         }
     }
