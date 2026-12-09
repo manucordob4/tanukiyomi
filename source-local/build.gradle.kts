@@ -35,4 +35,9 @@ dependencies {
     implementation(libs.jsoup)
 
     implementation(libs.kotlinx.datetime)
+
+    // TNK -->
+    testImplementation(libs.bundles.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    // TNK <--
 }

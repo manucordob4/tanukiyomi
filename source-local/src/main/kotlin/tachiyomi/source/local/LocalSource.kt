@@ -51,6 +51,7 @@ import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalSourceFileSystem
+import tachiyomi.source.local.io.isGroupFolder
 import tachiyomi.source.local.metadata.fillMetadata
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
@@ -121,21 +122,17 @@ class LocalSource(
         val allowLocalSourceHiddenFolders = localSourceAllowHiddenFiles.get()
         // SY <--
 
-        var mangaDirs = fileSystem.getFilesInBaseDirectory()
-            // Filter out files that are hidden and is not a folder
-            .filter {
-                it.isDirectory &&
-                    /* SY --> */ (
-                        !it.name.orEmpty().startsWith('.') ||
-                            allowLocalSourceHiddenFolders
-                        ) /* SY <-- */
-            }
-            .distinctBy { it.name }
+        // TNK -->
+        val seriesPaths = findSeriesFolders(fileSystem.getFilesInBaseDirectory(), null, allowLocalSourceHiddenFolders)
+            .distinctBy { (_, path) -> path }
+            .toMap()
+        var mangaDirs = seriesPaths.keys.toList()
+            // TNK <--
             .filter {
                 if (lastModifiedLimit == 0L && query.isBlank()) {
                     true
                 } else if (lastModifiedLimit == 0L) {
-                    it.name.orEmpty().contains(query, ignoreCase = true)
+                    /* TNK --> */ seriesPaths.getValue(it) /* TNK <-- */.contains(query, ignoreCase = true)
                 } else {
                     it.lastModified() >= lastModifiedLimit
                 }
@@ -168,10 +165,10 @@ class LocalSource(
                 async {
                     SManga.create().apply {
                         title = mangaDir.name.orEmpty()
-                        url = mangaDir.name.orEmpty()
+                        url = /* TNK --> */ seriesPaths.getValue(mangaDir) /* TNK <-- */
 
                         // Try to find the cover
-                        coverManager.find(mangaDir.name.orEmpty())?.let {
+                        coverManager.find(/* TNK --> */ url /* TNK <-- */)?.let {
                             thumbnail_url = it.uri.toString()
                         }
                     }
@@ -181,6 +178,28 @@ class LocalSource(
 
         MangasPage(mangas, false)
     }
+
+    // TNK -->
+
+    /** The series folders among [folders] with their path from the base directory, walking into grouping folders. */
+    private fun findSeriesFolders(
+        folders: List<UniFile>,
+        parentPath: String?,
+        allowHiddenFolders: Boolean,
+    ): List<Pair<UniFile, String>> {
+        return folders
+            .filter { it.isDirectory && (allowHiddenFolders || !it.name.orEmpty().startsWith('.')) }
+            .flatMap { folder ->
+                val path = listOfNotNull(parentPath, folder.name.orEmpty()).joinToString("/")
+                val children = folder.listFiles().orEmpty().toList()
+                if (isGroupFolder(children)) {
+                    findSeriesFolders(children, path, allowHiddenFolders)
+                } else {
+                    listOf(folder to path)
+                }
+            }
+    }
+    // TNK <--
 
     // SY -->
     fun updateMangaInfo(manga: SManga) {
@@ -471,9 +490,11 @@ class LocalSource(
 
     fun getFormat(chapter: SChapter): Format {
         try {
-            val (mangaDirName, chapterName) = chapter.url.split('/', limit = 2)
-            return fileSystem.getBaseDirectory()
-                ?.findFile(mangaDirName)
+            // TNK -->
+            val mangaDirName = chapter.url.substringBeforeLast('/')
+            val chapterName = chapter.url.substringAfterLast('/')
+            return fileSystem.getMangaDirectory(mangaDirName)
+                // TNK <--
                 ?.findFile(chapterName)
                 ?.let(Format.Companion::valueOf)
                 ?: throw Exception(context.stringResource(MR.strings.chapter_not_found))
