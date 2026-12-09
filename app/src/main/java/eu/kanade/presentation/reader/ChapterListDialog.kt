@@ -107,7 +107,7 @@ fun ChapterListDialog(
                     sourceName = null,
                     read = chapterItem.chapter.read,
                     bookmark = chapterItem.chapter.bookmark,
-                    selected = false,
+                    selected = /* TNK --> */ chapterItem.isCurrent /* TNK <-- */,
                     downloadIndicatorEnabled = false,
                     downloadStateProvider = { downloadState },
                     downloadProgressProvider = { progress },
