@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourceCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.backup.models.toBackupHiddenManga
 import eu.kanade.tachiyomi.data.backup.models.toBackupReadingList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -230,10 +231,10 @@ class BackupCreator(
         return readingListRepository.getSnapshots().map { it.toBackupReadingList() }
     }
 
-    private suspend fun backupHiddenManga(options: BackupOptions): List<BackupHiddenManga> {
+    suspend fun backupHiddenManga(options: BackupOptions): List<BackupHiddenManga> {
         if (!options.sourceSettings) return emptyList()
 
-        return hiddenMangaRepository.getAll().map { BackupHiddenManga(source = it.source, url = it.url, title = it.title) }
+        return hiddenMangaRepository.getAllWithDeleted().map { it.toBackupHiddenManga() }
     }
     // TNK <--
 

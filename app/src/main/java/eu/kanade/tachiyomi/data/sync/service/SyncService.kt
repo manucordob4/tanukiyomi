@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourceCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.data.sync.mergeHiddenManga
 import eu.kanade.tachiyomi.data.sync.mergeReadingLists
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -112,6 +113,10 @@ abstract class SyncService(
             backupReadingLists = mergeReadingLists(
                 localSyncData.backup?.backupReadingLists.orEmpty(),
                 remoteSyncData.backup?.backupReadingLists.orEmpty(),
+            ),
+            backupHiddenManga = mergeHiddenManga(
+                localSyncData.backup?.backupHiddenManga.orEmpty(),
+                remoteSyncData.backup?.backupHiddenManga.orEmpty(),
             ),
             // TNK <--
         )

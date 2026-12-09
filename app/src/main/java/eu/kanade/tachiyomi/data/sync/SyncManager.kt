@@ -32,6 +32,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.chapter.repository.ChapterRepository
+import tachiyomi.domain.hiddenmanga.model.hiddenMangaNewerThanLocal
 import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.repository.MangaRepository
@@ -186,6 +187,7 @@ class SyncManager(
         }
         // TNK -->
         val readingLists = backupCreator.backupReadingLists(backupOptions)
+        val hiddenManga = backupCreator.backupHiddenManga(backupOptions)
         // TNK <--
         val backup = Backup(
             backupManga = backupManga,
@@ -197,9 +199,10 @@ class SyncManager(
 
             backupSavedSearches = settingsUpload.items.savedSearches,
             backupSourceCategories = sourceCategories.legacy,
-            items = sourceCategories.items /* TNK --> */ + if (itemsMode) readingListItems(readingLists, protoBuf) else emptyList() /* TNK <-- */,
+            items = sourceCategories.items /* TNK --> */ + if (itemsMode) readingListItems(readingLists, protoBuf) + hiddenMangaItems(hiddenManga, protoBuf) else emptyList() /* TNK <-- */,
             // TNK -->
             backupReadingLists = readingLists,
+            backupHiddenManga = hiddenManga,
             // TNK <--
         )
         logcat(LogPriority.DEBUG) { "End create backup" }
@@ -335,6 +338,7 @@ class SyncManager(
             items = emptyList(),
             // TNK -->
             backupReadingLists = remoteBackup.backupReadingLists + readingListsFromItems(remoteBackup.items, protoBuf),
+            backupHiddenManga = remoteBackup.backupHiddenManga + hiddenMangaFromItems(remoteBackup.items, protoBuf),
             // TNK <--
         )
 
@@ -357,12 +361,17 @@ class SyncManager(
                 local = backup.backupReadingLists.map { it.toSnapshot() },
                 incoming = newSyncData.backupReadingLists.map { it.toSnapshot() },
             ).isNotEmpty()
+        val hasHiddenMangaChanges = syncOptions.sourceSettings &&
+            hiddenMangaNewerThanLocal(
+                local = backup.backupHiddenManga.map { it.toHiddenManga() },
+                incoming = newSyncData.backupHiddenManga.map { it.toHiddenManga() },
+            ).isNotEmpty()
         // TNK <--
 
         if (!hasMangaChanges && !hasCategoryChanges && !hasSourceChanges &&
             !hasPreferenceChanges && !hasSourcePreferenceChanges &&
             !hasExtensionRepoChanges && !hasSavedSearchChanges && !hasSourceCategoryChanges &&
-            /* TNK --> */ !hasReadingListChanges /* TNK <-- */
+            /* TNK --> */ !hasReadingListChanges && !hasHiddenMangaChanges /* TNK <-- */
         ) {
             return ApplyOutcome.NOTHING_TO_APPLY
         }
@@ -509,7 +518,7 @@ class SyncManager(
         backupExtensionStores.isEmpty() &&
         backupSavedSearches.isEmpty() &&
         backupSourceCategories.isEmpty() &&
-        /* TNK --> */ backupReadingLists.isEmpty() /* TNK <-- */
+        /* TNK --> */ backupReadingLists.isEmpty() && backupHiddenManga.isEmpty() /* TNK <-- */
 
     private fun writeSyncDataToCache(context: Context, backup: Backup): Uri? {
         val cacheFile = File(context.cacheDir, "tachiyomi_sync_data.proto.gz")

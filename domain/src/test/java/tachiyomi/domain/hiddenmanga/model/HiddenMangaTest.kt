@@ -19,4 +19,19 @@ class HiddenMangaTest {
 
         listOf(manga(source = 1, url = "/a"), kept, other).withoutHidden(hidden) shouldBe listOf(kept, other)
     }
+
+    @Test
+    fun `takes the newer hide or show and skips shows of entries never hidden here`() {
+        val hiddenHere = HiddenManga(source = 1, url = "/a", title = "A", lastModifiedAt = 10)
+        val shownLater = hiddenHere.copy(lastModifiedAt = 20, deleted = true)
+        val hiddenElsewhere = HiddenManga(source = 1, url = "/b", title = "B", lastModifiedAt = 5)
+        val shownElsewhere = HiddenManga(source = 1, url = "/c", title = "C", lastModifiedAt = 5, deleted = true)
+        val olderHide = hiddenHere.copy(lastModifiedAt = 1)
+
+        hiddenMangaNewerThanLocal(
+            local = listOf(hiddenHere),
+            incoming = listOf(shownLater, hiddenElsewhere, shownElsewhere),
+        ) shouldBe listOf(shownLater, hiddenElsewhere)
+        hiddenMangaNewerThanLocal(local = listOf(hiddenHere), incoming = listOf(olderHide)) shouldBe emptyList()
+    }
 }

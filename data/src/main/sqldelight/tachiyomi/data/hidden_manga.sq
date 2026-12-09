@@ -1,21 +1,33 @@
+import kotlin.Boolean;
+
 -- Tanukiyomi-specific file
 
 CREATE TABLE hidden_manga (
     source INTEGER NOT NULL,
     url TEXT NOT NULL,
     title TEXT NOT NULL,
+    -- Epoch milliseconds of the last hide or show, so sync keeps the change made last
+    last_modified_at INTEGER NOT NULL DEFAULT 0,
+    -- An entry shown again is kept so sync can tell other devices
+    deleted INTEGER AS Boolean NOT NULL DEFAULT 0,
     PRIMARY KEY (source, url)
 );
 
 getAll:
 SELECT *
 FROM hidden_manga
+WHERE deleted = 0
 ORDER BY title COLLATE NOCASE;
 
-insert:
-INSERT OR REPLACE INTO hidden_manga (source, url, title)
-VALUES (:source, :url, :title);
+getAllWithDeleted:
+SELECT *
+FROM hidden_manga;
 
-delete:
-DELETE FROM hidden_manga
+upsert:
+INSERT OR REPLACE INTO hidden_manga (source, url, title, last_modified_at, deleted)
+VALUES (:source, :url, :title, :lastModifiedAt, :deleted);
+
+markDeleted:
+UPDATE hidden_manga
+SET deleted = 1, last_modified_at = :lastModifiedAt
 WHERE source = :source AND url = :url;

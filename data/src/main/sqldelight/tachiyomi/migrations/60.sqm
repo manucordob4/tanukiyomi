@@ -1,0 +1,4 @@
+-- Tanukiyomi-specific file
+
+ALTER TABLE hidden_manga ADD COLUMN last_modified_at INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE hidden_manga ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0;

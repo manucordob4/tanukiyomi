@@ -38,7 +38,6 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.domain.hiddenmanga.model.HiddenManga
 import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.readinglist.repository.ReadingListRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
@@ -186,9 +185,7 @@ class BackupRestorer(
             if (options.sourceSettings) {
                 restoreSourcePreferences(backup.backupSourcePreferences)
                 // TNK -->
-                hiddenMangaRepository.insert(
-                    backup.backupHiddenManga.map { HiddenManga(source = it.source, url = it.url, title = it.title) },
-                )
+                hiddenMangaRepository.apply(backup.backupHiddenManga.map { it.toHiddenManga() })
                 // TNK <--
             }
             if (options.libraryEntries) {

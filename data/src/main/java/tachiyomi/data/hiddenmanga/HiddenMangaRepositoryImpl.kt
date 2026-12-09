@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
 import tachiyomi.data.subscribeToList
 import tachiyomi.domain.hiddenmanga.model.HiddenManga
+import tachiyomi.domain.hiddenmanga.model.hiddenMangaNewerThanLocal
 import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
+import kotlin.time.Clock
 
 /**
  * Tanukiyomi-specific file
@@ -29,13 +31,38 @@ class HiddenMangaRepositoryImpl(
         return database.hidden_mangaQueries.getAll(::HiddenManga).awaitAsList()
     }
 
+    override suspend fun getAllWithDeleted(): List<HiddenManga> {
+        return database.hidden_mangaQueries.getAllWithDeleted(::HiddenManga).awaitAsList()
+    }
+
     override suspend fun insert(hidden: List<HiddenManga>) {
+        val now = now()
         database.transaction {
-            hidden.forEach { database.hidden_mangaQueries.insert(source = it.source, url = it.url, title = it.title) }
+            hidden.forEach { upsert(it.copy(lastModifiedAt = now, deleted = false)) }
         }
     }
 
     override suspend fun delete(source: Long, url: String) {
-        database.hidden_mangaQueries.delete(source = source, url = url)
+        database.hidden_mangaQueries.markDeleted(source = source, url = url, lastModifiedAt = now())
     }
+
+    override suspend fun apply(entries: List<HiddenManga>) {
+        val newer = hiddenMangaNewerThanLocal(getAllWithDeleted(), entries)
+        if (newer.isEmpty()) return
+        database.transaction {
+            newer.forEach { upsert(it) }
+        }
+    }
+
+    private suspend fun upsert(entry: HiddenManga) {
+        database.hidden_mangaQueries.upsert(
+            source = entry.source,
+            url = entry.url,
+            title = entry.title,
+            lastModifiedAt = entry.lastModifiedAt,
+            deleted = entry.deleted,
+        )
+    }
+
+    private fun now() = Clock.System.now().toEpochMilliseconds()
 }
