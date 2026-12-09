@@ -113,26 +113,38 @@ class ExtensionStoreRepositoryImpl(
         )
     }
 
-    override suspend fun fetchExtensions(): List<Extension.Available> {
+    override suspend fun fetchExtensions(): List<Extension.Available> = fetchExtensions(emptySet()).available
+
+    // TNK -->
+    override suspend fun fetchExtensions(disabledIndexUrls: Set<String>): ExtensionStoreRepository.FetchResult {
         return try {
             supervisorScope {
-                database.extension_storeQueries.getAll(::extensionStoreMapper).awaitAsList().map { store ->
-                    async {
-                        service.getExtensions(store).onFailure {
-                            this@ExtensionStoreRepositoryImpl.logcat(LogPriority.ERROR, it) {
-                                "Failed to fetch extensions for store '${store.name} (${store.indexUrl})'"
+                val results = database.extension_storeQueries.getAll(::extensionStoreMapper)
+                    .awaitAsList()
+                    .filterNot { it.indexUrl in disabledIndexUrls }
+                    .map { store ->
+                        async {
+                            store.indexUrl to service.getExtensions(store).onFailure {
+                                this@ExtensionStoreRepositoryImpl.logcat(LogPriority.ERROR, it) {
+                                    "Failed to fetch extensions for store '${store.name} (${store.indexUrl})'"
+                                }
                             }
                         }
                     }
-                }
                     .awaitAll()
-                    .flatMap { it.getOrDefault(emptyList()) }
+                ExtensionStoreRepository.FetchResult(
+                    available = results.flatMap { (_, result) -> result.getOrDefault(emptyList()) },
+                    failedStoreUrls = results.mapNotNullTo(HashSet()) { (url, result) ->
+                        url.takeIf { result.isFailure }
+                    },
+                )
             }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            emptyList()
+            ExtensionStoreRepository.FetchResult(emptyList(), emptySet())
         }
     }
+    // TNK <--
 
     override suspend fun getAll(): List<ExtensionStore> {
         return database.extension_storeQueries.getAll(::extensionStoreMapper).awaitAsList()

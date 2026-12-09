@@ -3,7 +3,10 @@ package eu.kanade.tachiyomi.extension
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
+import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
@@ -96,6 +99,13 @@ class ExtensionManager(
 
     @Volatile
     private var stores = emptyList<ExtensionStore>()
+
+    // TNK -->
+    private val autoUpdateMutex = Mutex()
+
+    @Volatile
+    private var lastFailedStoreUrls = emptySet<String>()
+    // TNK <--
 
     private val loadedExtensionMapFlow = MutableStateFlow(emptyMap<String, Extension.Loaded>())
     val loadedExtensionsFlow = loadedExtensionMapFlow.mapExtensionsWhenInitialized()
@@ -317,11 +327,19 @@ class ExtensionManager(
 
     // TNK -->
     private fun Extension.Installed.canAutoUpdate(): Boolean {
+        if (this !is Extension.Loaded) return false
         val installer = basePreferences.extensionInstaller.get()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            isShared &&
+            installer == BasePreferences.ExtensionInstaller.SHIZUKU &&
+            !ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        ) {
+            return false
+        }
         if (!canInstallUpdateSilently(installer, isShared, ::isShizukuReady)) return false
 
         // A running download keeps using the source instance that the update replaces
-        val sourceIds = (this as? Extension.Loaded)?.sources.orEmpty().map { it.id }
+        val sourceIds = sources.map { it.id }
         return downloadManager.value.queueState.value.none { it.source.id in sourceIds }
     }
 
@@ -331,25 +349,46 @@ class ExtensionManager(
     }
 
     // One at a time, so a failure is told apart from the next install cancelling it
-    private suspend fun installAutoUpdates(extensions: List<Extension.Installed>) {
-        val (updated, failed) = extensions.partition { extension ->
+    private suspend fun installAutoUpdates(extensions: List<Extension.Installed>) = autoUpdateMutex.withLock {
+        val updated = mutableListOf<String>()
+        val failed = mutableListOf<String>()
+        for (extension in extensions) {
+            val sourceIds = (extension as? Extension.Loaded)?.sources.orEmpty().map { it.id }
+            if (downloadManager.value.queueState.value.any { it.source.id in sourceIds }) continue
             // An installer that never reports back would otherwise hold up the rest and the notification
             val result = withTimeoutOrNull(5.minutes) {
                 updateExtension(extension).firstOrNull { it.isCompleted() }
             }
-            result == InstallStep.Installed
+            when (result) {
+                InstallStep.Installed -> updated += extension.name
+                null -> {
+                    installer.cancelInstall(extension.pkgName)
+                    failed += extension.name
+                }
+                else -> failed += extension.name
+            }
         }
-        extensionUpdateNotifier.promptAutoUpdated(updated.map { it.name }, failed.map { it.name })
+        if (updated.isNotEmpty() || failed.isNotEmpty()) {
+            extensionUpdateNotifier.promptAutoUpdated(updated, failed)
+        }
+    }
+
+    /** Drops listings for disabled or deleted stores immediately, even before a network refresh completes. */
+    fun clearDisabledStoreListings(removedUrl: String? = null) {
+        val disabledRepos = preferences.disabledRepos.get()
+        availableExtensionListFlow.update { current ->
+            current.filterNot { it.store.indexUrl in disabledRepos || it.store.indexUrl == removedUrl }
+        }
+        refreshStatuses()
     }
     // TNK <--
 
     private suspend fun fetchExtensions(): List<Extension.Available> {
         // TNK -->
         val disabledRepos = preferences.disabledRepos.get()
-        // TNK <--
-        return extensionStoreRepository.fetchExtensions()
-            // TNK -->
-            .filterNot { it.store.indexUrl in disabledRepos }
+        val result = extensionStoreRepository.fetchExtensions(disabledRepos)
+        lastFailedStoreUrls = result.failedStoreUrls
+        return result.available
         // TNK <--
     }
 
@@ -514,16 +553,30 @@ class ExtensionManager(
         val available = availableExtensionListFlow.value
         // TNK -->
         val disabledRepos = preferences.disabledRepos.get()
-        // TNK <--
-        if (available.isNotEmpty()) {
+        val failedStoreUrls = lastFailedStoreUrls
+        val allStoresDisabledOrEmpty = stores.isEmpty() || stores.all { it.indexUrl in disabledRepos }
+        val protectedSigningKeys = stores
+            .filter { it.indexUrl in disabledRepos || it.indexUrl in failedStoreUrls }
+            .mapTo(HashSet()) { it.signingKey }
+        if (available.isNotEmpty() || allStoresDisabledOrEmpty) {
+            // TNK <--
             loadedExtensionMapFlow.update { current ->
                 current.mapValues { (_, extension) ->
+                    val resolvedStore = if (stores.isEmpty()) extension.store else extension.pickStore()
                     val listing = extension.findListing(available)
+                    // TNK -->
+                    val isFromProtectedStore = stores.isEmpty() ||
+                        resolvedStore?.indexUrl in disabledRepos ||
+                        resolvedStore?.indexUrl in failedStoreUrls ||
+                        extension.store?.indexUrl in disabledRepos ||
+                        extension.store?.indexUrl in failedStoreUrls ||
+                        extension.signatures.any { it in protectedSigningKeys }
+                    // TNK <--
                     extension.copy(
                         hasUpdate = extension.findUpdate(available) != null,
-                        // A disabled store's listings are filtered out, which isn't the extension going away
-                        isObsolete = listing == null /* TNK --> */ && extension.store?.indexUrl !in disabledRepos /* TNK <-- */,
-                        store = if (stores.isEmpty()) extension.store else extension.pickStore(),
+                        // Disabled, unreachable, or removed stores shouldn't make their extensions look orphaned
+                        isObsolete = listing == null /* TNK --> */ && !isFromProtectedStore /* TNK <-- */,
+                        store = /* TNK --> */ resolvedStore /* TNK <-- */,
                         // SY -->
                         isRedundant = extension.isBlacklisted(),
                         // SY <--

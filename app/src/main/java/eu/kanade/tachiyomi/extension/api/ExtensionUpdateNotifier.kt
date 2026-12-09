@@ -68,7 +68,12 @@ class ExtensionUpdateNotifier(
             Notifications.ID_AUTO_UPDATED_EXTS,
             Notifications.CHANNEL_EXTENSIONS_UPDATE,
         ) {
-            setContentTitle(context.stringResource(TNKMR.strings.notification_extensions_auto_updated))
+            val titleRes = if (updated.isEmpty() && failed.isNotEmpty()) {
+                TNKMR.strings.notification_extensions_auto_update_failed
+            } else {
+                TNKMR.strings.notification_extensions_auto_updated
+            }
+            setContentTitle(context.stringResource(titleRes))
             if (!securityPreferences.hideNotificationContent.get()) {
                 val text = listOfNotNull(
                     updated.takeIf { it.isNotEmpty() }?.let {

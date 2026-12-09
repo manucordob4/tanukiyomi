@@ -15,6 +15,15 @@ interface ExtensionStoreRepository {
 
     suspend fun fetchExtensions(): List<Extension.Available>
 
+    // TNK -->
+    suspend fun fetchExtensions(disabledIndexUrls: Set<String>): FetchResult
+
+    data class FetchResult(
+        val available: List<Extension.Available>,
+        val failedStoreUrls: Set<String>,
+    )
+    // TNK <--
+
     suspend fun getAll(): List<ExtensionStore>
 
     fun getAllAsFlow(): Flow<List<ExtensionStore>>

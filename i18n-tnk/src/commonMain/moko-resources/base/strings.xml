@@ -113,6 +113,7 @@
     <string name="pref_auto_update_extensions">Update extensions automatically</string>
     <string name="pref_auto_update_extensions_summary">When checking for extension updates, install them without asking. Works with the Shizuku or private installer; other installers only notify</string>
     <string name="notification_extensions_auto_updated">Extensions updated automatically</string>
+    <string name="notification_extensions_auto_update_failed">Extension auto-update failed</string>
     <string name="notification_extensions_updated">Updated: %1$s</string>
     <string name="notification_extensions_update_failed">Failed: %1$s</string>
     <string name="action_filter_sub_chapter">Sub-chapters</string>

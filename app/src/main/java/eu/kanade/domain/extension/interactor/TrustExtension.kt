@@ -20,7 +20,12 @@ class TrustExtension(
 ) {
 
     fun isTrusted(pkgInfo: PackageInfo, fingerprints: List<String>, stores: List<ExtensionStore>): Boolean {
-        val trustedFingerprints = stores.mapTo(HashSet()) { it.signingKey }
+        // TNK -->
+        val disabledRepos = preferences.disabledRepos.get()
+        val trustedFingerprints = stores
+            .filterNot { it.indexUrl in disabledRepos }
+            .mapTo(HashSet()) { it.signingKey }
+        // TNK <--
         val key = "${pkgInfo.packageName}:${PackageInfoCompat.getLongVersionCode(pkgInfo)}:${fingerprints.last()}"
         return trustedFingerprints.any { fingerprints.contains(it) } || key in preferences.trustedExtensions.get()
     }
@@ -53,6 +58,11 @@ class TrustExtension(
             preferences.trustedExtensions.changes()
                 .distinctUntilChanged()
                 .drop(1),
+            // TNK -->
+            preferences.disabledRepos.changes()
+                .distinctUntilChanged()
+                .drop(1),
+            // TNK <--
         )
             .map {}
     }

@@ -25,6 +25,7 @@ import mihon.domain.extension.interactor.GetExtensionStores
 import mihon.domain.extension.interactor.RemoveExtensionStore
 import mihon.domain.extension.interactor.UpdateExtensionStores
 import mihon.domain.extension.model.ExtensionStore
+import tachiyomi.core.common.preference.getAndSet
 import kotlin.time.Duration.Companion.seconds
 
 @Inject
@@ -114,7 +115,8 @@ class ExtensionStoresViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             removeExtensionStore(baseUrl)
             // TNK -->
-            sourcePreferences.disabledRepos.let { it.set(it.get() - baseUrl) }
+            sourcePreferences.disabledRepos.getAndSet { it - baseUrl }
+            extensionManager.clearDisabledStoreListings(removedUrl = baseUrl)
             // TNK <--
             extensionManager.findAvailableExtensions()
         }
@@ -123,9 +125,10 @@ class ExtensionStoresViewModel(
     // TNK -->
     fun toggleRepo(indexUrl: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            val disabledRepos = sourcePreferences.disabledRepos
-            val disabled = disabledRepos.get()
-            disabledRepos.set(if (indexUrl in disabled) disabled - indexUrl else disabled + indexUrl)
+            sourcePreferences.disabledRepos.getAndSet { disabled ->
+                if (indexUrl in disabled) disabled - indexUrl else disabled + indexUrl
+            }
+            extensionManager.clearDisabledStoreListings()
             extensionManager.findAvailableExtensions()
         }
     }
