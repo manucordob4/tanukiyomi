@@ -234,6 +234,12 @@ class ReaderActivity : BaseActivity() {
     /** Whether the key being released was held, and so has scrolled already. */
     private var isKeyHeld = false
 
+    // TNK -->
+
+    /** When the last volume key turn happened, in the uptime of key events. */
+    private var lastVolumeKeyTurnTime = 0L
+    // TNK <--
+
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
      */
@@ -833,6 +839,14 @@ class ReaderActivity : BaseActivity() {
             Key.VolumeDown, Key.VolumeUp -> {
                 val general = settingsViewModel.general.value
                 if (!general.volumeKeysEnabled || viewModel.state.value.menuVisible) return false
+                // TNK -->
+                if (isUp) {
+                    val eventTime = event.nativeKeyEvent.eventTime
+                    // Sensitive buttons can send several presses for one
+                    if (eventTime - lastVolumeKeyTurnTime < readerPreferences.volumeKeysDelay.get()) return true
+                    lastVolumeKeyTurnTime = eventTime
+                }
+                // TNK <--
                 if ((event.key == Key.VolumeDown) != general.volumeKeysInverted) Action.FORWARD else Action.BACKWARD
             }
             Key.DirectionRight -> if (event.isCtrlPressed) {

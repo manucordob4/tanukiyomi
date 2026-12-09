@@ -205,6 +205,12 @@ class ReaderPreferences(
         false,
     )
 
+    // TNK -->
+
+    /** Milliseconds a volume key turn must wait after the previous one, 0 to turn at once. */
+    val volumeKeysDelay: Preference<Int> = preferenceStore.getInt("reader_volume_keys_delay", 0)
+    // TNK <--
+
     val navigationModePager: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_pager", 0)
 
     val navigationModeWebtoon: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_webtoon", 0)

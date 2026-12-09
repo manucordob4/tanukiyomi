@@ -505,6 +505,21 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_read_with_volume_keys_inverted),
                     visible = readWithVolumeKeys,
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SliderPreference(
+                    preference = readerPreferences.volumeKeysDelay,
+                    valueRange = 0..1000 step 50,
+                    title = stringResource(TNKMR.strings.pref_volume_keys_delay),
+                    valueText = {
+                        if (it == 0) {
+                            stringResource(MR.strings.off)
+                        } else {
+                            stringResource(MR.strings.pref_flash_duration_summary, it)
+                        }
+                    },
+                    visible = readWithVolumeKeys,
+                ),
+                // TNK <--
                 Preference.PreferenceItem.MultiSelectListPreference(
                     preference = readerPreferences.verticalNavigator,
                     entries = ReadingMode.entries.filter { it != ReadingMode.DEFAULT }
