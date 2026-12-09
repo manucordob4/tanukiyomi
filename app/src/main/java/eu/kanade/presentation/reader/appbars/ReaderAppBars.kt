@@ -69,6 +69,9 @@ fun ReaderAppBars(
     totalPages: Int,
     onPageIndexChange: (Int) -> Unit,
     onPageIndexChangeFinished: () -> Unit,
+    // TNK -->
+    onUndoPageJump: (() -> Unit)?,
+    // TNK <--
 
     showAutoScrollControls: Boolean,
     onAutoScrollFaster: () -> Unit,
@@ -178,6 +181,9 @@ fun ReaderAppBars(
                                     totalPages = totalPages,
                                     onPageIndexChange = onPageIndexChange,
                                     onPageIndexChangeFinished = onPageIndexChangeFinished,
+                                    // TNK -->
+                                    onUndoPageJump = onUndoPageJump,
+                                    // TNK <--
                                 )
                             }
                         }
@@ -236,6 +242,9 @@ fun ReaderAppBars(
                         totalPages = totalPages,
                         onPageIndexChange = onPageIndexChange,
                         onPageIndexChangeFinished = onPageIndexChangeFinished,
+                        // TNK -->
+                        onUndoPageJump = onUndoPageJump,
+                        // TNK <--
                     )
                 }
                 ReaderBottomBar(

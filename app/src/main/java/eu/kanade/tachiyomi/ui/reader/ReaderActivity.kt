@@ -957,6 +957,12 @@ class ReaderActivity : BaseActivity() {
         }
         // TNK <--
 
+        // TNK -->
+        val chapterId = state.currentChapter?.chapter?.id
+        var pageIndexBeforeSliderJump by remember(chapterId, state.menuVisible) { mutableStateOf<Int?>(null) }
+        var showUndoPageJump by remember(chapterId, state.menuVisible) { mutableStateOf(false) }
+        // TNK <--
+
         ReaderAppBars(
             visible = state.menuVisible,
 
@@ -992,11 +998,25 @@ class ReaderActivity : BaseActivity() {
             totalPages = state.totalPages,
             onPageIndexChange = {
                 isScrollingThroughPages = true
+                // TNK -->
+                // Only the first jump since the menu opened, so jumping again can still be undone in one go
+                if (pageIndexBeforeSliderJump == null) pageIndexBeforeSliderJump = state.currentPage - 1
+                // TNK <--
                 moveToPageIndex(it)
             },
             onPageIndexChangeFinished = {
                 isScrollingThroughPages = false
+                // TNK -->
+                showUndoPageJump = pageIndexBeforeSliderJump != null
+                // TNK <--
             },
+            // TNK -->
+            onUndoPageJump = {
+                pageIndexBeforeSliderJump?.let(::moveToPageIndex)
+                pageIndexBeforeSliderJump = null
+                showUndoPageJump = false
+            }.takeIf { showUndoPageJump },
+            // TNK <--
 
             showAutoScrollControls = autoScroll,
             onAutoScrollFaster = { changeAutoScrollInterval(-1) },

@@ -47,8 +47,11 @@ import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.SkipNext
 import mihon.icons.materialsymbols.rounded.SkipPrevious
+import mihon.icons.sy.materialsymbols.SYMaterialSymbols
+import mihon.icons.sy.materialsymbols.rounded.History
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
 
@@ -77,6 +80,9 @@ fun ChapterNavigator(
     onPageIndexChange: (Int) -> Unit,
     onPageIndexChangeFinished: () -> Unit,
     modifier: Modifier = Modifier,
+    // TNK -->
+    onUndoPageJump: (() -> Unit)? = null,
+    // TNK <--
 ) {
     val haptic = LocalHapticFeedback.current
 
@@ -131,6 +137,9 @@ fun ChapterNavigator(
             totalPages = totalPages,
             onPageChange = onPageChange,
             onPageChangeFinished = onPageIndexChangeFinished,
+            // TNK -->
+            onUndoPageJump = onUndoPageJump,
+            // TNK <--
             interactionSource = interactionSource,
             mainAxisPadding = mainAxisPadding,
             backgroundColor = backgroundColor,
@@ -150,6 +159,9 @@ fun ChapterNavigator(
             totalPages = totalPages,
             onPageChange = onPageChange,
             onPageChangeFinished = onPageIndexChangeFinished,
+            // TNK -->
+            onUndoPageJump = onUndoPageJump,
+            // TNK <--
             interactionSource = interactionSource,
             mainAxisPadding = mainAxisPadding,
             backgroundColor = backgroundColor,
@@ -173,6 +185,9 @@ fun HorizontalChapterNavigator(
     totalPages: Int,
     onPageChange: (Int) -> Unit,
     onPageChangeFinished: () -> Unit,
+    // TNK -->
+    onUndoPageJump: (() -> Unit)?,
+    // TNK <--
     interactionSource: MutableInteractionSource,
     mainAxisPadding: Dp,
     backgroundColor: Color,
@@ -201,6 +216,12 @@ fun HorizontalChapterNavigator(
                     ),
                 )
             }
+
+            // TNK -->
+            if (onUndoPageJump != null) {
+                UndoPageJumpButton(onClick = onUndoPageJump, colors = buttonColor)
+            }
+            // TNK <--
 
             if (state != null) {
                 CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
@@ -270,6 +291,9 @@ fun VerticalChapterNavigator(
     totalPages: Int,
     onPageChange: (Int) -> Unit,
     onPageChangeFinished: () -> Unit,
+    // TNK -->
+    onUndoPageJump: (() -> Unit)?,
+    // TNK <--
     interactionSource: MutableInteractionSource,
     mainAxisPadding: Dp,
     backgroundColor: Color,
@@ -293,6 +317,12 @@ fun VerticalChapterNavigator(
                 modifier = Modifier.rotate(90f),
             )
         }
+
+        // TNK -->
+        if (onUndoPageJump != null) {
+            UndoPageJumpButton(onClick = onUndoPageJump, colors = buttonColor)
+        }
+        // TNK <--
 
         if (state != null) {
             Column(
@@ -336,6 +366,18 @@ fun VerticalChapterNavigator(
         }
     }
 }
+
+// TNK -->
+@Composable
+private fun UndoPageJumpButton(onClick: () -> Unit, colors: IconButtonColors) {
+    FilledIconButton(onClick = onClick, colors = colors) {
+        Icon(
+            imageVector = SYMaterialSymbols.Rounded.History,
+            contentDescription = stringResource(TNKMR.strings.action_undo_page_jump),
+        )
+    }
+}
+// TNK <--
 
 @Preview
 @Composable
