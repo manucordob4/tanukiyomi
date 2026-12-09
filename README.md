@@ -34,7 +34,7 @@ features from the Mihon and SY issue trackers.
 #### Browse, sources and extensions
 - Search box and an "18+ only" filter in the sources list.
 - Set a reading mode per source, used when an entry has no mode of its own.
-- Hide series from browse, global search and feeds, and manage them in Settings → Browse → Hidden series.
+- Hide series from browse, global search and feeds, manage them in Settings → Browse → Hidden series, and sync them between devices.
 - Sources in a source category come first in global search and migration, in category order.
 - Remember the pinned-only filter in global search.
 - `Feed` supports any source, up to 20 entries.
