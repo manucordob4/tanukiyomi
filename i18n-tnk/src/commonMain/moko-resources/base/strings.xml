@@ -68,7 +68,7 @@
     <string name="pref_source_related_mangas_summary">Search the source for entries with words from the title while viewing an entry</string>
     <string name="action_show_nsfw_sources_only">Show only 18+ sources</string>
     <string name="action_show_all_sources">Show all sources</string>
-    <string name="too_many_in_feed">Too many sources in your feed, cannot add more than 20</string>
+    <string name="tnk_too_many_in_feed">Too many sources in your feed, cannot add more than 20</string>
     <string name="pref_webtoon_scale_type">Smart scale on wide screen</string>
     <string name="scale_type_16_9">16:9</string>
     <string name="scale_type_20_9">20:9</string>
@@ -147,7 +147,7 @@
     <string name="action_hide_series">Hide this series</string>
     <string name="action_unhide_series">Show again</string>
     <string name="label_hidden_series">Hidden series</string>
-    <string name="information_no_hidden_series">You haven't hidden any series</string>
+    <string name="information_no_hidden_series">You haven\'t hidden any series</string>
     <string name="action_bulk_track">Link tracking</string>
     <string name="bulk_track_searching">Searching %1$d of %2$d</string>
     <string name="bulk_track_already_tracked">%d already linked to this tracker aren\'t shown</string>

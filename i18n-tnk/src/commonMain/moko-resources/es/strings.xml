@@ -68,7 +68,7 @@
     <string name="pref_source_related_mangas_summary">Busca en la fuente series con palabras del título mientras ves una serie</string>
     <string name="action_show_nsfw_sources_only">Mostrar solo fuentes +18</string>
     <string name="action_show_all_sources">Mostrar todas las fuentes</string>
-    <string name="too_many_in_feed">Hay demasiadas fuentes en tu feed; no puedes añadir más de 20</string>
+    <string name="tnk_too_many_in_feed">Hay demasiadas fuentes en tu feed; no puedes añadir más de 20</string>
     <string name="pref_webtoon_scale_type">Escala inteligente en pantallas anchas</string>
     <string name="scale_type_16_9">16:9</string>
     <string name="scale_type_20_9">20:9</string>

@@ -90,6 +90,7 @@ import tachiyomi.domain.source.model.FeedSavedSearch
 import tachiyomi.domain.source.repository.SourcePagingSource
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import xyz.nulldev.ts.api.http.serializer.FilterSerializer
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -601,7 +602,7 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     }
 
     private suspend fun hasTooManyFeeds(): Boolean {
-        return countFeedSavedSearchBySourceId.await(sourceId) > 10
+        return countFeedSavedSearchBySourceId.await(sourceId) > /* TNK --> */ 20 /* TNK <-- */
     }
 
     fun onSavedSearchAddToFeed(
@@ -611,7 +612,7 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
         appScope.launch {
             if (hasTooManyFeeds()) {
                 withContext(Dispatchers.Main) {
-                    onToast(SYMR.strings.too_many_in_feed)
+                    onToast(/* TNK --> */ TNKMR.strings.tnk_too_many_in_feed /* TNK <-- */)
                 }
                 return@launch
             }

@@ -186,7 +186,7 @@ fun feedTab(viewModel: FeedViewModel): TabContent {
             // TNK <--
 
             val internalErrString = stringResource(MR.strings.internal_error)
-            val tooManyFeedsString = stringResource(/* TNK --> */ TNKMR /* TNK <-- */.strings.too_many_in_feed)
+            val tooManyFeedsString = stringResource(/* TNK --> */ TNKMR /* TNK <-- */.strings.tnk_too_many_in_feed)
             LaunchedEffect(Unit) {
                 viewModel.events.collectLatest { event ->
                     when (event) {

@@ -304,7 +304,7 @@ open class SourceFeedViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             if (hasTooManyFeeds()) {
                 withContext(Dispatchers.Main) {
-                    onToast(/* TNK --> */ TNKMR /* TNK <-- */.strings.too_many_in_feed)
+                    onToast(/* TNK --> */ TNKMR /* TNK <-- */.strings.tnk_too_many_in_feed)
                 }
                 return@launch
             }
