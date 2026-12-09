@@ -41,8 +41,11 @@ android {
     defaultConfig {
         applicationId = /* TNK --> */ "app.tanukiyomi" /* TNK <-- */
 
-        versionCode = 87
-        versionName = "1.13.2"
+        // TNK -->
+        // Keeps counting from TachiyomiSY's 87 so installed builds upgrade; migrations key on this code
+        versionCode = 88
+        versionName = "1.0.0"
+        // TNK <--
 
         buildConfigField("String", "UPSTREAM_VERSION", """"0.21.3"""")
 
