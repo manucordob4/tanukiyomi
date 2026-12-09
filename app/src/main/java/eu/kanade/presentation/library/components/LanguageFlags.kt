@@ -24,7 +24,7 @@ internal fun languageFlagRes(lang: String): Int? {
         "ca" -> FlagkitR.drawable.es // Catalan -> Spain, ES
         "ceb" -> FlagkitR.drawable.ph // Cebuano -> Philippines, PH
         "cn" -> FlagkitR.drawable.cn // Chinese -> China, CN
-        "co" -> FlagkitR.drawable.es // Corsican -> Spain, ES
+        "co" -> FlagkitR.drawable.fr // Corsican -> France, FR
         "cs" -> FlagkitR.drawable.cz // Czech -> Czech Republic, CZ
         "da" -> FlagkitR.drawable.dk // Danish -> Denmark, DK
         "de" -> FlagkitR.drawable.de // German -> Germany, DE
@@ -92,7 +92,7 @@ internal fun languageFlagRes(lang: String): Int? {
         "ro" -> FlagkitR.drawable.ro // Romanian -> Romania, RO
         "ru" -> FlagkitR.drawable.ru // Russian -> Russia, RU
         "sd" -> FlagkitR.drawable.pk // Sindhi -> Pakistan, PK
-        "sh" -> FlagkitR.drawable.hr // Serbo-Croatian -> Serbia, HR
+        "sh" -> FlagkitR.drawable.hr // Serbo-Croatian -> Croatia, HR
         "si" -> FlagkitR.drawable.lk // Sinhalese -> Sri Lanka, LK
         "sk" -> FlagkitR.drawable.sk // Slovak -> Slovakia, SK
         "sl" -> FlagkitR.drawable.si // Slovenian -> Slovenia, SI
@@ -100,7 +100,7 @@ internal fun languageFlagRes(lang: String): Int? {
         "sn" -> FlagkitR.drawable.zw // Shona -> Zimbabwe, ZW
         "so" -> FlagkitR.drawable.so // Somali -> Somalia, SO
         "sq" -> FlagkitR.drawable.al // Albanian -> Albania, AL
-        "sr" -> FlagkitR.drawable.hr // Serbian -> Serbia, HR
+        "sr" -> FlagkitR.drawable.rs // Serbian -> Serbia, RS
         "st" -> FlagkitR.drawable.ls // Sesotho -> South Africa, ZA - Lesotho, LS
         "sv" -> FlagkitR.drawable.se // Swedish -> Sweden, SE
         "sw" -> FlagkitR.drawable.tz // Swahili -> Tanzania, TZ - Kenya, KE
