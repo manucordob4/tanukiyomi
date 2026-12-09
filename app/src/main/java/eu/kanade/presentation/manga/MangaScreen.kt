@@ -437,6 +437,9 @@ private fun MangaScreenSmallImpl(
                 onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
                 onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
                 onDownloadChapter = onDownloadChapter,
+                // TNK -->
+                isStubSource = state.source is StubSource,
+                // TNK <--
                 onMultiDeleteClicked = onMultiDeleteClicked,
                 fillFraction = 1f,
             )
@@ -631,6 +634,9 @@ private fun MangaScreenSmallImpl(
                         onChapterClicked = onChapterClicked,
                         onDownloadChapter = onDownloadChapter,
                         downloadProgressProvider = downloadProgressProvider,
+                        // TNK -->
+                        isStubSource = state.source is StubSource,
+                        // TNK <--
                         onChapterSelected = onChapterSelected,
                         onChapterSwipe = onChapterSwipe,
                     )
@@ -771,6 +777,9 @@ fun MangaScreenLargeImpl(
                 onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
                 onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
                 onDownloadChapter = onDownloadChapter,
+                // TNK -->
+                isStubSource = state.source is StubSource,
+                // TNK <--
                 onMultiDeleteClicked = onMultiDeleteClicked,
                 fillFraction = 0.5f,
                 modifier = Modifier
@@ -938,6 +947,9 @@ fun MangaScreenLargeImpl(
                                 onChapterClicked = onChapterClicked,
                                 onDownloadChapter = onDownloadChapter,
                                 downloadProgressProvider = downloadProgressProvider,
+                                // TNK -->
+                                isStubSource = state.source is StubSource,
+                                // TNK <--
                                 onChapterSelected = onChapterSelected,
                                 onChapterSwipe = onChapterSwipe,
                             )
@@ -985,6 +997,9 @@ private fun SharedMangaBottomActionMenu(
     onMultiMarkAsReadClicked: (List<Chapter>, markAsRead: Boolean) -> Unit,
     onMarkPreviousAsReadClicked: (Chapter) -> Unit,
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
+    // TNK -->
+    isStubSource: Boolean,
+    // TNK <--
     onMultiDeleteClicked: (List<Chapter>) -> Unit,
     fillFraction: Float,
     modifier: Modifier = Modifier,
@@ -1010,7 +1025,9 @@ private fun SharedMangaBottomActionMenu(
         onDownloadClicked = {
             onDownloadChapter!!(selected.toList(), ChapterDownloadAction.START)
         }.takeIf {
-            onDownloadChapter != null && selected.fastAny { it.downloadState != Download.State.DOWNLOADED }
+            onDownloadChapter != null &&
+                /* TNK --> */ !isStubSource && /* TNK <-- */
+                selected.fastAny { it.downloadState != Download.State.DOWNLOADED }
         },
         onDeleteClicked = {
             onMultiDeleteClicked(selected.fastMap { it.chapter })
@@ -1034,6 +1051,9 @@ private fun LazyListScope.sharedChapterItems(
     // SY <--
     onChapterClicked: (Chapter) -> Unit,
     onDownloadChapter: ((List<ChapterList.Item>, ChapterDownloadAction) -> Unit)?,
+    // TNK -->
+    isStubSource: Boolean,
+    // TNK <--
     downloadProgressProvider: (chapterId: Long) -> Int,
     onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
@@ -1095,7 +1115,11 @@ private fun LazyListScope.sharedChapterItems(
                     bookmark = item.chapter.bookmark,
                     selected = item.selected,
                     downloadIndicatorEnabled =
-                    !isAnyChapterSelected && /* SY --> */!(mergedData?.manga?.get(item.chapter.mangaId) ?: manga).isLocal()/* SY <-- */,
+                    !isAnyChapterSelected && /* SY --> */!(mergedData?.manga?.get(item.chapter.mangaId) ?: manga).isLocal()/* SY <-- */ &&
+                        // TNK -->
+                        // A stub source can't download, only delete what's already downloaded
+                        !(isStubSource && item.downloadState != Download.State.DOWNLOADED),
+                    // TNK <--
                     downloadStateProvider = { item.downloadState },
                     downloadProgressProvider = { downloadProgressProvider(item.id) },
                     chapterSwipeStartAction = chapterSwipeStartAction,

@@ -143,6 +143,7 @@ import tachiyomi.domain.manga.model.MangaRemoteUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.manga.model.MergedEntry
 import tachiyomi.domain.manga.model.applyFilter
+import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.UpsertTrack
@@ -1191,6 +1192,10 @@ class MangaViewModel(
         items: List<ChapterList.Item>,
         action: ChapterDownloadAction,
     ) {
+        // TNK -->
+        val isStartAction = action == ChapterDownloadAction.START || action == ChapterDownloadAction.START_NOW
+        if (isStartAction && successState?.source is StubSource) return
+        // TNK <--
         when (action) {
             ChapterDownloadAction.START -> {
                 startDownload(items.map { it.chapter }, false)
