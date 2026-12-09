@@ -119,6 +119,7 @@ import tachiyomi.domain.chapter.interactor.GetMergedChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.UpdateChapter
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ChapterUpdate
+import tachiyomi.domain.chapter.repository.ChapterPageOffsetRepository
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.history.interactor.GetNextChapters
@@ -177,6 +178,7 @@ class ReaderViewModel(
     // SY <--
     // TNK -->
     private val securityPreferences: SecurityPreferences,
+    private val chapterPageOffsetRepository: ChapterPageOffsetRepository,
     // TNK <--
 ) : ViewModel() {
 
@@ -539,6 +541,9 @@ class ReaderViewModel(
         // SY <--
     ): ViewerChapters {
         loader.loadChapter(chapter /* SY --> */, page/* SY <-- */)
+        // TNK -->
+        chapter.requestedPageOffset = chapterPageOffsetRepository.get(chapter.chapter.id).toFloat()
+        // TNK <--
 
         val chapterPos = chapterList.indexOf(chapter)
         val newChapters = ViewerChapters(
@@ -877,6 +882,27 @@ class ReaderViewModel(
         }
         // SY <--
     }
+
+    // TNK -->
+
+    /**
+     * Saves how far into the current page the long strip is, as a fraction of the page's height.
+     */
+    fun savePageOffset(offset: Float) {
+        val readerChapter = getCurrentChapter() ?: return
+        if (incognitoMode) return
+        writePageOffset(readerChapter, offset)
+    }
+
+    private fun writePageOffset(readerChapter: ReaderChapter, offset: Float) {
+        // Through the same lock as the page, so the offset never lands before the page it belongs to
+        appScope.launch(Dispatchers.Main.immediate) {
+            progressWrites.withLock {
+                chapterPageOffsetRepository.set(readerChapter.chapter.id, offset.toDouble())
+            }
+        }
+    }
+    // TNK <--
 
     /**
      * Writes the progress of the chapter whose page change hasn't been saved yet.

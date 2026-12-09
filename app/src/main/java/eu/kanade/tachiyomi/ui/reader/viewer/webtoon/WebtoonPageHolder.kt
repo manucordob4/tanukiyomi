@@ -228,6 +228,9 @@ class WebtoonPageHolder(
     private fun onImageDecoded() {
         progressContainer.isVisible = false
         removeErrorLayout()
+        // TNK -->
+        page?.let(viewer::onPageImageShown)
+        // TNK <--
     }
 
     /**

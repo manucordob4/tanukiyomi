@@ -107,6 +107,9 @@ class MangaRestorer(
                         ?: return@mapNotNull null
                     categoryId to position
                 }.toMap(),
+                chapterPageOffsets = backupManga.chapters
+                    .filter { it.lastPageOffset != 0.0 }
+                    .associate { it.url to it.lastPageOffset.coerceIn(-1.0, 1.0) },
                 // TNK <--
             )
         }

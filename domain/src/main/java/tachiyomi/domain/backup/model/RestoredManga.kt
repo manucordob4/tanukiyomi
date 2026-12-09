@@ -19,6 +19,8 @@ data class RestoredManga(
     // TNK -->
     /** Category id to the entry's manual position in it. */
     val categoryPositions: Map<Long, Long> = emptyMap(),
+    /** Chapter url to how far into its last page read the long strip was left. */
+    val chapterPageOffsets: Map<String, Double> = emptyMap(),
     // TNK <--
 )
 

@@ -36,6 +36,7 @@ import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * Implementation of a [Viewer] to display pages with a [RecyclerView].
@@ -128,6 +129,10 @@ class WebtoonViewer(
         recycler.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    // TNK -->
+                    // The reader moved on before the page to scroll into was shown
+                    if (dy != 0) pendingPageOffset = null
+                    // TNK <--
                     onScrolled()
                     tracker.onScrolledBy(
                         dy = dy.toFloat(),
@@ -293,7 +298,14 @@ class WebtoonViewer(
         if (recycler.isGone) {
             logcat { "Recycler first layout" }
             val pages = chapters.currChapter.pages ?: return
-            moveToPage(pages[min(chapters.currChapter.requestedPage, pages.lastIndex)])
+            // TNK -->
+            val page = pages[min(chapters.currChapter.requestedPage, pages.lastIndex)]
+            moveToPage(page)
+            val offset = chapters.currChapter.requestedPageOffset
+            if (offset != 0f && page.index == chapters.currChapter.chapter.lastPageRead) {
+                pendingPageOffset = page to offset
+            }
+            // TNK <--
             recycler.isVisible = true
         }
     }
@@ -315,6 +327,45 @@ class WebtoonViewer(
             logcat { "Page $page not found in adapter" }
         }
     }
+
+    // TNK -->
+
+    /**
+     * The page to scroll into once its image is shown, by a fraction of its height, since its height is only known
+     * then.
+     */
+    private var pendingPageOffset: Pair<ReaderPage, Float>? = null
+
+    /**
+     * Called by the holder of [page] once its image is shown.
+     */
+    fun onPageImageShown(page: ReaderPage) {
+        val (pendingPage, offset) = pendingPageOffset ?: return
+        if (pendingPage != page) return
+        val position = adapter.items.indexOf(page)
+        val view = layoutManager.findViewByPosition(position) ?: return
+        view.doOnLayout {
+            // Posted, as a scroll asked for during the recycler's layout would wait for the next one
+            recycler.post {
+                if (pendingPageOffset?.first != page) return@post
+                pendingPageOffset = null
+                layoutManager.scrollToPositionWithOffset(position, -(offset * view.height).roundToInt())
+            }
+        }
+    }
+
+    /**
+     * How far into the current page the top of the screen is, as a fraction of the page's height, or null when
+     * not on a page.
+     */
+    fun currentPageOffset(): Float? {
+        val page = tracker.currentPage as? ReaderPage ?: return null
+        val view = layoutManager.findViewByPosition(adapter.items.indexOf(page)) ?: return null
+        if (view.height == 0) return null
+        val pageTop = layoutManager.getDecoratedTop(view) - layoutManager.paddingTop
+        return (-pageTop.toFloat() / view.height).coerceIn(-1f, 1f)
+    }
+    // TNK <--
 
     private fun onScrolled(pos: Int? = null) {
         tracker.onScrolled(pos ?: layoutManager.findLastEndVisibleItemPosition())

@@ -36,6 +36,10 @@ class BackupChapter(
     @ProtoNumber(12) var version: Long = 0,
     // SY <--
     @ProtoNumber(13) var memo: ByteArray = JsonObjectEmptyBytes,
+    // TNK -->
+    // How far into the last page read the long strip was left, as a fraction of the page's height
+    @ProtoNumber(12050) var lastPageOffset: Double = 0.0,
+    // TNK <--
 ) {
     fun toChapterImpl(): Chapter {
         return Chapter.create().copy(

@@ -86,7 +86,7 @@ class RestoreRepositoryImpl(
             }
             // TNK <--
         }
-        restoreChapters(manga, entry.chapters, /* SY --> */ syncingFlag /* SY <-- */)
+        restoreChapters(manga, entry.chapters, /* SY --> */ syncingFlag, /* SY <-- */ /* TNK --> */ entry.chapterPageOffsets /* TNK <-- */)
         restoreTracking(manga, entry.tracks)
         restoreHistory(manga, entry.history)
         restoreExcludedScanlators(manga, entry.excludedScanlators)
@@ -209,10 +209,21 @@ class RestoreRepositoryImpl(
             .awaitAsOne()
     }
 
-    private suspend fun restoreChapters(manga: Manga, restoredChapters: List<Chapter>, /* SY --> */ syncingFlag: Long /* SY <-- */) {
+    private suspend fun restoreChapters(
+        manga: Manga,
+        restoredChapters: List<Chapter>,
+        /* SY --> */
+        syncingFlag: Long, /* SY <-- */
+        /* TNK --> */
+        pageOffsets: Map<String, Double>, /* TNK <-- */
+    ) {
         // SY -->
         val isSync = syncingFlag == SYNCING
         // SY <--
+        // TNK -->
+        // The offset belongs to the backed up last page read, so it only comes along when that page does
+        val urlsTakingOffset = mutableListOf<String>()
+        // TNK <--
         val dbChaptersByUrl = chapterRepository.getChapterByMangaId(manga.id)
             .associateBy { it.url }
 
@@ -232,7 +243,7 @@ class RestoreRepositoryImpl(
 
                 val dbChapter = dbChaptersByUrl[chapter.url]
                     ?: // New chapter
-                    return@mapNotNull chapter
+                    return@mapNotNull chapter/* TNK --> */.also { urlsTakingOffset += it.url } /* TNK <-- */
 
                 if (chapter.forComparison() == dbChapter.forComparison()) {
                     // Same state; skip
@@ -241,6 +252,9 @@ class RestoreRepositoryImpl(
                 // SY -->
                 if (isSync && dbChapter.version > chapter.version) return@mapNotNull null
                 // SY <--
+                // TNK -->
+                if (isSync || chapter.lastPageRead > dbChapter.lastPageRead) urlsTakingOffset += chapter.url
+                // TNK <--
 
                 chapter
                     .copyFrom(dbChapter)
@@ -295,6 +309,11 @@ class RestoreRepositoryImpl(
                 // SY <--
             )
         }
+        // TNK -->
+        urlsTakingOffset.forEach { url ->
+            database.chapterQueries.setLastPageOffsetByUrl(offset = pageOffsets[url] ?: 0.0, mangaId = manga.id, url = url)
+        }
+        // TNK <--
     }
 
     private fun Chapter.forComparison() =

@@ -663,6 +663,9 @@ class ReaderActivity : BaseActivity() {
 
     override fun onPause() {
         viewModel.saveHistory()
+        // TNK -->
+        (viewer as? WebtoonViewer)?.currentPageOffset()?.let(viewModel::savePageOffset)
+        // TNK <--
         isAutoScrolling = false
         super.onPause()
     }

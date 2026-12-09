@@ -17,6 +17,7 @@ import mihon.core.common.extensions.toByteArray
 import mihon.core.common.extensions.toEpochMillisOrZero
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.category.repository.MangaPositionRepository
+import tachiyomi.domain.chapter.repository.ChapterPageOffsetRepository
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.manga.model.Manga
@@ -37,6 +38,7 @@ class MangaBackupCreator(
     // TNK -->
     private val coverCache: CoverCache,
     private val mangaPositionRepository: MangaPositionRepository,
+    private val chapterPageOffsetRepository: ChapterPageOffsetRepository,
     // TNK <--
 ) {
 
@@ -66,6 +68,7 @@ class MangaBackupCreator(
         }
         // TNK -->
         val positionsByMangaId = if (options.categories) mangaPositionRepository.getByMangaIds(mangaIds) else emptyMap()
+        val pageOffsetsByMangaId = if (options.chapters) chapterPageOffsetRepository.getByMangaIds(mangaIds) else emptyMap()
         // TNK <--
         // SY -->
         val tracksByMangaId = if (options.tracking) {
@@ -112,7 +115,12 @@ class MangaBackupCreator(
             // TNK <--
 
             if (options.chapters) {
-                mangaObject.chapters = chapters.map { it.toBackupChapter() }
+                // TNK -->
+                val pageOffsets = pageOffsetsByMangaId[manga.id].orEmpty()
+                // TNK <--
+                mangaObject.chapters = chapters.map {
+                    it.toBackupChapter()/* TNK --> */.apply { lastPageOffset = pageOffsets[url] ?: 0.0 } /* TNK <-- */
+                }
             }
 
             if (options.categories) {
