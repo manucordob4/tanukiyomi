@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.reader.loader
 
 import eu.kanade.domain.chapter.model.toSChapter
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.network.AntiBotChallengeException
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -305,7 +306,15 @@ internal class HttpPageLoader(
                     page.downloadStream
                 }
                 try {
-                    chapterCache.putImage(imageUrl, source.getImage(page, /* SY --> */dataSaver = dataSaver/* SY <-- */), live)
+                    // TNK -->
+                    val response = source.getImage(page, /* SY --> */dataSaver = dataSaver/* SY <-- */)
+                    // Bot checks answer an image request with a 200 HTML page, which would be cached as the page
+                    if (response.body.contentType()?.subtype == "html") {
+                        response.close()
+                        throw AntiBotChallengeException(source.name, imageUrl)
+                    }
+                    // TNK <--
+                    chapterCache.putImage(imageUrl, /* TNK --> */response/* TNK <-- */, live)
                         .also { live?.finish() }
                 } catch (e: Throwable) {
                     live?.finish(e)
