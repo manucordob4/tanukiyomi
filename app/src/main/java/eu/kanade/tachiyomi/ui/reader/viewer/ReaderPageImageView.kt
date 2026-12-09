@@ -148,6 +148,41 @@ open class ReaderPageImageView @JvmOverloads constructor(
         }
     }
 
+    // TNK -->
+    private var scaleBeforeHold: Float? = null
+    private var centerBeforeHold: PointF? = null
+
+    /**
+     * Zooms in on [x], [y] of this view while a finger holds there, until [releaseHoldZoom]. Returns false when the
+     * page can't zoom, which only non-animated pages do.
+     */
+    fun holdZoom(x: Float, y: Float): Boolean {
+        val view = pageView as? SubsamplingScaleImageView ?: return false
+        if (!view.isReady || !view.isZoomEnabled) return false
+        val focus = view.viewToSourceCoord(x, y) ?: return false
+        scaleBeforeHold = view.scale
+        centerBeforeHold = view.center
+        val newScale = (view.scale * 2).coerceAtMost(view.maxScale)
+        view.animateScaleAndCenter(
+            newScale,
+            PointF(focus.x - (x - view.width / 2f) / newScale, focus.y - (y - view.height / 2f) / newScale),
+        )
+            // The holding finger's slight moves would cancel it otherwise
+            ?.withInterruptible(false)
+            ?.start()
+        return true
+    }
+
+    /** Goes back to how the page was before [holdZoom]. */
+    fun releaseHoldZoom() {
+        val view = pageView as? SubsamplingScaleImageView ?: return
+        val scale = scaleBeforeHold ?: return
+        view.animateScaleAndCenter(scale, centerBeforeHold ?: view.center)?.withInterruptible(false)?.start()
+        scaleBeforeHold = null
+        centerBeforeHold = null
+    }
+    // TNK <--
+
     open fun onPageSelected(forward: Boolean) {
         with(pageView as? SubsamplingScaleImageView) {
             if (this == null) return

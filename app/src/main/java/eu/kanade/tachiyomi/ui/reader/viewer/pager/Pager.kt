@@ -28,6 +28,12 @@ open class Pager(
      */
     var longTapListener: ((MotionEvent) -> Boolean)? = null
 
+    // TNK -->
+
+    /** Called once when the finger of the current gesture lifts, so a long tap can undo what it started. */
+    var liftListener: (() -> Unit)? = null
+    // TNK <--
+
     // SY -->
     var isRestoring = false
 
@@ -75,6 +81,13 @@ open class Pager(
         if (isGestureDetectorEnabled) {
             gestureDetector.onTouchEvent(ev)
         }
+        // TNK -->
+        // After the children, so a fling the lift starts doesn't override what the listener does
+        if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+            liftListener?.invoke()
+            liftListener = null
+        }
+        // TNK <--
         return handled
     }
 

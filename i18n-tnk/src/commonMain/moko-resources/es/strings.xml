@@ -134,4 +134,6 @@
     <string name="action_move_down">Bajar</string>
     <string name="pref_first_page_alone">Mostrar la primera página sola</string>
     <string name="pref_first_page_alone_summary">En páginas dobles, la primera página de cada capítulo, normalmente la portada, se muestra sola y las parejas empiezan en la segunda</string>
+    <string name="pref_long_press_zoom">Mantener pulsado para hacer zoom</string>
+    <string name="pref_long_press_zoom_summary">Mantén un dedo sobre una página para acercarla ahí y levántalo para alejarla. Sustituye a las acciones de página de la pulsación larga, que siguen abriéndose con una pulsación larga mientras se ve el menú del lector</string>
 </resources>

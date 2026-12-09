@@ -324,6 +324,12 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_double_tap_zoom),
                     visible = !pagedDisableZoomIn,
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.pagedLongPressZoom,
+                    title = stringResource(TNKMR.strings.pref_long_press_zoom),
+                    subtitle = stringResource(TNKMR.strings.pref_long_press_zoom_summary),
+                    visible = !pagedDisableZoomIn,
+                ),
                 // TNK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = dualPageSplitPref,

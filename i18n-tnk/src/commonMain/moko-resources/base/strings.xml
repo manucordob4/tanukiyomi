@@ -134,4 +134,6 @@
     <string name="action_move_down">Move down</string>
     <string name="pref_first_page_alone">Show the first page alone</string>
     <string name="pref_first_page_alone_summary">With double pages, the first page of each chapter, usually the cover, shows alone and pairs start from the second one</string>
+    <string name="pref_long_press_zoom">Hold to zoom</string>
+    <string name="pref_long_press_zoom_summary">Hold a finger on a page to zoom in there and lift it to zoom back out. It replaces the long press page actions, which a long press still opens while the reader menu shows</string>
 </resources>

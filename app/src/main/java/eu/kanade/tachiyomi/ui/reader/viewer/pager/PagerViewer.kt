@@ -142,7 +142,19 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             )
             activity.onViewerTap(pos)
         }
-        pager.longTapListener = f@{
+        pager.longTapListener = f@{ /* TNK --> */ event /* TNK <-- */ ->
+            // TNK -->
+            // The page actions stay a long tap away while the menu shows
+            if (simplePaged.longPressZoom && !activity.viewModel.state.value.menuVisible) {
+                val holder = (tracker.currentPage as? ReaderPage)?.let(::getPageHolder)
+                val x = event.x + pager.scrollX - (holder?.left ?: 0)
+                val y = event.y + pager.scrollY - (holder?.top ?: 0)
+                if (holder != null && holder.holdZoom(x, y)) {
+                    pager.liftListener = holder::releaseHoldZoom
+                    return@f true
+                }
+            }
+            // TNK <--
             if (activity.viewModel.state.value.menuVisible || general.longTapEnabled) {
                 // SY -->
                 val item = pagerItems.joinedItems.getOrNull(pager.currentItem)

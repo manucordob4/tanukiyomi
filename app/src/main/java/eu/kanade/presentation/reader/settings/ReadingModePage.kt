@@ -147,6 +147,10 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
             label = stringResource(MR.strings.pref_double_tap_zoom),
             pref = viewModel.preferences.pagedDoubleTapZoomEnabled,
         )
+        CheckboxItem(
+            label = stringResource(TNKMR.strings.pref_long_press_zoom),
+            pref = viewModel.preferences.pagedLongPressZoom,
+        )
     }
     // TNK <--
 

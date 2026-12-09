@@ -144,6 +144,8 @@ class ReaderPreferences(
         true,
     )
 
+    val pagedLongPressZoom: Preference<Boolean> = preferenceStore.getBoolean("paged_long_press_zoom", false)
+
     val webtoonScaleType: Preference<WebtoonScaleType> = preferenceStore.getEnum(
         "pref_webtoon_scale_type_key",
         WebtoonScaleType.FIT,
