@@ -71,6 +71,8 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
+import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
@@ -522,7 +524,11 @@ class Downloader(
             if (downloadPreferences.saveChaptersAsCBZ.get()) {
                 archiveChapter(mangaDir, chapterDirname, tmpDir)
             } else {
-                tmpDir.renameTo(chapterDirname)
+                // TNK -->
+                if (!tmpDir.renameTo(chapterDirname)) {
+                    throw IOException(context.stringResource(TNKMR.strings.download_rename_failed))
+                }
+                // TNK <--
             }
             cache.addChapter(chapterDirname, mangaDir, download.manga)
 
@@ -614,7 +620,11 @@ class Downloader(
                         stream = file.openOutputStream(it.code == 206),
                     )
                     val extension = getImageExtension(it, file)
-                    file.renameTo("$filename.$extension")
+                    // TNK -->
+                    if (!file.renameTo("$filename.$extension")) {
+                        throw IOException("Could not rename $filename.tmp")
+                    }
+                    // TNK <--
                 }
             } catch (e: HttpException) {
                 if (e.code == 416) {
@@ -660,7 +670,13 @@ class Downloader(
         } ?: return null
         chapterCache.removeImage(imageUrl)
         val extension = tmpFile.openInputStream().use { ImageUtil.findImageType(it) } ?: return tmpFile
-        tmpFile.renameTo("$filename.${extension.extension}")
+        // TNK -->
+        // Falls back to downloading the page, as a page left as .tmp would fail the chapter.
+        if (!tmpFile.renameTo("$filename.${extension.extension}")) {
+            tmpFile.delete()
+            return null
+        }
+        // TNK <--
         return tmpFile
     }
 
@@ -747,7 +763,13 @@ class Downloader(
                 writer.write(file)
             }
         }
-        zip.renameTo("$dirname.cbz")
+        // TNK -->
+        // Keeps the pages in tmpDir so a retry doesn't download them again.
+        if (!zip.renameTo("$dirname.cbz")) {
+            zip.delete()
+            throw IOException(context.stringResource(TNKMR.strings.download_rename_failed))
+        }
+        // TNK <--
         tmpDir.delete()
     }
 
