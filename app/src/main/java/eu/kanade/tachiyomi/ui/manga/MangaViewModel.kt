@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.manga
 
 import android.content.Context
+import android.content.Intent
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -53,6 +54,7 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.network.AntiBotChallengeException
 import eu.kanade.tachiyomi.source.PagePreviewSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
@@ -61,6 +63,7 @@ import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
+import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.chapter.getNextUnread
 import eu.kanade.tachiyomi.util.removeCovers
 import eu.kanade.tachiyomi.util.system.toast
@@ -117,6 +120,7 @@ import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.data.source.antiBotChallengeOr
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
@@ -686,9 +690,12 @@ class MangaViewModel(
         updateDetails: Boolean,
         updateChapters: Boolean,
     ) {
+        // TNK -->
+        val source = sourceManager.getOrStub(manga.source)
+        // TNK <--
         try {
             val update = updateMangaFromRemote(
-                source = sourceManager.getOrStub(manga.source),
+                source = /* TNK --> */source/* TNK <-- */,
                 manga = manga,
                 updateDetails = updateDetails,
                 updateChapters = updateChapters,
@@ -706,7 +713,11 @@ class MangaViewModel(
             // SY <--
         } catch (_: CancellationException) {
             // ignore
-        } catch (e: Exception) {
+        } catch (/* TNK --> */failure/* TNK <-- */: Exception) {
+            // TNK -->
+            val e = source.antiBotChallengeOr(failure)
+            val challenge = e as? AntiBotChallengeException
+            // TNK <--
             val message = if (e is NoChaptersException) {
                 context.stringResource(MR.strings.no_chapters_error)
             } else {
@@ -715,7 +726,18 @@ class MangaViewModel(
             }
 
             viewModelScope.launch {
-                snackbarHostState.showSnackbar(message = message)
+                /* TNK --> */val result = /* TNK <-- */snackbarHostState.showSnackbar(
+                    message = message,
+                    // TNK -->
+                    actionLabel = challenge?.let { context.stringResource(MR.strings.action_open_in_web_view) },
+                    // TNK <--
+                )
+                // TNK -->
+                if (challenge != null && result == SnackbarResult.ActionPerformed) {
+                    val intent = WebViewActivity.newIntent(context, challenge.url, source.id, source.name)
+                    context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+                // TNK <--
             }
         }
     }
