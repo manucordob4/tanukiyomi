@@ -182,6 +182,9 @@ class LibraryPreferences(
     /** Shows the library as one list with a folding header per category instead of a tab per category. */
     val categoryList: Preference<Boolean> = preferenceStore.getBoolean("display_category_list", false)
 
+    /** Moves the library search from the top bar to a field at the bottom of the screen. */
+    val floatingSearch: Preference<Boolean> = preferenceStore.getBoolean("library_floating_search", false)
+
     /** Ids of the categories folded in the category list. */
     val collapsedCategories: Preference<Set<String>> = preferenceStore.getStringSet(
         "library_collapsed_categories",

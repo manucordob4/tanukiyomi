@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.library
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -21,6 +22,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,6 +33,7 @@ import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
+import eu.kanade.presentation.library.components.LibraryFloatingSearch
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.MergeFinishedDialog
 import eu.kanade.presentation.library.components.SetTrackStatusDialog
@@ -84,6 +87,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.collectAsState
+import tachiyomi.presentation.core.util.plus
 import tachiyomi.source.local.isLocal
 
 @Composable
@@ -101,6 +106,7 @@ fun LibraryTab() {
     val snackbarHostState = remember { SnackbarHostState() }
     // TNK -->
     var readingListMangaIds by rememberSaveable { mutableStateOf<List<Long>?>(null) }
+    val floatingSearch by remember { context.appGraph.libraryPreferences.floatingSearch }.collectAsState()
     val persistedCollapsedIds by viewModel.collapsedCategoryIds.collectAsState()
     var sessionCollapsedIds by rememberSaveable(state.groupType) { mutableStateOf(emptySet<Long>()) }
     // TNK <--
@@ -202,8 +208,11 @@ fun LibraryTab() {
                 onClickSyncExh = viewModel::openFavoritesSyncDialog.takeIf { state.showSyncExh },
                 isSyncEnabled = state.isSyncEnabled,
                 // SY <--
-                searchQuery = state.searchQuery,
+                // TNK -->
+                searchQuery = state.searchQuery.takeUnless { floatingSearch },
                 onSearchQueryChange = viewModel::search,
+                searchEnabled = !floatingSearch,
+                // TNK <--
                 // For scroll overlay when no tab
                 scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
             )
@@ -279,7 +288,23 @@ fun LibraryTab() {
             )
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-    ) { contentPadding ->
+        // TNK -->
+        floatingActionButton = {
+            if (floatingSearch && state.selection.isEmpty()) {
+                LibraryFloatingSearch(
+                    searchQuery = state.searchQuery,
+                    onSearchQueryChange = viewModel::search,
+                    onLongClick = viewModel::showSettingsDialog,
+                    modifier = Modifier.padding(start = 32.dp),
+                )
+            }
+        },
+        // TNK <--
+    ) { /* TNK --> */ scaffoldPadding /* TNK <-- */ ->
+        // TNK -->
+        // Room below the last row so the floating search doesn't cover it
+        val contentPadding = if (floatingSearch) scaffoldPadding + PaddingValues(bottom = 72.dp) else scaffoldPadding
+        // TNK <--
         when {
             state.isLoading -> {
                 LoadingScreen(Modifier.padding(contentPadding))

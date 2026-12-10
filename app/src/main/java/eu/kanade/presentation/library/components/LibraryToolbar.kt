@@ -51,6 +51,9 @@ fun LibraryToolbar(
     // SY <--
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
+    // TNK -->
+    searchEnabled: Boolean,
+    // TNK <--
     scrollBehavior: TopAppBarScrollBehavior?,
 ) = when {
     selectedCount > 0 -> LibrarySelectionToolbar(
@@ -64,6 +67,9 @@ fun LibraryToolbar(
         hasFilters = hasActiveFilters,
         searchQuery = searchQuery,
         onSearchQueryChange = onSearchQueryChange,
+        // TNK -->
+        searchEnabled = searchEnabled,
+        // TNK <--
         onClickFilter = onClickFilter,
         onClickRefresh = onClickRefresh,
         onClickGlobalUpdate = onClickGlobalUpdate,
@@ -89,6 +95,9 @@ private fun LibraryRegularToolbar(
     hasFilters: Boolean,
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
+    // TNK -->
+    searchEnabled: Boolean,
+    // TNK <--
     onClickFilter: () -> Unit,
     onClickRefresh: () -> Unit,
     onClickGlobalUpdate: () -> Unit,
@@ -127,6 +136,9 @@ private fun LibraryRegularToolbar(
         },
         searchQuery = searchQuery,
         onChangeSearchQuery = onSearchQueryChange,
+        // TNK -->
+        searchEnabled = searchEnabled,
+        // TNK <--
         actions = {
             val filterTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current
             AppBarActions(

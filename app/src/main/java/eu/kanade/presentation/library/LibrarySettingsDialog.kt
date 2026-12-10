@@ -454,6 +454,10 @@ private fun ColumnScope.DisplayPage(
 
     HeadingItem(MR.strings.tabs_header)
     // TNK -->
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.pref_library_floating_search),
+        pref = viewModel.libraryPreferences.floatingSearch,
+    )
     val categoryList by viewModel.libraryPreferences.categoryList.collectAsState()
     CheckboxItem(
         label = stringResource(TNKMR.strings.action_display_category_list),

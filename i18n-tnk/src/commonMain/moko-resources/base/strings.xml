@@ -207,4 +207,5 @@
     <string name="pref_large_screen_reading_mode">Reading mode on large screens</string>
     <string name="same_as_default_reading_mode">Same as the default</string>
     <string name="action_display_category_list">Show categories as one list</string>
+    <string name="pref_library_floating_search">Search from the bottom of the screen</string>
 </resources>
