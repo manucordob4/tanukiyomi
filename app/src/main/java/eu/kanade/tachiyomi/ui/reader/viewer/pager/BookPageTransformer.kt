@@ -22,15 +22,20 @@ import kotlin.math.sin
  *
  * Pages before the shown one have negative positions, so with the spine on the left those are the ones turning; the
  * pager must draw them on top, which `reverseDrawingOrder` does.
+ *
+ * With a [curl], the turning page bends like paper instead of swinging as a card; the card turn covers the first
+ * frames of each turn until the curl is drawn, and every turn if the curl can't run.
  */
 class BookPageTransformer(
     private val spineOnLeft: Boolean,
     @ColorInt private val canvasColor: Int,
+    private val curl: PageCurlView?,
 ) : ViewPager.PageTransformer {
 
     override fun transformPage(page: View, position: Float) {
         val inMotion = position != 0f && abs(position) < 1f
         if (!inMotion) {
+            curl?.stop(page)
             page.resetBookTurn()
             return
         }
@@ -46,7 +51,10 @@ class BookPageTransformer(
         page.setBackgroundColor(canvasColor)
 
         val shade = page.shade()
-        if (isTurning) {
+        if (isTurning && curl?.curl(page, progress, spineOnLeft) == true) {
+            page.hideForCurl()
+        } else if (isTurning) {
+            page.alpha = 1f
             val lift = sin(progress * PI).toFloat()
             page.rotationY = MAX_ROTATION * position
             page.scaleX = 1f + MAX_LIFT_SCALE * lift
@@ -57,6 +65,8 @@ class BookPageTransformer(
             // Squared, so the page stays lit while it still faces the reader and darkens as it turns edge-on
             shade.alpha = (TURNING_SHADE * progress * progress * 255).toInt()
         } else {
+            // A fast scroll can carry the curled page straight past the shown position
+            curl?.stop(page)
             page.rotationY = 0f
             page.scaleX = 1f
             page.scaleY = 1f
@@ -68,6 +78,7 @@ class BookPageTransformer(
 }
 
 internal fun View.resetBookTurn() {
+    alpha = 1f
     translationX = 0f
     rotationY = 0f
     scaleX = 1f
@@ -76,6 +87,16 @@ internal fun View.resetBookTurn() {
     clipToOutline = false
     background = null
     foreground = null
+}
+
+/** Leaves the page flat and out of sight while [PageCurlView] draws it. */
+internal fun View.hideForCurl() {
+    alpha = 0f
+    rotationY = 0f
+    scaleX = 1f
+    scaleY = 1f
+    translationZ = 0f
+    clipToOutline = false
 }
 
 private fun View.shade(): ColorDrawable {

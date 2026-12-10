@@ -111,6 +111,9 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      * Page to open on its last panel when it becomes active, set when moving backwards turns the page.
      */
     private var pendingEnterLastPanel: ReaderPage? = null
+
+    /** Draws the book page turn's curl over horizontal pagers. */
+    private val pageCurl = if (this !is VerticalPagerViewer) PageCurlView(activity) else null
     // TNK <--
 
     private val tracker = PagerPageTracker(activity, pagerItems, ::setChaptersInternal) { page, forward ->
@@ -148,6 +151,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             tracker.isIdle = state == ViewPager.SCROLL_STATE_IDLE
             // TNK -->
             if (tracker.isIdle) resetPendingPanelCursor()
+            if (tracker.isIdle) pageCurl?.stop()
             // TNK <--
         }
     }
@@ -241,9 +245,18 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                 .onEach { bookTurn ->
                     // Pages before the shown one turn over a left spine, so they're drawn on top
                     val spineOnLeft = this !is R2LPagerViewer
-                    val transformer = if (bookTurn) BookPageTransformer(spineOnLeft, config.pageCanvasColor) else null
+                    val transformer = if (bookTurn) {
+                        BookPageTransformer(spineOnLeft, config.pageCanvasColor, pageCurl)
+                    } else {
+                        null
+                    }
                     pager.setPageTransformer(spineOnLeft, transformer)
-                    if (!bookTurn) pager.children.forEach { it.resetBookTurn() }
+                    if (bookTurn) {
+                        pageCurl?.prepare()
+                    } else {
+                        pageCurl?.stop()
+                        pager.children.forEach { it.resetBookTurn() }
+                    }
                 }
                 .launchIn(scope)
         }
@@ -258,6 +271,9 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     override fun destroy() {
         super.destroy()
         scope.cancel()
+        // TNK -->
+        pageCurl?.release()
+        // TNK <--
     }
 
     /**
@@ -279,7 +295,14 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             pager.children.filterIsInstance<PagerPageHolder>().forEach { it.pageColorFilter = pageFilter }
         }
         AndroidView(
-            factory = { context -> DisallowInterceptBarrier(context).apply { addView(pager) } },
+            factory = { context ->
+                DisallowInterceptBarrier(context).apply {
+                    addView(pager)
+                    // TNK -->
+                    pageCurl?.let(::addView)
+                    // TNK <--
+                }
+            },
             modifier = modifier.mouseWheelInput(this),
         )
     }
