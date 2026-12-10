@@ -166,6 +166,25 @@ class Downloader(
         stopLocked()
     }
 
+    // TNK -->
+
+    /** Off for the next start after [retry], which brings back one failure and leaves the others failed. */
+    @Volatile
+    private var requeueFailuresOnStart = true
+
+    /**
+     * Queues [download] again after it failed, leaving the queue's other failures as they are. The caller starts the
+     * downloader if it stopped.
+     */
+    suspend fun retry(download: Download) = lock.withLock {
+        if (download.status != Download.State.ERROR || download !in queueState.value) return@withLock
+        download.status = Download.State.QUEUE
+        // A new list, so a running downloader plans again and finds it
+        _queueState.update { it.toList() }
+        if (!isRunning) requeueFailuresOnStart = false
+    }
+    // TNK <--
+
     /**
      * Removes everything from the queue.
      */
@@ -182,7 +201,17 @@ class Downloader(
         }
 
         val pending = queueState.value.filter { it.status != Download.State.DOWNLOADED }
-        pending.forEach { if (it.status != Download.State.QUEUE) it.status = Download.State.QUEUE }
+        pending.forEach {
+            // TNK -->
+            val keepsFailure = !requeueFailuresOnStart && it.status == Download.State.ERROR
+            // TNK <--
+            if (it.status != Download.State.QUEUE /* TNK --> */ && !keepsFailure /* TNK <-- */) {
+                it.status = Download.State.QUEUE
+            }
+        }
+        // TNK -->
+        requeueFailuresOnStart = true
+        // TNK <--
 
         isPaused = false
 

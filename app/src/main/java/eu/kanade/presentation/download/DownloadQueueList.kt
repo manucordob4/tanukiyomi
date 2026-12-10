@@ -71,6 +71,9 @@ fun DownloadQueueList(
     onMoveSeries: (Download, toTop: Boolean) -> Unit,
     onCancel: (Download) -> Unit,
     onCancelSeries: (Download) -> Unit,
+    // TNK -->
+    onRetry: (Download) -> Unit,
+    // TNK <--
     modifier: Modifier = Modifier,
 ) {
     val sectionsState = remember { sections.toMutableStateList() }
@@ -189,6 +192,9 @@ fun DownloadQueueList(
                             onMoveSeries = { toTop -> onMoveSeries(download, toTop) },
                             onCancel = { onCancel(download) },
                             onCancelSeries = { onCancelSeries(download) },
+                            // TNK -->
+                            onRetry = { onRetry(download) },
+                            // TNK <--
                         )
                     }
                 }
@@ -306,10 +312,16 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
     onMoveSeries: (toTop: Boolean) -> Unit,
     onCancel: () -> Unit,
     onCancelSeries: () -> Unit,
+    // TNK -->
+    onRetry: () -> Unit,
+    // TNK <--
     modifier: Modifier = Modifier,
 ) {
     val progress by remember(download) { download.pagesProgressFlow() }.collectAsState(null)
     val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
+    // TNK -->
+    val status by download.statusFlow.collectAsState()
+    // TNK <--
 
     Surface(
         modifier = modifier,
@@ -366,6 +378,10 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 onMoveSeries = onMoveSeries,
                 onCancel = onCancel,
                 onCancelSeries = onCancelSeries,
+                // TNK -->
+                canRetry = status == Download.State.ERROR,
+                onRetry = onRetry,
+                // TNK <--
             )
         }
     }
@@ -393,6 +409,10 @@ private fun DownloadQueueItemMenu(
     onMoveSeries: (toTop: Boolean) -> Unit,
     onCancel: () -> Unit,
     onCancelSeries: () -> Unit,
+    // TNK -->
+    canRetry: Boolean,
+    onRetry: () -> Unit,
+    // TNK <--
 ) {
     var expanded by remember { mutableStateOf(false) }
     val closeMenu = { expanded = false }
@@ -404,6 +424,17 @@ private fun DownloadQueueItemMenu(
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = closeMenu) {
+            // TNK -->
+            if (canRetry) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(MR.strings.action_retry)) },
+                    onClick = {
+                        closeMenu()
+                        onRetry()
+                    },
+                )
+            }
+            // TNK <--
             if (canMoveToTop) {
                 DropdownMenuItem(
                     text = { Text(stringResource(MR.strings.action_move_to_top)) },

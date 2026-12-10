@@ -58,6 +58,12 @@ class DownloadQueueViewModel(
         viewModelScope.launch { downloadManager.cancelQueuedDownloads(downloads) }
     }
 
+    // TNK -->
+    fun retry(download: Download) {
+        viewModelScope.launch { downloadManager.retryDownload(download) }
+    }
+    // TNK <--
+
     /**
      * Moves [download] to the top or bottom of its section.
      */

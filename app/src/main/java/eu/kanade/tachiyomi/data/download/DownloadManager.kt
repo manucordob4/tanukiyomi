@@ -274,6 +274,13 @@ class DownloadManager(
         downloader.dequeue(downloads.map { it.chapter })
     }
 
+    // TNK -->
+    suspend fun retryDownload(download: Download) {
+        downloader.retry(download)
+        startDownloads()
+    }
+    // TNK <--
+
     /**
      * Deletes the directories of a list of downloaded chapters.
      *
