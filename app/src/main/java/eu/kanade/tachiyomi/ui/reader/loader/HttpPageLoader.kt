@@ -23,6 +23,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
 import mihon.data.cache.ChapterCache
 import java.io.FileNotFoundException
@@ -255,12 +256,19 @@ internal class HttpPageLoader(
         synchronized(chunkProcessLock) {
             chunkProcessJob?.cancel()
             chunkProcessJob = scope.launch {
-                for (chunk in chunks) {
+                // TNK -->
+                // The first chunk loads alone, then each finished download makes room for the next page, so one
+                // slow page doesn't hold back the ones after it
+                chunks.firstOrNull()?.mapNotNull { page -> launchLoadOnce(page) }?.joinAll()
+                val slots = Semaphore(chunkEndSize)
+                for (page in chunks.drop(1).flatten()) {
                     // Left for another chapter, which gets the bandwidth
                     if (!isBeingRead()) break
-                    val jobs = chunk.mapNotNull { page -> launchLoadOnce(page) }
-                    jobs.joinAll()
+                    slots.acquire()
+                    val job = launchLoadOnce(page)
+                    if (job == null) slots.release() else job.invokeOnCompletion { slots.release() }
                 }
+                // TNK <--
             }
         }
     }
