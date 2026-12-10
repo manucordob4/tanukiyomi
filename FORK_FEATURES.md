@@ -22,15 +22,15 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 9 | Ink filter | U | medium | ✅ e7ad859369 (GPU shader, Android 13+) |
 | 10 | Better online page prefetch | U | medium | ✅ ee0633445a |
 | 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ✅ 0763981ecf (own spine-rotation turn) |
-| 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ⬜ |
+| 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ✅ ac2dae9da3 (only pages already loaded or downloaded) |
 | 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ⬜ not universal (needs Vulkan); plan: Anime4K as a built-in WebGPU shader |
 
 ## Library
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 14 | Drag to reorder inside the grid | Y | medium | ⬜ |
-| 15 | Category header extras: sticky, own sort, rename, drag into another category | Y | medium | ⬜ |
+| 14 | Drag to reorder inside the grid | Y | medium | ⛔ manual order already lives in the reorder screen (19c44b682e); dragging in the grid clashes with long-press selection |
+| 15 | Category header extras: sticky, own sort, rename, drag into another category | Y | medium | ✅ sticky 185ab66a7d, sort 782c536361, rename c598068eaa; dragging into another category ⛔, "Move to category" covers it |
 | 16 | Remember the last categories when adding an entry | Y | small | ✅ 1be601871c |
 | 17 | Switch to turn off pull to refresh | Y | small | ✅ 653e073b00 |
 | 18 | Saved library searches | Y | small | ⬜ |
@@ -45,14 +45,14 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 25 | Browse filter: in library / started / details fetched | Y | medium | ⬜ |
+| 25 | Browse filter: in library / started / details fetched | Y | medium | ✅ 245ffde27a |
 | 26 | Long-press menu in browse | Y | small | ⬜ |
-| 27 | Offline snapshot of a source's list | Y | medium | ⬜ |
-| 28 | Fetch details of a filtered list in the background | Y | medium | ⬜ |
+| 27 | Offline snapshot of a source's list | Y | medium | ✅ 7c342ef506 |
+| 28 | Fetch details of a filtered list in the background | Y | medium | ✅ 1bf6545f21 |
 | 29 | Per-source anchor with a background crawl | Y | long | ⬜ |
 | 30 | Ban-safe pacing with random jitter | Y | small | ✅ 8f800bcbca |
 | 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ⬜ |
-| 32 | Floating search in browse | Y | medium | ⬜ |
+| 32 | Floating search in browse | Y | medium | ✅ 9862412002 |
 | 33 | Jump to a page in browse | U | small | ⬜ |
 | 34 | Multi-select in browse, then download all | U | small | ⬜ |
 | 35 | Global search survives a broken extension | U | small | ⬜ |
@@ -80,10 +80,10 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 47 | More concurrency: update 10, global search 10, pages 30 | T | small | ✅ 0fa572f68f |
 | 48 | Drop the large-queue warnings | T | small | ⬜ |
 | 49 | Natural sort of downloaded chapter files | T | small | ✅ 661ea09a8f |
-| 50 | Download folders by category | U | medium | ⬜ |
+| 50 | Download folders by category | U | medium | ✅ a959a7d971 (new series only; existing ones keep their folder) |
 | 51 | Random hash in CBZ files | U | small | ⬜ |
 | 52 | Fix CBZ name collisions | U | small | ⬜ |
-| 53 | Queue keeps failures, retry per item, pause all | U | medium | ⬜ |
+| 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
 | 54 | CSTR chapter format | U | long | ⬜ own format of the fork author (MIT spec); read-only at most |
 | 55 | "Files" tab: local comic browser | U | long | ⬜ |
 | 56 | Read remote comics over WebDAV or SMB | U | long | ⬜ |
@@ -94,7 +94,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 58 | Automatic backup every 3 hours, keep up to 100 | T | small | ✅ b8d915bd9b |
-| 59 | Drive folder browser | T | medium | ⬜ |
+| 59 | Drive folder browser | T | medium | ✅ b686e75481 (restore or delete the app's own Drive backups; not tested with a signed-in account) |
 
 ## Capture
 
@@ -112,32 +112,32 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 64 | Expressive motion and haptics | S | small | ⬜ |
 | 65 | Tap sounds | S | small | ⬜ |
 | 66 | Expressive shapes (squircle) | S | small | ⬜ |
-| 67 | Button groups, split button, slider with ticks | S | medium | ⬜ |
-| 68 | Better sliders (from ImageToolbox) | S | medium | ⬜ |
+| 67 | Button groups, split button, slider with ticks | S | medium | ✅ f937abafd7 (button groups in the reader settings; sliders already show ticks) |
+| 68 | Better sliders (from ImageToolbox) | S | medium | ✅ f038f21cd3 (step buttons beside every settings slider) |
 | 69 | Full settings restyle | S | long | ⬜ |
 | 70 | Expressive loading indicator and skeletons | S | small | ⬜ |
-| 71 | Expressive header | S | medium | ⬜ |
+| 71 | Expressive header | S | medium | ✅ f3862d4a98 (settings screens) |
 | 72 | Floating navigation bar | S | long | ⬜ |
 | 73 | Blur under the bars | S | small | ⬜ |
-| 74 | Blur behind sheets and dialogs | S | medium | ⬜ |
+| 74 | Blur behind sheets and dialogs | S | medium | ✅ 7a850534bb (blurred in the app, as the Tab S9 has no window blur; dark scrim below Android 12) |
 | 75 | Cover to entry screen transition | S | medium/long | ⬜ |
 | 76 | "Continue reading" carousel | S | small/medium | ⬜ |
-| 77 | Variable fonts | S | medium | ⬜ Google Sans Flex is OFL since 2025; Roboto Flex as fallback |
+| 77 | Variable fonts | S | medium | ✅ c37ecb9113 (Google Sans Flex, +1.8 MB APK) |
 | 78 | Animated launch screen | S | small | ⬜ |
 | 79 | Choose the app icon | S | small | ⬜ |
-| 80 | Feature guide on first launch | Y | medium | ⬜ |
+| 80 | Feature guide on first launch | Y | medium | ✅ f26c05cbe9 |
 
 ## Infrastructure
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 81 | Better updater: resumable download, SHA check, background check, silent install | S | medium | ⬜ |
+| 81 | Better updater: resumable download, SHA check, background check, silent install | S | medium | ✅ 46f6f81df6 (daily check not tested on device: debug builds have no updater) |
 | 82 | Quick Settings tiles: incognito, update library, pause downloads | S | small | ✅ ecce8aa077 |
-| 83 | Configurable widget | S | medium | ⬜ |
+| 83 | Configurable widget | S | medium | ✅ 577367192c (home screen widget: updates or continue reading) |
 | 84 | Live Update notifications for downloads and backups | S | small | ⬜ |
 | 85 | Native crash report | Y | small/medium | ⬜ |
 | 86 | Diagnostic log | Y | medium | ✅ d12f90a249 (adds memory and process exit reasons to the existing dump) |
-| 87 | Clean up orphaned download folders | S | medium | ⬜ |
+| 87 | Clean up orphaned download folders | S | medium | ✅ 28fbe3942c (SY's hidden cleanup, fixed and shown again) |
 | 88 | Sharpen and re-encode saved pages as WebP | S | small | ⬜ |
 
 ## Fixes
