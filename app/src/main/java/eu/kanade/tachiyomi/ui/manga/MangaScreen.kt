@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
@@ -131,7 +132,10 @@ fun MangaScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     if (state is MangaViewModel.State.Loading) {
-        LoadingScreen()
+        // TNK -->
+        // The screen behind stays while the entry loads, so touches must not fall through to it
+        LoadingScreen(Modifier.pointerInput(Unit) {})
+        // TNK <--
         return
     }
 

@@ -22,6 +22,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.util.lerp
 import androidx.navigation3.ui.NavDisplay
 
@@ -72,7 +73,8 @@ object EntryScreenTransition {
             repeat(2) { withFrameNanos {} }
             progress.animateTo(1f, growSpring)
         }
-        return graphicsLayer {
+        // The screen behind stays a while and the zoom starts small, so touches must not fall through to it
+        return pointerInput(Unit) {}.graphicsLayer {
             val value = progress.value
             transformOrigin = openedFrom
             scaleX = lerp(INITIAL_SCALE, 1f, value)
