@@ -666,6 +666,13 @@ class ReaderActivity : BaseActivity() {
                         viewModel.state.value.viewerChapters?.let(::setChapters)
                     }
 
+                    // TNK -->
+                    ReaderViewModel.Event.RebuildViewer -> {
+                        updateViewer()
+                        viewModel.state.value.viewerChapters?.let(::setChapters)
+                    }
+                    // TNK <--
+
                     ReaderViewModel.Event.PageChanged -> {
                         displayRefreshHost.flash()
                     }

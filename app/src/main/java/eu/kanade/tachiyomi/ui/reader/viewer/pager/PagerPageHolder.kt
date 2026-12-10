@@ -244,6 +244,13 @@ class PagerPageHolder(
                 buffer to buffer2
             }
             // SY <--
+            // TNK -->
+            val readerViewModel = viewer.activity.viewModel
+            if (readerViewModel.shouldDetectStripPages() && ImageUtil.isStripImage(buffer)) {
+                readerViewModel.onStripPageDetected()
+                return
+            }
+            // TNK <--
             // Splitting, merging and sampling the background decode the image, which is CPU work
             val (source, isAnimated, background, /* TNK --> */ analysisSource /* TNK <-- */) = withContext(
                 Dispatchers.Default,

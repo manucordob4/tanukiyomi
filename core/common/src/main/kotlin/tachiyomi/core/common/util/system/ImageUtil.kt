@@ -113,6 +113,17 @@ object ImageUtil {
         return options.outWidth > options.outHeight
     }
 
+    // TNK -->
+
+    /**
+     * Whether the image is a strip more than three times taller than wide, the shape of a webtoon chapter.
+     */
+    fun isStripImage(imageSource: BufferedSource): Boolean {
+        val options = extractImageOptions(imageSource)
+        return options.outWidth > 0 && options.outHeight > options.outWidth * 3
+    }
+    // TNK <--
+
     /**
      * Extract the 'side' part from [BufferedSource] and return it as [BufferedSource].
      */

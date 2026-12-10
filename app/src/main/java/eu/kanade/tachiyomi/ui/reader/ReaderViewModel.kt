@@ -1151,7 +1151,7 @@ class ReaderViewModel(
             entryMode = manga.readingMode.toInt(),
             sourceMode = readerPreferences.sourceReadingMode(manga.source).get(),
             detectedMode = {
-                manga.defaultReaderType(manga.mangaType(sourceName = source?.name))
+                (/* TNK --> */ stripDetectedReadingMode ?: /* TNK <-- */ manga.defaultReaderType(manga.mangaType(sourceName = source?.name)))
                     .takeIf { readerPreferences.useAutoWebtoon.get() }
             },
             defaultMode = default,
@@ -1159,6 +1159,31 @@ class ReaderViewModel(
         // TNK <--
         // SY <--
     }
+
+    // TNK -->
+
+    /** Webtoon once a page turns out to be a long strip, for entries whose reading mode comes from the default. */
+    private var stripDetectedReadingMode: Int? = null
+
+    /** Whether a page that loads should be checked for the long-strip shape. */
+    fun shouldDetectStripPages(): Boolean {
+        val manga = manga ?: return false
+        if (!readerPreferences.useAutoWebtoon.get() || stripDetectedReadingMode != null) return false
+        val unset = ReadingMode.DEFAULT.flagValue
+        if (manga.readingMode.toInt() != unset) return false
+        if (readerPreferences.sourceReadingMode(manga.source).get() != unset) return false
+        return ReadingMode.isPagerType(getMangaReadingMode())
+    }
+
+    /** Switches to the long strip for this entry, without saving it, after a page turned out to be a strip. */
+    fun onStripPageDetected() {
+        if (!shouldDetectStripPages()) return
+        stripDetectedReadingMode = ReadingMode.WEBTOON.flagValue
+        val currChapter = state.value.viewerChapters?.currChapter ?: return
+        currChapter.requestedPage = currChapter.chapter.lastPageRead
+        eventChannel.trySend(Event.RebuildViewer)
+    }
+    // TNK <--
 
     private var readingModeJob: Job? = null
 
@@ -1656,6 +1681,11 @@ class ReaderViewModel(
 
     sealed interface Event {
         data object ReloadViewerChapters : Event
+
+        // TNK -->
+        data object RebuildViewer : Event
+
+        // TNK <--
         data object PageChanged : Event
         data class SetOrientation(val orientation: Int) : Event
         data class SetCoverResult(val result: SetAsCoverResult) : Event
