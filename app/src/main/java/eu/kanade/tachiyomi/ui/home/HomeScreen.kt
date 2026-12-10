@@ -4,19 +4,8 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,23 +14,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.fastForEach
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -52,6 +32,8 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.BrowseNavLongPress
 import eu.kanade.domain.ui.model.NavTab
 import eu.kanade.domain.ui.model.RecentsNavLongPress
+import eu.kanade.presentation.components.FloatingNavItem
+import eu.kanade.presentation.components.FloatingNavigationLayout
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -64,11 +46,9 @@ import eu.kanade.tachiyomi.ui.more.MoreTab
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import eu.kanade.tachiyomi.util.system.toast
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -179,84 +159,74 @@ fun HomeScreen() {
     // TNK <--
     val resultEventBus = LocalResultEventBus.current
     val tabletUi = isTabletUi()
-    val navigationSuiteType = if (tabletUi) {
-        NavigationSuiteType.NavigationRail
-    } else {
-        NavigationSuiteType.NavigationBar
-    }
-    val navigationSuiteState = rememberNavigationSuiteScaffoldState()
-    LaunchedEffect(navigationSuiteState, tabletUi) {
-        if (tabletUi) navigationSuiteState.show()
-    }
-
-    ResultEffect<ShowBottomNavEvent> {
-        if (tabletUi || it.visible) {
-            navigationSuiteState.show()
-        } else {
-            navigationSuiteState.hide()
-        }
-    }
-
-    NavigationSuiteScaffold(
-        navigationSuiteType = navigationSuiteType,
-        state = navigationSuiteState,
-        navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationRailContainerColor = MaterialTheme.colorScheme
-                .surfaceColorAtElevation(3.dp),
-        ),
-        navigationItemVerticalArrangement = Arrangement.Center,
-        navigationItems = {
-            /* TNK --> */ shownTabs /* TNK <-- */
-                .fastForEach {
-                    // TNK -->
-                    val onLongClick: (() -> Unit)? = when (it) {
-                        TopLevelRoute.Browse -> {
-                            {
-                                when (browseNavLongPress) {
-                                    BrowseNavLongPress.EXTENSIONS -> {
-                                        resultEventBus.sendResult(BrowseShowExtensionsEvent)
-                                        tabNavigator.replaceAll(TopLevelRoute.Browse)
-                                    }
-                                    BrowseNavLongPress.GLOBAL_SEARCH -> navigator.push(GlobalSearchRoute())
-                                }
-                            }
+    // TNK -->
+    // Material 3 Expressive's floating navigation replaces the navigation suite
+    var bottomNavVisible by rememberSaveable { mutableStateOf(true) }
+    ResultEffect<ShowBottomNavEvent> { bottomNavVisible = tabletUi || it.visible }
+    val navItems = shownTabs.map {
+        val onLongClick: (() -> Unit)? = when (it) {
+            TopLevelRoute.Browse -> {
+                {
+                    when (browseNavLongPress) {
+                        BrowseNavLongPress.EXTENSIONS -> {
+                            resultEventBus.sendResult(BrowseShowExtensionsEvent)
+                            tabNavigator.replaceAll(TopLevelRoute.Browse)
                         }
-                        TopLevelRoute.Updates, TopLevelRoute.History -> {
-                            {
-                                when (recentsNavLongPress) {
-                                    RecentsNavLongPress.DOWNLOAD_QUEUE -> navigator.push(DownloadQueueRoute)
-                                    RecentsNavLongPress.RESUME_READING -> scope.launch {
-                                        val chapter = context.appGraph.getNextChapters.await(
-                                            onlyUnread = false,
-                                            // TNK -->
-                                            chapterFilter = context.appGraph.hideFilteredChapters,
-                                            // TNK <--
-                                        )
-                                            .firstOrNull()
-                                        if (chapter != null) {
-                                            context.startActivity(
-                                                ReaderActivity.newIntent(context, chapter.mangaId, chapter.id),
-                                            )
-                                        } else {
-                                            context.toast(MR.strings.no_next_chapter)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        else -> null
+                        BrowseNavLongPress.GLOBAL_SEARCH -> navigator.push(GlobalSearchRoute())
                     }
-                    // TNK <--
-                    NavigationSuiteItem(
-                        it,
-                        tabNavigator,
-                        navigationSuiteType,
-                        /* SY --> */ alwaysShowLabel /* SY <-- */,
-                        /* TNK --> */ onLongClick /* TNK <-- */,
-                    )
                 }
-        },
+            }
+            TopLevelRoute.Updates, TopLevelRoute.History -> {
+                {
+                    when (recentsNavLongPress) {
+                        RecentsNavLongPress.DOWNLOAD_QUEUE -> navigator.push(DownloadQueueRoute)
+                        RecentsNavLongPress.RESUME_READING -> scope.launch {
+                            val chapter = context.appGraph.getNextChapters.await(
+                                onlyUnread = false,
+                                // TNK -->
+                                chapterFilter = context.appGraph.hideFilteredChapters,
+                                // TNK <--
+                            )
+                                .firstOrNull()
+                            if (chapter != null) {
+                                context.startActivity(
+                                    ReaderActivity.newIntent(context, chapter.mangaId, chapter.id),
+                                )
+                            } else {
+                                context.toast(MR.strings.no_next_chapter)
+                            }
+                        }
+                    }
+                }
+            }
+            else -> null
+        }
+        val selected = tabNavigator.current == it
+        val options = it.options(selected)
+        FloatingNavItem(
+            key = it,
+            title = options.title,
+            icon = options.icon,
+            selected = selected,
+            badge = tabBadge(it),
+            onClick = {
+                if (!selected) {
+                    tabNavigator.replaceAll(it)
+                } else {
+                    resultEventBus.sendResult(resultKey = it.reselectEventKey, result = Unit)
+                }
+            },
+            onLongClick = onLongClick,
+        )
+    }
+
+    FloatingNavigationLayout(
+        vertical = tabletUi,
+        barVisible = bottomNavVisible,
+        alwaysShowLabel = /* SY --> */ alwaysShowLabel /* SY <-- */,
+        items = navItems,
     ) {
+        // TNK <--
         val tabStateHolder = rememberSaveableStateHolder()
         NavigatorDisplay(
             navigator = tabNavigator,
@@ -329,89 +299,6 @@ fun HomeScreen() {
             navigator.push(DownloadQueueRoute)
         }
     }
-}
-
-@Composable
-private fun NavigationSuiteItem(
-    tab: TopLevelRoute,
-    tabNavigator: Navigator,
-    navigationSuiteType: NavigationSuiteType,
-    // SY -->
-    alwaysShowLabel: Boolean,
-    // SY <--
-    // TNK -->
-    onLongClick: (() -> Unit)?,
-    // TNK <--
-) {
-    val resultEventBus = LocalResultEventBus.current
-    val selected = tabNavigator.current == tab
-    val options = tab.options(selected)
-
-    // TNK -->
-    // The navigation item has no long-click callback, so a press held past the timeout is detected from its
-    // interactions and the click that follows on release is skipped
-    val interactionSource = remember { MutableInteractionSource() }
-    var longPressed by remember { mutableStateOf(false) }
-    val currentOnLongClick by rememberUpdatedState(onLongClick)
-    val longPressTimeout = LocalViewConfiguration.current.longPressTimeoutMillis
-    val haptic = LocalHapticFeedback.current
-    LaunchedEffect(interactionSource) {
-        interactionSource.interactions.filterIsInstance<PressInteraction>().collectLatest { interaction ->
-            // A cancelled press gets no click to clear the flag, which would swallow the next tap
-            if (interaction is PressInteraction.Cancel) longPressed = false
-            if (interaction !is PressInteraction.Press) return@collectLatest
-            longPressed = false
-            val longClick = currentOnLongClick ?: return@collectLatest
-            delay(longPressTimeout)
-            longPressed = true
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-            longClick()
-        }
-    }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { longPressed = false }
-    // TNK <--
-
-    NavigationSuiteItem(
-        navigationSuiteType = navigationSuiteType,
-        selected = selected,
-        onClick = {
-            // TNK -->
-            if (longPressed) {
-                longPressed = false
-            } else /* TNK <-- */ if (!selected) {
-                tabNavigator.replaceAll(tab)
-            } else {
-                resultEventBus.sendResult(
-                    resultKey = tab.reselectEventKey,
-                    result = Unit,
-                )
-            }
-        },
-        icon = {
-            Icon(
-                painter = options.icon,
-                contentDescription = options.title,
-            )
-        },
-        label = {
-            // SY -->
-            if (alwaysShowLabel || selected) {
-                // SY <--
-                Text(
-                    text = options.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                // SY -->
-            }
-            // SY <--
-        },
-        badge = tabBadge(tab),
-        // TNK -->
-        interactionSource = interactionSource,
-        // TNK <--
-    )
 }
 
 @Composable
