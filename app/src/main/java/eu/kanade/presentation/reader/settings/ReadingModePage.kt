@@ -1,5 +1,6 @@
 package eu.kanade.presentation.reader.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -8,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.manga.model.readerOrientation
 import eu.kanade.domain.manga.model.readingMode
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
@@ -20,7 +22,9 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.CheckboxItem
+import tachiyomi.presentation.core.components.CollapsibleBox
 import tachiyomi.presentation.core.components.HeadingItem
+import tachiyomi.presentation.core.components.SelectItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -38,26 +42,24 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
     HeadingItem(MR.strings.pref_category_for_this_series)
     val manga by viewModel.mangaFlow.collectAsState()
     val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
-    SettingsChipRow(MR.strings.pref_category_reading_mode) {
-        ReadingMode.entries.map {
-            FilterChip(
-                selected = it == readingMode,
-                onClick = { viewModel.setReadingMode(it) },
-                label = { Text(stringResource(it.stringRes)) },
-            )
-        }
-    }
+    // TNK -->
+    ChoiceItem(
+        labelRes = MR.strings.pref_category_reading_mode,
+        options = ReadingMode.entries.map { it.stringRes },
+        selectedIndex = ReadingMode.entries.indexOf(readingMode),
+        onSelect = { viewModel.setReadingMode(ReadingMode.entries[it]) },
+    )
+    // TNK <--
 
     val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
-    SettingsChipRow(MR.strings.rotation_type) {
-        ReaderOrientation.entries.map {
-            FilterChip(
-                selected = it == orientation,
-                onClick = { viewModel.setOrientation(it) },
-                label = { Text(stringResource(it.stringRes)) },
-            )
-        }
-    }
+    // TNK -->
+    ChoiceItem(
+        labelRes = MR.strings.rotation_type,
+        options = ReaderOrientation.entries.map { it.stringRes },
+        selectedIndex = ReaderOrientation.entries.indexOf(orientation),
+        onSelect = { viewModel.setOrientation(ReaderOrientation.entries[it]) },
+    )
+    // TNK <--
 
     val resolvedReadingMode by viewModel.readingMode.collectAsState()
     if (resolvedReadingMode.type is ReadingMode.ViewerType.Webtoon) {
@@ -73,39 +75,6 @@ internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
 @Composable
 private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) {
     HeadingItem(MR.strings.pager_viewer)
-
-    val navigationModePager by viewModel.preferences.navigationModePager.collectAsState()
-    val pagerNavInverted by viewModel.preferences.pagerNavInverted.collectAsState()
-    TapZonesItems(
-        selected = navigationModePager,
-        onSelect = viewModel.preferences.navigationModePager::set,
-        invertMode = pagerNavInverted,
-        onSelectInvertMode = viewModel.preferences.pagerNavInverted::set, // TNK -->
-        smallerTapZone = viewModel.preferences.smallerTapZone,
-        // TNK <--
-    )
-
-    val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
-    SettingsChipRow(MR.strings.pref_image_scale_type) {
-        ReaderPreferences.ImageScaleType.mapIndexed { index, it ->
-            FilterChip(
-                selected = imageScaleType == index + 1,
-                onClick = { viewModel.preferences.imageScaleType.set(index + 1) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
-
-    val zoomStart by viewModel.preferences.zoomStart.collectAsState()
-    SettingsChipRow(MR.strings.pref_zoom_start) {
-        ReaderPreferences.ZoomStart.mapIndexed { index, it ->
-            FilterChip(
-                selected = zoomStart == index + 1,
-                onClick = { viewModel.preferences.zoomStart.set(index + 1) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
 
     // SY -->
     val pageLayout by viewModel.preferences.pageLayout.collectAsState()
@@ -125,102 +94,153 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
         pref = viewModel.preferences.cropBorders,
     )
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_landscape_zoom),
-        pref = viewModel.preferences.landscapeZoom,
-    )
-
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_navigate_pan),
-        pref = viewModel.preferences.navigateToPan,
-    )
-
     // TNK -->
-    val panelNavigation by viewModel.preferences.panelNavigation.collectAsState()
-    CheckboxItem(
-        label = stringResource(TNKMR.strings.pref_panel_navigation),
-        pref = viewModel.preferences.panelNavigation,
-    )
+    // Settings people rarely change stay folded, so the sheet opens on the ones used while reading
+    CollapsibleBox(heading = stringResource(MR.strings.pref_reader_navigation)) {
+        Column {
+            // TNK <--
+            val navigationModePager by viewModel.preferences.navigationModePager.collectAsState()
+            val pagerNavInverted by viewModel.preferences.pagerNavInverted.collectAsState()
+            TapZonesItems(
+                selected = navigationModePager,
+                onSelect = viewModel.preferences.navigationModePager::set,
+                invertMode = pagerNavInverted,
+                onSelectInvertMode = viewModel.preferences.pagerNavInverted::set, // TNK -->
+                smallerTapZone = viewModel.preferences.smallerTapZone,
+                // TNK <--
+            )
 
-    if (panelNavigation) {
-        CheckboxItem(
-            label = stringResource(TNKMR.strings.pref_panel_isolation),
-            pref = viewModel.preferences.panelIsolation,
-        )
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_navigate_pan),
+                pref = viewModel.preferences.navigateToPan,
+            )
+
+            // TNK -->
+            val panelNavigation by viewModel.preferences.panelNavigation.collectAsState()
+            CheckboxItem(
+                label = stringResource(TNKMR.strings.pref_panel_navigation),
+                pref = viewModel.preferences.panelNavigation,
+            )
+
+            if (panelNavigation) {
+                CheckboxItem(
+                    label = stringResource(TNKMR.strings.pref_panel_isolation),
+                    pref = viewModel.preferences.panelIsolation,
+                )
+            }
+            // TNK <--
+
+            // SY -->
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_page_transitions),
+                pref = viewModel.preferences.pageTransitionsPager,
+            )
+            // SY <--
+            // TNK -->
+        }
     }
 
-    CheckboxItem(
-        label = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
-        pref = viewModel.preferences.pagedDisableZoomIn,
-    )
+    CollapsibleBox(heading = stringResource(TNKMR.strings.pref_category_zoom)) {
+        Column {
+            // TNK <--
+            val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
+            // TNK -->
+            ChoiceItem(
+                labelRes = MR.strings.pref_image_scale_type,
+                options = ReaderPreferences.ImageScaleType,
+                selectedIndex = imageScaleType - 1,
+                onSelect = { viewModel.preferences.imageScaleType.set(it + 1) },
+            )
+            // TNK <--
 
-    val pagedDisableZoomIn by viewModel.preferences.pagedDisableZoomIn.collectAsState()
-    if (!pagedDisableZoomIn) {
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_double_tap_zoom),
-            pref = viewModel.preferences.pagedDoubleTapZoomEnabled,
-        )
-        CheckboxItem(
-            label = stringResource(TNKMR.strings.pref_long_press_zoom),
-            pref = viewModel.preferences.pagedLongPressZoom,
-        )
+            val zoomStart by viewModel.preferences.zoomStart.collectAsState()
+            // TNK -->
+            ChoiceItem(
+                labelRes = MR.strings.pref_zoom_start,
+                options = ReaderPreferences.ZoomStart,
+                selectedIndex = zoomStart - 1,
+                onSelect = { viewModel.preferences.zoomStart.set(it + 1) },
+            )
+            // TNK <--
+
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_landscape_zoom),
+                pref = viewModel.preferences.landscapeZoom,
+            )
+
+            // TNK -->
+            CheckboxItem(
+                label = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
+                pref = viewModel.preferences.pagedDisableZoomIn,
+            )
+
+            val pagedDisableZoomIn by viewModel.preferences.pagedDisableZoomIn.collectAsState()
+            if (!pagedDisableZoomIn) {
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_double_tap_zoom),
+                    pref = viewModel.preferences.pagedDoubleTapZoomEnabled,
+                )
+                CheckboxItem(
+                    label = stringResource(TNKMR.strings.pref_long_press_zoom),
+                    pref = viewModel.preferences.pagedLongPressZoom,
+                )
+            }
+        }
     }
-    // TNK <--
 
-    val dualPageSplitPaged by viewModel.preferences.dualPageSplitPaged.collectAsState()
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_dual_page_split),
-        pref = viewModel.preferences.dualPageSplitPaged,
-    )
+    CollapsibleBox(heading = stringResource(SYMR.strings.double_pages)) {
+        Column {
+            // TNK <--
+            val dualPageSplitPaged by viewModel.preferences.dualPageSplitPaged.collectAsState()
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_dual_page_split),
+                pref = viewModel.preferences.dualPageSplitPaged,
+            )
 
-    if (dualPageSplitPaged) {
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_dual_page_invert),
-            pref = viewModel.preferences.dualPageInvertPaged,
-        )
-    }
+            if (dualPageSplitPaged) {
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_dual_page_invert),
+                    pref = viewModel.preferences.dualPageInvertPaged,
+                )
+            }
 
-    val dualPageRotateToFit by viewModel.preferences.dualPageRotateToFit.collectAsState()
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_page_rotate),
-        pref = viewModel.preferences.dualPageRotateToFit,
-    )
+            val dualPageRotateToFit by viewModel.preferences.dualPageRotateToFit.collectAsState()
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_page_rotate),
+                pref = viewModel.preferences.dualPageRotateToFit,
+            )
 
-    if (dualPageRotateToFit) {
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_page_rotate_invert),
-            pref = viewModel.preferences.dualPageRotateToFitInvert,
-        )
-    }
+            if (dualPageRotateToFit) {
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_page_rotate_invert),
+                    pref = viewModel.preferences.dualPageRotateToFitInvert,
+                )
+            }
 
-    // SY -->
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_page_transitions),
-        pref = viewModel.preferences.pageTransitionsPager,
-    )
+            // SY -->
+            CheckboxItem(
+                label = stringResource(SYMR.strings.invert_double_pages),
+                pref = viewModel.preferences.invertDoublePages,
+            )
 
-    CheckboxItem(
-        label = stringResource(SYMR.strings.invert_double_pages),
-        pref = viewModel.preferences.invertDoublePages,
-    )
+            // TNK -->
+            CheckboxItem(
+                label = stringResource(TNKMR.strings.pref_first_page_alone),
+                pref = viewModel.preferences.firstPageAlone,
+            )
+            // TNK <--
 
-    // TNK -->
-    CheckboxItem(
-        label = stringResource(TNKMR.strings.pref_first_page_alone),
-        pref = viewModel.preferences.firstPageAlone,
-    )
-    // TNK <--
-
-    val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
-    SettingsChipRow(SYMR.strings.pref_center_margin) {
-        ReaderPreferences.CenterMarginTypes.mapIndexed { index, it ->
-            FilterChip(
-                selected = centerMarginType == index,
-                onClick = { viewModel.preferences.centerMarginType.set(index) },
-                label = { Text(stringResource(it)) },
+            val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
+            // TNK -->
+            ChoiceItem(
+                labelRes = SYMR.strings.pref_center_margin,
+                options = ReaderPreferences.CenterMarginTypes,
+                selectedIndex = centerMarginType,
+                onSelect = { viewModel.preferences.centerMarginType.set(it) },
             )
         }
     }
+    // TNK <--
     // SY <--
 }
 
@@ -230,28 +250,14 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
 
     HeadingItem(MR.strings.webtoon_viewer)
 
-    val navigationModeWebtoon by viewModel.preferences.navigationModeWebtoon.collectAsState()
-    val webtoonNavInverted by viewModel.preferences.webtoonNavInverted.collectAsState()
-    TapZonesItems(
-        selected = navigationModeWebtoon,
-        onSelect = viewModel.preferences.navigationModeWebtoon::set,
-        invertMode = webtoonNavInverted,
-        onSelectInvertMode = viewModel.preferences.webtoonNavInverted::set, // TNK -->
-        smallerTapZone = viewModel.preferences.smallerTapZone,
-        // TNK <--
-    )
-
     // TNK -->
     val webtoonScaleType by viewModel.preferences.webtoonScaleType.collectAsState()
-    SettingsChipRow(TNKMR.strings.pref_webtoon_scale_type) {
-        ReaderPreferences.WebtoonScaleType.entries.map {
-            FilterChip(
-                selected = it == webtoonScaleType,
-                onClick = { viewModel.preferences.webtoonScaleType.set(it) },
-                label = { Text(stringResource(it.titleRes)) },
-            )
-        }
-    }
+    ChoiceItem(
+        labelRes = TNKMR.strings.pref_webtoon_scale_type,
+        options = ReaderPreferences.WebtoonScaleType.entries.map { it.titleRes },
+        selectedIndex = webtoonScaleType.ordinal,
+        onSelect = { viewModel.preferences.webtoonScaleType.set(ReaderPreferences.WebtoonScaleType.entries[it]) },
+    )
     // TNK <--
 
     val webtoonSidePadding by viewModel.preferences.webtoonSidePadding.collectAsState()
@@ -271,52 +277,83 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
         pref = viewModel.preferences.cropBordersWebtoon,
     )
 
-    // SY -->
-    CheckboxItem(
-        label = stringResource(SYMR.strings.pref_smooth_scroll),
-        pref = viewModel.preferences.smoothAutoScroll,
-    )
+    // TNK -->
+    CollapsibleBox(heading = stringResource(MR.strings.pref_reader_navigation)) {
+        Column {
+            // TNK <--
+            val navigationModeWebtoon by viewModel.preferences.navigationModeWebtoon.collectAsState()
+            val webtoonNavInverted by viewModel.preferences.webtoonNavInverted.collectAsState()
+            TapZonesItems(
+                selected = navigationModeWebtoon,
+                onSelect = viewModel.preferences.navigationModeWebtoon::set,
+                invertMode = webtoonNavInverted,
+                onSelectInvertMode = viewModel.preferences.webtoonNavInverted::set, // TNK -->
+                smallerTapZone = viewModel.preferences.smallerTapZone,
+                // TNK <--
+            )
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_page_transitions),
-        pref = viewModel.preferences.pageTransitionsWebtoon,
-    )
-    // SY <--
+            // SY -->
+            CheckboxItem(
+                label = stringResource(SYMR.strings.pref_smooth_scroll),
+                pref = viewModel.preferences.smoothAutoScroll,
+            )
 
-    val dualPageSplitWebtoon by viewModel.preferences.dualPageSplitWebtoon.collectAsState()
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_dual_page_split),
-        pref = viewModel.preferences.dualPageSplitWebtoon,
-    )
-
-    if (dualPageSplitWebtoon) {
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_dual_page_invert),
-            pref = viewModel.preferences.dualPageInvertWebtoon,
-        )
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_page_transitions),
+                pref = viewModel.preferences.pageTransitionsWebtoon,
+            )
+            // SY <--
+            // TNK -->
+        }
     }
 
-    val dualPageRotateToFitWebtoon by viewModel.preferences.dualPageRotateToFitWebtoon.collectAsState()
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_page_rotate),
-        pref = viewModel.preferences.dualPageRotateToFitWebtoon,
-    )
-
-    if (dualPageRotateToFitWebtoon) {
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_page_rotate_invert),
-            pref = viewModel.preferences.dualPageRotateToFitInvertWebtoon,
-        )
+    CollapsibleBox(heading = stringResource(TNKMR.strings.pref_category_zoom)) {
+        Column {
+            // TNK <--
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_double_tap_zoom),
+                pref = viewModel.preferences.webtoonDoubleTapZoomEnabled,
+            )
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_webtoon_disable_zoom_out),
+                pref = viewModel.preferences.webtoonDisableZoomOut,
+            )
+            // TNK -->
+        }
     }
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_double_tap_zoom),
-        pref = viewModel.preferences.webtoonDoubleTapZoomEnabled,
-    )
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_webtoon_disable_zoom_out),
-        pref = viewModel.preferences.webtoonDisableZoomOut,
-    )
+    CollapsibleBox(heading = stringResource(SYMR.strings.double_pages)) {
+        Column {
+            // TNK <--
+            val dualPageSplitWebtoon by viewModel.preferences.dualPageSplitWebtoon.collectAsState()
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_dual_page_split),
+                pref = viewModel.preferences.dualPageSplitWebtoon,
+            )
+
+            if (dualPageSplitWebtoon) {
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_dual_page_invert),
+                    pref = viewModel.preferences.dualPageInvertWebtoon,
+                )
+            }
+
+            val dualPageRotateToFitWebtoon by viewModel.preferences.dualPageRotateToFitWebtoon.collectAsState()
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_page_rotate),
+                pref = viewModel.preferences.dualPageRotateToFitWebtoon,
+            )
+
+            if (dualPageRotateToFitWebtoon) {
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_page_rotate_invert),
+                    pref = viewModel.preferences.dualPageRotateToFitInvertWebtoon,
+                )
+            }
+            // TNK -->
+        }
+    }
+    // TNK <--
 }
 
 // SY -->
@@ -341,28 +378,24 @@ internal fun TapZonesItems(
     smallerTapZone: Preference<Boolean>,
     // TNK <--
 ) {
-    SettingsChipRow(MR.strings.pref_viewer_nav) {
-        ReaderPreferences.TapZones.mapIndexed { index, it ->
-            FilterChip(
-                selected = selected == index,
-                onClick = { onSelect(index) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
+    // TNK -->
+    ChoiceItem(
+        labelRes = MR.strings.pref_viewer_nav,
+        options = ReaderPreferences.TapZones,
+        selectedIndex = selected,
+        onSelect = onSelect,
+    )
+    // TNK <--
 
     if (selected != 5) {
-        SettingsChipRow(MR.strings.pref_read_with_tapping_inverted) {
-            ReaderPreferences.TappingInvertMode.entries.map {
-                FilterChip(
-                    selected = it == invertMode,
-                    onClick = { onSelectInvertMode(it) },
-                    label = { Text(stringResource(it.titleRes)) },
-                )
-            }
-        }
-
         // TNK -->
+        ChoiceItem(
+            labelRes = MR.strings.pref_read_with_tapping_inverted,
+            options = ReaderPreferences.TappingInvertMode.entries.map { it.titleRes },
+            selectedIndex = invertMode.ordinal,
+            onSelect = { onSelectInvertMode(ReaderPreferences.TappingInvertMode.entries[it]) },
+        )
+
         CheckboxItem(
             label = stringResource(TNKMR.strings.pref_viewer_nav_smaller_tap_zone),
             pref = smallerTapZone,
@@ -370,3 +403,24 @@ internal fun TapZonesItems(
         // TNK <--
     }
 }
+
+// TNK -->
+
+/**
+ * A dropdown for a setting with more options than fit in a row of chips.
+ */
+@Composable
+internal fun ChoiceItem(
+    labelRes: StringResource,
+    options: List<StringResource>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+) {
+    SelectItem(
+        label = stringResource(labelRes),
+        options = options.map { stringResource(it) }.toTypedArray(),
+        selectedIndex = selectedIndex,
+        onSelect = onSelect,
+    )
+}
+// TNK <--

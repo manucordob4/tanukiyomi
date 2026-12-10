@@ -200,4 +200,7 @@
     <string name="webdav_error_not_found">The server URL or the folder doesn\'t exist</string>
     <string name="webdav_error_storage_full">The server has no space left</string>
     <string name="webdav_error_http">The server answered with error %1$d</string>
+    <string name="pref_category_zoom">Zoom and scale</string>
+    <string name="pref_category_vertical_navigator">Vertical chapter navigator</string>
+    <string name="pref_category_eink">E-ink displays</string>
 </resources>
