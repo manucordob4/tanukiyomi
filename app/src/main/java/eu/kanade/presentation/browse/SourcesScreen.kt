@@ -31,6 +31,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.browse.components.BaseSourceItem
+import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
+import eu.kanade.presentation.more.settings.widget.segmentsOf
 import eu.kanade.tachiyomi.ui.browse.source.SourcesViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -76,6 +79,9 @@ fun SourcesScreen(
             ScrollbarLazyColumn(
                 contentPadding = contentPadding + topSmallPaddingValues,
             ) {
+                // TNK -->
+                val segments = segmentsOf(state.items) { it is SourceUiModel.Header }
+                // TNK <--
                 items(
                     items = state.items,
                     contentType = {
@@ -101,7 +107,7 @@ fun SourcesScreen(
                     when (model) {
                         is SourceUiModel.Header -> {
                             SourceHeader(
-                                modifier = Modifier.animateItem(),
+                                modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
                                 language = model.language,
                                 // SY -->
                                 isCategory = model.isCategory,
@@ -111,7 +117,10 @@ fun SourcesScreen(
                             )
                         }
                         is SourceUiModel.Item -> SourceItem(
-                            modifier = Modifier.animateItem(),
+                            modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(
+                                segments[model]?.first ?: 0,
+                                segments[model]?.second ?: 1,
+                            )/* TNK <-- */,
                             source = model.source,
                             // SY -->
                             showLatest = state.showLatest,
