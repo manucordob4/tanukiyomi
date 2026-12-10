@@ -82,6 +82,14 @@ class ChapterLoader(
                     throw Exception(context.stringResource(MR.strings.page_list_empty_error))
                 }
 
+                // TNK -->
+                // A finished chapter starts over rather than on its last page. A double page spread saves the
+                // first of its two pages, so the last spread ends one page early.
+                if (page == null && chapter.chapter.read && chapter.requestedPage >= pages.lastIndex - 1) {
+                    chapter.requestedPage = 0
+                }
+                // TNK <--
+
                 chapter.state = ReaderChapter.State.Loaded(pages)
             } catch (e: Throwable) {
                 chapter.state = ReaderChapter.State.Error(e)

@@ -134,6 +134,7 @@ class ReaderPreferences(
     val webtoonSidePadding: Preference<Int> = preferenceStore.getInt("webtoon_side_padding", /* TNK --> */ 0 /* TNK <-- */)
 
     // TNK -->
+
     /** Length of the animated page turn in ms; 0 keeps the default. */
     val pageTransitionDuration: Preference<Int> = preferenceStore.getInt("pref_page_transition_duration", 0)
 
