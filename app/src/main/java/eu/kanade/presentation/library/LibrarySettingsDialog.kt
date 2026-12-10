@@ -61,6 +61,7 @@ import tachiyomi.domain.library.model.LibraryGroup
 import tachiyomi.domain.library.model.LibrarySort
 import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
@@ -200,6 +201,13 @@ private fun ColumnScope.FilterPage(
         CategoriesFilter(
             libraryPreferences = viewModel.libraryPreferences,
             categories = categories,
+        )
+    }
+    val sources by viewModel.sourcesFlow.collectAsState()
+    if (sources.isNotEmpty()) {
+        SourcesFilter(
+            libraryPreferences = viewModel.libraryPreferences,
+            sources = sources,
         )
     }
     // TNK <--
@@ -611,6 +619,71 @@ private fun CategoriesFilter(
         )
         Spacer(Modifier.weight(1f))
         TextButton(onClick = { showCategoriesDialog = true }) {
+            Text(stringResource(MR.strings.action_edit))
+        }
+    }
+}
+
+/** A source to include or exclude, or every source that isn't installed under one key. */
+private data class SourceFilterOption(val key: String, val label: String)
+
+@Composable
+private fun SourcesFilter(
+    libraryPreferences: LibraryPreferences,
+    sources: List<Source>,
+) {
+    val filterSources by libraryPreferences.filterSources.collectAsState()
+    val includePreference = libraryPreferences.filterSourcesInclude
+    val excludePreference = libraryPreferences.filterSourcesExclude
+    val included by includePreference.collectAsState()
+    val excluded by excludePreference.collectAsState()
+
+    val orphanedLabel = stringResource(MR.strings.ext_obsolete)
+    val options = remember(sources, orphanedLabel) {
+        val installedOptions = sources.filterNot { it.isStub }.map { source ->
+            val label = if (source.lang.isNotEmpty()) "${source.name} (${source.lang.uppercase()})" else source.name
+            SourceFilterOption(source.id.toString(), label)
+        }
+        val orphanedOption = SourceFilterOption(LibraryPreferences.ORPHANED_SOURCES_FILTER_KEY, orphanedLabel)
+        if (sources.any { it.isStub }) installedOptions + orphanedOption else installedOptions
+    }
+
+    var showSourcesDialog by rememberSaveable { mutableStateOf(false) }
+    if (showSourcesDialog) {
+        TriStateListDialog(
+            title = stringResource(MR.strings.label_sources),
+            message = stringResource(TNKMR.strings.pref_library_filter_sources_details),
+            items = options,
+            initialChecked = options.filter { it.key in included },
+            initialInversed = options.filter { it.key in excluded },
+            itemLabel = { it.label },
+            onDismissRequest = { showSourcesDialog = false },
+            onValueChanged = { newIncluded, newExcluded ->
+                includePreference.set(newIncluded.mapTo(mutableSetOf()) { it.key })
+                excludePreference.set(newExcluded.mapTo(mutableSetOf()) { it.key })
+                showSourcesDialog = false
+            },
+        )
+    }
+
+    Row(
+        modifier = Modifier
+            .clickable(onClick = { libraryPreferences.filterSources.toggle() })
+            .fillMaxWidth()
+            .padding(horizontal = SettingsItemsPaddings.Horizontal),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        Checkbox(
+            checked = filterSources,
+            onCheckedChange = null,
+        )
+        Text(
+            text = stringResource(MR.strings.label_sources),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.weight(1f))
+        TextButton(onClick = { showSourcesDialog = true }) {
             Text(stringResource(MR.strings.action_edit))
         }
     }

@@ -218,4 +218,5 @@
     <string name="pref_number_of_auto_backups">Copias automáticas que se guardan</string>
     <string name="pref_page_transition_duration">Velocidad al pasar página</string>
     <string name="pref_webtoon_scroll_distance">Distancia que avanza un toque</string>
+    <string name="pref_library_filter_sources_details">Las series de fuentes excluidas no se muestran. Si incluyes fuentes, solo se muestran las series de esas fuentes.</string>
 </resources>

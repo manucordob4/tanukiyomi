@@ -219,7 +219,8 @@ class LibraryViewModel(
         )
             .any { it != TriState.DISABLED } ||
             // TNK -->
-            prefs.filterCategories
+            prefs.filterCategories ||
+            prefs.filterSources
         // TNK <--
     }
         .distinctUntilChanged()
@@ -503,6 +504,20 @@ class LibraryViewModel(
 
             !isExcluded && isIncluded
         }
+
+        val filterFnSources: suspend (LibraryItem) -> Boolean = sources@{ item ->
+            if (!preferences.filterSources) return@sources true
+
+            val sourceId = item.libraryManga.manga.source
+            val isOrphaned = !item.isLocal && sourceManager.get(sourceId) == null
+            val sourceKey = if (isOrphaned) LibraryPreferences.ORPHANED_SOURCES_FILTER_KEY else sourceId.toString()
+            val includedSources = preferences.filterSourcesInclude
+
+            val isExcluded = sourceKey in preferences.filterSourcesExclude
+            val isIncluded = includedSources.isEmpty() || sourceKey in includedSources
+
+            !isExcluded && isIncluded
+        }
         // TNK <--
 
         val filterFnTracking: (LibraryItem) -> Boolean = tracking@{ item ->
@@ -528,7 +543,8 @@ class LibraryViewModel(
                 filterFnLewd(it) &&
                 // SY <--
                 // TNK -->
-                filterFnCategories(it)
+                filterFnCategories(it) &&
+                filterFnSources(it)
             // TNK <--
         }
     }
@@ -769,6 +785,9 @@ class LibraryViewModel(
             libraryPreferences.filterCategories.changes(),
             libraryPreferences.filterCategoriesInclude.changes(),
             libraryPreferences.filterCategoriesExclude.changes(),
+            libraryPreferences.filterSources.changes(),
+            libraryPreferences.filterSourcesInclude.changes(),
+            libraryPreferences.filterSourcesExclude.changes(),
             // TNK <--
         ) {
             ItemPreferences(
@@ -798,6 +817,9 @@ class LibraryViewModel(
                 filterCategoriesExclude = (it[18] as Set<*>).mapNotNullTo(mutableSetOf()) { id ->
                     (id as String).toLongOrNull()
                 },
+                filterSources = it[19] as Boolean,
+                filterSourcesInclude = (it[20] as Set<*>).mapTo(mutableSetOf()) { key -> key as String },
+                filterSourcesExclude = (it[21] as Set<*>).mapTo(mutableSetOf()) { key -> key as String },
                 // TNK <--
             )
         }
@@ -1703,6 +1725,9 @@ class LibraryViewModel(
         val filterCategories: Boolean,
         val filterCategoriesInclude: Set<Long>,
         val filterCategoriesExclude: Set<Long>,
+        val filterSources: Boolean,
+        val filterSourcesInclude: Set<String>,
+        val filterSourcesExclude: Set<String>,
         // TNK <--
     )
 

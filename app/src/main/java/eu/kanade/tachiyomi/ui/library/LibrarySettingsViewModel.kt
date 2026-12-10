@@ -9,9 +9,11 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.source.interactor.GetSourcesWithFavoriteCount
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.preference.Preference
@@ -34,7 +36,23 @@ class LibrarySettingsViewModel(
     private val setDisplayMode: SetDisplayMode,
     private val setSortModeForCategory: SetSortModeForCategory,
     trackerManager: TrackerManager,
+    // TNK -->
+    getSourcesWithFavoriteCount: GetSourcesWithFavoriteCount,
+    // TNK <--
 ) : ViewModel() {
+
+    // TNK -->
+    /** Sources with entries in the library, the ones that aren't installed last. */
+    val sourcesFlow = getSourcesWithFavoriteCount.subscribe()
+        .map { sources ->
+            sources.map { it.first }.sortedWith(compareBy({ it.isStub }, { it.name.lowercase() }))
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5.seconds.inWholeMilliseconds),
+            initialValue = emptyList(),
+        )
+    // TNK <--
 
     val trackersFlow = trackerManager.loggedInTrackersFlow()
         .stateIn(

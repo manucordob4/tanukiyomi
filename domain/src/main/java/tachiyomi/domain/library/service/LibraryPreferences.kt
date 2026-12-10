@@ -127,6 +127,20 @@ class LibraryPreferences(
         FILTER_LIBRARY_CATEGORIES_EXCLUDE_PREF_KEY,
         emptySet(),
     )
+
+    val filterSources: Preference<Boolean> = preferenceStore.getBoolean("pref_filter_library_sources", false)
+
+    /** Source ids, and [ORPHANED_SOURCES_FILTER_KEY] for every source that isn't installed. */
+    val filterSourcesInclude: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_filter_library_sources_include",
+        emptySet(),
+    )
+
+    /** Source ids, and [ORPHANED_SOURCES_FILTER_KEY] for every source that isn't installed. */
+    val filterSourcesExclude: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_filter_library_sources_exclude",
+        emptySet(),
+    )
     // TNK <--
 
     fun filterTracking(id: Int): Preference<TriState> = preferenceStore.getEnum(
@@ -376,6 +390,8 @@ class LibraryPreferences(
         private const val HIDDEN_CATEGORIES_PREF_KEY = "library_hidden_categories"
         private const val FILTER_LIBRARY_CATEGORIES_INCLUDE_PREF_KEY = "pref_filter_library_categories_include"
         private const val FILTER_LIBRARY_CATEGORIES_EXCLUDE_PREF_KEY = "pref_filter_library_categories_exclude"
+
+        const val ORPHANED_SOURCES_FILTER_KEY = "orphaned"
 
         // TNK <--
         val categoryPreferenceKeys = setOf(
