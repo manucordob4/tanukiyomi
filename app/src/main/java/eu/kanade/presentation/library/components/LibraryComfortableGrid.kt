@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.items
@@ -34,16 +35,20 @@ internal fun LibraryComfortableGrid(
         items(
             items = items,
             contentType = { "library_comfortable_grid_item" },
+            /* TNK --> */ key = { it.libraryManga.id }, /* TNK <-- */
         ) { libraryItem ->
             // TNK -->
-            LibraryComfortableGridItem(
-                libraryItem = libraryItem,
-                selection = selection,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onClickContinueReading = onClickContinueReading,
-                usePanoramaCover = usePanoramaCover,
-            )
+            // Covers move into place as filters and sorting change the list
+            Box(Modifier.animateItem()) {
+                LibraryComfortableGridItem(
+                    libraryItem = libraryItem,
+                    selection = selection,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onClickContinueReading = onClickContinueReading,
+                    usePanoramaCover = usePanoramaCover,
+                )
+            }
             // TNK <--
         }
     }

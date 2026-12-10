@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,15 +42,19 @@ internal fun LibraryList(
         items(
             items = items,
             contentType = { "library_list_item" },
+            /* TNK --> */ key = { it.libraryManga.id }, /* TNK <-- */
         ) { libraryItem ->
             // TNK -->
-            LibraryListItem(
-                libraryItem = libraryItem,
-                selection = selection,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onClickContinueReading = onClickContinueReading,
-            )
+            // Entries move into place as filters and sorting change the list
+            Box(Modifier.animateItem()) {
+                LibraryListItem(
+                    libraryItem = libraryItem,
+                    selection = selection,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onClickContinueReading = onClickContinueReading,
+                )
+            }
             // TNK <--
         }
     }

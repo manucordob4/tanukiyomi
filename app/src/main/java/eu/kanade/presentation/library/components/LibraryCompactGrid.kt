@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.items
@@ -32,16 +33,20 @@ internal fun LibraryCompactGrid(
         items(
             items = items,
             contentType = { "library_compact_grid_item" },
+            /* TNK --> */ key = { it.libraryManga.id }, /* TNK <-- */
         ) { libraryItem ->
             // TNK -->
-            LibraryCompactGridItem(
-                libraryItem = libraryItem,
-                selection = selection,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onClickContinueReading = onClickContinueReading,
-                showTitle = showTitle,
-            )
+            // Covers move into place as filters and sorting change the list
+            Box(Modifier.animateItem()) {
+                LibraryCompactGridItem(
+                    libraryItem = libraryItem,
+                    selection = selection,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onClickContinueReading = onClickContinueReading,
+                    showTitle = showTitle,
+                )
+            }
             // TNK <--
         }
     }
