@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderBottomButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
@@ -63,7 +64,7 @@ fun ReaderBottomBar(
     Row(
         modifier = modifier
             .pointerInput(Unit) {},
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        horizontalArrangement = /* TNK --> */ Arrangement.spacedBy(8.dp) /* TNK <-- */,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // SY -->
