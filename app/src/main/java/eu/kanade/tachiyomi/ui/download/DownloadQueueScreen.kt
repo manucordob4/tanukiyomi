@@ -45,6 +45,7 @@ import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.util.maxContentWidth
 
 @Composable
 fun DownloadQueueScreen() {
@@ -235,7 +236,7 @@ fun DownloadQueueScreen() {
             // TNK -->
             onRetry = viewModel::retry,
             // TNK <--
-            modifier = Modifier.nestedScroll(nestedScrollConnection),
+            modifier = Modifier.nestedScroll(nestedScrollConnection)/* TNK --> */.maxContentWidth()/* TNK <-- */,
         )
     }
 }

@@ -3,7 +3,10 @@ package tachiyomi.presentation.core.util
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +27,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.dp
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 
 @Composable
@@ -35,6 +39,15 @@ fun Modifier.selectedBackground(isSelected: Boolean): Modifier {
 }
 
 fun Modifier.secondaryItemAlpha(): Modifier = this.alpha(SECONDARY_ALPHA)
+
+// TNK -->
+
+/** Centers the content and caps its width, so sparse lists don't stretch across wide windows. */
+fun Modifier.maxContentWidth(): Modifier = this
+    .fillMaxWidth()
+    .wrapContentWidth()
+    .widthIn(max = 840.dp)
+// TNK <--
 
 fun Modifier.clickableNoIndication(
     onLongClick: (() -> Unit)? = null,

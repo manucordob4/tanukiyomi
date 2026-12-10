@@ -28,6 +28,7 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.util.maxContentWidth
 import tachiyomi.presentation.core.util.plus
 
 @Composable
@@ -112,7 +113,7 @@ private fun CategoryContent(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier/* TNK --> */.maxContentWidth()/* TNK <-- */.fillMaxSize(),
         state = lazyListState,
         contentPadding = paddingValues +
             topSmallPaddingValues +

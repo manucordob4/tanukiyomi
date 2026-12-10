@@ -53,6 +53,7 @@ import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.maxContentWidth
 import java.util.Locale
 import kotlin.time.Instant
 
@@ -92,6 +93,9 @@ fun AboutScreen() {
         val rowCount = 3 + (if (showUpdater) 1 else 0) + (if (showWhatsNew) 1 else 0)
         // TNK <--
         ScrollbarLazyColumn(
+            // TNK -->
+            modifier = Modifier.maxContentWidth(),
+            // TNK <--
             contentPadding = contentPadding,
         ) {
             item {
