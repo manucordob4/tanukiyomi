@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 internal object MidnightDuskColorScheme : BaseColorScheme() {
 
     override val darkScheme = darkColorScheme(
-        primary = Color(0xFFF02475),
+        primary = /* TNK --> */ Color(0xFFDF216D) /* TNK <-- */,
         onPrimary = Color(0xFFFFFFFF),
         primaryContainer = Color(0xFFBD1C5C),
         onPrimaryContainer = Color(0xFFFFFFFF),
@@ -37,7 +37,7 @@ internal object MidnightDuskColorScheme : BaseColorScheme() {
         onSurface = Color(0xFFE5E1E5),
         surfaceVariant = Color(0xFF281624), // Navigation bar background (ThemePrefWidget)
         onSurfaceVariant = Color(0xFFD6C1C4),
-        surfaceTint = Color(0xFFF02475),
+        surfaceTint = /* TNK --> */ Color(0xFFDF216D) /* TNK <-- */,
         inverseSurface = Color(0xFF333043),
         inverseOnSurface = Color(0xFFFFFFFF),
         outline = Color(0xFF9F8C8F),

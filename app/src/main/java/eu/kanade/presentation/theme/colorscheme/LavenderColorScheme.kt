@@ -19,9 +19,9 @@ internal object LavenderColorScheme : BaseColorScheme() {
     override val darkScheme = darkColorScheme(
         primary = Color(0xFFA177FF),
         onPrimary = /* TNK --> */ Color(0xFF36007F) /* TNK <-- */,
-        primaryContainer = Color(0xFFA177FF),
+        primaryContainer = /* TNK --> */ Color(0xFF8462D1) /* TNK <-- */,
         onPrimaryContainer = Color(0xFFFFFFFF),
-        secondary = Color(0xFFA177FF), // Unread badge
+        secondary = /* TNK --> */ Color(0xFF8462D1) /* TNK <-- */, // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
         secondaryContainer = Color(0xFF423271), // Navigation bar selector pill & progress indicator (remaining)
         onSecondaryContainer = /* TNK --> */ Color(0xFFB695FF) /* TNK <-- */, // Navigation bar selected icon
@@ -57,7 +57,7 @@ internal object LavenderColorScheme : BaseColorScheme() {
     override val lightScheme = lightColorScheme(
         primary = Color(0xFF6D41C8),
         onPrimary = Color(0xFFFFFFFF),
-        primaryContainer = Color(0xFF7B46AF),
+        primaryContainer = /* TNK --> */ Color(0xFF9367BD) /* TNK <-- */,
         onPrimaryContainer = Color(0xFF130038),
         secondary = Color(0xFF7B46AF), // Unread badge
         onSecondary = Color(0xFFEDE2FF), // Unread badge text

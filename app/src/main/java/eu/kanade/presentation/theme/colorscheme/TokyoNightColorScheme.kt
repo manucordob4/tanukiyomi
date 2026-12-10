@@ -50,7 +50,7 @@ internal object TokyoNightColorScheme : BaseColorScheme() {
     )
 
     override val lightScheme = lightColorScheme(
-        primary = Color(0xFF2E7DE9),
+        primary = /* TNK --> */ Color(0xFF2B74D9) /* TNK <-- */,
         onPrimary = Color(0xFFFFFFFF),
         primaryContainer = Color(0xFF92A6D5),
         onPrimaryContainer = Color(0xFF15386A),
@@ -69,7 +69,7 @@ internal object TokyoNightColorScheme : BaseColorScheme() {
         onSurface = /* TNK --> */ Color(0xFF2E51A0) /* TNK <-- */,
         surfaceVariant = Color(0xFFC4C8DA),
         onSurfaceVariant = Color(0xFF6172B0),
-        surfaceTint = Color(0xFF2E7DE9),
+        surfaceTint = /* TNK --> */ Color(0xFF2B74D9) /* TNK <-- */,
         inverseSurface = Color(0xFF3760BF),
         inverseOnSurface = Color(0xFFE1E2E7),
         outline = Color(0xFF68709A),
