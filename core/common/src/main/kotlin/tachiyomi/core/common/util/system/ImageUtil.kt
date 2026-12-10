@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Rect
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -346,11 +347,38 @@ object ImageUtil {
         }
     }
 
-    private fun chooseBackground(context: Context, image: Bitmap): Drawable {
+    private fun chooseBackground(context: Context, image: Bitmap, /* TNK --> */ splitSides: Boolean = true /* TNK <-- */): Drawable {
         val whiteColor = Color.WHITE
         if (image.width < 50 || image.height < 50) {
             return whiteColor.toDrawable()
         }
+
+        // TNK -->
+        // Two pages side by side, or one page on a landscape screen, show the background beside each outer edge, so
+        // each side gets its own: a black page next to a white one, or a grey margin on one side only
+        val isTwoPages = image.width > image.height
+        val isLandscapeScreen = context.resources.configuration?.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (splitSides && (isTwoPages || isLandscapeScreen)) {
+            val leftEdgeColor = image.dominantEdgeColor(PageBackground.Edge.LEFT)
+            val rightEdgeColor = image.dominantEdgeColor(PageBackground.Edge.RIGHT)
+            if (isTwoPages || leftEdgeColor != null || rightEdgeColor != null) {
+                val halfWidth = image.width / 2
+                val leftBackground = leftEdgeColor?.toDrawable()
+                    ?: sideBackground(context, image, 0, halfWidth, isTwoPages)
+                val rightBackground = rightEdgeColor?.toDrawable()
+                    ?: sideBackground(context, image, halfWidth, image.width - halfWidth, isTwoPages)
+                val sidesMatch = leftBackground is ColorDrawable &&
+                    rightBackground is ColorDrawable &&
+                    leftBackground.color.isCloseTo(rightBackground.color)
+                return if (sidesMatch) leftBackground else SplitDrawable(leftBackground, rightBackground)
+            }
+        }
+
+        val borderColor = image.dominantEdgeColor(*PageBackground.Edge.entries.toTypedArray())
+        if (borderColor != null && !borderColor.isWhite() && !borderColor.isDark()) {
+            return borderColor.toDrawable()
+        }
+        // TNK <--
 
         val top = 5
         val bot = image.height - 5
@@ -555,6 +583,26 @@ object ImageUtil {
             gradient,
         )
     }
+
+    // TNK -->
+
+    /**
+     * The usual background for one side of [image]: that page's own background when it holds two pages,
+     * otherwise the whole page's.
+     */
+    private fun sideBackground(context: Context, image: Bitmap, x: Int, width: Int, isTwoPages: Boolean): Drawable {
+        if (!isTwoPages) return chooseBackground(context, image, splitSides = false)
+        val page = Bitmap.createBitmap(image, x, 0, width, image.height)
+        return try {
+            chooseBackground(context, page, splitSides = false)
+        } finally {
+            page.recycle()
+        }
+    }
+
+    private fun Bitmap.dominantEdgeColor(vararg edges: PageBackground.Edge): Int? =
+        PageBackground.dominantEdgeColor(width, height, edges.asList()) { x, y -> this[x, y] }
+    // TNK <--
 
     private fun @receiver:ColorInt Int.isDark(): Boolean =
         red < 40 && blue < 40 && green < 40 && alpha > 200
