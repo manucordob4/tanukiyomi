@@ -26,6 +26,7 @@ import androidx.navigation3.runtime.NavKey
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import kotlinx.serialization.Serializable
@@ -81,9 +82,9 @@ data object SettingsMainScreen : NavKey {
         val topBarState = rememberTopAppBarState()
 
         Scaffold(
-            topBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState),
+            topBarScrollBehavior = TopAppBarDefaults./* TNK --> */ exitUntilCollapsedScrollBehavior /* TNK <-- */(topBarState),
             topBar = { scrollBehavior ->
-                AppBar(
+                /* TNK --> */ ExpressiveAppBar /* TNK <-- */(
                     title = stringResource(MR.strings.label_settings),
                     navigateUp = {
                         navigator.popTo { it == SettingsMainScreen }

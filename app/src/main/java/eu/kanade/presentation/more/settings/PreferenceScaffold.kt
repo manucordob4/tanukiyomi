@@ -1,9 +1,11 @@
 package eu.kanade.presentation.more.settings
 
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.ExpressiveAppBar
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -15,8 +17,11 @@ fun PreferenceScaffold(
     itemsProvider: @Composable () -> List<Preference>,
 ) {
     Scaffold(
+        // TNK -->
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
+        // TNK <--
         topBar = {
-            AppBar(
+            /* TNK --> */ ExpressiveAppBar /* TNK <-- */(
                 title = stringResource(titleRes),
                 navigateUp = onBackPressed,
                 actions = actions,
