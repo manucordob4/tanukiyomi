@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import android.widget.Scroller
 import android.content.Context
 import android.os.Parcelable
 import android.view.HapticFeedbackConstants
@@ -32,6 +33,21 @@ open class Pager(
 
     /** Called once when the finger of the current gesture lifts, so a long tap can undo what it started. */
     var liftListener: (() -> Unit)? = null
+
+    private val scrollerField = DirectionalViewPager::class.java.getDeclaredField("mScroller")
+        .apply { isAccessible = true }
+    private val defaultScroller = scrollerField.get(this)
+
+    /** Makes every animated page turn last [duration] ms; 0 brings back the default. */
+    fun setScrollDuration(duration: Int) {
+        scrollerField.set(this, if (duration > 0) FixedDurationScroller(context, duration) else defaultScroller)
+    }
+
+    private class FixedDurationScroller(context: Context, private val duration: Int) : Scroller(context) {
+        override fun startScroll(startX: Int, startY: Int, dx: Int, dy: Int, ignored: Int) {
+            super.startScroll(startX, startY, dx, dy, duration)
+        }
+    }
     // TNK <--
 
     // SY -->

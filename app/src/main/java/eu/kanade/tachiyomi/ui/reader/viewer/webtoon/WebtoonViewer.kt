@@ -69,12 +69,15 @@ class WebtoonViewer(
     /**
      * Distance to scroll when the user taps on one side of the recycler view.
      */
-    private val scrollDistance = activity.resources.displayMetrics.heightPixels * 3 / 4
+    private val scrollDistance /* TNK --> */
+        get() = activity.resources.displayMetrics.heightPixels *
+            activity.settingsViewModel.preferences.webtoonScrollDistance.get() / 100
+    /* TNK <-- */
 
     /**
      * Layout manager of the recycler view.
      */
-    private val layoutManager = WebtoonLayoutManager(activity, scrollDistance)
+    private val layoutManager = WebtoonLayoutManager(activity, /* TNK --> */ activity.resources.displayMetrics.heightPixels * 3 / 4 /* TNK <-- */)
 
     private val settingsViewModel = activity.settingsViewModel
 
@@ -370,6 +373,13 @@ class WebtoonViewer(
     }
     // TNK <--
 
+    // TNK -->
+    private fun transitionDuration(): Int {
+        val duration = settingsViewModel.preferences.pageTransitionDuration.get()
+        return if (duration > 0) duration else RecyclerView.UNDEFINED_DURATION
+    }
+    // TNK <--
+
     private fun onScrolled(pos: Int? = null) {
         tracker.onScrolled(pos ?: layoutManager.findLastEndVisibleItemPosition())
     }
@@ -379,7 +389,7 @@ class WebtoonViewer(
      */
     override fun moveBackward() {
         if (simpleLongStrip.usePageTransitions) {
-            recycler.smoothScrollBy(0, -scrollDistance)
+            recycler.smoothScrollBy(0, -scrollDistance /* TNK --> */, null, transitionDuration() /* TNK <-- */)
         } else {
             recycler.scrollBy(0, -scrollDistance)
         }
@@ -411,7 +421,7 @@ class WebtoonViewer(
     private fun scrollDownBy() {
         // SY <--
         if (simpleLongStrip.usePageTransitions) {
-            recycler.smoothScrollBy(0, scrollDistance)
+            recycler.smoothScrollBy(0, scrollDistance /* TNK --> */, null, transitionDuration() /* TNK <-- */)
         } else {
             recycler.scrollBy(0, scrollDistance)
         }

@@ -312,3 +312,10 @@
 -dontwarn org.ietf.jgss.Oid
 -dontwarn com.google.re2j.Matcher
 -dontwarn com.google.re2j.Pattern
+
+# TNK -->
+# Pager swaps this field by reflection to change the page turn speed
+-keepclassmembers class androidx.viewpager.widget.DirectionalViewPager {
+    private android.widget.Scroller mScroller;
+}
+# TNK <--

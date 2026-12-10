@@ -137,6 +137,22 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
             )
             // SY <--
             // TNK -->
+            val transitionDuration by viewModel.preferences.pageTransitionDuration.collectAsState()
+            SliderItem(
+                value = transitionDuration,
+                valueRange = 0..1000 step 50,
+                steps = 19,
+                label = stringResource(TNKMR.strings.pref_page_transition_duration),
+                valueString = if (transitionDuration == 0) {
+                    stringResource(MR.strings.label_default)
+                } else {
+                    stringResource(MR.strings.pref_flash_duration_summary, transitionDuration)
+                },
+                onChange = { viewModel.preferences.pageTransitionDuration.set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+            // TNK <--
+            // TNK -->
         }
     }
 
@@ -303,6 +319,32 @@ private fun ColumnScope.WebtoonViewerSettings(viewModel: ReaderSettingsViewModel
                 pref = viewModel.preferences.pageTransitionsWebtoon,
             )
             // SY <--
+            // TNK -->
+            val transitionDuration by viewModel.preferences.pageTransitionDuration.collectAsState()
+            SliderItem(
+                value = transitionDuration,
+                valueRange = 0..1000 step 50,
+                steps = 19,
+                label = stringResource(TNKMR.strings.pref_page_transition_duration),
+                valueString = if (transitionDuration == 0) {
+                    stringResource(MR.strings.label_default)
+                } else {
+                    stringResource(MR.strings.pref_flash_duration_summary, transitionDuration)
+                },
+                onChange = { viewModel.preferences.pageTransitionDuration.set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+            val scrollDistance by viewModel.preferences.webtoonScrollDistance.collectAsState()
+            SliderItem(
+                value = scrollDistance,
+                valueRange = 25..100 step 5,
+                steps = 14,
+                label = stringResource(TNKMR.strings.pref_webtoon_scroll_distance),
+                valueString = "$scrollDistance%",
+                onChange = { viewModel.preferences.webtoonScrollDistance.set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+            // TNK <--
             // TNK -->
         }
     }

@@ -216,4 +216,6 @@
     <string name="pref_pull_to_refresh_summary">In the library, entries and Updates</string>
     <string name="action_jump_to_next_unread">Jump to the next unread chapter</string>
     <string name="pref_number_of_auto_backups">Automatic backups to keep</string>
+    <string name="pref_page_transition_duration">Page turn speed</string>
+    <string name="pref_webtoon_scroll_distance">Distance a tap scrolls</string>
 </resources>

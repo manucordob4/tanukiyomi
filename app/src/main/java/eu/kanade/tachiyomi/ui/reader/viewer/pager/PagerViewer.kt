@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import android.content.Context
 import android.graphics.ColorFilter
 import android.view.ViewGroup
@@ -226,6 +228,11 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                 cleanupPageSplit()
             }
         }
+        // TNK -->
+        settingsViewModel.preferences.pageTransitionDuration.changes()
+            .onEach(pager::setScrollDuration)
+            .launchIn(scope)
+        // TNK <--
         settingsViewModel.paged.collectChanges(scope) { old, new ->
             if (old != null && old.page != new.page) {
                 refreshAdapter()
