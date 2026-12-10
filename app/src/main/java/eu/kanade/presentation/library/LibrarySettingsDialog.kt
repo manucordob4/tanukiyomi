@@ -34,6 +34,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
+import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.more.settings.widget.TriStateListDialog
 import eu.kanade.tachiyomi.ui.library.LibrarySettingsViewModel
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
@@ -51,6 +52,7 @@ import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.rounded.Timelapse
 import mihon.icons.sy.materialsymbols.rounded.Translate
 import mihon.icons.sy.materialsymbols.roundedfilled.Explore
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.domain.category.model.Category
@@ -71,6 +73,7 @@ import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.components.SortItem
 import tachiyomi.presentation.core.components.TriStateItem
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
@@ -384,6 +387,28 @@ private fun ColumnScope.DisplayPage(
             onChange = columnPreference::set,
             pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
+
+        // TNK -->
+        if (columns == 0) {
+            val autoCoverSizePref = viewModel.libraryPreferences.autoCoverSize
+            val autoCoverSize by autoCoverSizePref.collectAsState()
+            // Same layout as LazyLibraryGrid: 8dp padding on each side, spacing between covers, and the
+            // navigation rail that takes the screen's left edge on tablets
+            val railWidth = if (configuration.isTabletUi()) NAVIGATION_RAIL_WIDTH else 0
+            val gridWidth = configuration.screenWidthDp - railWidth - 16
+            val spacing = CommonMangaItemDefaults.GridHorizontalSpacer.value.toInt()
+            val coversPerRow = ((gridWidth + spacing) / (autoCoverSize + spacing)).coerceAtLeast(1)
+            SliderItem(
+                value = autoCoverSize,
+                valueRange = AUTO_COVER_SIZE_MIN..AUTO_COVER_SIZE_MAX,
+                steps = (AUTO_COVER_SIZE_MAX - AUTO_COVER_SIZE_MIN) / AUTO_COVER_SIZE_STEP - 1,
+                label = stringResource(TNKMR.strings.pref_library_auto_cover_size),
+                valueString = pluralStringResource(TNKMR.plurals.covers_per_row, coversPerRow, coversPerRow),
+                onChange = autoCoverSizePref::set,
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+        }
+        // TNK <--
     }
 
     HeadingItem(MR.strings.overlay_header)
@@ -577,4 +602,11 @@ private fun CategoriesFilter(
         }
     }
 }
+// TNK <--
+
+// TNK -->
+private const val AUTO_COVER_SIZE_MIN = 80
+private const val AUTO_COVER_SIZE_MAX = 208
+private const val AUTO_COVER_SIZE_STEP = 16
+private const val NAVIGATION_RAIL_WIDTH = 80
 // TNK <--

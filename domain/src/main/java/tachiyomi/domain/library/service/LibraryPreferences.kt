@@ -39,6 +39,12 @@ class LibraryPreferences(
 
     val landscapeColumns: Preference<Int> = preferenceStore.getInt("pref_library_columns_landscape_key", 0)
 
+    // TNK -->
+
+    /** Width in dp of a cover in an automatic grid, which fits as many columns as the screen allows. */
+    val autoCoverSize: Preference<Int> = preferenceStore.getInt("pref_library_auto_cover_size", 128)
+    // TNK <--
+
     val lastUpdatedTimestamp: Preference<Long> = preferenceStore.getLong(
         Preference.appStateKey("library_update_last_timestamp"),
         0L,

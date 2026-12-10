@@ -203,4 +203,5 @@
     <string name="pref_category_zoom">Zoom and scale</string>
     <string name="pref_category_vertical_navigator">Vertical chapter navigator</string>
     <string name="pref_category_eink">E-ink displays</string>
+    <string name="pref_library_auto_cover_size">Cover size</string>
 </resources>

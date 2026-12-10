@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="covers_per_row">
+        <item quantity="one">Unas %d por fila</item>
+        <item quantity="many">Unas %d por fila</item>
+        <item quantity="other">Unas %d por fila</item>
+    </plurals>
+</resources>

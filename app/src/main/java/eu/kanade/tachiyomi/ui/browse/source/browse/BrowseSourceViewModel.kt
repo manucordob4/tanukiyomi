@@ -260,7 +260,7 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
         } else {
             libraryPreferences.portraitColumns
         }.get()
-        return if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns)
+        return if (columns == 0) GridCells.Adaptive(/* TNK --> */ libraryPreferences.autoCoverSize.get().dp /* TNK <-- */) else GridCells.Fixed(columns)
     }
 
     // SY -->
