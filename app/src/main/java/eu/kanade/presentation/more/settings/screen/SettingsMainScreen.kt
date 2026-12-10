@@ -29,6 +29,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.cardIconColors
 import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.AboutRoute
@@ -157,15 +158,7 @@ data object SettingsMainScreen : NavKey {
                             }
                         }
                         // TNK -->
-                        val (iconContainer, iconColor) = when (index % 3) {
-                            0 -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-                            1 ->
-                                MaterialTheme.colorScheme.secondaryContainer to
-                                    MaterialTheme.colorScheme.onSecondaryContainer
-                            else ->
-                                MaterialTheme.colorScheme.tertiaryContainer to
-                                    MaterialTheme.colorScheme.onTertiaryContainer
-                        }
+                        val (iconContainer, iconColor) = cardIconColors(index)
                         // TNK <--
                         CompositionLocalProvider(LocalContentColor provides contentColor) {
                             TextPreferenceWidget(

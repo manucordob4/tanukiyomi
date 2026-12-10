@@ -7,6 +7,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
@@ -40,6 +41,20 @@ fun <T> segmentsOf(items: List<T>, isHeader: (T) -> Boolean): Map<T, Pair<Int, I
     }
     items.forEach { if (isHeader(it)) closeGroup() else group += it }
     closeGroup()
+}
+
+/**
+ * Container and icon colours for the icon of a card's row at [index]: green and sand in turn, both from the brand,
+ * since every accent hue at once looked like a rainbow.
+ */
+@Composable
+fun cardIconColors(index: Int): Pair<Color, Color> {
+    val colors = MaterialTheme.colorScheme
+    return if (index % 2 == 0) {
+        colors.primaryContainer to colors.onPrimaryContainer
+    } else {
+        colors.secondaryContainer to colors.onSecondaryContainer
+    }
 }
 
 internal val SegmentHorizontalPadding = 16.dp

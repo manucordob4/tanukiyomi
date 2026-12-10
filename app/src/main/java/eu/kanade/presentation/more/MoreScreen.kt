@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.cardIconColors
 import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -180,7 +181,7 @@ fun MoreScreen(
             groups.forEachIndexed { groupIndex, rows ->
                 if (groupIndex > 0) item { Spacer(Modifier.height(GroupGap)) }
                 itemsIndexed(rows) { index, row ->
-                    val (container, tint) = iconColors(index)
+                    val (container, tint) = cardIconColors(index)
                     row(Modifier.preferenceSegment(index, rows.size), container, tint)
                 }
             }
@@ -205,16 +206,6 @@ private fun moreLink(title: String, icon: ImageVector, onClick: () -> Unit, subt
             onPreferenceClick = onClick,
         )
     }
-
-@Composable
-private fun iconColors(index: Int): Pair<Color, Color> {
-    val colors = MaterialTheme.colorScheme
-    return when (index % 3) {
-        0 -> colors.primaryContainer to colors.onPrimaryContainer
-        1 -> colors.secondaryContainer to colors.onSecondaryContainer
-        else -> colors.tertiaryContainer to colors.onTertiaryContainer
-    }
-}
 
 private val GroupGap = 16.dp
 // TNK <--

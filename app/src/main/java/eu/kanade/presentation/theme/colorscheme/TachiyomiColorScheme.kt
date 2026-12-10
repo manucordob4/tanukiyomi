@@ -9,7 +9,8 @@ import androidx.compose.ui.graphics.Color
  *
  * Key colors:
  * Primary #386A20 (moss green)
- * Secondary #7A4B2A (tanuki brown, the launcher head)
+ * Secondary #7A4B2A (tanuki brown, the launcher head), with a muted sand container: a peach one clashed with the
+ * green
  * Tertiary #7C5800 (amber)
  * Neutral #91938A
  */
@@ -24,8 +25,8 @@ internal object TachiyomiColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF386A20),
         secondary = Color(0xFFF0BB93), // Unread badge
         onSecondary = Color(0xFF4A2810), // Unread badge text
-        secondaryContainer = Color(0xFF653A1A), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFFFFDCC4), // Navigation bar selector icon
+        secondaryContainer = Color(0xFF4C4231), // Navigation bar selector pill & progress indicator (remaining)
+        onSecondaryContainer = Color(0xFFF1E1C6), // Navigation bar selector icon
         tertiary = Color(0xFFF4BE48), // Downloaded badge
         onTertiary = Color(0xFF412D00), // Downloaded badge text
         tertiaryContainer = Color(0xFF5E4200),
@@ -60,8 +61,8 @@ internal object TachiyomiColorScheme : BaseColorScheme() {
         inversePrimary = Color(0xFF9DD67D),
         secondary = Color(0xFF7A4B2A), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
-        secondaryContainer = Color(0xFFFFDCC4), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFF2E1500), // Navigation bar selector icon
+        secondaryContainer = Color(0xFFEEE3CF), // Navigation bar selector pill & progress indicator (remaining)
+        onSecondaryContainer = Color(0xFF261A06), // Navigation bar selector icon
         tertiary = Color(0xFF7C5800), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text
         tertiaryContainer = Color(0xFFFFDEA6),
