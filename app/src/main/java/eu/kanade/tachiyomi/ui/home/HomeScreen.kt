@@ -162,7 +162,7 @@ fun HomeScreen() {
     // TNK -->
     // Material 3 Expressive's floating navigation replaces the navigation suite
     var bottomNavVisible by rememberSaveable { mutableStateOf(true) }
-    ResultEffect<ShowBottomNavEvent> { bottomNavVisible = tabletUi || it.visible }
+    ResultEffect<ShowBottomNavEvent> { bottomNavVisible = it.visible }
     val navItems = shownTabs.map {
         val onLongClick: (() -> Unit)? = when (it) {
             TopLevelRoute.Browse -> {
@@ -221,7 +221,7 @@ fun HomeScreen() {
     }
 
     FloatingNavigationLayout(
-        vertical = tabletUi,
+        compact = !tabletUi,
         barVisible = bottomNavVisible,
         alwaysShowLabel = /* SY --> */ alwaysShowLabel /* SY <-- */,
         items = navItems,

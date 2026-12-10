@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -9,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -38,12 +40,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
+import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -52,12 +59,14 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.material.LocalFloatingBarPadding
 
 /**
  * Tanukiyomi-specific file
- * Material 3 Expressive's floating navigation: a capsule along the bottom on phones, and a vertical capsule at the
- * start on tablets, which keeps its own column so it never covers the content.
+ * Material 3 Expressive's floating navigation: a translucent capsule over the bottom of the content, which scrolls on
+ * under it, blurred.
  */
 @Immutable
 data class FloatingNavItem(
@@ -72,50 +81,24 @@ data class FloatingNavItem(
 
 @Composable
 fun FloatingNavigationLayout(
-    vertical: Boolean,
+    compact: Boolean,
     barVisible: Boolean,
     alwaysShowLabel: Boolean,
     items: List<FloatingNavItem>,
     content: @Composable () -> Unit,
 ) {
-    if (vertical) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
-                    .padding(start = 12.dp, end = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                FloatingNavBar(vertical = true, alwaysShowLabel = alwaysShowLabel, items = items)
-            }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Start)),
-            ) {
-                content()
-            }
-        }
-        return
-    }
-
-    val navigationBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    // The content ends above the capsule, so nothing hides under it
+    // Lists scroll on under the capsule, and keep room to bring their last row above it
     val barSpace by animateDpAsState(
-        targetValue = if (barVisible) BarHeight + BarMargin * 2 + navigationBarBottom else 0.dp,
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        targetValue = if (barVisible) BarHeight + BarMargin * 2 else 0.dp,
+        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "barSpace",
     )
-    // The expressive spring overshoots past zero, which padding can't take
-    val contentBottom = barSpace.coerceAtLeast(0.dp)
+    val navigationBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(modifier = Modifier.fillMaxSize()) {
-        Box(
-            modifier = Modifier
-                .padding(bottom = contentBottom)
-                .consumeWindowInsets(PaddingValues(bottom = contentBottom)),
-        ) {
-            content()
+        Box(modifier = Modifier.blurBehindBar(barVisible, BarHeight + BarMargin * 2 + navigationBarBottom)) {
+            CompositionLocalProvider(LocalFloatingBarPadding provides barSpace) {
+                content()
+            }
         }
         AnimatedVisibility(
             visible = barVisible,
@@ -126,40 +109,52 @@ fun FloatingNavigationLayout(
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            FloatingNavBar(vertical = false, alwaysShowLabel = alwaysShowLabel, items = items)
+            FloatingNavBar(compact = compact, alwaysShowLabel = alwaysShowLabel, items = items)
         }
+    }
+}
+
+/** Blurs the strip of content under the capsule, more towards the bottom, so the capsule reads over covers. */
+private fun Modifier.blurBehindBar(enabled: Boolean, height: Dp): Modifier {
+    // RenderEffect blur exists from Android 12 on
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
+    return blur {
+        edgeTreatment = BlurredEdgeTreatment.Rectangle
+        val fullHeight = size.height.toPx()
+        if (fullHeight <= 0f) return@blur
+        val stripStart = (1f - height.toPx() / fullHeight).coerceIn(0f, 1f)
+        blurRadiusSpec = BlurRadiusSpec.verticalGradient(
+            listOf(
+                BlurStop(0f, 0.dp),
+                BlurStop(stripStart, 0.dp),
+                BlurStop(1f, BarBlurRadius),
+            ),
+        )
     }
 }
 
 @Composable
 private fun FloatingNavBar(
-    vertical: Boolean,
+    compact: Boolean,
     alwaysShowLabel: Boolean,
     items: List<FloatingNavItem>,
 ) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 6.dp,
+        // Translucent, so the blurred covers show through
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+        shadowElevation = 8.dp,
     ) {
-        val stacked = vertical || alwaysShowLabel
-        if (vertical) {
-            Column(
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                items.forEach { FloatingNavItemView(it, stacked = true) }
-            }
-        } else {
-            Row(
-                modifier = Modifier
-                    .height(BarHeight)
-                    .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items.forEach { FloatingNavItemView(it, stacked = stacked) }
+        Row(
+            modifier = Modifier
+                .height(BarHeight)
+                .padding(horizontal = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEach {
+                FloatingNavItemView(it, stacked = alwaysShowLabel, itemWidth = if (compact) 68.dp else 96.dp)
             }
         }
     }
@@ -167,7 +162,7 @@ private fun FloatingNavBar(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean) {
+private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWidth: Dp) {
     val haptic = LocalHapticFeedback.current
     val indicatorColor by animateColorAsState(
         targetValue = if (item.selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
@@ -204,7 +199,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean) {
 
     if (stacked) {
         Column(
-            modifier = clickModifier.width(StackedItemWidth),
+            modifier = clickModifier.width(itemWidth),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
@@ -222,7 +217,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean) {
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                modifier = Modifier.padding(top = 2.dp),
             )
         }
     } else {
@@ -253,4 +248,4 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean) {
 
 private val BarHeight = 64.dp
 private val BarMargin = 12.dp
-private val StackedItemWidth = 88.dp
+private val BarBlurRadius = 20.dp

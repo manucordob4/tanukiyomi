@@ -3,6 +3,7 @@ package tachiyomi.presentation.core.components.material
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ScaffoldDefaults
@@ -42,6 +43,9 @@ fun Scaffold(
 ) {
     var fabHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
+    // TNK -->
+    val floatingBarPadding = LocalFloatingBarPadding.current
+    // TNK <--
 
     androidx.compose.material3.Scaffold(
         modifier = modifier.nestedScroll(topBarScrollBehavior.nestedScrollConnection),
@@ -49,7 +53,11 @@ fun Scaffold(
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
         floatingActionButton = {
-            Box(Modifier.onSizeChanged { fabHeight = it.height }) {
+            Box(
+                Modifier
+                    .onSizeChanged { fabHeight = it.height }
+                    /* TNK --> */.padding(bottom = floatingBarPadding), /* TNK <-- */
+            ) {
                 floatingActionButton()
             }
         },
@@ -58,9 +66,16 @@ fun Scaffold(
         contentColor = contentColor,
         contentWindowInsets = contentWindowInsets,
     ) { contentPadding ->
-        val paddingValues = remember(contentPadding) {
+        val paddingValues = remember(contentPadding /* TNK --> */, floatingBarPadding /* TNK <-- */) {
             FabAwarePaddingValues(contentPadding) {
-                if (fabHeight == 0) 0.dp else with(density) { fabHeight.toDp() } + FabSpacing
+                // TNK -->
+                // The FAB's measured height already holds the floating bar's room
+                if (fabHeight == 0) {
+                    floatingBarPadding
+                } else {
+                    // TNK <--
+                    with(density) { fabHeight.toDp() } + FabSpacing
+                }
             }
         }
         content(paddingValues)
