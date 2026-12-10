@@ -1,20 +1,15 @@
 package eu.kanade.presentation.manga.components
 
 import android.os.Build
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -25,8 +20,7 @@ import tachiyomi.domain.manga.model.Manga
 
 /**
  * Tanukiyomi-specific file
- * The entry's cover, blurred and faded into the theme's background, behind the whole entry screen, and the screen's
- * entrance.
+ * The entry's cover, blurred and faded into the theme's background, behind the whole entry screen.
  */
 @Composable
 fun MangaCoverBackdrop(manga: Manga, modifier: Modifier = Modifier) {
@@ -62,14 +56,6 @@ fun MangaCoverBackdrop(manga: Manga, modifier: Modifier = Modifier) {
                 },
         )
     }
-}
-
-/** Fades the entry screen in once its data has loaded, instead of it appearing all at once. */
-@Composable
-fun Modifier.entranceFade(): Modifier {
-    val alpha = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { alpha.animateTo(1f, tween(durationMillis = 220)) }
-    return graphicsLayer { this.alpha = alpha.value }
 }
 
 private const val BACKDROP_SIZE_PX = 256

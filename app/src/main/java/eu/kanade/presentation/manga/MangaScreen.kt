@@ -2,6 +2,7 @@ package eu.kanade.presentation.manga
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,7 +86,6 @@ import eu.kanade.presentation.manga.components.PagePreviewItems
 import eu.kanade.presentation.manga.components.PagePreviews
 import eu.kanade.presentation.manga.components.SearchMetadataChips
 import eu.kanade.presentation.manga.components.VolumeHeaderListItem
-import eu.kanade.presentation.manga.components.entranceFade
 import eu.kanade.presentation.manga.components.indexOfChapterNumber
 import eu.kanade.presentation.manga.components.rememberCollapsedVolumes
 import eu.kanade.presentation.manga.components.scrollToChapter
@@ -124,6 +124,7 @@ import exh.ui.metadata.adapters.NineHentaiDescription
 import exh.ui.metadata.adapters.PururinDescription
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
+import mihon.core.navigation.EntryScreenTransition.zoomFromTap
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.domain.chapter.model.Chapter
@@ -433,7 +434,7 @@ private fun MangaScreenSmallImpl(
     }
 
     // TNK -->
-    Box(modifier = Modifier.fillMaxSize().entranceFade()) {
+    Box(modifier = Modifier.fillMaxSize().zoomFromTap().background(MaterialTheme.colorScheme.background)) {
         MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
         // TNK <--
         Scaffold(
@@ -855,7 +856,7 @@ fun MangaScreenLargeImpl(
     }
 
     // TNK -->
-    Box(modifier = Modifier.fillMaxSize().entranceFade()) {
+    Box(modifier = Modifier.fillMaxSize().zoomFromTap().background(MaterialTheme.colorScheme.background)) {
         MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
         // TNK <--
         Scaffold(

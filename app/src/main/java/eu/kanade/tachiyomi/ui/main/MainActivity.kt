@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -117,6 +118,7 @@ import mihon.core.migration.Migrator
 import mihon.core.navigation.AssistContentManager
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.DeepLinkRoute
+import mihon.core.navigation.EntryScreenTransition
 import mihon.core.navigation.ExtensionStoresRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.HomeRoute
@@ -221,6 +223,13 @@ class MainActivity : BaseActivity() {
 
     private var runExhConfigureDialog by mutableStateOf(false)
     // SY <--
+
+    // TNK -->
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        EntryScreenTransition.onTouch(ev, window.decorView.width, window.decorView.height)
+        return super.dispatchTouchEvent(ev)
+    }
+    // TNK <--
 
     override fun onCreate(savedInstanceState: Bundle?) {
         graph.inject(this)
