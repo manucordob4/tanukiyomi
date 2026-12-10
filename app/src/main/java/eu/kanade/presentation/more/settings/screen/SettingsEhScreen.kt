@@ -1018,7 +1018,7 @@ data object SettingsEhScreen : SearchableSettings {
         ) {
             Surface(
                 modifier = Modifier.sizeIn(minWidth = 280.dp, maxWidth = 560.dp),
-                shape = MaterialTheme.shapes.medium,
+                shape = /* TNK --> */ MaterialTheme.shapes.extraLarge /* TNK <-- */,
             ) {
                 Text(
                     text = stringResource(SYMR.strings.gallery_updater_statistics_collection),
