@@ -7,6 +7,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -22,6 +24,9 @@ fun SwitchPreferenceWidget(
     enabled: Boolean = true,
     onCheckedChanged: (Boolean) -> Unit,
 ) {
+    // TNK -->
+    val haptic = LocalHapticFeedback.current
+    // TNK <--
     TextPreferenceWidget(
         modifier = modifier,
         title = title,
@@ -36,7 +41,12 @@ fun SwitchPreferenceWidget(
             )
         },
         enabled = enabled,
-        onPreferenceClick = { onCheckedChanged(!checked) },
+        onPreferenceClick = {
+            // TNK -->
+            haptic.performHapticFeedback(if (checked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+            // TNK <--
+            onCheckedChanged(!checked)
+        },
     )
 }
 

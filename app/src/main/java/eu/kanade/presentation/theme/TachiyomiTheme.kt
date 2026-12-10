@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -80,6 +81,8 @@ fun TachiyomiTheme(
             }
         },
         typography = AppTypography,
+        shapes = AppShapes,
+        motionScheme = MotionScheme.expressive(),
         content = content,
     )
 }
@@ -111,6 +114,8 @@ private fun BaseTachiyomiTheme(
         },
         // TNK -->
         typography = AppTypography,
+        shapes = AppShapes,
+        motionScheme = MotionScheme.expressive(),
         // TNK <--
         content = content,
     )
