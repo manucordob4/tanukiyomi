@@ -232,4 +232,6 @@
     <string name="browse_filter_started">Empezadas</string>
     <string name="browse_filter_details">Con detalles</string>
     <string name="action_fetch_details">Obtener detalles que faltan</string>
+    <string name="action_save_browse_snapshot">Guardar para sin conexión</string>
+    <string name="label_browse_snapshot">Guardada</string>
 </resources>

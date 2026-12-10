@@ -8,4 +8,8 @@
         <item quantity="one">Fetching the details of %d entry</item>
         <item quantity="other">Fetching the details of %d entries</item>
     </plurals>
+    <plurals name="browse_snapshot_saved">
+        <item quantity="one">Saved %d entry for offline</item>
+        <item quantity="other">Saved %d entries for offline</item>
+    </plurals>
 </resources>

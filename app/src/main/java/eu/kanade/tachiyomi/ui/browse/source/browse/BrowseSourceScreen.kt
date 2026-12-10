@@ -72,6 +72,7 @@ import mihon.core.navigation.SourcePreferencesRoute
 import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.CloudOff
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Verified
@@ -170,6 +171,16 @@ fun BrowseSourceScreen(
     // Searching from the bottom bar, in reach of the thumb, instead of the top one
     var isFloatingSearchOpen by rememberSaveable { mutableStateOf(false) }
     var showEntryFilter by rememberSaveable { mutableStateOf(false) }
+    val hasSnapshot by viewModel.hasSnapshot.collectAsState()
+    val onSaveSnapshot: () -> Unit = {
+        val manga = loadedManga()
+        viewModel.saveSnapshot(manga)
+        scope.launch {
+            snackbarHostState.showSnackbar(
+                context.pluralStringResource(TNKMR.plurals.browse_snapshot_saved, manga.size, manga.size),
+            )
+        }
+    }
     if (showEntryFilter) {
         BrowseEntryFilterDialog(
             sourcePreferences = viewModel.sourcePreferences,
@@ -212,6 +223,7 @@ fun BrowseSourceScreen(
                         // TNK -->
                         onBulkSelectClick = { bulkFavoriteViewModel.toggleSelectionMode(true) },
                         onEntryFilterClick = { showEntryFilter = true },
+                        onSaveSnapshotClick = onSaveSnapshot.takeIf { state.listing != Listing.Snapshot },
                         onFetchDetailsClick = {
                             val count = viewModel.fetchMissingDetails(loadedManga())
                             scope.launch {
@@ -299,6 +311,22 @@ fun BrowseSourceScreen(
                             },
                         )
                     }
+                    // TNK -->
+                    if (hasSnapshot) {
+                        FilterChip(
+                            selected = state.listing == Listing.Snapshot,
+                            onClick = { viewModel.setListing(Listing.Snapshot) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = MaterialSymbols.Rounded.CloudOff,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                )
+                            },
+                            label = { Text(text = stringResource(TNKMR.strings.label_browse_snapshot)) },
+                        )
+                    }
+                    // TNK <--
                     if (/* SY --> */ state.filterable /* SY <-- */) {
                         FilterChip(
                             selected = state.listing is Listing.Search,

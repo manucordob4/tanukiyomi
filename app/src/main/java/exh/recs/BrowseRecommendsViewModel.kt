@@ -1,5 +1,6 @@
 package exh.recs
 
+import android.content.Context
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -97,6 +98,7 @@ class BrowseRecommendsViewModel(
     hiddenMangaRepository: HiddenMangaRepository,
     mangaRepository: MangaRepository,
     updateMangaFromRemote: UpdateMangaFromRemote,
+    context: Context,
     // TNK <--
     @AppCoroutineScope appScope: CoroutineScope,
 ) : BrowseSourceViewModel(
@@ -134,6 +136,8 @@ class BrowseRecommendsViewModel(
     hiddenMangaRepository = hiddenMangaRepository,
     mangaRepository = mangaRepository,
     updateMangaFromRemote = updateMangaFromRemote,
+    networkToLocalManga = networkToLocalManga,
+    context = context,
     // TNK <--
 ) {
     @AssistedFactory

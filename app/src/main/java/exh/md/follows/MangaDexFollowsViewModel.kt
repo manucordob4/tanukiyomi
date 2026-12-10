@@ -1,5 +1,6 @@
 package exh.md.follows
 
+import android.content.Context
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -82,6 +83,7 @@ class MangaDexFollowsViewModel(
     hiddenMangaRepository: HiddenMangaRepository,
     mangaRepository: MangaRepository,
     updateMangaFromRemote: UpdateMangaFromRemote,
+    context: Context,
     // TNK <--
     @AppCoroutineScope appScope: CoroutineScope,
 ) : BrowseSourceViewModel(
@@ -116,6 +118,8 @@ class MangaDexFollowsViewModel(
     hiddenMangaRepository = hiddenMangaRepository,
     mangaRepository = mangaRepository,
     updateMangaFromRemote = updateMangaFromRemote,
+    networkToLocalManga = networkToLocalManga,
+    context = context,
     // TNK <--
 ) {
     @AssistedFactory

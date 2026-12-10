@@ -232,4 +232,6 @@
     <string name="browse_filter_started">Started</string>
     <string name="browse_filter_details">Details fetched</string>
     <string name="action_fetch_details">Fetch missing details</string>
+    <string name="action_save_browse_snapshot">Save for offline</string>
+    <string name="label_browse_snapshot">Saved</string>
 </resources>

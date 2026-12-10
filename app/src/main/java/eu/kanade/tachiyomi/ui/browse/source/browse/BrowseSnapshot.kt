@@ -1,0 +1,72 @@
+package eu.kanade.tachiyomi.ui.browse.source.browse
+
+import android.content.Context
+import exh.metadata.metadata.RaisedSearchMetadata
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import tachiyomi.domain.manga.interactor.NetworkToLocalManga
+import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.source.repository.SourcePagingSource
+import java.io.File
+
+/**
+ * Tanukiyomi-specific file
+ *
+ * A source's list as it was loaded, kept in a file so it can be browsed again without asking the source. A file and
+ * not a preference: a list can hold hundreds of entries.
+ */
+@Serializable
+data class BrowseSnapshot(
+    val savedAt: Long,
+    val entries: List<Entry>,
+) {
+    @Serializable
+    data class Entry(val url: String, val title: String, val thumbnailUrl: String?)
+}
+
+class BrowseSnapshotStore(context: Context) {
+
+    private val directory = File(context.filesDir, "browse_snapshots")
+
+    private fun file(sourceId: Long) = File(directory, "$sourceId.json")
+
+    fun exists(sourceId: Long): Boolean = file(sourceId).exists()
+
+    fun save(sourceId: Long, manga: List<Manga>) {
+        val entries = manga
+            .distinctBy { it.url }
+            .map { BrowseSnapshot.Entry(url = it.url, title = it.ogTitle, thumbnailUrl = it.ogThumbnailUrl) }
+        directory.mkdirs()
+        file(sourceId).writeText(Json.encodeToString(BrowseSnapshot(System.currentTimeMillis(), entries)))
+    }
+
+    fun load(sourceId: Long): BrowseSnapshot? {
+        val file = file(sourceId)
+        if (!file.exists()) return null
+        return runCatching { Json.decodeFromString<BrowseSnapshot>(file.readText()) }.getOrNull()
+    }
+}
+
+/** Lists a saved [BrowseSnapshot] in one page, through the library's copies of its entries. */
+class BrowseSnapshotPagingSource(
+    private val sourceId: Long,
+    private val store: BrowseSnapshotStore,
+    private val networkToLocalManga: NetworkToLocalManga,
+) : SourcePagingSource() {
+
+    override fun getRefreshKey(state: androidx.paging.PagingState<Long, Pair<Manga, RaisedSearchMetadata?>>) = null
+
+    override suspend fun load(params: LoadParams<Long>): LoadResult<Long, Pair<Manga, RaisedSearchMetadata?>> {
+        val snapshot = store.load(sourceId) ?: return LoadResult.Error(NoSuchElementException())
+        val manga = snapshot.entries.map { entry ->
+            Manga.create().copy(
+                url = entry.url,
+                ogTitle = entry.title,
+                ogThumbnailUrl = entry.thumbnailUrl,
+                source = sourceId,
+            )
+        }
+        val local = networkToLocalManga(manga)
+        return LoadResult.Page(data = local.map { it to null }, prevKey = null, nextKey = null)
+    }
+}

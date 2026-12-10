@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse
 
+import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.runtime.Immutable
@@ -80,6 +81,7 @@ import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
+import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
@@ -143,6 +145,8 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     hiddenMangaRepository: HiddenMangaRepository,
     private val mangaRepository: MangaRepository,
     private val updateMangaFromRemote: UpdateMangaFromRemote,
+    private val networkToLocalManga: NetworkToLocalManga,
+    context: Context,
     // TNK <--
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
@@ -235,6 +239,17 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     private val hideInLibraryItems = sourcePreferences.hideInLibraryItems.get()
 
     // TNK -->
+    private val snapshotStore = BrowseSnapshotStore(context)
+
+    val hasSnapshot: StateFlow<Boolean>
+        field = MutableStateFlow(snapshotStore.exists(sourceId))
+
+    /** Keeps [manga], the list as loaded, to browse again later without the source. */
+    fun saveSnapshot(manga: List<Manga>) {
+        snapshotStore.save(sourceId, manga)
+        hasSnapshot.value = true
+    }
+
     private val entryFilter = combine(
         sourcePreferences.browseFilterInLibrary.changes(),
         sourcePreferences.browseFilterStarted.changes(),
@@ -276,6 +291,11 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
         .distinctUntilChanged()
         .map { listing ->
             Pager(PagingConfig(pageSize = 25)) {
+                // TNK -->
+                if (listing is Listing.Snapshot) {
+                    return@Pager BrowseSnapshotPagingSource(sourceId, snapshotStore, networkToLocalManga)
+                }
+                // TNK <--
                 // SY -->
                 createSourcePagingSource(listing.query ?: "", listing.filters)
                 // SY <--
@@ -523,6 +543,12 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
             override val query: String?,
             override val filters: FilterList,
         ) : Listing(query = query, filters = filters)
+
+        // TNK -->
+
+        /** The list saved last time, read from the device. */
+        data object Snapshot : Listing(query = null, filters = FilterList())
+        // TNK <--
 
         companion object {
             fun valueOf(query: String?): Listing {
