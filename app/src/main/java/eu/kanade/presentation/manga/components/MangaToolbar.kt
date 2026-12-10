@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.surfaceColorAtElevation
@@ -48,6 +49,7 @@ fun MangaToolbar(
     // TNK -->
     onClickJumpToChapter: () -> Unit,
     onClickAddToReadingList: (() -> Unit)?,
+    onClickTitle: () -> Unit,
     // TNK <--
 
     // For action mode
@@ -66,7 +68,11 @@ fun MangaToolbar(
             if (isActionMode) {
                 AppBarTitle(actionModeCounter.toString())
             } else {
-                AppBarTitle(title, modifier = Modifier.alpha(titleAlphaProvider()))
+                AppBarTitle(
+                    title,
+                    modifier = Modifier.alpha(titleAlphaProvider())
+                        /* TNK --> */.clickable(onClick = onClickTitle), /* TNK <-- */
+                )
             }
         },
         modifier = modifier,

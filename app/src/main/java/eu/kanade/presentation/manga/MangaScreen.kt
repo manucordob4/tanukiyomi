@@ -472,6 +472,9 @@ private fun MangaScreenSmallImpl(
                 onCancelActionMode = { onAllChapterSelected(false) },
                 onSelectAll = { onAllChapterSelected(true) },
                 onInvertSelection = { onInvertSelection() },
+                // TNK -->
+                onClickTitle = { scope.launch { chapterListState.animateScrollToItem(0) } },
+                // TNK <--
                 titleAlphaProvider = { titleAlpha },
                 backgroundAlphaProvider = { backgroundAlpha },
             )
@@ -867,6 +870,9 @@ fun MangaScreenLargeImpl(
                 actionModeCounter = state.selectedChapters.size,
                 onSelectAll = { onAllChapterSelected(true) },
                 onInvertSelection = { onInvertSelection() },
+                // TNK -->
+                onClickTitle = { scope.launch { chapterListState.animateScrollToItem(0) } },
+                // TNK <--
                 titleAlphaProvider = { 1f },
                 backgroundAlphaProvider = { 1f },
             )
