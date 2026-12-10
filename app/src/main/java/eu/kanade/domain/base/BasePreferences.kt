@@ -30,6 +30,13 @@ class BasePreferences(
         false,
     )
 
+    // TNK -->
+    val shownFeatureGuide: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("feature_guide_shown"),
+        false,
+    )
+    // TNK <--
+
     enum class ExtensionInstaller(val titleRes: StringResource, val requiresSystemPermission: Boolean) {
         LEGACY(MR.strings.ext_installer_legacy, true),
         PACKAGEINSTALLER(MR.strings.ext_installer_packageinstaller, true),

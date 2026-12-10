@@ -242,4 +242,17 @@
     <string name="widget_config_summary">To change it later, hold the widget and choose its settings</string>
     <string name="action_decrease">Decrease</string>
     <string name="action_increase">Increase</string>
+    <string name="guide_title">What Tanukiyomi adds</string>
+    <string name="guide_next">Next</string>
+    <string name="guide_skip">Skip</string>
+    <string name="guide_library_title">A library made for tablets</string>
+    <string name="guide_library_text">The list view keeps category headers on top. Sort or rename a category from its header.</string>
+    <string name="guide_reader_title">More ways to read</string>
+    <string name="guide_reader_text">A printed ink effect, a book page turn, double pages paired again around cut spreads, and page thumbnails while dragging the slider.</string>
+    <string name="guide_browse_title">Browse your way</string>
+    <string name="guide_browse_text">Search a source from its bottom toolbar, filter its entries, fetch their missing details and save the list to browse it offline.</string>
+    <string name="guide_downloads_title">Tidier downloads</string>
+    <string name="guide_downloads_text">Folders by category, a retry for each failed chapter, pages compressed to JPEG XL and a cleanup of orphaned folders.</string>
+    <string name="guide_extras_title">And more</string>
+    <string name="guide_extras_text">A widget that shows updates or continue reading, Quick Settings tiles and a blurred background behind dialogs.</string>
 </resources>

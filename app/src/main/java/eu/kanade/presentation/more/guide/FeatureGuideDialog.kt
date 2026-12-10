@@ -1,0 +1,106 @@
+package eu.kanade.presentation.more.guide
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import dev.icerock.moko.resources.StringResource
+import kotlinx.coroutines.launch
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.automirroredrounded.ChromeReaderMode
+import mihon.icons.materialsymbols.rounded.CollectionsBookmark
+import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.rounded.Explore
+import mihon.icons.materialsymbols.rounded.Settings
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.i18n.stringResource
+
+private class GuidePage(val icon: ImageVector, val title: StringResource, val text: StringResource)
+
+private val pages = listOf(
+    GuidePage(MaterialSymbols.Rounded.CollectionsBookmark, TNKMR.strings.guide_library_title, TNKMR.strings.guide_library_text),
+    GuidePage(MaterialSymbols.AutoMirroredRounded.ChromeReaderMode, TNKMR.strings.guide_reader_title, TNKMR.strings.guide_reader_text),
+    GuidePage(MaterialSymbols.Rounded.Explore, TNKMR.strings.guide_browse_title, TNKMR.strings.guide_browse_text),
+    GuidePage(MaterialSymbols.Rounded.Download, TNKMR.strings.guide_downloads_title, TNKMR.strings.guide_downloads_text),
+    GuidePage(MaterialSymbols.Rounded.Settings, TNKMR.strings.guide_extras_title, TNKMR.strings.guide_extras_text),
+)
+
+/**
+ * Tanukiyomi-specific file
+ * Pages showing what Tanukiyomi adds, shown once after onboarding.
+ */
+@Composable
+fun FeatureGuideDialog(onDismissRequest: () -> Unit) {
+    val pagerState = rememberPagerState { pages.size }
+    val scope = rememberCoroutineScope()
+    val isLastPage = pagerState.currentPage == pages.lastIndex
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(text = stringResource(TNKMR.strings.guide_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)) {
+                HorizontalPager(state = pagerState) { index ->
+                    val page = pages[index]
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                    ) {
+                        Icon(
+                            imageVector = page.icon,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(48.dp),
+                        )
+                        Text(
+                            text = stringResource(page.title),
+                            style = MaterialTheme.typography.titleMedium,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(text = stringResource(page.text), textAlign = TextAlign.Center)
+                    }
+                }
+                Text(
+                    text = "${pagerState.currentPage + 1} / ${pages.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.align(Alignment.CenterHorizontally),
+                )
+            }
+        },
+        confirmButton = {
+            Row {
+                if (!isLastPage) {
+                    TextButton(onClick = onDismissRequest) { Text(text = stringResource(TNKMR.strings.guide_skip)) }
+                }
+                TextButton(
+                    onClick = {
+                        if (isLastPage) {
+                            onDismissRequest()
+                        } else {
+                            scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
+                        }
+                    },
+                ) {
+                    Text(text = stringResource(if (isLastPage) MR.strings.action_ok else TNKMR.strings.guide_next))
+                }
+            }
+        },
+    )
+}

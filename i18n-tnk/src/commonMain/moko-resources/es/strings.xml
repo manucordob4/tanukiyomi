@@ -242,4 +242,17 @@
     <string name="widget_config_summary">Para cambiarlo después, mantén pulsado el widget y elige sus ajustes</string>
     <string name="action_decrease">Reducir</string>
     <string name="action_increase">Aumentar</string>
+    <string name="guide_title">Lo que añade Tanukiyomi</string>
+    <string name="guide_next">Siguiente</string>
+    <string name="guide_skip">Saltar</string>
+    <string name="guide_library_title">Una biblioteca pensada para tabletas</string>
+    <string name="guide_library_text">La vista de lista mantiene arriba la cabecera de cada categoría. Ordena o renombra una categoría desde su cabecera.</string>
+    <string name="guide_reader_title">Más formas de leer</string>
+    <string name="guide_reader_text">Efecto de tinta impresa, paso de página de libro, páginas dobles que se vuelven a unir y miniaturas al arrastrar el deslizador.</string>
+    <string name="guide_browse_title">Explora a tu manera</string>
+    <string name="guide_browse_text">Busca en una fuente desde su barra inferior, filtra sus series, obtén los detalles que faltan y guarda la lista para verla sin conexión.</string>
+    <string name="guide_downloads_title">Descargas más ordenadas</string>
+    <string name="guide_downloads_text">Carpetas por categoría, reintentar cada capítulo fallido, páginas comprimidas en JPEG XL y limpieza de carpetas huérfanas.</string>
+    <string name="guide_extras_title">Y más</string>
+    <string name="guide_extras_text">Un widget con actualizaciones o continuar leyendo, accesos en Ajustes rápidos y fondo desenfocado tras los diálogos.</string>
 </resources>

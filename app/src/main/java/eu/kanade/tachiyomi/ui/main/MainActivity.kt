@@ -68,6 +68,7 @@ import eu.kanade.presentation.components.DownloadedOnlyBannerBackgroundColor
 import eu.kanade.presentation.components.IncognitoModeBannerBackgroundColor
 import eu.kanade.presentation.components.IndexingBannerBackgroundColor
 import eu.kanade.presentation.more.AppMigratingScreen
+import eu.kanade.presentation.more.guide.FeatureGuideDialog
 import eu.kanade.presentation.more.settings.screen.ConfigureExhDialog
 import eu.kanade.presentation.more.settings.screen.about.WhatsNewDialog
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
@@ -463,6 +464,14 @@ class MainActivity : BaseActivity() {
                 WhatsNewDialog(onDismissRequest = { showChangelog = false })
                 // SY <--
             }
+
+            // TNK -->
+            val shownOnboardingFlow by preferences.shownOnboardingFlow.collectAsState()
+            val shownFeatureGuide by preferences.shownFeatureGuide.collectAsState()
+            if (shownOnboardingFlow && !shownFeatureGuide && !showChangelog) {
+                FeatureGuideDialog(onDismissRequest = { preferences.shownFeatureGuide.set(true) })
+            }
+            // TNK <--
 
             // SY -->
             ConfigureExhDialog(run = runExhConfigureDialog, onRunning = { runExhConfigureDialog = false })
