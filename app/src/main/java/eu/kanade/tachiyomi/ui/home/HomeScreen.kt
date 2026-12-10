@@ -372,7 +372,7 @@ data class TabOptions(
 )
 
 private val spec = materialFadeThroughIn(
-    initialScale = 1f,
+    initialScale = /* TNK --> */ 0.98f /* TNK <-- */,
     durationMillis = TabFadeDuration,
 ) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
 
