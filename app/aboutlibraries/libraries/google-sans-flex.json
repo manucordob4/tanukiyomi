@@ -1,0 +1,11 @@
+{
+  "uniqueId": "com.google.fonts:google-sans-flex",
+  "developers": [
+    { "name": "The Google Sans Flex Project Authors" }
+  ],
+  "artifactVersion": "5.000",
+  "description": "Variable font used for the app's text.",
+  "name": "Google Sans Flex",
+  "website": "https://github.com/googlefonts/googlesans-flex",
+  "licenses": ["OFL-1.1"]
+}

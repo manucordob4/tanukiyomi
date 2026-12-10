@@ -79,6 +79,7 @@ fun TachiyomiTheme(
                     .getColorScheme(isDark = isDark, isAmoled = isAmoled, overrideDarkSurfaceContainers = true)
             }
         },
+        typography = AppTypography,
         content = content,
     )
 }
@@ -108,6 +109,9 @@ private fun BaseTachiyomiTheme(
                 isAmoled = isAmoled,
             )
         },
+        // TNK -->
+        typography = AppTypography,
+        // TNK <--
         content = content,
     )
 }
