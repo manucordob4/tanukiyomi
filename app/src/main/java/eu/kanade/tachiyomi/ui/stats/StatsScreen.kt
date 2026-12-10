@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.ui.stats
 
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.more.stats.StatsScreenContent
 import eu.kanade.presentation.more.stats.StatsScreenState
 import mihon.core.navigation.LocalNavigator
@@ -23,8 +25,11 @@ fun StatsScreen() {
     val state by viewModel.state.collectAsState()
 
     Scaffold(
+        // TNK -->
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
+        // TNK <--
         topBar = { scrollBehavior ->
-            AppBar(
+            /* TNK --> */ ExpressiveAppBar /* TNK <-- */(
                 title = stringResource(MR.strings.label_stats),
                 navigateUp = navigator::pop,
                 scrollBehavior = scrollBehavior,

@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -16,7 +17,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.category.components.CategoryListItem
-import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.tachiyomi.ui.category.CategoryScreenState
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
@@ -43,8 +44,11 @@ fun CategoryScreen(
 ) {
     val lazyListState = rememberLazyListState()
     Scaffold(
+        // TNK -->
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
+        // TNK <--
         topBar = { scrollBehavior ->
-            AppBar(
+            /* TNK --> */ ExpressiveAppBar /* TNK <-- */(
                 title = stringResource(MR.strings.action_edit_categories),
                 navigateUp = navigateUp,
                 scrollBehavior = scrollBehavior,
