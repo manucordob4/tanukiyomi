@@ -204,4 +204,6 @@
     <string name="pref_category_vertical_navigator">Vertical chapter navigator</string>
     <string name="pref_category_eink">E-ink displays</string>
     <string name="pref_library_auto_cover_size">Cover size</string>
+    <string name="pref_large_screen_reading_mode">Reading mode on large screens</string>
+    <string name="same_as_default_reading_mode">Same as the default</string>
 </resources>

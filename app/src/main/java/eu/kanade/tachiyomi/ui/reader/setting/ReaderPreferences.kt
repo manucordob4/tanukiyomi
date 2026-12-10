@@ -83,6 +83,12 @@ class ReaderPreferences(
 
     // TNK -->
 
+    /** Reading mode used instead of [defaultReadingMode] on a tablet-sized screen, [ReadingMode.DEFAULT] for none. */
+    val largeScreenReadingMode: Preference<Int> = preferenceStore.getInt(
+        "pref_large_screen_reading_mode",
+        ReadingMode.DEFAULT.flagValue,
+    )
+
     /** Reading mode of a source's entries that have none of their own, [ReadingMode.DEFAULT] for the global one. */
     fun sourceReadingMode(sourceId: Long): Preference<Int> = preferenceStore.getInt(
         "source_reading_mode_$sourceId",

@@ -42,6 +42,17 @@ data object SettingsReaderScreen : SearchableSettings {
                     .associate { it.flagValue to stringResource(it.stringRes) },
                 title = stringResource(MR.strings.pref_viewer_type),
             ),
+            // TNK -->
+            Preference.PreferenceItem.ListPreference(
+                preference = readerPref.largeScreenReadingMode,
+                entries = ReadingMode.entries
+                    .associate { mode ->
+                        val label = if (mode == ReadingMode.DEFAULT) TNKMR.strings.same_as_default_reading_mode else mode.stringRes
+                        mode.flagValue to stringResource(label)
+                    },
+                title = stringResource(TNKMR.strings.pref_large_screen_reading_mode),
+            ),
+            // TNK <--
             Preference.PreferenceItem.ListPreference(
                 preference = readerPref.doubleTapAnimSpeed,
                 entries = mapOf(

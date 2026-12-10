@@ -56,7 +56,11 @@ class ReaderSettingsViewModel(
         .flatMapLatest { manga ->
             // Also follows the source's reading mode
             val sourceReadingMode = manga?.let { preferences.sourceReadingMode(it.source).changes() } ?: flowOf(null)
-            combine(preferences.defaultReadingMode.changes(), sourceReadingMode) { _, _ ->
+            combine(
+                preferences.defaultReadingMode.changes(),
+                preferences.largeScreenReadingMode.changes(),
+                sourceReadingMode,
+            ) { _, _, _ ->
                 ReadingMode.fromPreference(readerViewModel.getMangaReadingMode())
             }
         }

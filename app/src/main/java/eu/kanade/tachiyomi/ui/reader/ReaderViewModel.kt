@@ -110,6 +110,7 @@ import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.ImageUtil
@@ -1139,7 +1140,9 @@ class ReaderViewModel(
      * Returns the viewer position used by this manga or the default one.
      */
     fun getMangaReadingMode(resolveDefault: Boolean = true): Int {
-        val default = readerPreferences.defaultReadingMode.get()
+        val default = /* TNK --> */ readerPreferences.largeScreenReadingMode.get()
+            .takeIf { it != ReadingMode.DEFAULT.flagValue && context.resources.configuration.isTabletUi() }
+            ?: /* TNK <-- */ readerPreferences.defaultReadingMode.get()
         // SY -->
         val manga = manga ?: return default
         // TNK -->
