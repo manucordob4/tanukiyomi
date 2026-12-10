@@ -3,6 +3,7 @@
 
 package eu.kanade.presentation.theme.colorscheme
 
+import android.util.LruCache
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import com.materialkolor.PaletteStyle
@@ -22,6 +23,9 @@ internal class CustomColorScheme(
     override val darkScheme by lazy { generateColorScheme(seed = seed, style = style, dark = true) }
 
     private fun generateColorScheme(seed: Color, style: PaletteStyle, dark: Boolean): ColorScheme {
+        // Opening an entry builds its cover's scheme on the main thread, so schemes seen before are reused
+        val key = Triple(seed, style, dark)
+        cache[key]?.let { return it }
         return DynamicScheme(
             seedColor = seed,
             isDark = dark,
@@ -29,5 +33,10 @@ internal class CustomColorScheme(
             style = style,
         )
             .toColorScheme(isAmoled = false)
+            .also { cache.put(key, it) }
+    }
+
+    private companion object {
+        val cache = LruCache<Triple<Color, PaletteStyle, Boolean>, ColorScheme>(64)
     }
 }
