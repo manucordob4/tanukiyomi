@@ -3,6 +3,7 @@ package eu.kanade.presentation.library.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,21 +12,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.visualName
+import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
+import mihon.icons.materialsymbols.rounded.MoreVert
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
@@ -52,6 +60,7 @@ internal fun LibraryCategoryList(
     collapsedCategoryIds: Set<Long>,
     onToggleCollapsed: (Category) -> Unit,
     getReorderAction: (Category) -> (() -> Unit)?,
+    getSortAction: (Category) -> (() -> Unit)?,
     onClickManga: (Category, LibraryManga) -> Unit,
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
@@ -92,6 +101,7 @@ internal fun LibraryCategoryList(
                 isCollapsed = isCollapsed,
                 onToggleCollapsed = { onToggleCollapsed(category) },
                 onClickReorder = getReorderAction(category),
+                onClickSort = getSortAction(category),
             )
             if (!isCollapsed) {
                 categoryItems(
@@ -114,6 +124,7 @@ private fun LazyGridScope.categoryHeader(
     isCollapsed: Boolean,
     onToggleCollapsed: () -> Unit,
     onClickReorder: (() -> Unit)?,
+    onClickSort: (() -> Unit)?,
 ) {
     // Stays at the top while its entries scroll under it, so the category in view is always named
     stickyHeader(
@@ -156,6 +167,9 @@ private fun LazyGridScope.categoryHeader(
                         )
                     }
                 }
+                if (onClickSort != null) {
+                    CategoryHeaderMenu(onClickSort = onClickSort)
+                }
                 IconButton(onClick = onToggleCollapsed) {
                     Icon(
                         imageVector = if (isCollapsed) {
@@ -167,6 +181,28 @@ private fun LazyGridScope.categoryHeader(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CategoryHeaderMenu(onClickSort: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.MoreVert,
+                contentDescription = stringResource(MR.strings.action_menu_overflow_description),
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(MR.strings.action_sort)) },
+                onClick = {
+                    expanded = false
+                    onClickSort()
+                },
+            )
         }
     }
 }

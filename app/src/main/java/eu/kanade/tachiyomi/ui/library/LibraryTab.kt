@@ -31,6 +31,7 @@ import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
+import eu.kanade.presentation.library.LIBRARY_SETTINGS_SORT_PAGE
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryFloatingSearch
@@ -391,6 +392,14 @@ fun LibraryTab() {
                             null
                         }
                     },
+                    // Grouped pages aren't categories, so they have no sort of their own
+                    getSortAction = { category ->
+                        if (state.groupType == LibraryGroup.BY_DEFAULT) {
+                            { viewModel.openCategorySort(category) }
+                        } else {
+                            null
+                        }
+                    },
                     // TNK <--
                 )
             }
@@ -418,6 +427,18 @@ fun LibraryTab() {
                 // TNK <--
             )
         }
+        // TNK -->
+        is LibraryViewModel.Dialog.CategorySort -> {
+            LibrarySettingsDialog(
+                onDismissRequest = onDismissRequest,
+                viewModel = settingsViewModel,
+                category = dialog.category,
+                hasCategories = state.libraryData.categories.fastAny { !it.isSystemCategory },
+                categories = state.libraryData.categories.filterNot { it.isSystemCategory },
+                initialPage = LIBRARY_SETTINGS_SORT_PAGE,
+            )
+        }
+        // TNK <--
         is LibraryViewModel.Dialog.ChangeCategory -> {
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,

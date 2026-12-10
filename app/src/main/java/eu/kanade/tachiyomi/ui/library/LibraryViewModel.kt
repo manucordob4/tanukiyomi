@@ -1274,6 +1274,18 @@ class LibraryViewModel(
         dialog.update { Dialog.SettingsSheet }
     }
 
+    // TNK -->
+
+    /**
+     * Opens the sort settings for [category] alone. Sorting per category is turned on for it, which keeps the other
+     * categories as they are: they all hold the shared sort while it's off.
+     */
+    fun openCategorySort(category: Category) {
+        libraryPreferences.categorizedDisplaySettings.set(true)
+        dialog.update { Dialog.CategorySort(category) }
+    }
+    // TNK <--
+
     // SY -->
     fun showRecommendationSearchDialog() {
         val mangaList = state.value.selectedManga
@@ -1539,6 +1551,7 @@ class LibraryViewModel(
         // TNK -->
         data class SetTrackStatus(val tracks: List<Track>, val trackers: List<Tracker>) : Dialog
         data class BulkTrack(val mangaIds: List<Long>, val trackers: List<Tracker>) : Dialog
+        data class CategorySort(val category: Category) : Dialog
         // TNK <--
     }
 

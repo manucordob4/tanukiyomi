@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
@@ -88,10 +89,14 @@ fun LibrarySettingsDialog(
     // SY <--
     // TNK -->
     categories: List<Category>,
+    initialPage: Int = 0,
     // TNK <--
 ) {
     TabbedDialog(
         onDismissRequest = onDismissRequest,
+        // TNK -->
+        pagerState = rememberPagerState(initialPage) { LIBRARY_SETTINGS_TABS },
+        // TNK <--
         tabTitles = listOf(
             stringResource(MR.strings.action_filter),
             stringResource(MR.strings.action_sort),
@@ -695,4 +700,11 @@ private const val AUTO_COVER_SIZE_MIN = 80
 private const val AUTO_COVER_SIZE_MAX = 208
 private const val AUTO_COVER_SIZE_STEP = 16
 private const val NAVIGATION_RAIL_WIDTH = 80
+// TNK <--
+
+// TNK -->
+private const val LIBRARY_SETTINGS_TABS = 4
+
+/** The sort tab, for opening the settings on it. */
+const val LIBRARY_SETTINGS_SORT_PAGE = 1
 // TNK <--
