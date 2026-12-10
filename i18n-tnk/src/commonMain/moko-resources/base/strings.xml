@@ -236,4 +236,8 @@
     <string name="label_browse_snapshot">Saved</string>
     <string name="pref_download_folders_by_category">Folders by category</string>
     <string name="pref_download_folders_by_category_summary">New series download into a folder named after their category. Series already downloaded keep their folder</string>
+    <string name="widget_config_title">Widget content</string>
+    <string name="widget_content_updates">Recent updates</string>
+    <string name="widget_content_history">Continue reading</string>
+    <string name="widget_config_summary">To change it later, hold the widget and choose its settings</string>
 </resources>

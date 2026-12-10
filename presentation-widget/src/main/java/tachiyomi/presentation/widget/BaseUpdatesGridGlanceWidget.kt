@@ -17,8 +17,10 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.currentState
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.glance.unit.ColorProvider
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asDrawable
@@ -41,6 +43,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import mihon.core.metro.metroGraph
 import mihon.presentation.widget.di.PresentationWidgetGraph
+import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.updates.interactor.GetUpdates
 import tachiyomi.domain.updates.model.UpdatesWithRelations
@@ -59,6 +62,12 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
     @Inject private lateinit var getUpdates: GetUpdates
 
     @Inject private lateinit var preferences: SecurityPreferences
+
+    // TNK -->
+    @Inject private lateinit var getHistory: GetHistory
+
+    override val stateDefinition = PreferencesGlanceStateDefinition
+    // TNK <--
 
     override val sizeMode = SizeMode.Exact
 
@@ -94,9 +103,19 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
                 return@provideContent
             }
 
-            val flow = remember {
-                getUpdates
-                    .subscribe(false, DateLimit)
+            // TNK -->
+            val content = WidgetContent.fromStored(currentState(WidgetContent.key))
+            // TNK <--
+            val flow = remember(/* TNK --> */ content /* TNK <-- */) {
+                // TNK -->
+                val covers = when (content) {
+                    WidgetContent.Updates -> getUpdates.subscribe(false, DateLimit)
+                        .map { updates -> updates.map { it.toMangaCover() } }
+                    WidgetContent.History -> getHistory.subscribe("")
+                        .map { history -> history.map { it.coverData } }
+                }
+                // TNK <--
+                covers
                     .map { rawData ->
                         rawData.prepareData(context, rowCount, columnCount)
                     }
@@ -113,7 +132,7 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
     }
 
     @OptIn(ExperimentalCoilApi::class)
-    private suspend fun List<UpdatesWithRelations>.prepareData(
+    private suspend fun List</* TNK --> */ MangaCover /* TNK <-- */>.prepareData(
         context: Context,
         rowCount: Int,
         columnCount: Int,
@@ -126,19 +145,9 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
             this@prepareData
                 .distinctBy { it.mangaId }
                 .take(rowCount * columnCount)
-                .map { updatesView ->
+                .map { /* TNK --> */ cover /* TNK <-- */ ->
                     val request = ImageRequest.Builder(context)
-                        .data(
-                            MangaCover(
-                                mangaId = updatesView.mangaId,
-                                sourceId = updatesView.sourceId,
-                                isMangaFavorite = true,
-                                // SY -->
-                                ogUrl = updatesView.coverData.url,
-                                // SY <--
-                                lastModified = updatesView.coverData.lastModified,
-                            ),
-                        )
+                        .data(/* TNK --> */ cover /* TNK <-- */)
                         .memoryCachePolicy(CachePolicy.DISABLED)
                         .precision(Precision.EXACT)
                         .size(widthPx, heightPx)
@@ -155,10 +164,22 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
                         .image
                         ?.asDrawable(context.resources)
                         ?.toBitmap()
-                    Pair(updatesView.mangaId, bitmap)
+                    Pair(/* TNK --> */ cover /* TNK <-- */.mangaId, bitmap)
                 }
         }
     }
+
+    // TNK -->
+    private fun UpdatesWithRelations.toMangaCover() = MangaCover(
+        mangaId = mangaId,
+        sourceId = sourceId,
+        isMangaFavorite = true,
+        // SY -->
+        ogUrl = coverData.url,
+        // SY <--
+        lastModified = coverData.lastModified,
+    )
+    // TNK <--
 
     companion object {
         val DateLimit: Instant

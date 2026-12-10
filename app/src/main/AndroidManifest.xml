@@ -183,6 +183,18 @@
                 android:resource="@xml/s_pen_actions" />
         </activity>
 
+        <!-- TNK -->
+        <activity
+            android:name=".ui.widget.WidgetConfigActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@style/Theme.Tachiyomi">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+        <!-- TNK -->
+
         <activity
             android:name=".ui.security.UnlockActivity"
             android:exported="false"
