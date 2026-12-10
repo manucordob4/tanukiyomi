@@ -1251,102 +1251,109 @@ private fun LazyListScope.sharedChapterItems(
     ) { item ->
         val haptic = LocalHapticFeedback.current
 
-        when (item) {
-            is ChapterList.MissingCount -> {
-                MissingChapterCountListItem(count = item.count)
-            }
-            // TNK -->
-            is ChapterList.VolumeHeader -> {
-                val volumeChapters = item.chapters.fastMap { it.chapter }
-                val toDownload = item.chapters.fastFilter { it.downloadState != Download.State.DOWNLOADED }
-                VolumeHeaderListItem(
-                    volume = item.volume,
-                    chapterCount = item.chapters.size,
-                    collapsed = item.key in collapsedVolumes,
-                    onClick = { onVolumeClicked(item.key) },
-                    onMarkAsReadClicked = { onMultiMarkAsReadClicked(volumeChapters, true) }
-                        .takeIf { volumeChapters.fastAny { !it.read } },
-                    onMarkAsUnreadClicked = { onMultiMarkAsReadClicked(volumeChapters, false) }
-                        .takeIf { volumeChapters.fastAny { it.read } },
-                    onDownloadClicked = onDownloadChapter
-                        ?.let { { it(toDownload, ChapterDownloadAction.START) } }
-                        ?.takeIf { !isStubSource && toDownload.isNotEmpty() },
-                )
-            }
+        // TNK -->
+        // Chapters move into place as filters, sorting and folded volumes change the list
+        Box(Modifier.animateItem()) {
             // TNK <--
-            is ChapterList.Item -> {
-                MangaChapterListItem(
-                    title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
-                        stringResource(
-                            MR.strings.display_mode_chapter,
-                            formatChapterNumber(item.chapter.chapterNumber),
-                        )
-                    } else {
-                        item.chapter.name
-                    },
-                    date = item.chapter.dateUpload
-                        // SY -->
-                        ?.let {
-                            if (manga.isEhBasedManga()) {
-                                MetadataUtil.EX_DATE_FORMAT
-                                    .format(ZonedDateTime.ofInstant(it.toJavaInstant(), ZoneId.systemDefault()))
-                            } else {
-                                relativeDateText(it)
-                            }
-                        },
-                    // SY <--
-                    readProgress = item.chapter.lastPageRead
-                        .takeIf {
-                            /* SY --> */(!item.chapter.read || alwaysShowReadingProgress)/* SY <-- */ && it > 0L
-                        }
-                        ?.let {
+            when (item) {
+                is ChapterList.MissingCount -> {
+                    MissingChapterCountListItem(count = item.count)
+                }
+                // TNK -->
+                is ChapterList.VolumeHeader -> {
+                    val volumeChapters = item.chapters.fastMap { it.chapter }
+                    val toDownload = item.chapters.fastFilter { it.downloadState != Download.State.DOWNLOADED }
+                    VolumeHeaderListItem(
+                        volume = item.volume,
+                        chapterCount = item.chapters.size,
+                        collapsed = item.key in collapsedVolumes,
+                        onClick = { onVolumeClicked(item.key) },
+                        onMarkAsReadClicked = { onMultiMarkAsReadClicked(volumeChapters, true) }
+                            .takeIf { volumeChapters.fastAny { !it.read } },
+                        onMarkAsUnreadClicked = { onMultiMarkAsReadClicked(volumeChapters, false) }
+                            .takeIf { volumeChapters.fastAny { it.read } },
+                        onDownloadClicked = onDownloadChapter
+                            ?.let { { it(toDownload, ChapterDownloadAction.START) } }
+                            ?.takeIf { !isStubSource && toDownload.isNotEmpty() },
+                    )
+                }
+                // TNK <--
+                is ChapterList.Item -> {
+                    MangaChapterListItem(
+                        title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
                             stringResource(
-                                MR.strings.chapter_progress,
-                                it + 1,
+                                MR.strings.display_mode_chapter,
+                                formatChapterNumber(item.chapter.chapterNumber),
+                            )
+                        } else {
+                            item.chapter.name
+                        },
+                        date = item.chapter.dateUpload
+                            // SY -->
+                            ?.let {
+                                if (manga.isEhBasedManga()) {
+                                    MetadataUtil.EX_DATE_FORMAT
+                                        .format(ZonedDateTime.ofInstant(it.toJavaInstant(), ZoneId.systemDefault()))
+                                } else {
+                                    relativeDateText(it)
+                                }
+                            },
+                        // SY <--
+                        readProgress = item.chapter.lastPageRead
+                            .takeIf {
+                                /* SY --> */(!item.chapter.read || alwaysShowReadingProgress)/* SY <-- */ && it > 0L
+                            }
+                            ?.let {
+                                stringResource(
+                                    MR.strings.chapter_progress,
+                                    it + 1,
+                                )
+                            },
+                        scanlator = item.chapter.scanlator.takeIf {
+                            !it.isNullOrBlank() /* SY --> */ && item.showScanlator /* SY <-- */
+                        },
+                        // SY -->
+                        sourceName = item.sourceName,
+                        // SY <--
+                        read = item.chapter.read,
+                        bookmark = item.chapter.bookmark,
+                        selected = item.selected,
+                        downloadIndicatorEnabled =
+                        !isAnyChapterSelected && /* SY --> */!(mergedData?.manga?.get(item.chapter.mangaId) ?: manga).isLocal()/* SY <-- */ &&
+                            // TNK -->
+                            // A stub source can't download, only delete what's already downloaded
+                            !(isStubSource && item.downloadState != Download.State.DOWNLOADED),
+                        // TNK <--
+                        downloadStateProvider = { item.downloadState },
+                        downloadProgressProvider = { downloadProgressProvider(item.id) },
+                        chapterSwipeStartAction = chapterSwipeStartAction,
+                        chapterSwipeEndAction = chapterSwipeEndAction,
+                        onLongClick = {
+                            onChapterSelected(item, !item.selected, true)
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        },
+                        onClick = {
+                            onChapterItemClick(
+                                chapterItem = item,
+                                isAnyChapterSelected = isAnyChapterSelected,
+                                onToggleSelection = { onChapterSelected(item, !item.selected, false) },
+                                onChapterClicked = onChapterClicked,
                             )
                         },
-                    scanlator = item.chapter.scanlator.takeIf {
-                        !it.isNullOrBlank() /* SY --> */ && item.showScanlator /* SY <-- */
-                    },
-                    // SY -->
-                    sourceName = item.sourceName,
-                    // SY <--
-                    read = item.chapter.read,
-                    bookmark = item.chapter.bookmark,
-                    selected = item.selected,
-                    downloadIndicatorEnabled =
-                    !isAnyChapterSelected && /* SY --> */!(mergedData?.manga?.get(item.chapter.mangaId) ?: manga).isLocal()/* SY <-- */ &&
-                        // TNK -->
-                        // A stub source can't download, only delete what's already downloaded
-                        !(isStubSource && item.downloadState != Download.State.DOWNLOADED),
-                    // TNK <--
-                    downloadStateProvider = { item.downloadState },
-                    downloadProgressProvider = { downloadProgressProvider(item.id) },
-                    chapterSwipeStartAction = chapterSwipeStartAction,
-                    chapterSwipeEndAction = chapterSwipeEndAction,
-                    onLongClick = {
-                        onChapterSelected(item, !item.selected, true)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    },
-                    onClick = {
-                        onChapterItemClick(
-                            chapterItem = item,
-                            isAnyChapterSelected = isAnyChapterSelected,
-                            onToggleSelection = { onChapterSelected(item, !item.selected, false) },
-                            onChapterClicked = onChapterClicked,
-                        )
-                    },
-                    onDownloadClick = if (onDownloadChapter != null) {
-                        { onDownloadChapter(listOf(item), it) }
-                    } else {
-                        null
-                    },
-                    onChapterSwipe = {
-                        onChapterSwipe(item, it)
-                    },
-                )
+                        onDownloadClick = if (onDownloadChapter != null) {
+                            { onDownloadChapter(listOf(item), it) }
+                        } else {
+                            null
+                        },
+                        onChapterSwipe = {
+                            onChapterSwipe(item, it)
+                        },
+                    )
+                }
             }
+            // TNK -->
         }
+        // TNK <--
     }
 }
 
