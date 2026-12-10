@@ -54,7 +54,7 @@ abstract class SearchViewModel(
         state.update(function)
     }
 
-    private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(5)
+    private val coroutineDispatcher = Dispatchers.IO.limitedParallelism(/* TNK --> */ 10 /* TNK <-- */)
     private var searchJob: Job? = null
 
     private val enabledLanguages = sourcePreferences.enabledLanguages.get()
