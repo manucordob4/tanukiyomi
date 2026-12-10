@@ -21,7 +21,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 8 | Detect spreads cut in two from the seam | U | medium | ✅ f2826ee163 (shifts the pairs once per chapter; not seen on a real split spread, scorer unit-tested) |
 | 9 | Ink filter | U | medium | ✅ e7ad859369 (GPU shader, Android 13+) |
 | 10 | Better online page prefetch | U | medium | ✅ ee0633445a |
-| 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ✅ 0763981ecf (own spine-rotation turn) |
+| 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ✅ 0763981ecf, 6da0c72ef7, dfe7accfc5, 95ad0f978b (OpenGL paper curl; lit spine rotation as fallback) |
 | 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ✅ ac2dae9da3 (only pages already loaded or downloaded) |
 | 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ⏸ deferred; not universal (needs Vulkan); plan: Anime4K as a built-in WebGPU shader |
 
@@ -147,3 +147,16 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 89 | Fast scroller crash with no visible item | Y | small | ⛔ not needed: our fast scroller already handles it |
 | 90 | Cancel stale decodes in the reader | Y | small | ⬜ |
 | 91 | Cover as the background of the entry screen, opened from the library | own | medium | ✅ 81a01e1777 |
+
+## Expressive redesign
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 92 | Grouped rounded cards beyond settings | own | medium | ✅ a68da034b2, c840120799, fb7ace30ad, 4965874d30, 4ba787a580, e73e321c36 (More, About, history, updates, sources, extensions) |
+| 93 | Large collapsing titles on secondary screens | own | small | ✅ 47b1215ff4, c840120799 (stats, categories, about) |
+| 94 | Pill tabs | own | small | ✅ 44e2278ba4 |
+| 95 | Wavy progress for single indicators | own | small | ✅ 8b0c6e59d8 (not in download rows) |
+| 96 | Filled rounded dropdowns in the reader settings | own | small | ✅ bb608019a7, 3468f8b1ab |
+| 97 | Expressive motion: reader menu, tab switch, empty states | own | small | ✅ 3d8e810b08, 9fa760f64f, c58c1a6cc9 |
+| 98 | Readable width on wide windows and airier chapter rows | own | small | ✅ 064bab1c54, 35e4cde466, eac4a2bb1a |
+| 99 | Scrolling and entry-opening performance | own | small | ✅ 8128cf7d75, b25fc9f5e0, d993250a40, 0e9adc5477, f07cf53b57 |
