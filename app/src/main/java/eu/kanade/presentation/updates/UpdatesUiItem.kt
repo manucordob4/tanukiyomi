@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.relativeDateText
@@ -35,6 +35,8 @@ import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterDownloadIndicator
 import eu.kanade.presentation.manga.components.DotSeparatorText
 import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
@@ -69,11 +71,17 @@ internal fun UpdatesLastUpdatedHeader(
 ) {
     Box(
         modifier = modifier
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+            .padding(
+                horizontal = /* TNK --> */ MaterialTheme.padding.medium + SegmentHorizontalPadding /* TNK <-- */,
+                vertical = MaterialTheme.padding.small,
+            ),
     ) {
         Text(
             text = stringResource(MR.strings.updates_last_update_info, relativeTimeSpanString(lastUpdated)),
-            fontStyle = FontStyle.Italic,
+            // TNK -->
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // TNK <--
         )
     }
 }
@@ -92,6 +100,23 @@ internal fun LazyListScope.updatesUiItems(
     onToggleExpanded: (UpdatesItem) -> Unit,
     // TNK <--
 ) {
+    // TNK -->
+    // Each day's chapters form one rounded card, so every chapter needs its place in its day
+    val segments = buildMap {
+        val day = mutableListOf<UpdatesUiModel.Item>()
+        fun closeDay() {
+            day.forEachIndexed { index, item -> put(item, index to day.size) }
+            day.clear()
+        }
+        uiModels.forEach { model ->
+            when (model) {
+                is UpdatesUiModel.Header -> closeDay()
+                is UpdatesUiModel.Item -> day += model
+            }
+        }
+        closeDay()
+    }
+    // TNK <--
     items(
         items = uiModels,
         contentType = {
@@ -110,14 +135,17 @@ internal fun LazyListScope.updatesUiItems(
         when (item) {
             is UpdatesUiModel.Header -> {
                 ListGroupHeader(
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
                     text = relativeDateText(item.date),
                 )
             }
             is UpdatesUiModel.Item -> {
                 val updatesItem = item.item
+                // TNK -->
+                val (segmentIndex, segmentCount) = segments[item] ?: (0 to 1)
+                // TNK <--
                 UpdatesUiItem(
-                    modifier = Modifier.animateItem(),
+                    modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(segmentIndex, segmentCount)/* TNK <-- */,
                     update = updatesItem.update,
                     selected = updatesItem.selected,
                     readProgress = updatesItem.update.lastPageRead
@@ -194,7 +222,7 @@ private fun UpdatesUiItem(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 },
             )
-            .height(/* TNK --> */ if (isLeader) 56.dp else 40.dp /* TNK <-- */)
+            .height(/* TNK --> */ if (isLeader) 72.dp else 44.dp /* TNK <-- */)
             .padding(horizontal = MaterialTheme.padding.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -211,7 +239,7 @@ private fun UpdatesUiItem(
             // TNK -->
         } else {
             // Lines the chapter name up with the leader's, under its cover
-            Spacer(modifier = Modifier.width(44.dp))
+            Spacer(modifier = Modifier.width(60.dp))
         }
         // TNK <--
 
@@ -227,6 +255,9 @@ private fun UpdatesUiItem(
                     text = update.mangaTitle,
                     maxLines = 1,
                     style = MaterialTheme.typography.bodyMedium,
+                    // TNK -->
+                    fontWeight = FontWeight.SemiBold,
+                    // TNK <--
                     color = LocalContentColor.current.copy(alpha = textAlpha),
                     overflow = TextOverflow.Ellipsis,
                 )
