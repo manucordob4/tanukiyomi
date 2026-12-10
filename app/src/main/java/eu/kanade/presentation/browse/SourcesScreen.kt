@@ -55,8 +55,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
-import tachiyomi.presentation.core.util.maxContentWidth
 import tachiyomi.presentation.core.util.plus
+import tachiyomi.presentation.core.util.readableWidthPadding
 import tachiyomi.source.local.isLocal
 
 @Composable
@@ -78,10 +78,7 @@ fun SourcesScreen(
         )
         else -> {
             ScrollbarLazyColumn(
-                // TNK -->
-                modifier = Modifier.maxContentWidth(),
-                // TNK <--
-                contentPadding = contentPadding + topSmallPaddingValues,
+                contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
             ) {
                 // TNK -->
                 val segments = segmentsOf(state.items) { it is SourceUiModel.Header }

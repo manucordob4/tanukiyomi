@@ -45,7 +45,8 @@ import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
-import tachiyomi.presentation.core.util.maxContentWidth
+import tachiyomi.presentation.core.util.plus
+import tachiyomi.presentation.core.util.readableWidthPadding
 
 @Composable
 fun DownloadQueueScreen() {
@@ -227,7 +228,7 @@ fun DownloadQueueScreen() {
         DownloadQueueList(
             sections = downloadList,
             lazyListState = rememberLazyListState(),
-            contentPadding = contentPadding,
+            contentPadding = contentPadding /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
             onReorder = viewModel::reorder,
             onMove = viewModel::move,
             onMoveSeries = viewModel::moveSeries,
@@ -236,7 +237,7 @@ fun DownloadQueueScreen() {
             // TNK -->
             onRetry = viewModel::retry,
             // TNK <--
-            modifier = Modifier.nestedScroll(nestedScrollConnection)/* TNK --> */.maxContentWidth()/* TNK <-- */,
+            modifier = Modifier.nestedScroll(nestedScrollConnection),
         )
     }
 }

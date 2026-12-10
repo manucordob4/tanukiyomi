@@ -42,7 +42,8 @@ import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.maxContentWidth
+import tachiyomi.presentation.core.util.plus
+import tachiyomi.presentation.core.util.readableWidthPadding
 
 @Composable
 fun MoreScreen(
@@ -176,7 +177,7 @@ fun MoreScreen(
     val groups = listOf(modes, shortcuts, app)
 
     Scaffold { contentPadding ->
-        ScrollbarLazyColumn(modifier = Modifier.maxContentWidth(), contentPadding = contentPadding) {
+        ScrollbarLazyColumn(contentPadding = contentPadding + readableWidthPadding()) {
             item { LogoHeader(iconPadding = PaddingValues(top = 32.dp, bottom = 24.dp)) }
             groups.forEachIndexed { groupIndex, rows ->
                 if (groupIndex > 0) item { Spacer(Modifier.height(GroupGap)) }

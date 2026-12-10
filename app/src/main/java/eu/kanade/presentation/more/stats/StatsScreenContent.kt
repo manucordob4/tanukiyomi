@@ -24,7 +24,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.SectionCard
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.maxContentWidth
+import tachiyomi.presentation.core.util.plus
+import tachiyomi.presentation.core.util.readableWidthPadding
 import java.util.Locale
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
@@ -35,10 +36,7 @@ fun StatsScreenContent(
     paddingValues: PaddingValues,
 ) {
     LazyColumn(
-        // TNK -->
-        modifier = Modifier.maxContentWidth(),
-        // TNK <--
-        contentPadding = paddingValues,
+        contentPadding = paddingValues /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
     ) {
         item {

@@ -2,6 +2,7 @@ package tachiyomi.presentation.core.util
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.isImeVisible
@@ -26,7 +27,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 
@@ -42,11 +45,17 @@ fun Modifier.secondaryItemAlpha(): Modifier = this.alpha(SECONDARY_ALPHA)
 
 // TNK -->
 
-/** Centers the content and caps its width, so sparse lists don't stretch across wide windows. */
-fun Modifier.maxContentWidth(): Modifier = this
-    .fillMaxWidth()
-    .wrapContentWidth()
-    .widthIn(max = 840.dp)
+/**
+ * Side padding that centres a full-window list's content at a readable width, so sparse lists don't stretch across
+ * wide windows. Padding rather than a narrower list keeps the margins scrollable and the scrollbar at the edge.
+ */
+@Composable
+fun readableWidthPadding(): PaddingValues {
+    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    return PaddingValues(horizontal = ((windowWidth - ReadableWidth) / 2).coerceAtLeast(0.dp))
+}
+
+private val ReadableWidth = 840.dp
 // TNK <--
 
 fun Modifier.clickableNoIndication(
