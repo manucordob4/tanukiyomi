@@ -25,6 +25,7 @@ import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.CollapsibleBox
 import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.SelectItem
+import tachiyomi.presentation.core.components.SettingsButtonGroup
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -78,15 +79,14 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
 
     // SY -->
     val pageLayout by viewModel.preferences.pageLayout.collectAsState()
-    SettingsChipRow(SYMR.strings.page_layout) {
-        ReaderPreferences.PageLayouts.mapIndexed { index, it ->
-            FilterChip(
-                selected = pageLayout == index,
-                onClick = { viewModel.preferences.pageLayout.set(index) },
-                label = { Text(stringResource(it)) },
-            )
-        }
-    }
+    // TNK -->
+    SettingsButtonGroup(
+        labelRes = SYMR.strings.page_layout,
+        options = ReaderPreferences.PageLayouts.map { stringResource(it) },
+        selectedIndex = pageLayout,
+        onSelect = { viewModel.preferences.pageLayout.set(it) },
+    )
+    // TNK <--
     // SY <--
 
     CheckboxItem(
