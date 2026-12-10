@@ -118,9 +118,9 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 70 | Expressive loading indicator and skeletons | S | small | ✅ 6bfb4ceb6b, ab8c9c5eba (loading indicator, shown only after 400 ms; skeletons dropped: local data loads too fast for them) |
 | 71 | Expressive header | S | medium | ✅ f3862d4a98 (settings screens) |
 | 72 | Floating navigation bar | S | long | ✅ a8b423378c, d5dfdd8d2f (bottom capsule on phones and tablets, over the content; reader actions too, e5ae1f530d) |
-| 73 | Blur under the bars | S | small | ✅ d5dfdd8d2f (progressive blur under the navigation capsule, Android 12+) |
+| 73 | Blur under the bars | S | small | ⛔ d5dfdd8d2f, removed in f9ce5ac3ba (looked wrong in landscape) |
 | 74 | Blur behind sheets and dialogs | S | medium | ✅ 7a850534bb (blurred in the app, as the Tab S9 has no window blur; dark scrim below Android 12) |
-| 75 | Cover to entry screen transition | S | medium/long | ✅ 5f40391160 (entry screen grows in on a spring; shared cover dropped: the entry screen has no cover while it loads) |
+| 75 | Cover to entry screen transition | S | medium/long | ✅ 0e9adc5477 (entry screen zooms out of the tapped cover once loaded; shared cover dropped: the entry screen has no cover while it loads) |
 | 76 | "Continue reading" carousel | S | small/medium | ⬜ |
 | 77 | Variable fonts | S | medium | ✅ c37ecb9113 (Google Sans Flex, +1.8 MB APK) |
 | 78 | Animated launch screen | S | small | ⬜ |
