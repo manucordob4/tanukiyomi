@@ -217,6 +217,12 @@ hosts no content.
 
 ## License
 
+Tanukiyomi is licensed under the [GNU General Public License v3.0](LICENSE).
+
+It builds on [Mihon](https://github.com/mihonapp/mihon) and [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY),
+whose code is licensed under the Apache License 2.0 and keeps that licence and its copyright notices
+([LICENSE-APACHE](LICENSE-APACHE)):
+
     Copyright 2015 Javier Tomás
 
     Licensed under the Apache License, Version 2.0 (the "License");
