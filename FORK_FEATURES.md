@@ -11,19 +11,19 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 1 | Switch to webtoon automatically from the image shape | Y | small | ⬜ |
+| 1 | Switch to webtoon automatically from the image shape | Y | small | ✅ ec7edbb604 |
 | 2 | One-tap e-ink mode | Y | small | ⬜ |
 | 3 | Fill mode and alignment in double pages | Y | small | ⬜ |
 | 4 | Vertical page inset in the pager | U | small | ⬜ |
 | 5 | Page animation speed and scroll distance | T | small | ⬜ |
-| 6 | Webtoon side padding up to 40 % | T | small | ⬜ |
+| 6 | Webtoon side padding up to 40 % | T | small | ✅ c813a26014 |
 | 7 | Resume at the last page seen, from History | T | small | ⬜ |
 | 8 | Detect spreads cut in two from the seam | U | medium | ⬜ |
 | 9 | Ink filter | U | medium | ⬜ |
 | 10 | Better online page prefetch | U | medium | ⬜ |
-| 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | 🔍 |
+| 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ⬜ own spine-rotation turn; maths from EasyFlipViewPager (Apache-2.0) |
 | 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ⬜ |
-| 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | 🔍 |
+| 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ⬜ not universal (needs Vulkan); plan: Anime4K as a built-in WebGPU shader |
 
 ## Library
 
@@ -31,8 +31,8 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 |---|---|---|---|---|
 | 14 | Drag to reorder inside the grid | Y | medium | ⬜ |
 | 15 | Category header extras: sticky, own sort, rename, drag into another category | Y | medium | ⬜ |
-| 16 | Remember the last categories when adding an entry | Y | small | ⬜ |
-| 17 | Switch to turn off pull to refresh | Y | small | ⬜ |
+| 16 | Remember the last categories when adding an entry | Y | small | ✅ 1be601871c |
+| 17 | Switch to turn off pull to refresh | Y | small | ✅ 653e073b00 |
 | 18 | Saved library searches | Y | small | ⬜ |
 | 19 | Daily reading statistics | Y | small/medium | ⬜ |
 | 20 | "Also delete the files" when removing a local entry | Y | small | ⬜ |
@@ -50,14 +50,14 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 27 | Offline snapshot of a source's list | Y | medium | ⬜ |
 | 28 | Fetch details of a filtered list in the background | Y | medium | ⬜ |
 | 29 | Per-source anchor with a background crawl | Y | long | ⬜ |
-| 30 | Ban-safe pacing with random jitter | Y | small | ⬜ |
+| 30 | Ban-safe pacing with random jitter | Y | small | ✅ 8f800bcbca |
 | 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ⬜ |
 | 32 | Floating search in browse | Y | medium | ⬜ |
 | 33 | Jump to a page in browse | U | small | ⬜ |
 | 34 | Multi-select in browse, then download all | U | small | ⬜ |
 | 35 | Global search survives a broken extension | U | small | ⬜ |
 | 36 | Chapter count and latest chapter in global search | T | medium | ⬜ |
-| 37 | Search matches every kind of apostrophe | T | small | ⬜ |
+| 37 | Search matches every kind of apostrophe | T | small | ✅ 0e5437b0bb |
 | 38 | Settings and uninstall in a source's long-press menu | T | small | ⬜ |
 | 39 | Hide the extension update badge | T | small | ⬜ |
 
@@ -67,8 +67,8 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 |---|---|---|---|---|
 | 40 | Refresh chapters every time an entry opens | Y | small | ⬜ |
 | 41 | Choose whether the description opens expanded | Y | small | ⬜ |
-| 42 | Jump buttons in the chapter list | T | small | ⬜ |
-| 43 | Tap the title to scroll to the top | T | small | ⬜ |
+| 42 | Jump buttons in the chapter list | T | small | ✅ 2e2596425c |
+| 43 | Tap the title to scroll to the top | T | small | ✅ 46ece536fd |
 | 44 | Continue chip next to the description | T | small | ⬜ |
 | 45 | Fix for blank covers (software rendering) | T | small | ⬜ |
 
@@ -77,14 +77,14 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 46 | Prefetch page lists of the next 3 queued chapters | T | small | ⬜ |
-| 47 | More concurrency: update 10, global search 10, pages 30 | T | small | ⬜ |
+| 47 | More concurrency: update 10, global search 10, pages 30 | T | small | ✅ 0fa572f68f |
 | 48 | Drop the large-queue warnings | T | small | ⬜ |
-| 49 | Natural sort of downloaded chapter files | T | small | ⬜ |
+| 49 | Natural sort of downloaded chapter files | T | small | ✅ 661ea09a8f |
 | 50 | Download folders by category | U | medium | ⬜ |
 | 51 | Random hash in CBZ files | U | small | ⬜ |
 | 52 | Fix CBZ name collisions | U | small | ⬜ |
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ⬜ |
-| 54 | CSTR chapter format (origin unconfirmed, maybe ScrapeFun) | U | long | 🔍 |
+| 54 | CSTR chapter format | U | long | ⬜ own format of the fork author (MIT spec); read-only at most |
 | 55 | "Files" tab: local comic browser | U | long | ⬜ |
 | 56 | Read remote comics over WebDAV or SMB | U | long | ⬜ |
 | 57 | Chapter sync to WebDAV or OneDrive | U | long | ⬜ |
@@ -122,7 +122,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 74 | Blur behind sheets and dialogs | S | medium | ⬜ |
 | 75 | Cover to entry screen transition | S | medium/long | ⬜ |
 | 76 | "Continue reading" carousel | S | small/medium | ⬜ |
-| 77 | Variable fonts (font choice to settle) | S | medium | 🔍 |
+| 77 | Variable fonts | S | medium | ⬜ Google Sans Flex is OFL since 2025; Roboto Flex as fallback |
 | 78 | Animated launch screen | S | small | ⬜ |
 | 79 | Choose the app icon | S | small | ⬜ |
 | 80 | Feature guide on first launch | Y | medium | ⬜ |
@@ -144,5 +144,5 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 89 | Fast scroller crash with no visible item | Y | small | ⬜ |
+| 89 | Fast scroller crash with no visible item | Y | small | ⛔ not needed: our fast scroller already handles it |
 | 90 | Cancel stale decodes in the reader | Y | small | ⬜ |
