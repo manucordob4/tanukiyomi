@@ -28,8 +28,8 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.readableWidthPadding
 
 @Composable
 fun CategoryScreen(
@@ -112,32 +112,38 @@ private fun CategoryContent(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        state = lazyListState,
-        contentPadding = paddingValues +
-            topSmallPaddingValues +
-            PaddingValues(horizontal = MaterialTheme.padding.medium) /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-    ) {
-        items(
-            items = categoriesState,
-            key = { category -> category.key },
-        ) { category ->
-            ReorderableItem(reorderableState, category.key) {
-                CategoryListItem(
-                    modifier = Modifier.animateItem(),
-                    category = category,
-                    onRename = { onClickRename(category) },
-                    onDelete = { onClickDelete(category) },
-                    // TNK -->
-                    isHidden = category.id in hiddenCategoryIds,
-                    onHide = { onClickHide(category) },
-                    // TNK <--
-                )
+    // TNK -->
+    ReadableWidth { readablePadding ->
+        // TNK <--
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = lazyListState,
+            contentPadding = paddingValues +
+                topSmallPaddingValues +
+                PaddingValues(horizontal = MaterialTheme.padding.medium) /* TNK --> */ + readablePadding /* TNK <-- */,
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        ) {
+            items(
+                items = categoriesState,
+                key = { category -> category.key },
+            ) { category ->
+                ReorderableItem(reorderableState, category.key) {
+                    CategoryListItem(
+                        modifier = Modifier.animateItem(),
+                        category = category,
+                        onRename = { onClickRename(category) },
+                        onDelete = { onClickDelete(category) },
+                        // TNK -->
+                        isHidden = category.id in hiddenCategoryIds,
+                        onHide = { onClickHide(category) },
+                        // TNK <--
+                    )
+                }
             }
         }
+        // TNK -->
     }
+    // TNK <--
 }
 
 private val Category.key inline get() = "category-$id"

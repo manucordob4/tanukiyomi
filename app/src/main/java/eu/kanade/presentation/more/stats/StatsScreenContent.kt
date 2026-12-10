@@ -24,8 +24,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.SectionCard
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.readableWidthPadding
 import java.util.Locale
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
@@ -35,23 +35,29 @@ fun StatsScreenContent(
     state: StatsScreenState.Success,
     paddingValues: PaddingValues,
 ) {
-    LazyColumn(
-        contentPadding = paddingValues /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-    ) {
-        item {
-            OverviewSection(state.overview)
+    // TNK -->
+    ReadableWidth { readablePadding ->
+        // TNK <--
+        LazyColumn(
+            contentPadding = paddingValues /* TNK --> */ + readablePadding /* TNK <-- */,
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        ) {
+            item {
+                OverviewSection(state.overview)
+            }
+            item {
+                TitlesStats(state.titles)
+            }
+            item {
+                ChapterStats(state.chapters)
+            }
+            item {
+                TrackerStats(state.trackers)
+            }
         }
-        item {
-            TitlesStats(state.titles)
-        }
-        item {
-            ChapterStats(state.chapters)
-        }
-        item {
-            TrackerStats(state.trackers)
-        }
+        // TNK -->
     }
+    // TNK <--
 }
 
 @Composable

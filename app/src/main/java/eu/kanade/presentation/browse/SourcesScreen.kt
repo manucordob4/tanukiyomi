@@ -55,8 +55,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.readableWidthPadding
 import tachiyomi.source.local.isLocal
 
 @Composable
@@ -77,63 +77,69 @@ fun SourcesScreen(
             modifier = Modifier.padding(contentPadding),
         )
         else -> {
-            ScrollbarLazyColumn(
-                contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
-            ) {
-                // TNK -->
-                val segments = segmentsOf(state.items) { it is SourceUiModel.Header }
+            // TNK -->
+            ReadableWidth { readablePadding ->
                 // TNK <--
-                items(
-                    items = state.items,
-                    contentType = {
-                        when (it) {
-                            is SourceUiModel.Header -> "header"
-                            is SourceUiModel.Item -> "item"
-                        }
-                    },
-                    key = {
-                        // SY -->
-                        when (it) {
-                            is SourceUiModel.Header -> it.key
-                            is SourceUiModel.Item ->
-                                if (it.categoryId != null) {
-                                    "source-${it.categoryId}-${it.source.key()}"
-                                } else {
-                                    "source-${it.source.key()}"
-                                }
-                        }
-                        // SY <--
-                    },
-                ) { model ->
-                    when (model) {
-                        is SourceUiModel.Header -> {
-                            SourceHeader(
-                                modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
-                                language = model.language,
+                ScrollbarLazyColumn(
+                    contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readablePadding /* TNK <-- */,
+                ) {
+                    // TNK -->
+                    val segments = segmentsOf(state.items) { it is SourceUiModel.Header }
+                    // TNK <--
+                    items(
+                        items = state.items,
+                        contentType = {
+                            when (it) {
+                                is SourceUiModel.Header -> "header"
+                                is SourceUiModel.Item -> "item"
+                            }
+                        },
+                        key = {
+                            // SY -->
+                            when (it) {
+                                is SourceUiModel.Header -> it.key
+                                is SourceUiModel.Item ->
+                                    if (it.categoryId != null) {
+                                        "source-${it.categoryId}-${it.source.key()}"
+                                    } else {
+                                        "source-${it.source.key()}"
+                                    }
+                            }
+                            // SY <--
+                        },
+                    ) { model ->
+                        when (model) {
+                            is SourceUiModel.Header -> {
+                                SourceHeader(
+                                    modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
+                                    language = model.language,
+                                    // SY -->
+                                    isCategory = model.isCategory,
+                                    count = model.count,
+                                    onLongClick = model.categoryId?.let { id -> { onLongClickCategoryHeader(id) } },
+                                    // SY <--
+                                )
+                            }
+                            is SourceUiModel.Item -> SourceItem(
+                                modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(
+                                    segments[model]?.first ?: 0,
+                                    segments[model]?.second ?: 1,
+                                )/* TNK <-- */,
+                                source = model.source,
                                 // SY -->
-                                isCategory = model.isCategory,
-                                count = model.count,
-                                onLongClick = model.categoryId?.let { id -> { onLongClickCategoryHeader(id) } },
+                                showLatest = state.showLatest,
+                                showPin = state.showPin,
                                 // SY <--
+                                onClickItem = onClickItem,
+                                onLongClickItem = onLongClickItem,
+                                onClickPin = onClickPin,
                             )
                         }
-                        is SourceUiModel.Item -> SourceItem(
-                            modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(
-                                segments[model]?.first ?: 0,
-                                segments[model]?.second ?: 1,
-                            )/* TNK <-- */,
-                            source = model.source,
-                            // SY -->
-                            showLatest = state.showLatest,
-                            showPin = state.showPin,
-                            // SY <--
-                            onClickItem = onClickItem,
-                            onLongClickItem = onLongClickItem,
-                            onClickPin = onClickPin,
-                        )
                     }
                 }
+                // TNK -->
             }
+            // TNK <--
         }
     }
 }

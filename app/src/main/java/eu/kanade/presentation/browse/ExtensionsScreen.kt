@@ -76,8 +76,8 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.readableWidthPadding
 
 @Composable
 fun ExtensionScreen(
@@ -159,108 +159,114 @@ private fun ExtensionContent(
     var notLoadedState by remember { mutableStateOf<Extension.NotLoaded?>(null) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
 
-    FastScrollLazyColumn(
-        contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
-    ) {
-        if (!installGranted && state.installer?.requiresSystemPermission == true) {
-            item(key = "extension-permissions-warning") {
-                WarningBanner(
-                    textRes = MR.strings.ext_permission_install_apps_warning,
-                    modifier = Modifier.clickable {
-                        context.launchRequestPackageInstallsPermission()
-                    },
-                )
-            }
-        }
-
-        state.items.forEach { (header, items) ->
-            item(
-                contentType = "header",
-                key = header.key,
-            ) {
-                when (header) {
-                    is ExtensionUiModel.Header.Resource -> {
-                        val action: @Composable RowScope.() -> Unit =
-                            if (header.textRes == MR.strings.ext_updates_pending) {
-                                {
-                                    Button(onClick = { onClickUpdateAll() }) {
-                                        Text(
-                                            text = stringResource(MR.strings.ext_update_all),
-                                            style = LocalTextStyle.current.copy(
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                            ),
-                                        )
-                                    }
-                                }
-                            } else {
-                                {}
-                            }
-                        ExtensionHeader(
-                            textRes = header.textRes,
-                            modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
-                            action = action,
-                        )
-                    }
-                    is ExtensionUiModel.Header.Text -> {
-                        ExtensionHeader(
-                            text = header.text,
-                            modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
-                        )
-                    }
+    // TNK -->
+    ReadableWidth { readablePadding ->
+        // TNK <--
+        FastScrollLazyColumn(
+            contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readablePadding /* TNK <-- */,
+        ) {
+            if (!installGranted && state.installer?.requiresSystemPermission == true) {
+                item(key = "extension-permissions-warning") {
+                    WarningBanner(
+                        textRes = MR.strings.ext_permission_install_apps_warning,
+                        modifier = Modifier.clickable {
+                            context.launchRequestPackageInstallsPermission()
+                        },
+                    )
                 }
             }
 
-            /* TNK --> */ itemsIndexed /* TNK <-- */(
-                items = items,
-                contentType = { _, _ -> "item" },
-                key = { _, item -> item.key },
-            ) { /* TNK --> */ index, /* TNK <-- */ item ->
-                ExtensionItem(
-                    modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(index, items.size)/* TNK <-- */,
-                    item = item,
-                    onClickItem = {
-                        when (it) {
-                            is Extension.Available -> onInstallExtension(it)
-                            is Extension.Loaded -> onOpenExtension(it)
-                            is Extension.NotLoaded -> {
-                                notLoadedState = it
-                            }
-                        }
-                    },
-                    onLongClickItem = onLongClickItem,
-                    onClickItemSecondaryAction = {
-                        when (it) {
-                            is Extension.Available -> onOpenWebView(it)
-                            is Extension.Loaded -> onOpenExtension(it)
-                            is Extension.NotLoaded -> {
-                                notLoadedState = it
-                            }
-                        }
-                    },
-                    onClickItemCancel = onClickItemCancel,
-                    onClickItemAction = {
-                        when (it) {
-                            is Extension.Available -> onInstallExtension(it)
-                            is Extension.Loaded -> {
-                                if (it.hasUpdate) {
-                                    onUpdateExtension(it)
+            state.items.forEach { (header, items) ->
+                item(
+                    contentType = "header",
+                    key = header.key,
+                ) {
+                    when (header) {
+                        is ExtensionUiModel.Header.Resource -> {
+                            val action: @Composable RowScope.() -> Unit =
+                                if (header.textRes == MR.strings.ext_updates_pending) {
+                                    {
+                                        Button(onClick = { onClickUpdateAll() }) {
+                                            Text(
+                                                text = stringResource(MR.strings.ext_update_all),
+                                                style = LocalTextStyle.current.copy(
+                                                    color = MaterialTheme.colorScheme.onPrimary,
+                                                ),
+                                            )
+                                        }
+                                    }
                                 } else {
-                                    onOpenExtension(it)
+                                    {}
                                 }
-                            }
-                            is Extension.NotLoaded -> {
-                                if (it.hasUpdate) {
-                                    onUpdateExtension(it)
-                                } else {
+                            ExtensionHeader(
+                                textRes = header.textRes,
+                                modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
+                                action = action,
+                            )
+                        }
+                        is ExtensionUiModel.Header.Text -> {
+                            ExtensionHeader(
+                                text = header.text,
+                                modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
+                            )
+                        }
+                    }
+                }
+
+                /* TNK --> */ itemsIndexed /* TNK <-- */(
+                    items = items,
+                    contentType = { _, _ -> "item" },
+                    key = { _, item -> item.key },
+                ) { /* TNK --> */ index, /* TNK <-- */ item ->
+                    ExtensionItem(
+                        modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(index, items.size)/* TNK <-- */,
+                        item = item,
+                        onClickItem = {
+                            when (it) {
+                                is Extension.Available -> onInstallExtension(it)
+                                is Extension.Loaded -> onOpenExtension(it)
+                                is Extension.NotLoaded -> {
                                     notLoadedState = it
                                 }
                             }
-                        }
-                    },
-                )
+                        },
+                        onLongClickItem = onLongClickItem,
+                        onClickItemSecondaryAction = {
+                            when (it) {
+                                is Extension.Available -> onOpenWebView(it)
+                                is Extension.Loaded -> onOpenExtension(it)
+                                is Extension.NotLoaded -> {
+                                    notLoadedState = it
+                                }
+                            }
+                        },
+                        onClickItemCancel = onClickItemCancel,
+                        onClickItemAction = {
+                            when (it) {
+                                is Extension.Available -> onInstallExtension(it)
+                                is Extension.Loaded -> {
+                                    if (it.hasUpdate) {
+                                        onUpdateExtension(it)
+                                    } else {
+                                        onOpenExtension(it)
+                                    }
+                                }
+                                is Extension.NotLoaded -> {
+                                    if (it.hasUpdate) {
+                                        onUpdateExtension(it)
+                                    } else {
+                                        notLoadedState = it
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
             }
         }
+        // TNK -->
     }
+    // TNK <--
     notLoadedState?.let { extension ->
         val dismiss = { notLoadedState = null }
         if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {

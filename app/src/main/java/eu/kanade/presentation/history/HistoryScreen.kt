@@ -47,9 +47,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.active
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.readableWidthPadding
 
 @Composable
 fun HistoryScreen(
@@ -180,55 +180,61 @@ private fun HistoryScreenContent(
     // Each day's entries form one rounded card, so every entry needs its place in its day
     val segments = remember(history) { segmentsOf(history) { it is HistoryUiModel.Header } }
     // TNK <--
-    FastScrollLazyColumn(
-        contentPadding = contentPadding /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
-    ) {
-        items(
-            items = history,
-            key = { it.key },
-            contentType = {
-                when (it) {
-                    is HistoryUiModel.Header -> "header"
-                    is HistoryUiModel.Item -> "item"
-                }
-            },
-        ) { item ->
-            when (item) {
-                is HistoryUiModel.Header -> {
-                    ListGroupHeader(
-                        modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
-                        text = relativeDateText(item.date),
-                    )
-                }
-                is HistoryUiModel.Item -> {
-                    val value = item.item
-                    // TNK -->
-                    val selectionMode = selected.isNotEmpty()
-                    // TNK <--
-                    // TNK -->
-                    val (segmentIndex, segmentCount) = segments[item] ?: (0 to 1)
-                    // TNK <--
-                    HistoryItem(
-                        modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(segmentIndex, segmentCount)/* TNK <-- */,
-                        history = value,
-                        timeFormatter = timeFormatter,
-                        onClickCover = {
-                            /* TNK --> */ if (selectionMode) onToggleSelection(value) else /* TNK <-- */ onClickCover(value)
-                        },
-                        onClickResume = {
-                            /* TNK --> */ if (selectionMode) onToggleSelection(value) else /* TNK <-- */ onClickResume(value)
-                        },
-                        onClickDelete = { onClickDelete(value) },
-                        onClickFavorite = { onClickFavorite(value) },
+    // TNK -->
+    ReadableWidth { readablePadding ->
+        // TNK <--
+        FastScrollLazyColumn(
+            contentPadding = contentPadding /* TNK --> */ + readablePadding /* TNK <-- */,
+        ) {
+            items(
+                items = history,
+                key = { it.key },
+                contentType = {
+                    when (it) {
+                        is HistoryUiModel.Header -> "header"
+                        is HistoryUiModel.Item -> "item"
+                    }
+                },
+            ) { item ->
+                when (item) {
+                    is HistoryUiModel.Header -> {
+                        ListGroupHeader(
+                            modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
+                            text = relativeDateText(item.date),
+                        )
+                    }
+                    is HistoryUiModel.Item -> {
+                        val value = item.item
                         // TNK -->
-                        selected = value.id in selected,
-                        onLongClick = { onToggleSelection(value) },
+                        val selectionMode = selected.isNotEmpty()
                         // TNK <--
-                    )
+                        // TNK -->
+                        val (segmentIndex, segmentCount) = segments[item] ?: (0 to 1)
+                        // TNK <--
+                        HistoryItem(
+                            modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(segmentIndex, segmentCount)/* TNK <-- */,
+                            history = value,
+                            timeFormatter = timeFormatter,
+                            onClickCover = {
+                                /* TNK --> */ if (selectionMode) onToggleSelection(value) else /* TNK <-- */ onClickCover(value)
+                            },
+                            onClickResume = {
+                                /* TNK --> */ if (selectionMode) onToggleSelection(value) else /* TNK <-- */ onClickResume(value)
+                            },
+                            onClickDelete = { onClickDelete(value) },
+                            onClickFavorite = { onClickFavorite(value) },
+                            // TNK -->
+                            selected = value.id in selected,
+                            onLongClick = { onToggleSelection(value) },
+                            // TNK <--
+                        )
+                    }
                 }
             }
         }
+        // TNK -->
     }
+    // TNK <--
 }
 
 // TNK -->

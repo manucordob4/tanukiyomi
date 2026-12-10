@@ -53,8 +53,8 @@ import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.readableWidthPadding
 import java.util.Locale
 import kotlin.time.Instant
 
@@ -93,143 +93,149 @@ fun AboutScreen() {
         val showWhatsNew = !BuildConfig.DEBUG
         val rowCount = 3 + (if (showUpdater) 1 else 0) + (if (showWhatsNew) 1 else 0)
         // TNK <--
-        ScrollbarLazyColumn(
-            contentPadding = contentPadding /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
-        ) {
-            item {
-                LogoHeader(
-                    iconPadding = PaddingValues(/* TNK --> */ top = 32.dp, bottom = 24.dp /* TNK <-- */),
-                )
-            }
+        // TNK -->
+        ReadableWidth { readablePadding ->
+            // TNK <--
+            ScrollbarLazyColumn(
+                contentPadding = contentPadding /* TNK --> */ + readablePadding /* TNK <-- */,
+            ) {
+                item {
+                    LogoHeader(
+                        iconPadding = PaddingValues(/* TNK --> */ top = 32.dp, bottom = 24.dp /* TNK <-- */),
+                    )
+                }
 
-            item {
-                TextPreferenceWidget(
-                    // TNK -->
-                    modifier = Modifier.preferenceSegment(0, rowCount),
-                    // TNK <--
-                    title = stringResource(MR.strings.version),
-                    // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
-                    // Date/time prefs only change in Appearance, which recreates this screen on return.
-                    subtitle = remember(is24HourSystem) {
-                        getVersionName(buildTime = getFormattedBuildTime(context))
-                    },
-                    onPreferenceClick = {
-                        val deviceInfo = crashLogUtil.getDebugInfo()
-                        context.copyToClipboard("Debug information", deviceInfo)
-                    },
-                )
-            }
-
-            if (/* SY --> */ /* TNK --> */ showUpdater /* TNK <-- */ /* SY <-- */) {
                 item {
                     TextPreferenceWidget(
                         // TNK -->
-                        modifier = Modifier.preferenceSegment(1, rowCount),
+                        modifier = Modifier.preferenceSegment(0, rowCount),
                         // TNK <--
-                        title = stringResource(MR.strings.check_for_updates),
-                        widget = {
-                            AnimatedVisibility(visible = isCheckingUpdates) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(28.dp),
-                                    strokeWidth = 3.dp,
-                                )
-                            }
+                        title = stringResource(MR.strings.version),
+                        // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
+                        // Date/time prefs only change in Appearance, which recreates this screen on return.
+                        subtitle = remember(is24HourSystem) {
+                            getVersionName(buildTime = getFormattedBuildTime(context))
                         },
                         onPreferenceClick = {
-                            if (!isCheckingUpdates) {
-                                scope.launch {
-                                    isCheckingUpdates = true
-
-                                    checkVersion(
-                                        context = context,
-                                        onAvailableUpdate = { result ->
-                                            val updateRoute = NewUpdateRoute(
-                                                versionName = result.release.version,
-                                                changelogInfo = result.release.info,
-                                                releaseLink = result.release.releaseLink,
-                                                downloadLink = /* SY --> */ result.release.getDownloadLink() /* SY <-- */,
-                                                // TNK -->
-                                                downloadSha256 = result.release.getDownloadSha256(),
-                                                // TNK <--
-                                            )
-                                            navigator.push(updateRoute)
-                                        },
-                                        onFinish = {
-                                            isCheckingUpdates = false
-                                        },
-                                    )
-                                }
-                            }
+                            val deviceInfo = crashLogUtil.getDebugInfo()
+                            context.copyToClipboard("Debug information", deviceInfo)
                         },
                     )
                 }
-            }
 
-            if (/* TNK --> */ showWhatsNew /* TNK <-- */) {
+                if (/* SY --> */ /* TNK --> */ showUpdater /* TNK <-- */ /* SY <-- */) {
+                    item {
+                        TextPreferenceWidget(
+                            // TNK -->
+                            modifier = Modifier.preferenceSegment(1, rowCount),
+                            // TNK <--
+                            title = stringResource(MR.strings.check_for_updates),
+                            widget = {
+                                AnimatedVisibility(visible = isCheckingUpdates) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(28.dp),
+                                        strokeWidth = 3.dp,
+                                    )
+                                }
+                            },
+                            onPreferenceClick = {
+                                if (!isCheckingUpdates) {
+                                    scope.launch {
+                                        isCheckingUpdates = true
+
+                                        checkVersion(
+                                            context = context,
+                                            onAvailableUpdate = { result ->
+                                                val updateRoute = NewUpdateRoute(
+                                                    versionName = result.release.version,
+                                                    changelogInfo = result.release.info,
+                                                    releaseLink = result.release.releaseLink,
+                                                    downloadLink = /* SY --> */ result.release.getDownloadLink() /* SY <-- */,
+                                                    // TNK -->
+                                                    downloadSha256 = result.release.getDownloadSha256(),
+                                                    // TNK <--
+                                                )
+                                                navigator.push(updateRoute)
+                                            },
+                                            onFinish = {
+                                                isCheckingUpdates = false
+                                            },
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+
+                if (/* TNK --> */ showWhatsNew /* TNK <-- */) {
+                    item {
+                        TextPreferenceWidget(
+                            // TNK -->
+                            modifier = Modifier.preferenceSegment(if (showUpdater) 2 else 1, rowCount),
+                            // TNK <--
+                            title = stringResource(MR.strings.whats_new),
+                            // SY -->
+                            onPreferenceClick = { showWhatsNewDialog = true },
+                            // SY <--
+                        )
+                    }
+                }
+
+                // SY -->
+                // item {
+                //     TextPreferenceWidget(
+                //         title = stringResource(MR.strings.help_translate),
+                //         onPreferenceClick = { uriHandler.openUri("https://mihon.app/docs/contribute#translation") },
+                //     )
+                // }
+                // SY <--
+
                 item {
                     TextPreferenceWidget(
                         // TNK -->
-                        modifier = Modifier.preferenceSegment(if (showUpdater) 2 else 1, rowCount),
+                        modifier = Modifier.preferenceSegment(rowCount - 2, rowCount),
                         // TNK <--
-                        title = stringResource(MR.strings.whats_new),
-                        // SY -->
-                        onPreferenceClick = { showWhatsNewDialog = true },
-                        // SY <--
+                        title = stringResource(MR.strings.licenses),
+                        onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
                     )
                 }
-            }
 
-            // SY -->
-            // item {
-            //     TextPreferenceWidget(
-            //         title = stringResource(MR.strings.help_translate),
-            //         onPreferenceClick = { uriHandler.openUri("https://mihon.app/docs/contribute#translation") },
-            //     )
-            // }
-            // SY <--
-
-            item {
-                TextPreferenceWidget(
-                    // TNK -->
-                    modifier = Modifier.preferenceSegment(rowCount - 2, rowCount),
-                    // TNK <--
-                    title = stringResource(MR.strings.licenses),
-                    onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
-                )
-            }
-
-            item {
-                TextPreferenceWidget(
-                    // TNK -->
-                    modifier = Modifier.preferenceSegment(rowCount - 1, rowCount),
-                    // TNK <--
-                    title = stringResource(MR.strings.privacy_policy),
-                    onPreferenceClick = {
-                        uriHandler.openUri(/* TNK --> */ "https://github.com/${BuildConfig.GITHUB_REPO}#privacy" /* TNK <-- */)
-                    },
-                )
-            }
-
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    // TNK -->
-                    // Mihon's website and social accounts aren't Tanukiyomi's, so only its repository is linked
-                    // TNK <--
-                    LinkIcon(
-                        label = "GitHub",
-                        icon = SimpleIcons.Github,
+                item {
+                    TextPreferenceWidget(
                         // TNK -->
-                        url = "https://github.com/${BuildConfig.GITHUB_REPO}",
+                        modifier = Modifier.preferenceSegment(rowCount - 1, rowCount),
                         // TNK <--
+                        title = stringResource(MR.strings.privacy_policy),
+                        onPreferenceClick = {
+                            uriHandler.openUri(/* TNK --> */ "https://github.com/${BuildConfig.GITHUB_REPO}#privacy" /* TNK <-- */)
+                        },
                     )
                 }
+
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        // TNK -->
+                        // Mihon's website and social accounts aren't Tanukiyomi's, so only its repository is linked
+                        // TNK <--
+                        LinkIcon(
+                            label = "GitHub",
+                            icon = SimpleIcons.Github,
+                            // TNK -->
+                            url = "https://github.com/${BuildConfig.GITHUB_REPO}",
+                            // TNK <--
+                        )
+                    }
+                }
             }
+            // TNK -->
         }
+        // TNK <--
     }
 
     // SY -->

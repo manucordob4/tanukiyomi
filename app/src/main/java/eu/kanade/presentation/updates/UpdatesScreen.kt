@@ -45,8 +45,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.active
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.readableWidthPadding
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -146,26 +146,32 @@ fun UpdateScreen(
                             )
                         }
                     } else {
-                        FastScrollLazyColumn(
-                            contentPadding = contentPadding /* TNK --> */ + readableWidthPadding() /* TNK <-- */,
-                        ) {
-                            updatesLastUpdatedItem(lastUpdated)
+                        // TNK -->
+                        ReadableWidth { readablePadding ->
+                            // TNK <--
+                            FastScrollLazyColumn(
+                                contentPadding = contentPadding /* TNK --> */ + readablePadding /* TNK <-- */,
+                            ) {
+                                updatesLastUpdatedItem(lastUpdated)
 
-                            updatesUiItems(
-                                uiModels = state.getUiModel(/* TNK --> */ expandedGroups /* TNK <-- */),
-                                selectionMode = state.selectionMode,
-                                // SY -->
-                                preserveReadingPosition = preserveReadingPosition,
-                                // SY <--
-                                onUpdateSelected = onUpdateSelected,
-                                onClickCover = onClickCover,
-                                onClickUpdate = onOpenChapter,
-                                onDownloadChapter = onDownloadChapter,
-                                // TNK -->
-                                onToggleExpanded = onToggleExpanded,
-                                // TNK <--
-                            )
+                                updatesUiItems(
+                                    uiModels = state.getUiModel(/* TNK --> */ expandedGroups /* TNK <-- */),
+                                    selectionMode = state.selectionMode,
+                                    // SY -->
+                                    preserveReadingPosition = preserveReadingPosition,
+                                    // SY <--
+                                    onUpdateSelected = onUpdateSelected,
+                                    onClickCover = onClickCover,
+                                    onClickUpdate = onOpenChapter,
+                                    onDownloadChapter = onDownloadChapter,
+                                    // TNK -->
+                                    onToggleExpanded = onToggleExpanded,
+                                    // TNK <--
+                                )
+                            }
+                            // TNK -->
                         }
+                        // TNK <--
                     }
                 }
             }
