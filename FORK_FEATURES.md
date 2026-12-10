@@ -1,0 +1,148 @@
+# Features from other forks
+
+Features found in other Mihon forks and apps, and whether Tanukiyomi has them yet. Sources: **Y** =
+[Yakuyomi](https://github.com/joyeli/Yakuyomi) (GPL-3.0), **U** = [mihon_img_upscale](https://github.com/HaoweiLi97/mihon_img_upscale)
+(Apache-2.0), **T** = [Taihon](https://github.com/Saud-97/taihon) (Apache-2.0), **S** = [Spectra](https://github.com/shreyagarwal72/Spectra)
+(GPL-3.0). Size is relative: small, medium or long.
+
+Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending · ⛔ dropped
+
+## Reader
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 1 | Switch to webtoon automatically from the image shape | Y | small | ⬜ |
+| 2 | One-tap e-ink mode | Y | small | ⬜ |
+| 3 | Fill mode and alignment in double pages | Y | small | ⬜ |
+| 4 | Vertical page inset in the pager | U | small | ⬜ |
+| 5 | Page animation speed and scroll distance | T | small | ⬜ |
+| 6 | Webtoon side padding up to 40 % | T | small | ⬜ |
+| 7 | Resume at the last page seen, from History | T | small | ⬜ |
+| 8 | Detect spreads cut in two from the seam | U | medium | ⬜ |
+| 9 | Ink filter | U | medium | ⬜ |
+| 10 | Better online page prefetch | U | medium | ⬜ |
+| 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | 🔍 |
+| 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ⬜ |
+| 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | 🔍 |
+
+## Library
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 14 | Drag to reorder inside the grid | Y | medium | ⬜ |
+| 15 | Category header extras: sticky, own sort, rename, drag into another category | Y | medium | ⬜ |
+| 16 | Remember the last categories when adding an entry | Y | small | ⬜ |
+| 17 | Switch to turn off pull to refresh | Y | small | ⬜ |
+| 18 | Saved library searches | Y | small | ⬜ |
+| 19 | Daily reading statistics | Y | small/medium | ⬜ |
+| 20 | "Also delete the files" when removing a local entry | Y | small | ⬜ |
+| 21 | Filter the library by source, orphaned ones included | T | medium | ⬜ |
+| 22 | Orphaned source badge | T | small | ⬜ |
+| 23 | Tap the toolbar title to search | T | small | ⬜ |
+| 24 | Latest chapter written on the cover | T | small | ⬜ |
+
+## Browse and search
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 25 | Browse filter: in library / started / details fetched | Y | medium | ⬜ |
+| 26 | Long-press menu in browse | Y | small | ⬜ |
+| 27 | Offline snapshot of a source's list | Y | medium | ⬜ |
+| 28 | Fetch details of a filtered list in the background | Y | medium | ⬜ |
+| 29 | Per-source anchor with a background crawl | Y | long | ⬜ |
+| 30 | Ban-safe pacing with random jitter | Y | small | ⬜ |
+| 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ⬜ |
+| 32 | Floating search in browse | Y | medium | ⬜ |
+| 33 | Jump to a page in browse | U | small | ⬜ |
+| 34 | Multi-select in browse, then download all | U | small | ⬜ |
+| 35 | Global search survives a broken extension | U | small | ⬜ |
+| 36 | Chapter count and latest chapter in global search | T | medium | ⬜ |
+| 37 | Search matches every kind of apostrophe | T | small | ⬜ |
+| 38 | Settings and uninstall in a source's long-press menu | T | small | ⬜ |
+| 39 | Hide the extension update badge | T | small | ⬜ |
+
+## Entry screen
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 40 | Refresh chapters every time an entry opens | Y | small | ⬜ |
+| 41 | Choose whether the description opens expanded | Y | small | ⬜ |
+| 42 | Jump buttons in the chapter list | T | small | ⬜ |
+| 43 | Tap the title to scroll to the top | T | small | ⬜ |
+| 44 | Continue chip next to the description | T | small | ⬜ |
+| 45 | Fix for blank covers (software rendering) | T | small | ⬜ |
+
+## Downloads and storage
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 46 | Prefetch page lists of the next 3 queued chapters | T | small | ⬜ |
+| 47 | More concurrency: update 10, global search 10, pages 30 | T | small | ⬜ |
+| 48 | Drop the large-queue warnings | T | small | ⬜ |
+| 49 | Natural sort of downloaded chapter files | T | small | ⬜ |
+| 50 | Download folders by category | U | medium | ⬜ |
+| 51 | Random hash in CBZ files | U | small | ⬜ |
+| 52 | Fix CBZ name collisions | U | small | ⬜ |
+| 53 | Queue keeps failures, retry per item, pause all | U | medium | ⬜ |
+| 54 | CSTR chapter format (origin unconfirmed, maybe ScrapeFun) | U | long | 🔍 |
+| 55 | "Files" tab: local comic browser | U | long | ⬜ |
+| 56 | Read remote comics over WebDAV or SMB | U | long | ⬜ |
+| 57 | Chapter sync to WebDAV or OneDrive | U | long | ⬜ |
+
+## Backups
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 58 | Automatic backup every 3 hours, keep up to 100 | T | small | ⬜ |
+| 59 | Drive folder browser | T | medium | ⬜ |
+
+## Capture
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 60 | Built-in browser that saves pages as a local chapter | Y | long | ⬜ |
+| 61 | Save WebView cookies when leaving it | Y | small | ⬜ |
+
+## Design (Material 3 Expressive)
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 62 | Compact bottom bar, icons only | Y | small | ⬜ |
+| 63 | "Tanukiyomi" badge on the app's own settings | T/Y | small | ⬜ |
+| 64 | Expressive motion and haptics | S | small | ⬜ |
+| 65 | Tap sounds | S | small | ⬜ |
+| 66 | Expressive shapes (squircle) | S | small | ⬜ |
+| 67 | Button groups, split button, slider with ticks | S | medium | ⬜ |
+| 68 | Better sliders (from ImageToolbox) | S | medium | ⬜ |
+| 69 | Full settings restyle | S | long | ⬜ |
+| 70 | Expressive loading indicator and skeletons | S | small | ⬜ |
+| 71 | Expressive header | S | medium | ⬜ |
+| 72 | Floating navigation bar | S | long | ⬜ |
+| 73 | Blur under the bars | S | small | ⬜ |
+| 74 | Blur behind sheets and dialogs | S | medium | ⬜ |
+| 75 | Cover to entry screen transition | S | medium/long | ⬜ |
+| 76 | "Continue reading" carousel | S | small/medium | ⬜ |
+| 77 | Variable fonts (font choice to settle) | S | medium | 🔍 |
+| 78 | Animated launch screen | S | small | ⬜ |
+| 79 | Choose the app icon | S | small | ⬜ |
+| 80 | Feature guide on first launch | Y | medium | ⬜ |
+
+## Infrastructure
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 81 | Better updater: resumable download, SHA check, background check, silent install | S | medium | ⬜ |
+| 82 | Quick Settings tiles: incognito, update library, pause downloads | S | small | ⬜ |
+| 83 | Configurable widget | S | medium | ⬜ |
+| 84 | Live Update notifications for downloads and backups | S | small | ⬜ |
+| 85 | Native crash report | Y | small/medium | ⬜ |
+| 86 | Diagnostic log | Y | medium | ⬜ |
+| 87 | Clean up orphaned download folders | S | medium | ⬜ |
+| 88 | Sharpen and re-encode saved pages as WebP | S | small | ⬜ |
+
+## Fixes
+
+| # | Feature | Src | Size | Status |
+|---|---|---|---|---|
+| 89 | Fast scroller crash with no visible item | Y | small | ⬜ |
+| 90 | Cancel stale decodes in the reader | Y | small | ⬜ |
