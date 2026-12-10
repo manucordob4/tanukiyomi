@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tanukiyomi-specific file -->
+<resources>
+    <!-- Overrides the shared app name so the debug build isn't mistaken for the release one -->
+    <string name="app_name" translatable="false">Tanukiyomi Debug</string>
+</resources>

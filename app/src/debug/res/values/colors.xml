@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tanukiyomi-specific file -->
+<resources>
+    <!-- A different launcher colour so the debug build isn't mistaken for the release one -->
+    <color name="ic_launcher_background">#7FB3D5</color>
+</resources>
