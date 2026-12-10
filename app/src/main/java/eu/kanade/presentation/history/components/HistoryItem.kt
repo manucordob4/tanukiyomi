@@ -129,7 +129,7 @@ fun HistoryItem(
             Icon(
                 imageVector = MaterialSymbols.Rounded.Delete,
                 contentDescription = stringResource(MR.strings.action_delete),
-                tint = MaterialTheme.colorScheme.onSurface,
+                tint = MaterialTheme.colorScheme./* TNK --> */ onSurfaceVariant /* TNK <-- */,
             )
         }
     }

@@ -24,6 +24,8 @@ import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.history.components.HistoryItem
+import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.ui.history.HistoryViewModel
@@ -171,6 +173,25 @@ private fun HistoryScreenContent(
         UiPreferences.timeFormat(timeFormat, locale.platformLocale, is24HourSystem)
     }
 
+    // TNK -->
+    // Each day's entries form one rounded card, so every entry needs its place in its day
+    val segments = remember(history) {
+        buildMap {
+            val day = mutableListOf<String>()
+            fun closeDay() {
+                day.forEachIndexed { index, key -> put(key, index to day.size) }
+                day.clear()
+            }
+            history.forEach { model ->
+                when (model) {
+                    is HistoryUiModel.Header -> closeDay()
+                    is HistoryUiModel.Item -> day += model.key
+                }
+            }
+            closeDay()
+        }
+    }
+    // TNK <--
     FastScrollLazyColumn(
         contentPadding = contentPadding,
     ) {
@@ -187,7 +208,7 @@ private fun HistoryScreenContent(
             when (item) {
                 is HistoryUiModel.Header -> {
                     ListGroupHeader(
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem()/* TNK --> */.padding(horizontal = SegmentHorizontalPadding)/* TNK <-- */,
                         text = relativeDateText(item.date),
                     )
                 }
@@ -196,8 +217,11 @@ private fun HistoryScreenContent(
                     // TNK -->
                     val selectionMode = selected.isNotEmpty()
                     // TNK <--
+                    // TNK -->
+                    val (segmentIndex, segmentCount) = segments[item.key] ?: (0 to 1)
+                    // TNK <--
                     HistoryItem(
-                        modifier = Modifier.animateItem(),
+                        modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(segmentIndex, segmentCount)/* TNK <-- */,
                         history = value,
                         timeFormatter = timeFormatter,
                         onClickCover = {
