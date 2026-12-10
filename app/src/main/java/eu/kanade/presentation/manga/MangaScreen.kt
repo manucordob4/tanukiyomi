@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -26,6 +28,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -44,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -72,6 +76,7 @@ import eu.kanade.presentation.manga.components.JumpToChapterDialog
 import eu.kanade.presentation.manga.components.MangaActionRow
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.presentation.manga.components.MangaChapterListItem
+import eu.kanade.presentation.manga.components.MangaCoverBackdrop
 import eu.kanade.presentation.manga.components.MangaInfoBox
 import eu.kanade.presentation.manga.components.MangaInfoButtons
 import eu.kanade.presentation.manga.components.MangaToolbar
@@ -426,311 +431,322 @@ private fun MangaScreenSmallImpl(
         onAllChapterSelected(false)
     }
 
-    Scaffold(
-        topBar = {
-            val isFirstItemVisible by remember {
-                derivedStateOf { chapterListState.firstVisibleItemIndex == 0 }
-            }
-            val isFirstItemScrolled by remember {
-                derivedStateOf { chapterListState.firstVisibleItemScrollOffset > 0 }
-            }
-            val titleAlpha by animateFloatAsState(
-                if (!isFirstItemVisible) 1f else 0f,
-                label = "Top Bar Title",
-            )
-            val backgroundAlpha by animateFloatAsState(
-                if (!isFirstItemVisible || isFirstItemScrolled) 1f else 0f,
-                label = "Top Bar Background",
-            )
-            MangaToolbar(
-                title = state.manga.title,
-                hasFilters = state.filterActive,
-                navigateUp = navigateUp,
-                onClickFilter = onFilterClicked,
-                onClickShare = onShareClicked,
-                onClickDownload = onDownloadActionClicked,
-                onClickEditCategory = onEditCategoryClicked,
-                onClickRefresh = onRefresh,
-                onClickMigrate = onMigrateClicked,
-                onClickEditNotes = onEditNotesClicked,
-                // SY -->
-                onClickEditInfo = onEditInfoClicked.takeIf { state.manga.favorite },
-                onClickRecommend = onRecommendClicked.takeIf { state.showRecommendationsInOverflow },
-                onClickMergedSettings = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
-                onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
-                // SY <--
-                // TNK -->
-                onClickJumpToChapter = {
-                    // Chapters of collapsed volumes aren't in the list to jump to
-                    collapsedVolumes = emptySet()
-                    showJumpToChapter = true
-                },
-                // Sync and the cleanup of entries outside the library only keep library entries
-                onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
-                // TNK <--
-                actionModeCounter = state.selectedChapters.size,
-                onCancelActionMode = { onAllChapterSelected(false) },
-                onSelectAll = { onAllChapterSelected(true) },
-                onInvertSelection = { onInvertSelection() },
-                // TNK -->
-                onClickTitle = { scope.launch { chapterListState.animateScrollToItem(0) } },
-                // TNK <--
-                titleAlphaProvider = { titleAlpha },
-                backgroundAlphaProvider = { backgroundAlpha },
-            )
-        },
-        bottomBar = {
-            SharedMangaBottomActionMenu(
-                selected = state.selectedChapters,
-                onMultiBookmarkClicked = onMultiBookmarkClicked,
-                onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
-                onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
-                onDownloadChapter = onDownloadChapter,
-                // TNK -->
-                isStubSource = state.source is StubSource,
-                // TNK <--
-                onMultiDeleteClicked = onMultiDeleteClicked,
-                fillFraction = 1f,
-            )
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButton = {
-            val isFABVisible = state.hasUnreadChapters && !isAnySelected
+    // TNK -->
+    Box(modifier = Modifier.fillMaxSize()) {
+        MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
+        // TNK <--
+        Scaffold(
             // TNK -->
-            Column(
-                horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (!isAnySelected) {
-                    ChapterListJumpButtons(
-                        listState = chapterListState,
-                        visibleListItems = visibleListItems,
-                        nextUnreadChapterId = nextUnreadChapterId,
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            // TNK <--
+            topBar = {
+                val isFirstItemVisible by remember {
+                    derivedStateOf { chapterListState.firstVisibleItemIndex == 0 }
+                }
+                val isFirstItemScrolled by remember {
+                    derivedStateOf { chapterListState.firstVisibleItemScrollOffset > 0 }
+                }
+                val titleAlpha by animateFloatAsState(
+                    if (!isFirstItemVisible) 1f else 0f,
+                    label = "Top Bar Title",
+                )
+                val backgroundAlpha by animateFloatAsState(
+                    if (!isFirstItemVisible || isFirstItemScrolled) 1f else 0f,
+                    label = "Top Bar Background",
+                )
+                MangaToolbar(
+                    title = state.manga.title,
+                    hasFilters = state.filterActive,
+                    navigateUp = navigateUp,
+                    onClickFilter = onFilterClicked,
+                    onClickShare = onShareClicked,
+                    onClickDownload = onDownloadActionClicked,
+                    onClickEditCategory = onEditCategoryClicked,
+                    onClickRefresh = onRefresh,
+                    onClickMigrate = onMigrateClicked,
+                    onClickEditNotes = onEditNotesClicked,
+                    // SY -->
+                    onClickEditInfo = onEditInfoClicked.takeIf { state.manga.favorite },
+                    onClickRecommend = onRecommendClicked.takeIf { state.showRecommendationsInOverflow },
+                    onClickMergedSettings = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
+                    onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
+                    // SY <--
+                    // TNK -->
+                    onClickJumpToChapter = {
+                        // Chapters of collapsed volumes aren't in the list to jump to
+                        collapsedVolumes = emptySet()
+                        showJumpToChapter = true
+                    },
+                    // Sync and the cleanup of entries outside the library only keep library entries
+                    onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
+                    // TNK <--
+                    actionModeCounter = state.selectedChapters.size,
+                    onCancelActionMode = { onAllChapterSelected(false) },
+                    onSelectAll = { onAllChapterSelected(true) },
+                    onInvertSelection = { onInvertSelection() },
+                    // TNK -->
+                    onClickTitle = { scope.launch { chapterListState.animateScrollToItem(0) } },
+                    // TNK <--
+                    titleAlphaProvider = { titleAlpha },
+                    backgroundAlphaProvider = { backgroundAlpha },
+                )
+            },
+            bottomBar = {
+                SharedMangaBottomActionMenu(
+                    selected = state.selectedChapters,
+                    onMultiBookmarkClicked = onMultiBookmarkClicked,
+                    onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                    onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
+                    onDownloadChapter = onDownloadChapter,
+                    // TNK -->
+                    isStubSource = state.source is StubSource,
+                    // TNK <--
+                    onMultiDeleteClicked = onMultiDeleteClicked,
+                    fillFraction = 1f,
+                )
+            },
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            floatingActionButton = {
+                val isFABVisible = state.hasUnreadChapters && !isAnySelected
+                // TNK -->
+                Column(
+                    horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (!isAnySelected) {
+                        ChapterListJumpButtons(
+                            listState = chapterListState,
+                            visibleListItems = visibleListItems,
+                            nextUnreadChapterId = nextUnreadChapterId,
+                        )
+                    }
+                    // TNK <--
+                    SmallExtendedFloatingActionButton(
+                        text = {
+                            Text(
+                                text = stringResource(
+                                    if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                                ),
+                            )
+                        },
+                        icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
+                        onClick = onContinueReading,
+                        expanded = chapterListState.shouldExpandFAB(),
+                        modifier = Modifier.animateFloatingActionButton(
+                            visible = isFABVisible,
+                            alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
+                        )
+                            // TNK -->
+                            .draggableToSide { readButtonAtStartPref.set(it) },
+                        // TNK <--
                     )
+                    // TNK -->
                 }
                 // TNK <--
-                SmallExtendedFloatingActionButton(
-                    text = {
-                        Text(
-                            text = stringResource(
-                                if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
-                            ),
-                        )
-                    },
-                    icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
-                    onClick = onContinueReading,
-                    expanded = chapterListState.shouldExpandFAB(),
-                    modifier = Modifier.animateFloatingActionButton(
-                        visible = isFABVisible,
-                        alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
-                    )
-                        // TNK -->
-                        .draggableToSide { readButtonAtStartPref.set(it) },
-                    // TNK <--
+            },
+            // TNK -->
+            floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
+            // TNK <--
+        ) { contentPadding ->
+            val topPadding = contentPadding.calculateTopPadding()
+            // TNK -->
+            if (showAddToReadingList) {
+                AddToReadingListDialog(
+                    mangaIds = listOf(state.manga.id),
+                    onDismissRequest = { showAddToReadingList = false },
                 )
-                // TNK -->
+            }
+            if (showJumpToChapter) {
+                val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
+                JumpToChapterDialog(
+                    onDismissRequest = { showJumpToChapter = false },
+                    indexOf = /* TNK --> */ visibleListItems /* TNK <-- */::indexOfChapterNumber,
+                    onJump = { index ->
+                        // The list draws under the top bar, so leave the chapter below it
+                        scope.launch { chapterListState.scrollToChapter(/* TNK --> */ visibleListItems /* TNK <-- */, index, -topPaddingPx) }
+                    },
+                )
             }
             // TNK <--
-        },
-        // TNK -->
-        floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
-        // TNK <--
-    ) { contentPadding ->
-        val topPadding = contentPadding.calculateTopPadding()
-        // TNK -->
-        if (showAddToReadingList) {
-            AddToReadingListDialog(
-                mangaIds = listOf(state.manga.id),
-                onDismissRequest = { showAddToReadingList = false },
-            )
-        }
-        if (showJumpToChapter) {
-            val topPaddingPx = with(LocalDensity.current) { topPadding.roundToPx() }
-            JumpToChapterDialog(
-                onDismissRequest = { showJumpToChapter = false },
-                indexOf = /* TNK --> */ visibleListItems /* TNK <-- */::indexOfChapterNumber,
-                onJump = { index ->
-                    // The list draws under the top bar, so leave the chapter below it
-                    scope.launch { chapterListState.scrollToChapter(/* TNK --> */ visibleListItems /* TNK <-- */, index, -topPaddingPx) }
-                },
-            )
-        }
-        // TNK <--
 
-        PullRefresh(
-            refreshing = state.isRefreshingData,
-            onRefresh = onRefresh,
-            enabled = !isAnySelected /* TNK --> */ && isPullToRefreshEnabled() /* TNK <-- */,
-            indicatorPadding = PaddingValues(top = topPadding),
-        ) {
-            val layoutDirection = LocalLayoutDirection.current
-            VerticalFastScroller(
-                listState = chapterListState,
-                topContentPadding = topPadding,
-                endContentPadding = contentPadding.calculateEndPadding(layoutDirection),
+            PullRefresh(
+                refreshing = state.isRefreshingData,
+                onRefresh = onRefresh,
+                enabled = !isAnySelected /* TNK --> */ && isPullToRefreshEnabled() /* TNK <-- */,
+                indicatorPadding = PaddingValues(top = topPadding),
             ) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxHeight(),
-                    state = chapterListState,
-                    contentPadding = PaddingValues(
-                        start = contentPadding.calculateStartPadding(layoutDirection),
-                        end = contentPadding.calculateEndPadding(layoutDirection),
-                        bottom = contentPadding.calculateBottomPadding(),
-                    ),
+                val layoutDirection = LocalLayoutDirection.current
+                VerticalFastScroller(
+                    listState = chapterListState,
+                    topContentPadding = topPadding,
+                    endContentPadding = contentPadding.calculateEndPadding(layoutDirection),
                 ) {
-                    item(
-                        key = MangaScreenItem.INFO_BOX,
-                        contentType = MangaScreenItem.INFO_BOX,
+                    LazyColumn(
+                        modifier = Modifier.fillMaxHeight(),
+                        state = chapterListState,
+                        contentPadding = PaddingValues(
+                            start = contentPadding.calculateStartPadding(layoutDirection),
+                            end = contentPadding.calculateEndPadding(layoutDirection),
+                            bottom = contentPadding.calculateBottomPadding(),
+                        ),
                     ) {
-                        MangaInfoBox(
-                            isTabletUi = false,
-                            appBarPadding = topPadding,
-                            manga = state.manga,
-                            source = remember { state.source },
-                            sourceName = state.sourceName,
-                            isStubSource = remember { state.source is StubSource },
-                            onCoverClick = onCoverClicked,
-                            doSearch = onSearch,
-                        )
-                    }
-
-                    item(
-                        key = MangaScreenItem.ACTION_ROW,
-                        contentType = MangaScreenItem.ACTION_ROW,
-                    ) {
-                        MangaActionRow(
-                            favorite = state.manga.favorite,
-                            trackingCount = state.trackingCount,
-                            nextUpdate = nextUpdate,
-                            isUserIntervalMode = state.manga.fetchInterval < 0,
-                            onAddToLibraryClicked = onAddToLibraryClicked,
-                            onWebViewClicked = onWebViewClicked,
-                            onWebViewLongClicked = onWebViewLongClicked,
-                            onTrackingClicked = onTrackingClicked,
-                            onEditIntervalClicked = onEditIntervalClicked,
-                            onEditCategory = onEditCategoryClicked,
-                            // SY -->
-                            onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                            // SY <--
-                        )
-                    }
-
-                    // SY -->
-                    if (metadataDescription != null) {
                         item(
-                            key = MangaScreenItem.METADATA_INFO,
-                            contentType = MangaScreenItem.METADATA_INFO,
+                            key = MangaScreenItem.INFO_BOX,
+                            contentType = MangaScreenItem.INFO_BOX,
                         ) {
-                            metadataDescription(
-                                state,
-                                onMetadataViewerClicked,
-                            ) {
-                                onSearch(it, false)
-                            }
-                        }
-                    }
-                    // SY <--
-
-                    item(
-                        key = MangaScreenItem.DESCRIPTION_WITH_TAG,
-                        contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
-                    ) {
-                        ExpandableMangaDescription(
-                            defaultExpandState = state.isFromSource,
-                            description = state.manga.description,
-                            tagsProvider = { state.manga.genre },
-                            notes = state.manga.notes,
-                            onTagSearch = onTagSearch,
-                            onCopyTagToClipboard = onCopyTagToClipboard,
-                            onEditNotes = onEditNotesClicked,
-                            // SY -->
-                            doSearch = onSearch,
-                            searchMetadataChips = remember(state.meta, state.source.id, state.manga.genre) {
-                                SearchMetadataChips(state.meta, state.source.id, state.manga.genre)
-                            },
-                            hideEmptyDescription = metadataDescription != null,
-                            // SY <--
-                        )
-                    }
-
-                    // TNK -->
-                    if (relatedMangas != null) {
-                        item(
-                            key = MangaScreenItem.RELATED_MANGAS,
-                            contentType = MangaScreenItem.RELATED_MANGAS,
-                        ) {
-                            relatedMangas()
-                        }
-                    }
-                    // TNK <--
-
-                    // SY -->
-                    if (!state.showRecommendationsInOverflow || state.showMergeWithAnother) {
-                        item(
-                            key = MangaScreenItem.INFO_BUTTONS,
-                            contentType = MangaScreenItem.INFO_BUTTONS,
-                        ) {
-                            MangaInfoButtons(
-                                showRecommendsButton = !state.showRecommendationsInOverflow,
-                                showMergeWithAnotherButton = state.showMergeWithAnother,
-                                onRecommendClicked = onRecommendClicked,
-                                onMergeWithAnotherClicked = onMergeWithAnotherClicked,
+                            MangaInfoBox(
+                                isTabletUi = false,
+                                appBarPadding = topPadding,
+                                manga = state.manga,
+                                source = remember { state.source },
+                                sourceName = state.sourceName,
+                                isStubSource = remember { state.source is StubSource },
+                                onCoverClick = onCoverClicked,
+                                doSearch = onSearch,
                             )
                         }
-                    }
 
-                    if (state.pagePreviewsState !is PagePreviewState.Unused && previewsRowCount > 0) {
-                        PagePreviewItems(
-                            pagePreviewState = state.pagePreviewsState,
-                            onOpenPage = onOpenPagePreview,
-                            onMorePreviewsClicked = onMorePreviewsClicked,
-                            maxWidth = maxWidth,
-                            setMaxWidth = { maxWidth = it },
-                            rowCount = previewsRowCount,
-                        )
-                    }
-                    // SY <--
+                        item(
+                            key = MangaScreenItem.ACTION_ROW,
+                            contentType = MangaScreenItem.ACTION_ROW,
+                        ) {
+                            MangaActionRow(
+                                favorite = state.manga.favorite,
+                                trackingCount = state.trackingCount,
+                                nextUpdate = nextUpdate,
+                                isUserIntervalMode = state.manga.fetchInterval < 0,
+                                onAddToLibraryClicked = onAddToLibraryClicked,
+                                onWebViewClicked = onWebViewClicked,
+                                onWebViewLongClicked = onWebViewLongClicked,
+                                onTrackingClicked = onTrackingClicked,
+                                onEditIntervalClicked = onEditIntervalClicked,
+                                onEditCategory = onEditCategoryClicked,
+                                // SY -->
+                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
+                                // SY <--
+                            )
+                        }
 
-                    item(
-                        key = MangaScreenItem.CHAPTER_HEADER,
-                        contentType = MangaScreenItem.CHAPTER_HEADER,
-                    ) {
-                        ChapterHeader(
-                            enabled = !isAnySelected,
-                            chapterCount = chapters.size,
-                            missingChapterCount = state.missingChapterCount,
-                            onClick = onFilterClicked,
-                        )
-                    }
-
-                    sharedChapterItems(
-                        manga = state.manga,
                         // SY -->
-                        mergedData = state.mergedData,
+                        if (metadataDescription != null) {
+                            item(
+                                key = MangaScreenItem.METADATA_INFO,
+                                contentType = MangaScreenItem.METADATA_INFO,
+                            ) {
+                                metadataDescription(
+                                    state,
+                                    onMetadataViewerClicked,
+                                ) {
+                                    onSearch(it, false)
+                                }
+                            }
+                        }
                         // SY <--
-                        chapters = /* TNK --> */ visibleListItems /* TNK <-- */,
-                        isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
-                        chapterSwipeStartAction = chapterSwipeStartAction,
-                        chapterSwipeEndAction = chapterSwipeEndAction,
-                        // SY -->
-                        alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                        // SY <--
-                        onChapterClicked = onChapterClicked,
-                        onDownloadChapter = onDownloadChapter,
-                        downloadProgressProvider = downloadProgressProvider,
+
+                        item(
+                            key = MangaScreenItem.DESCRIPTION_WITH_TAG,
+                            contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
+                        ) {
+                            ExpandableMangaDescription(
+                                defaultExpandState = state.isFromSource,
+                                description = state.manga.description,
+                                tagsProvider = { state.manga.genre },
+                                notes = state.manga.notes,
+                                onTagSearch = onTagSearch,
+                                onCopyTagToClipboard = onCopyTagToClipboard,
+                                onEditNotes = onEditNotesClicked,
+                                // SY -->
+                                doSearch = onSearch,
+                                searchMetadataChips = remember(state.meta, state.source.id, state.manga.genre) {
+                                    SearchMetadataChips(state.meta, state.source.id, state.manga.genre)
+                                },
+                                hideEmptyDescription = metadataDescription != null,
+                                // SY <--
+                            )
+                        }
+
                         // TNK -->
-                        isStubSource = state.source is StubSource,
-                        collapsedVolumes = collapsedVolumes,
-                        onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
-                        onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                        if (relatedMangas != null) {
+                            item(
+                                key = MangaScreenItem.RELATED_MANGAS,
+                                contentType = MangaScreenItem.RELATED_MANGAS,
+                            ) {
+                                relatedMangas()
+                            }
+                        }
                         // TNK <--
-                        onChapterSelected = onChapterSelected,
-                        onChapterSwipe = onChapterSwipe,
-                    )
+
+                        // SY -->
+                        if (!state.showRecommendationsInOverflow || state.showMergeWithAnother) {
+                            item(
+                                key = MangaScreenItem.INFO_BUTTONS,
+                                contentType = MangaScreenItem.INFO_BUTTONS,
+                            ) {
+                                MangaInfoButtons(
+                                    showRecommendsButton = !state.showRecommendationsInOverflow,
+                                    showMergeWithAnotherButton = state.showMergeWithAnother,
+                                    onRecommendClicked = onRecommendClicked,
+                                    onMergeWithAnotherClicked = onMergeWithAnotherClicked,
+                                )
+                            }
+                        }
+
+                        if (state.pagePreviewsState !is PagePreviewState.Unused && previewsRowCount > 0) {
+                            PagePreviewItems(
+                                pagePreviewState = state.pagePreviewsState,
+                                onOpenPage = onOpenPagePreview,
+                                onMorePreviewsClicked = onMorePreviewsClicked,
+                                maxWidth = maxWidth,
+                                setMaxWidth = { maxWidth = it },
+                                rowCount = previewsRowCount,
+                            )
+                        }
+                        // SY <--
+
+                        item(
+                            key = MangaScreenItem.CHAPTER_HEADER,
+                            contentType = MangaScreenItem.CHAPTER_HEADER,
+                        ) {
+                            ChapterHeader(
+                                enabled = !isAnySelected,
+                                chapterCount = chapters.size,
+                                missingChapterCount = state.missingChapterCount,
+                                onClick = onFilterClicked,
+                            )
+                        }
+
+                        sharedChapterItems(
+                            manga = state.manga,
+                            // SY -->
+                            mergedData = state.mergedData,
+                            // SY <--
+                            chapters = /* TNK --> */ visibleListItems /* TNK <-- */,
+                            isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
+                            chapterSwipeStartAction = chapterSwipeStartAction,
+                            chapterSwipeEndAction = chapterSwipeEndAction,
+                            // SY -->
+                            alwaysShowReadingProgress = state.alwaysShowReadingProgress,
+                            // SY <--
+                            onChapterClicked = onChapterClicked,
+                            onDownloadChapter = onDownloadChapter,
+                            downloadProgressProvider = downloadProgressProvider,
+                            // TNK -->
+                            isStubSource = state.source is StubSource,
+                            collapsedVolumes = collapsedVolumes,
+                            onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
+                            onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                            // TNK <--
+                            onChapterSelected = onChapterSelected,
+                            onChapterSwipe = onChapterSwipe,
+                        )
+                    }
                 }
             }
         }
+        // TNK -->
     }
+    // TNK <--
 }
 
 @Composable
@@ -837,271 +853,282 @@ fun MangaScreenLargeImpl(
         onAllChapterSelected(false)
     }
 
-    Scaffold(
-        topBar = {
-            MangaToolbar(
-                modifier = Modifier.onSizeChanged { topBarHeight = it.height },
-                title = state.manga.title,
-                hasFilters = state.filterActive,
-                navigateUp = navigateUp,
-                onClickFilter = onFilterButtonClicked,
-                onClickShare = onShareClicked,
-                onClickDownload = onDownloadActionClicked,
-                onClickEditCategory = onEditCategoryClicked,
-                onClickRefresh = onRefresh,
-                onClickMigrate = onMigrateClicked,
-                onClickEditNotes = onEditNotesClicked,
-                // SY -->
-                onClickEditInfo = onEditInfoClicked.takeIf { state.manga.favorite },
-                onClickRecommend = onRecommendClicked.takeIf { state.showRecommendationsInOverflow },
-                onClickMergedSettings = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
-                onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
-                // SY <--
-                // TNK -->
-                onClickJumpToChapter = {
-                    // Chapters of collapsed volumes aren't in the list to jump to
-                    collapsedVolumes = emptySet()
-                    showJumpToChapter = true
-                },
-                // Sync and the cleanup of entries outside the library only keep library entries
-                onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
-                // TNK <--
-                onCancelActionMode = { onAllChapterSelected(false) },
-                actionModeCounter = state.selectedChapters.size,
-                onSelectAll = { onAllChapterSelected(true) },
-                onInvertSelection = { onInvertSelection() },
-                // TNK -->
-                onClickTitle = { scope.launch { chapterListState.animateScrollToItem(0) } },
-                // TNK <--
-                titleAlphaProvider = { 1f },
-                backgroundAlphaProvider = { 1f },
-            )
-        },
-        bottomBar = {
-            // Aligned by its own modifier: a wrapper would always be laid out, and the scaffold then drops the
-            // navigation bar inset under the FAB
-            SharedMangaBottomActionMenu(
-                selected = state.selectedChapters,
-                onMultiBookmarkClicked = onMultiBookmarkClicked,
-                onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
-                onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
-                onDownloadChapter = onDownloadChapter,
-                // TNK -->
-                isStubSource = state.source is StubSource,
-                // TNK <--
-                onMultiDeleteClicked = onMultiDeleteClicked,
-                fillFraction = 0.5f,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .wrapContentWidth(Alignment.End),
-            )
-        },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        floatingActionButton = {
-            val isFABVisible = state.hasUnreadChapters && !isAnySelected
+    // TNK -->
+    Box(modifier = Modifier.fillMaxSize()) {
+        MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
+        // TNK <--
+        Scaffold(
             // TNK -->
-            Column(
-                horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (!isAnySelected) {
-                    ChapterListJumpButtons(
-                        listState = chapterListState,
-                        visibleListItems = visibleListItems,
-                        nextUnreadChapterId = nextUnreadChapterId,
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            // TNK <--
+            topBar = {
+                MangaToolbar(
+                    modifier = Modifier.onSizeChanged { topBarHeight = it.height },
+                    title = state.manga.title,
+                    hasFilters = state.filterActive,
+                    navigateUp = navigateUp,
+                    onClickFilter = onFilterButtonClicked,
+                    onClickShare = onShareClicked,
+                    onClickDownload = onDownloadActionClicked,
+                    onClickEditCategory = onEditCategoryClicked,
+                    onClickRefresh = onRefresh,
+                    onClickMigrate = onMigrateClicked,
+                    onClickEditNotes = onEditNotesClicked,
+                    // SY -->
+                    onClickEditInfo = onEditInfoClicked.takeIf { state.manga.favorite },
+                    onClickRecommend = onRecommendClicked.takeIf { state.showRecommendationsInOverflow },
+                    onClickMergedSettings = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
+                    onClickMerge = onMergeClicked.takeIf { state.showMergeInOverflow },
+                    // SY <--
+                    // TNK -->
+                    onClickJumpToChapter = {
+                        // Chapters of collapsed volumes aren't in the list to jump to
+                        collapsedVolumes = emptySet()
+                        showJumpToChapter = true
+                    },
+                    // Sync and the cleanup of entries outside the library only keep library entries
+                    onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
+                    // TNK <--
+                    onCancelActionMode = { onAllChapterSelected(false) },
+                    actionModeCounter = state.selectedChapters.size,
+                    onSelectAll = { onAllChapterSelected(true) },
+                    onInvertSelection = { onInvertSelection() },
+                    // TNK -->
+                    onClickTitle = { scope.launch { chapterListState.animateScrollToItem(0) } },
+                    // TNK <--
+                    titleAlphaProvider = { 1f },
+                    backgroundAlphaProvider = { 1f },
+                )
+            },
+            bottomBar = {
+                // Aligned by its own modifier: a wrapper would always be laid out, and the scaffold then drops the
+                // navigation bar inset under the FAB
+                SharedMangaBottomActionMenu(
+                    selected = state.selectedChapters,
+                    onMultiBookmarkClicked = onMultiBookmarkClicked,
+                    onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                    onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
+                    onDownloadChapter = onDownloadChapter,
+                    // TNK -->
+                    isStubSource = state.source is StubSource,
+                    // TNK <--
+                    onMultiDeleteClicked = onMultiDeleteClicked,
+                    fillFraction = 0.5f,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentWidth(Alignment.End),
+                )
+            },
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            floatingActionButton = {
+                val isFABVisible = state.hasUnreadChapters && !isAnySelected
+                // TNK -->
+                Column(
+                    horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (!isAnySelected) {
+                        ChapterListJumpButtons(
+                            listState = chapterListState,
+                            visibleListItems = visibleListItems,
+                            nextUnreadChapterId = nextUnreadChapterId,
+                        )
+                    }
+                    // TNK <--
+                    SmallExtendedFloatingActionButton(
+                        text = {
+                            Text(
+                                text = stringResource(
+                                    if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                                ),
+                            )
+                        },
+                        icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
+                        onClick = onContinueReading,
+                        expanded = chapterListState.shouldExpandFAB(),
+                        modifier = Modifier.animateFloatingActionButton(
+                            visible = isFABVisible,
+                            alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
+                        )
+                            // TNK -->
+                            .draggableToSide { readButtonAtStartPref.set(it) },
+                        // TNK <--
                     )
+                    // TNK -->
                 }
                 // TNK <--
-                SmallExtendedFloatingActionButton(
-                    text = {
-                        Text(
-                            text = stringResource(
-                                if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
-                            ),
-                        )
-                    },
-                    icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
-                    onClick = onContinueReading,
-                    expanded = chapterListState.shouldExpandFAB(),
-                    modifier = Modifier.animateFloatingActionButton(
-                        visible = isFABVisible,
-                        alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
-                    )
-                        // TNK -->
-                        .draggableToSide { readButtonAtStartPref.set(it) },
-                    // TNK <--
+            },
+            // TNK -->
+            floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
+            // TNK <--
+        ) { contentPadding ->
+            // TNK -->
+            if (showAddToReadingList) {
+                AddToReadingListDialog(
+                    mangaIds = listOf(state.manga.id),
+                    onDismissRequest = { showAddToReadingList = false },
                 )
-                // TNK -->
+            }
+            if (showJumpToChapter) {
+                JumpToChapterDialog(
+                    onDismissRequest = { showJumpToChapter = false },
+                    indexOf = /* TNK --> */ visibleListItems /* TNK <-- */::indexOfChapterNumber,
+                    onJump = { index -> scope.launch { chapterListState.scrollToChapter(/* TNK --> */ visibleListItems /* TNK <-- */, index) } },
+                )
             }
             // TNK <--
-        },
-        // TNK -->
-        floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
-        // TNK <--
-    ) { contentPadding ->
-        // TNK -->
-        if (showAddToReadingList) {
-            AddToReadingListDialog(
-                mangaIds = listOf(state.manga.id),
-                onDismissRequest = { showAddToReadingList = false },
-            )
-        }
-        if (showJumpToChapter) {
-            JumpToChapterDialog(
-                onDismissRequest = { showJumpToChapter = false },
-                indexOf = /* TNK --> */ visibleListItems /* TNK <-- */::indexOfChapterNumber,
-                onJump = { index -> scope.launch { chapterListState.scrollToChapter(/* TNK --> */ visibleListItems /* TNK <-- */, index) } },
-            )
-        }
-        // TNK <--
-        PullRefresh(
-            refreshing = state.isRefreshingData,
-            onRefresh = onRefresh,
-            enabled = !isAnySelected /* TNK --> */ && isPullToRefreshEnabled() /* TNK <-- */,
-            indicatorPadding = PaddingValues(
-                start = insetPadding.calculateStartPadding(layoutDirection),
-                top = with(density) { topBarHeight.toDp() },
-                end = insetPadding.calculateEndPadding(layoutDirection),
-            ),
-        ) {
-            TwoPanelBox(
-                modifier = Modifier.padding(
-                    start = contentPadding.calculateStartPadding(layoutDirection),
-                    end = contentPadding.calculateEndPadding(layoutDirection),
+            PullRefresh(
+                refreshing = state.isRefreshingData,
+                onRefresh = onRefresh,
+                enabled = !isAnySelected /* TNK --> */ && isPullToRefreshEnabled() /* TNK <-- */,
+                indicatorPadding = PaddingValues(
+                    start = insetPadding.calculateStartPadding(layoutDirection),
+                    top = with(density) { topBarHeight.toDp() },
+                    end = insetPadding.calculateEndPadding(layoutDirection),
                 ),
-                startContent = {
-                    Column(
-                        modifier = Modifier
-                            .verticalScroll(rememberScrollState())
-                            .padding(bottom = contentPadding.calculateBottomPadding()),
-                    ) {
-                        MangaInfoBox(
-                            isTabletUi = true,
-                            appBarPadding = contentPadding.calculateTopPadding(),
-                            manga = state.manga,
-                            source = remember { state.source },
-                            sourceName = state.sourceName,
-                            isStubSource = remember { state.source is StubSource },
-                            onCoverClick = onCoverClicked,
-                            doSearch = onSearch,
-                        )
-                        MangaActionRow(
-                            favorite = state.manga.favorite,
-                            trackingCount = state.trackingCount,
-                            nextUpdate = nextUpdate,
-                            isUserIntervalMode = state.manga.fetchInterval < 0,
-                            onAddToLibraryClicked = onAddToLibraryClicked,
-                            onWebViewClicked = onWebViewClicked,
-                            onWebViewLongClicked = onWebViewLongClicked,
-                            onTrackingClicked = onTrackingClicked,
-                            onEditIntervalClicked = onEditIntervalClicked,
-                            onEditCategory = onEditCategoryClicked,
-                            // SY -->
-                            onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                            // SY <--
-                        )
-                        // SY -->
-                        metadataDescription?.invoke(
-                            state,
-                            onMetadataViewerClicked,
+            ) {
+                TwoPanelBox(
+                    modifier = Modifier.padding(
+                        start = contentPadding.calculateStartPadding(layoutDirection),
+                        end = contentPadding.calculateEndPadding(layoutDirection),
+                    ),
+                    startContent = {
+                        Column(
+                            modifier = Modifier
+                                .verticalScroll(rememberScrollState())
+                                .padding(bottom = contentPadding.calculateBottomPadding()),
                         ) {
-                            onSearch(it, false)
-                        }
-                        // SY <--
-                        ExpandableMangaDescription(
-                            defaultExpandState = true,
-                            description = state.manga.description,
-                            tagsProvider = { state.manga.genre },
-                            notes = state.manga.notes,
-                            onTagSearch = onTagSearch,
-                            onCopyTagToClipboard = onCopyTagToClipboard,
-                            onEditNotes = onEditNotesClicked,
+                            MangaInfoBox(
+                                isTabletUi = true,
+                                appBarPadding = contentPadding.calculateTopPadding(),
+                                manga = state.manga,
+                                source = remember { state.source },
+                                sourceName = state.sourceName,
+                                isStubSource = remember { state.source is StubSource },
+                                onCoverClick = onCoverClicked,
+                                doSearch = onSearch,
+                            )
+                            MangaActionRow(
+                                favorite = state.manga.favorite,
+                                trackingCount = state.trackingCount,
+                                nextUpdate = nextUpdate,
+                                isUserIntervalMode = state.manga.fetchInterval < 0,
+                                onAddToLibraryClicked = onAddToLibraryClicked,
+                                onWebViewClicked = onWebViewClicked,
+                                onWebViewLongClicked = onWebViewLongClicked,
+                                onTrackingClicked = onTrackingClicked,
+                                onEditIntervalClicked = onEditIntervalClicked,
+                                onEditCategory = onEditCategoryClicked,
+                                // SY -->
+                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
+                                // SY <--
+                            )
                             // SY -->
-                            doSearch = onSearch,
-                            searchMetadataChips = remember(state.meta, state.source.id, state.manga.genre) {
-                                SearchMetadataChips(state.meta, state.source.id, state.manga.genre)
-                            },
-                            hideEmptyDescription = metadataDescription != null,
-                            // SY <--
-                        )
-                        // TNK -->
-                        relatedMangas?.invoke()
-                        // TNK <--
-                        // SY -->
-                        if (!state.showRecommendationsInOverflow || state.showMergeWithAnother) {
-                            MangaInfoButtons(
-                                showRecommendsButton = !state.showRecommendationsInOverflow,
-                                showMergeWithAnotherButton = state.showMergeWithAnother,
-                                onRecommendClicked = onRecommendClicked,
-                                onMergeWithAnotherClicked = onMergeWithAnotherClicked,
-                            )
-                        }
-                        if (state.pagePreviewsState !is PagePreviewState.Unused && previewsRowCount > 0) {
-                            PagePreviews(
-                                pagePreviewState = state.pagePreviewsState,
-                                onOpenPage = onOpenPagePreview,
-                                onMorePreviewsClicked = onMorePreviewsClicked,
-                                rowCount = previewsRowCount,
-                            )
-                        }
-                        // SY <--
-                    }
-                },
-                endContent = {
-                    VerticalFastScroller(
-                        listState = chapterListState,
-                        topContentPadding = contentPadding.calculateTopPadding(),
-                    ) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxHeight(),
-                            state = chapterListState,
-                            contentPadding = PaddingValues(
-                                top = contentPadding.calculateTopPadding(),
-                                bottom = contentPadding.calculateBottomPadding(),
-                            ),
-                        ) {
-                            item(
-                                key = MangaScreenItem.CHAPTER_HEADER,
-                                contentType = MangaScreenItem.CHAPTER_HEADER,
+                            metadataDescription?.invoke(
+                                state,
+                                onMetadataViewerClicked,
                             ) {
-                                ChapterHeader(
-                                    enabled = !isAnySelected,
-                                    chapterCount = chapters.size,
-                                    missingChapterCount = state.missingChapterCount,
-                                    onClick = onFilterButtonClicked,
+                                onSearch(it, false)
+                            }
+                            // SY <--
+                            ExpandableMangaDescription(
+                                defaultExpandState = true,
+                                description = state.manga.description,
+                                tagsProvider = { state.manga.genre },
+                                notes = state.manga.notes,
+                                onTagSearch = onTagSearch,
+                                onCopyTagToClipboard = onCopyTagToClipboard,
+                                onEditNotes = onEditNotesClicked,
+                                // SY -->
+                                doSearch = onSearch,
+                                searchMetadataChips = remember(state.meta, state.source.id, state.manga.genre) {
+                                    SearchMetadataChips(state.meta, state.source.id, state.manga.genre)
+                                },
+                                hideEmptyDescription = metadataDescription != null,
+                                // SY <--
+                            )
+                            // TNK -->
+                            relatedMangas?.invoke()
+                            // TNK <--
+                            // SY -->
+                            if (!state.showRecommendationsInOverflow || state.showMergeWithAnother) {
+                                MangaInfoButtons(
+                                    showRecommendsButton = !state.showRecommendationsInOverflow,
+                                    showMergeWithAnotherButton = state.showMergeWithAnother,
+                                    onRecommendClicked = onRecommendClicked,
+                                    onMergeWithAnotherClicked = onMergeWithAnotherClicked,
                                 )
                             }
-
-                            sharedChapterItems(
-                                manga = state.manga,
-                                // SY -->
-                                mergedData = state.mergedData,
-                                // SY <--
-                                chapters = /* TNK --> */ visibleListItems /* TNK <-- */,
-                                isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
-                                chapterSwipeStartAction = chapterSwipeStartAction,
-                                chapterSwipeEndAction = chapterSwipeEndAction,
-                                // SY -->
-                                alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                                // SY <--
-                                onChapterClicked = onChapterClicked,
-                                onDownloadChapter = onDownloadChapter,
-                                downloadProgressProvider = downloadProgressProvider,
-                                // TNK -->
-                                isStubSource = state.source is StubSource,
-                                collapsedVolumes = collapsedVolumes,
-                                onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
-                                onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
-                                // TNK <--
-                                onChapterSelected = onChapterSelected,
-                                onChapterSwipe = onChapterSwipe,
-                            )
+                            if (state.pagePreviewsState !is PagePreviewState.Unused && previewsRowCount > 0) {
+                                PagePreviews(
+                                    pagePreviewState = state.pagePreviewsState,
+                                    onOpenPage = onOpenPagePreview,
+                                    onMorePreviewsClicked = onMorePreviewsClicked,
+                                    rowCount = previewsRowCount,
+                                )
+                            }
+                            // SY <--
                         }
-                    }
-                },
-            )
+                    },
+                    endContent = {
+                        VerticalFastScroller(
+                            listState = chapterListState,
+                            topContentPadding = contentPadding.calculateTopPadding(),
+                        ) {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxHeight(),
+                                state = chapterListState,
+                                contentPadding = PaddingValues(
+                                    top = contentPadding.calculateTopPadding(),
+                                    bottom = contentPadding.calculateBottomPadding(),
+                                ),
+                            ) {
+                                item(
+                                    key = MangaScreenItem.CHAPTER_HEADER,
+                                    contentType = MangaScreenItem.CHAPTER_HEADER,
+                                ) {
+                                    ChapterHeader(
+                                        enabled = !isAnySelected,
+                                        chapterCount = chapters.size,
+                                        missingChapterCount = state.missingChapterCount,
+                                        onClick = onFilterButtonClicked,
+                                    )
+                                }
+
+                                sharedChapterItems(
+                                    manga = state.manga,
+                                    // SY -->
+                                    mergedData = state.mergedData,
+                                    // SY <--
+                                    chapters = /* TNK --> */ visibleListItems /* TNK <-- */,
+                                    isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
+                                    chapterSwipeStartAction = chapterSwipeStartAction,
+                                    chapterSwipeEndAction = chapterSwipeEndAction,
+                                    // SY -->
+                                    alwaysShowReadingProgress = state.alwaysShowReadingProgress,
+                                    // SY <--
+                                    onChapterClicked = onChapterClicked,
+                                    onDownloadChapter = onDownloadChapter,
+                                    downloadProgressProvider = downloadProgressProvider,
+                                    // TNK -->
+                                    isStubSource = state.source is StubSource,
+                                    collapsedVolumes = collapsedVolumes,
+                                    onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
+                                    onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                                    // TNK <--
+                                    onChapterSelected = onChapterSelected,
+                                    onChapterSwipe = onChapterSwipe,
+                                )
+                            }
+                        }
+                    },
+                )
+            }
         }
+        // TNK -->
     }
+    // TNK <--
 }
 
 // TNK -->
