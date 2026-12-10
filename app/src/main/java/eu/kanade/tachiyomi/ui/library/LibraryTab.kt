@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.category.components.CategoryRenameDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LIBRARY_SETTINGS_SORT_PAGE
@@ -400,6 +401,14 @@ fun LibraryTab() {
                             null
                         }
                     },
+                    // The default category has no name of its own to change
+                    getRenameAction = { category ->
+                        if (state.groupType == LibraryGroup.BY_DEFAULT && !category.isSystemCategory) {
+                            { viewModel.openRenameCategory(category) }
+                        } else {
+                            null
+                        }
+                    },
                     // TNK <--
                 )
             }
@@ -436,6 +445,14 @@ fun LibraryTab() {
                 hasCategories = state.libraryData.categories.fastAny { !it.isSystemCategory },
                 categories = state.libraryData.categories.filterNot { it.isSystemCategory },
                 initialPage = LIBRARY_SETTINGS_SORT_PAGE,
+            )
+        }
+        is LibraryViewModel.Dialog.RenameCategory -> {
+            CategoryRenameDialog(
+                onDismissRequest = onDismissRequest,
+                onRename = { viewModel.renameCategory(dialog.category, it) },
+                categories = state.libraryData.categories.map { it.name },
+                category = dialog.category.name,
             )
         }
         // TNK <--

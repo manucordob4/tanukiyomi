@@ -54,6 +54,7 @@ fun LibraryContent(
     onToggleCategoryCollapsed: (Category) -> Unit,
     getReorderAction: (Category) -> (() -> Unit)?,
     getSortAction: (Category) -> (() -> Unit)?,
+    getRenameAction: (Category) -> (() -> Unit)?,
     // TNK <--
 ) {
     Column(
@@ -126,6 +127,7 @@ fun LibraryContent(
                     onToggleCollapsed = onToggleCategoryCollapsed,
                     getReorderAction = getReorderAction,
                     getSortAction = getSortAction,
+                    getRenameAction = getRenameAction,
                     onClickManga = { category, manga ->
                         if (selection.isNotEmpty()) onToggleSelection(category, manga) else onClickManga(manga.manga.id)
                     },

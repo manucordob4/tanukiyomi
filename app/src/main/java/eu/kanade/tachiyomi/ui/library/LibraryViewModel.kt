@@ -97,6 +97,7 @@ import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
 import tachiyomi.core.common.util.lang.removeArticles
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
+import tachiyomi.domain.category.interactor.RenameCategory
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.MangaPositionRepository
@@ -173,6 +174,7 @@ class LibraryViewModel(
     // TNK -->
     private val hideFilteredChapters: HideFilteredChapters,
     private val mangaPositionRepository: MangaPositionRepository,
+    private val renameCategory: RenameCategory,
     // TNK <--
 ) : ViewModel() {
 
@@ -1284,6 +1286,14 @@ class LibraryViewModel(
         libraryPreferences.categorizedDisplaySettings.set(true)
         dialog.update { Dialog.CategorySort(category) }
     }
+
+    fun openRenameCategory(category: Category) {
+        dialog.update { Dialog.RenameCategory(category) }
+    }
+
+    fun renameCategory(category: Category, name: String) {
+        viewModelScope.launch { renameCategory.await(category.id, name) }
+    }
     // TNK <--
 
     // SY -->
@@ -1552,6 +1562,7 @@ class LibraryViewModel(
         data class SetTrackStatus(val tracks: List<Track>, val trackers: List<Tracker>) : Dialog
         data class BulkTrack(val mangaIds: List<Long>, val trackers: List<Tracker>) : Dialog
         data class CategorySort(val category: Category) : Dialog
+        data class RenameCategory(val category: Category) : Dialog
         // TNK <--
     }
 

@@ -61,6 +61,7 @@ internal fun LibraryCategoryList(
     onToggleCollapsed: (Category) -> Unit,
     getReorderAction: (Category) -> (() -> Unit)?,
     getSortAction: (Category) -> (() -> Unit)?,
+    getRenameAction: (Category) -> (() -> Unit)?,
     onClickManga: (Category, LibraryManga) -> Unit,
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
@@ -102,6 +103,7 @@ internal fun LibraryCategoryList(
                 onToggleCollapsed = { onToggleCollapsed(category) },
                 onClickReorder = getReorderAction(category),
                 onClickSort = getSortAction(category),
+                onClickRename = getRenameAction(category),
             )
             if (!isCollapsed) {
                 categoryItems(
@@ -125,6 +127,7 @@ private fun LazyGridScope.categoryHeader(
     onToggleCollapsed: () -> Unit,
     onClickReorder: (() -> Unit)?,
     onClickSort: (() -> Unit)?,
+    onClickRename: (() -> Unit)?,
 ) {
     // Stays at the top while its entries scroll under it, so the category in view is always named
     stickyHeader(
@@ -167,8 +170,8 @@ private fun LazyGridScope.categoryHeader(
                         )
                     }
                 }
-                if (onClickSort != null) {
-                    CategoryHeaderMenu(onClickSort = onClickSort)
+                if (onClickSort != null || onClickRename != null) {
+                    CategoryHeaderMenu(onClickSort = onClickSort, onClickRename = onClickRename)
                 }
                 IconButton(onClick = onToggleCollapsed) {
                     Icon(
@@ -186,7 +189,7 @@ private fun LazyGridScope.categoryHeader(
 }
 
 @Composable
-private fun CategoryHeaderMenu(onClickSort: () -> Unit) {
+private fun CategoryHeaderMenu(onClickSort: (() -> Unit)?, onClickRename: (() -> Unit)?) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -196,13 +199,24 @@ private fun CategoryHeaderMenu(onClickSort: () -> Unit) {
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_sort)) },
-                onClick = {
-                    expanded = false
-                    onClickSort()
-                },
-            )
+            if (onClickSort != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(MR.strings.action_sort)) },
+                    onClick = {
+                        expanded = false
+                        onClickSort()
+                    },
+                )
+            }
+            if (onClickRename != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(MR.strings.action_rename_category)) },
+                    onClick = {
+                        expanded = false
+                        onClickRename()
+                    },
+                )
+            }
         }
     }
 }
