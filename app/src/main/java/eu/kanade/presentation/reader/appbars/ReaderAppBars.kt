@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -116,7 +117,8 @@ fun ReaderAppBars(
         .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
     val navigatorInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
     // TNK -->
-    val readerBarsSlideAnimationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    // The bars sit on the screen edges, so a bouncy spring would open a gap behind them as it overshoots
+    val readerBarsSlideAnimationSpec = MotionScheme.standard().defaultSpatialSpec<IntOffset>()
     val readerBarsFadeAnimationSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     // TNK <--
 
