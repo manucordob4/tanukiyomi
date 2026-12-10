@@ -110,6 +110,10 @@ android {
         getByName("foss").java.directories.add("src/foss/java")
         getByName("debug").java.directories.add("src/debug/java")
         getByName("benchmark").java.directories.add("src/debug/java")
+        // TNK -->
+        // Kotlin keeps its own list, which only has src/benchmark/java
+        getByName("benchmark").kotlin.directories.add("src/debug/java")
+        // TNK <--
         getByName("benchmark").res.directories.add("src/debug/res")
     }
 
