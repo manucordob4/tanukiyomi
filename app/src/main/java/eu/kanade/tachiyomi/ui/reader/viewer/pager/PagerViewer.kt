@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import android.content.Context
 import android.graphics.ColorFilter
+import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
 import android.widget.FrameLayout
@@ -236,6 +237,17 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         settingsViewModel.preferences.pageTransitionDuration.changes()
             .onEach(pager::setScrollDuration)
             .launchIn(scope)
+        if (this !is VerticalPagerViewer) {
+            settingsViewModel.preferences.bookPageTurn.changes()
+                .onEach { bookTurn ->
+                    // Pages before the shown one turn over a left spine, so they're drawn on top
+                    val spineOnLeft = this !is R2LPagerViewer
+                    val transformer = if (bookTurn) BookPageTransformer(spineOnLeft, config.pageCanvasColor) else null
+                    pager.setPageTransformer(spineOnLeft, transformer)
+                    if (!bookTurn) pager.children.forEach { it.resetBookTurn() }
+                }
+                .launchIn(scope)
+        }
         // TNK <--
         settingsViewModel.paged.collectChanges(scope) { old, new ->
             if (old != null && old.page != new.page) {
@@ -521,3 +533,11 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
 private class DisallowInterceptBarrier(context: Context) : FrameLayout(context) {
     override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) = Unit
 }
+
+// TNK -->
+private fun View.resetBookTurn() {
+    translationX = 0f
+    rotationY = 0f
+    background = null
+}
+// TNK <--

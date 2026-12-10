@@ -151,6 +151,10 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
                 onChange = { viewModel.preferences.pageTransitionDuration.set(it) },
                 pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
+            CheckboxItem(
+                label = stringResource(TNKMR.strings.pref_book_page_turn),
+                pref = viewModel.preferences.bookPageTurn,
+            )
             // TNK <--
             // TNK -->
         }

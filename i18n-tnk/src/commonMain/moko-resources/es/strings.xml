@@ -227,4 +227,5 @@
     <string name="pref_ink_relief">Relieve de la tinta</string>
     <string name="pref_detect_split_spreads">Unir dobles páginas cortadas</string>
     <string name="pref_detect_split_spreads_summary">Desplaza la doble página una vez por capítulo cuando las dos mitades de una doble página quedarían en pantallas distintas</string>
+    <string name="pref_book_page_turn">Pasar páginas como un libro</string>
 </resources>

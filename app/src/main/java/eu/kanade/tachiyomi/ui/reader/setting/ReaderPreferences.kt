@@ -138,6 +138,9 @@ class ReaderPreferences(
     /** Length of the animated page turn in ms; 0 keeps the default. */
     val pageTransitionDuration: Preference<Int> = preferenceStore.getInt("pref_page_transition_duration", 0)
 
+    /** Turns pages like a book in the horizontal pagers instead of sliding them. */
+    val bookPageTurn: Preference<Boolean> = preferenceStore.getBoolean("pref_book_page_turn", false)
+
     /** How far a tap scrolls the webtoon reader, as a percentage of the screen height. */
     val webtoonScrollDistance: Preference<Int> = preferenceStore.getInt("pref_webtoon_scroll_distance", 75)
     // TNK <--
