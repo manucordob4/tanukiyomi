@@ -19,7 +19,7 @@ internal object YokaiColorScheme : BaseColorScheme() {
         primaryContainer = Color(0xFF2C517F),
         onPrimaryContainer = Color(0xFFCCE5FF),
         secondary = Color(0xFF3399FF),
-        onSecondary = Color(0xFFFFFFFF),
+        onSecondary = /* TNK --> */ Color(0xFF2E2E2E) /* TNK <-- */,
         secondaryContainer = Color(0xFF0D2F68),
         onSecondaryContainer = Color(0xFFCCE5FF),
         tertiary = Color(0xFF99CC99),

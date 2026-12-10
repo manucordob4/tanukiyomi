@@ -18,13 +18,13 @@ internal object LavenderColorScheme : BaseColorScheme() {
 
     override val darkScheme = darkColorScheme(
         primary = Color(0xFFA177FF),
-        onPrimary = Color(0xFF3D0090),
+        onPrimary = /* TNK --> */ Color(0xFF36007F) /* TNK <-- */,
         primaryContainer = Color(0xFFA177FF),
         onPrimaryContainer = Color(0xFFFFFFFF),
         secondary = Color(0xFFA177FF), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
         secondaryContainer = Color(0xFF423271), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFFA177FF), // Navigation bar selected icon
+        onSecondaryContainer = /* TNK --> */ Color(0xFFB695FF) /* TNK <-- */, // Navigation bar selected icon
         tertiary = Color(0xFFCDBDFF), // Downloaded badge
         onTertiary = Color(0xFF360096), // Downloaded badge text
         tertiaryContainer = Color(0xFF5512D8),
@@ -62,7 +62,7 @@ internal object LavenderColorScheme : BaseColorScheme() {
         secondary = Color(0xFF7B46AF), // Unread badge
         onSecondary = Color(0xFFEDE2FF), // Unread badge text
         secondaryContainer = Color(0xFFC9B0E6), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFF7B46AF), // Navigation bar selector icon
+        onSecondaryContainer = /* TNK --> */ Color(0xFF603788) /* TNK <-- */, // Navigation bar selector icon
         tertiary = Color(0xFFEDE2FF), // Downloaded badge
         onTertiary = Color(0xFF7B46AF), // Downloaded badge text
         tertiaryContainer = Color(0xFF6D3BF0),

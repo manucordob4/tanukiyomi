@@ -65,13 +65,13 @@ internal object CatppuccinColorScheme : BaseColorScheme() {
 
     override val lightScheme = lightColorScheme(
         primary = Color(0xFF8839EF),
-        onPrimary = Color(0xFFDCE0E8),
+        onPrimary = /* TNK --> */ Color(0xFFE8EBF0) /* TNK <-- */,
         primaryContainer = Color(0xFF8839EF),
-        onPrimaryContainer = Color(0xFFDCE0E8),
+        onPrimaryContainer = /* TNK --> */ Color(0xFFE8EBF0) /* TNK <-- */,
         secondary = Color(0xFF7287FD), // Unread badge
-        onSecondary = Color(0xFFDCE0E8), // Unread badge text
+        onSecondary = /* TNK --> */ Color(0xFF28282A) /* TNK <-- */, // Unread badge text
         secondaryContainer = Color(0xFFCDD0DA), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFF8839EF), // Navigation bar selector icon
+        onSecondaryContainer = /* TNK --> */ Color(0xFF7230C9) /* TNK <-- */, // Navigation bar selector icon
         tertiary = Color(0xFF40A02B), // Volume and brightness bars, Downloaded badge
         onTertiary = Color(0xFFDCE0E8), // Downloaded badge text
         tertiaryContainer = Color(0xFFEFF1F5),

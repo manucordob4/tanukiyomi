@@ -26,7 +26,7 @@ internal object MidnightDuskColorScheme : BaseColorScheme() {
         secondary = Color(0xFFF02475), // Unread badge
         onSecondary = Color(0xFF16151D), // Unread badge text
         secondaryContainer = Color(0xFF66183C), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFFF02475), // Navigation bar selector icon
+        onSecondaryContainer = /* TNK --> */ Color(0xFFF677A9) /* TNK <-- */, // Navigation bar selector icon
         tertiary = Color(0xFF55971C), // Downloaded badge
         onTertiary = Color(0xFF16151D), // Downloaded badge text
         tertiaryContainer = Color(0xFF386412),
@@ -57,11 +57,11 @@ internal object MidnightDuskColorScheme : BaseColorScheme() {
         secondary = Color(0xFFBB0054), // Unread badge
         onSecondary = Color(0xFFFFFFFF), // Unread badge text
         secondaryContainer = Color(0xFFEFBAD4), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFFD1377C), // Navigation bar selector icon
+        onSecondaryContainer = /* TNK --> */ Color(0xFF962859) /* TNK <-- */, // Navigation bar selector icon
         tertiary = Color(0xFF006638), // Downloaded badge
         onTertiary = Color(0xFFFFFFFF), // Downloaded badge text
         tertiaryContainer = Color(0xFF00894b),
-        onTertiaryContainer = Color(0xFF2D1600),
+        onTertiaryContainer = /* TNK --> */ Color(0xFF0B0500) /* TNK <-- */,
         background = Color(0xFFFFFBFF),
         onBackground = Color(0xFF1C1B1F),
         surface = Color(0xFFFFFBFF),

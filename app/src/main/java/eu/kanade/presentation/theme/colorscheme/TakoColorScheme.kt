@@ -26,7 +26,7 @@ internal object TakoColorScheme : BaseColorScheme() {
         secondary = Color(0xFFF3B375), // Unread badge
         onSecondary = Color(0xFF38294E), // Unread badge text
         secondaryContainer = Color(0xFF5C4D4B), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFFF3B375), // Navigation bar selector icon
+        onSecondaryContainer = /* TNK --> */ Color(0xFFF3B67B) /* TNK <-- */, // Navigation bar selector icon
         tertiary = Color(0xFF66577E), // Downloaded badge
         onTertiary = Color(0xFFF3B375), // Downloaded badge text
         tertiaryContainer = Color(0xFF4E4065),
@@ -50,14 +50,14 @@ internal object TakoColorScheme : BaseColorScheme() {
 
     override val lightScheme = lightColorScheme(
         primary = Color(0xFF66577E),
-        onPrimary = Color(0xFFF3B375),
+        onPrimary = /* TNK --> */ Color(0xFFF8D0A9) /* TNK <-- */,
         primaryContainer = Color(0xFF66577E),
-        onPrimaryContainer = Color(0xFFF3B375),
+        onPrimaryContainer = /* TNK --> */ Color(0xFFF8D0A9) /* TNK <-- */,
         inversePrimary = Color(0xFFD6BAFF),
         secondary = Color(0xFF66577E), // Unread badge
-        onSecondary = Color(0xFFF3B375), // Unread badge text
+        onSecondary = /* TNK --> */ Color(0xFFF8D0A9) /* TNK <-- */, // Unread badge text
         secondaryContainer = Color(0xFFC8BED0), // Navigation bar selector pill & progress indicator (remaining)
-        onSecondaryContainer = Color(0xFF66577E), // Navigation bar selector icon
+        onSecondaryContainer = /* TNK --> */ Color(0xFF56496A) /* TNK <-- */, // Navigation bar selector icon
         tertiary = Color(0xFFF3B375), // Downloaded badge
         onTertiary = Color(0xFF574360), // Downloaded badge text
         tertiaryContainer = Color(0xFFFDD6B0),

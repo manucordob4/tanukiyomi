@@ -29,7 +29,7 @@ internal object TidalWaveColorScheme : BaseColorScheme() {
         tertiary = Color(0xFF92f7bc), // Downloaded badge
         onTertiary = Color(0xFF001c3b), // Downloaded badge text
         tertiaryContainer = Color(0xFFc3fada),
-        onTertiaryContainer = Color(0xFF78ffd6),
+        onTertiaryContainer = /* TNK --> */ Color(0xFF377562) /* TNK <-- */,
         background = Color(0xFF001c3b),
         onBackground = Color(0xFFd5e3ff),
         surface = Color(0xFF001c3b),
@@ -60,7 +60,7 @@ internal object TidalWaveColorScheme : BaseColorScheme() {
         tertiary = Color(0xFF92f7bc), // Downloaded badge
         onTertiary = Color(0xFF001c3b), // Downloaded badge text
         tertiaryContainer = Color(0xFFc3fada),
-        onTertiaryContainer = Color(0xFF78ffd6),
+        onTertiaryContainer = /* TNK --> */ Color(0xFF377562) /* TNK <-- */,
         background = Color(0xFFfdfbff),
         onBackground = Color(0xFF001c3b),
         surface = Color(0xFFfdfbff),
