@@ -115,9 +115,9 @@ private fun LazyGridScope.categoryHeader(
     onToggleCollapsed: () -> Unit,
     onClickReorder: (() -> Unit)?,
 ) {
-    item(
+    // Stays at the top while its entries scroll under it, so the category in view is always named
+    stickyHeader(
         key = "header-${category.id}",
-        span = { GridItemSpan(maxLineSpan) },
         contentType = "library_category_header",
     ) {
         Row(
