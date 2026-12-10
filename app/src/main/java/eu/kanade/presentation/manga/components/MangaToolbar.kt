@@ -16,6 +16,8 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.DownloadDropdownMenu
+import eu.kanade.presentation.components.SelectionCount
+import eu.kanade.presentation.components.SelectionModeSwitch
 import eu.kanade.presentation.manga.DownloadAction
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Download
@@ -65,15 +67,21 @@ fun MangaToolbar(
     val isActionMode = actionModeCounter > 0
     AppBar(
         titleContent = {
-            if (isActionMode) {
-                AppBarTitle(actionModeCounter.toString())
-            } else {
-                AppBarTitle(
-                    title,
-                    modifier = Modifier.alpha(titleAlphaProvider())
-                        /* TNK --> */.clickable(onClick = onClickTitle), /* TNK <-- */
-                )
+            // TNK -->
+            SelectionModeSwitch(isActionMode) { selecting ->
+                // TNK <--
+                if (selecting) {
+                    SelectionCount(actionModeCounter)
+                } else {
+                    AppBarTitle(
+                        title,
+                        modifier = Modifier.alpha(titleAlphaProvider())
+                            /* TNK --> */.clickable(onClick = onClickTitle), /* TNK <-- */
+                    )
+                }
+                // TNK -->
             }
+            // TNK <--
         },
         modifier = modifier,
         backgroundColor = MaterialTheme.colorScheme

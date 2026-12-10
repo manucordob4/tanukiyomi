@@ -1,8 +1,17 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
@@ -38,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -52,6 +62,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.drop
@@ -95,20 +106,26 @@ fun AppBar(
         modifier = modifier,
         backgroundColor = backgroundColor,
         titleContent = {
-            if (isActionMode) {
-                AppBarTitle(actionModeCounter.toString())
-            } else {
-                AppBarTitle(title, subtitle = subtitle)
+            // TNK -->
+            SelectionModeSwitch(isActionMode) { selecting ->
+                if (selecting) {
+                    SelectionCount(actionModeCounter)
+                } else {
+                    AppBarTitle(title, subtitle = subtitle)
+                }
             }
+            // TNK <--
         },
         navigateUp = navigateUp,
         navigationIcon = navigationIcon,
         actions = {
-            if (isActionMode) {
-                actionModeActions()
-            } else {
-                actions()
+            // TNK -->
+            SelectionModeSwitch(isActionMode) { selecting ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (selecting) actionModeActions() else actions()
+                }
             }
+            // TNK <--
         },
         isActionMode = isActionMode,
         onCancelActionMode = onCancelActionMode,
@@ -139,32 +156,74 @@ fun AppBar(
     ) {
         TopAppBar(
             navigationIcon = {
-                if (isActionMode) {
-                    IconButton(onClick = onCancelActionMode) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Close,
-                            contentDescription = stringResource(MR.strings.action_cancel),
-                        )
-                    }
-                } else {
-                    navigateUp?.let {
-                        IconButton(onClick = it) {
-                            UpIcon(navigationIcon = navigationIcon)
+                // TNK -->
+                SelectionModeSwitch(isActionMode) { selecting ->
+                    // TNK <--
+                    if (selecting) {
+                        IconButton(onClick = onCancelActionMode) {
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.Close,
+                                contentDescription = stringResource(MR.strings.action_cancel),
+                            )
+                        }
+                    } else {
+                        navigateUp?.let {
+                            IconButton(onClick = it) {
+                                UpIcon(navigationIcon = navigationIcon)
+                            }
                         }
                     }
+                    // TNK -->
                 }
+                // TNK <--
             },
             title = titleContent,
             actions = actions,
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                ),
+                containerColor = backgroundColor
+                    ?: /* TNK --> */ animateColorAsState(/* TNK <-- */
+                        MaterialTheme.colorScheme.surfaceColorAtElevation(
+                            elevation = if (isActionMode) 3.dp else 0.dp,
+                        ),
+                        /* TNK --> */ MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    ).value, /* TNK <-- */
             ),
             scrollBehavior = scrollBehavior,
         )
     }
 }
+
+// TNK -->
+
+/** Fades between what a bar shows normally and while items are selected. */
+@Composable
+fun SelectionModeSwitch(selecting: Boolean, content: @Composable (selecting: Boolean) -> Unit) {
+    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    AnimatedContent(
+        targetState = selecting,
+        transitionSpec = { fadeIn(effects) togetherWith fadeOut(effects) using SizeTransform(clip = false) },
+        contentAlignment = Alignment.CenterStart,
+        label = "selectionMode",
+    ) { content(it) }
+}
+
+/** The number of selected items, rolling up as it grows and down as it shrinks. */
+@Composable
+fun SelectionCount(count: Int, modifier: Modifier = Modifier) {
+    val spatial = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
+    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    AnimatedContent(
+        targetState = count,
+        modifier = modifier,
+        transitionSpec = {
+            val direction = if (targetState > initialState) 1 else -1
+            (slideInVertically(spatial) { it * direction } + fadeIn(effects)) togetherWith
+                (slideOutVertically(spatial) { -it * direction } + fadeOut(effects))
+        },
+        label = "selectionCount",
+    ) { AppBarTitle(it.toString()) }
+}
+// TNK <--
 
 @Composable
 fun AppBarTitle(

@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.components.SelectionCount
+import eu.kanade.presentation.components.SelectionModeSwitch
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
@@ -55,39 +57,44 @@ fun LibraryToolbar(
     searchEnabled: Boolean,
     // TNK <--
     scrollBehavior: TopAppBarScrollBehavior?,
-) = when {
-    selectedCount > 0 -> LibrarySelectionToolbar(
-        selectedCount = selectedCount,
-        onClickUnselectAll = onClickUnselectAll,
-        onClickSelectAll = onClickSelectAll,
-        onClickInvertSelection = onClickInvertSelection,
-    )
-    else -> LibraryRegularToolbar(
-        title = title,
-        hasFilters = hasActiveFilters,
-        searchQuery = searchQuery,
-        onSearchQueryChange = onSearchQueryChange,
-        // TNK -->
-        searchEnabled = searchEnabled,
-        // TNK <--
-        onClickFilter = onClickFilter,
-        onClickRefresh = onClickRefresh,
-        onClickGlobalUpdate = onClickGlobalUpdate,
-        onClickOpenRandomManga = onClickOpenRandomManga,
-        // TNK -->
-        onClickOpenRandomMangaFromLibrary = onClickOpenRandomMangaFromLibrary,
-        incognitoMode = incognitoMode,
-        onIncognitoModeChange = onIncognitoModeChange,
-        onClickReorder = onClickReorder,
-        // TNK <--
-        // SY -->
-        onClickSyncNow = onClickSyncNow,
-        onClickSyncExh = onClickSyncExh,
-        isSyncEnabled = isSyncEnabled,
-        // SY <--
-        scrollBehavior = scrollBehavior,
-    )
+) = /* TNK --> */ SelectionModeSwitch(selectedCount > 0) { selecting ->
+    /* TNK <-- */
+    when {
+        /* TNK --> */ selecting /* TNK <-- */ -> LibrarySelectionToolbar(
+            selectedCount = selectedCount,
+            onClickUnselectAll = onClickUnselectAll,
+            onClickSelectAll = onClickSelectAll,
+            onClickInvertSelection = onClickInvertSelection,
+        )
+        else -> LibraryRegularToolbar(
+            title = title,
+            hasFilters = hasActiveFilters,
+            searchQuery = searchQuery,
+            onSearchQueryChange = onSearchQueryChange,
+            // TNK -->
+            searchEnabled = searchEnabled,
+            // TNK <--
+            onClickFilter = onClickFilter,
+            onClickRefresh = onClickRefresh,
+            onClickGlobalUpdate = onClickGlobalUpdate,
+            onClickOpenRandomManga = onClickOpenRandomManga,
+            // TNK -->
+            onClickOpenRandomMangaFromLibrary = onClickOpenRandomMangaFromLibrary,
+            incognitoMode = incognitoMode,
+            onIncognitoModeChange = onIncognitoModeChange,
+            onClickReorder = onClickReorder,
+            // TNK <--
+            // SY -->
+            onClickSyncNow = onClickSyncNow,
+            onClickSyncExh = onClickSyncExh,
+            isSyncEnabled = isSyncEnabled,
+            // SY <--
+            scrollBehavior = scrollBehavior,
+        )
+    }
+    // TNK -->
 }
+// TNK <--
 
 @Composable
 private fun LibraryRegularToolbar(
@@ -218,7 +225,9 @@ private fun LibrarySelectionToolbar(
     onClickInvertSelection: () -> Unit,
 ) {
     AppBar(
-        titleContent = { Text(text = "$selectedCount") },
+        titleContent = {
+            /* TNK --> */ SelectionCount(selectedCount) /* TNK <-- */
+        },
         actions = {
             AppBarActions(
                 listOf(
