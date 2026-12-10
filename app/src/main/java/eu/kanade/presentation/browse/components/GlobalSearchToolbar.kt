@@ -17,7 +17,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -81,7 +81,7 @@ fun GlobalSearchToolbar(
                 // TNK <--
             )
             if (progress in 1..<total) {
-                LinearProgressIndicator(
+                /* TNK --> */ LinearWavyProgressIndicator /* TNK <-- */(
                     progress = { progress / total.toFloat() },
                     modifier = Modifier
                         .align(Alignment.BottomStart)

@@ -17,7 +17,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -153,7 +153,7 @@ fun BulkTrackScreen(mangaIds: List<Long>, trackerId: Long) {
                     ) {
                         if (state.searched < state.entries.size) {
                             Text(stringResource(TNKMR.strings.bulk_track_searching, state.searched, state.entries.size))
-                            LinearProgressIndicator(
+                            LinearWavyProgressIndicator(
                                 progress = { state.searched.toFloat() / state.entries.size },
                                 modifier = Modifier.fillMaxWidth(),
                             )

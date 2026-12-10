@@ -13,7 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -104,7 +104,7 @@ fun BatchAddScreen() {
                                 if (state.progressTotal > 0 && !progress.isNaN()) {
                                     val realProgress = progress / state.progressTotal
                                     if (!realProgress.isNaN()) {
-                                        LinearProgressIndicator(
+                                        /* TNK --> */ LinearWavyProgressIndicator /* TNK <-- */(
                                             progress = { realProgress },
                                             modifier = Modifier
                                                 .padding(top = 2.dp)
