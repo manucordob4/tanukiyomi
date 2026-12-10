@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import tachiyomi.presentation.core.components.material.LocalFloatingBarPadding
 
 /**
@@ -182,10 +184,13 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWid
             ) {
                 icon()
             }
+            val labelStyle = MaterialTheme.typography.labelMedium
             Text(
                 text = item.title,
-                style = MaterialTheme.typography.labelMedium,
+                style = labelStyle,
                 color = contentColor,
+                // Long titles, such as "Actualizaciones", shrink to fit the item instead of being cut off
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = labelStyle.fontSize),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
