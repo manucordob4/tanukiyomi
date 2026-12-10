@@ -62,6 +62,10 @@ The app checks the releases page for updates.
 - Link many selected entries to a tracker at once, after reviewing each suggested match.
 - `Manual` sort: drag the entries of a category into your own order.
 - `Reading lists`: ordered lists of series apart from categories, with a button to continue the first unfinished one.
+- Sticky category headers, each with its own sort and a rename action.
+- Remember the categories picked last time when adding an entry.
+- Filter the library by source, including sources that are no longer installed.
+- Turn off pull to refresh in the library, entries and Updates.
 
 </details>
 
@@ -83,6 +87,14 @@ The app checks the releases page for updates.
 - Optionally install extension updates automatically with the Shizuku or private installer.
 - Optionally get notified about orphaned extensions no store lists anymore.
 - Confirm before revoking trust in unknown extensions.
+- Search a source from its floating toolbar, in reach of the thumb.
+- Filter browse lists by entries in the library, started, or with details fetched.
+- Save a source's list to a file and browse it again offline.
+- Fetch the missing details of every loaded entry in the background.
+- Optionally wait a random 1.5 to 3 seconds between browse pages, for sources that ban fast scraping.
+- Chapter count and latest chapter in global search results, optionally.
+- Search matches every kind of apostrophe.
+- Global search queries up to 10 sources at once.
 
 </details>
 
@@ -98,6 +110,8 @@ The app checks the releases page for updates.
 - Sync reading progress from trackers when an entry opens or refreshes.
 - Merge mode that reads merged entries one after another, for sequels.
 - Offer smart search when migrating a single entry.
+- Buttons to jump back to the top and to the next unread chapter.
+- Tap the title to scroll back to the top.
 
 </details>
 
@@ -123,6 +137,13 @@ The app checks the releases page for updates.
 - Double pages automatically on near-square screens, such as unfolded foldables.
 - Narrow the long strip to a phone's width on wide screens, including a negative side padding.
 - Split, rotate and measure wide JXL pages.
+- Switch to the long strip as soon as a page turns out to be a webtoon strip.
+- Page turn speed and webtoon tap distance settings.
+- Long strip side padding up to 40 %.
+- Detect spreads cut in two and pair their halves in double pages.
+- Printed ink effect over the pages, on Android 13 and later.
+- Page thumbnails while dragging the page slider.
+- Online pages keep loading past a slow one, with up to 30 at once.
 
 </details>
 
@@ -139,6 +160,8 @@ The app checks the releases page for updates.
 - Select several History entries to remove them at once.
 - Resume from the furthest read chapter instead of the last one read, optionally.
 - Resuming skips chapters hidden by the chapter filters.
+- Resume from History at the last page seen; finished chapters start over.
+- Library updates check up to 10 entries at once.
 
 </details>
 
@@ -152,6 +175,10 @@ The app checks the releases page for updates.
 - Delete downloads of an uninstalled extension per chapter.
 - Local series inside grouping folders, such as `local/Group/Series`.
 - Name local chapters by their file instead of ComicInfo or EPUB metadata, optionally.
+- Download folders grouped by category, for newly added series.
+- Natural sort of downloaded chapter files.
+- Retry a single failed download from the queue.
+- Clean up download folders that no entry uses anymore.
 
 </details>
 
@@ -168,6 +195,8 @@ The app checks the releases page for updates.
 - Upload automatic backups to Google Drive or a WebDAV server, and restore from WebDAV.
 - Custom covers are kept in backups.
 - Sync decodes downloaded data as it arrives, so huge libraries don't run out of memory.
+- Automatic backups as often as every 3 hours, keeping up to 100.
+- Browse, restore and delete the app's backups on Google Drive.
 
 </details>
 
@@ -179,10 +208,25 @@ The app checks the releases page for updates.
 - Floating navigation bar, and Material 3 Expressive styling: lists grouped into rounded cards, pill tabs, wavy
   progress and large collapsing titles.
 - The entry screen zooms out of the tapped cover, with the cover as its background.
+- Expressive motion, haptic ticks on switches and navigation, rounder shapes and the Google Sans Flex font.
+- Button groups in the reader settings and step buttons beside every settings slider.
+- Blur behind sheets and dialogs.
+- Lists centred at a readable width on tablets and other wide screens.
 - Choose and order the navigation bar tabs.
 - Choose what long-pressing Browse, Updates and History does.
 - Launcher shortcut to the manga last read.
 - Spanish translation of everything Tanukiyomi adds.
+
+</details>
+
+<details open>
+  <summary><b>System</b></summary>
+
+- A guide to Tanukiyomi's features on first launch.
+- Updater with resumable downloads, checksum check, daily background check and silent install.
+- Quick Settings tiles for incognito mode, updating the library and pausing downloads.
+- Home screen widget with the latest updates or the series to continue.
+- Crash log with memory use and the reasons the last processes ended.
 
 </details>
 
