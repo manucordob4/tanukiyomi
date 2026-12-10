@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +23,7 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.SmartSearchConfig
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.AppLoadingIndicator
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -92,7 +92,9 @@ fun SmartSearchScreen(
                 text = stringResource(SYMR.strings.searching_source),
                 style = MaterialTheme.typography.titleLarge,
             )
-            CircularProgressIndicator(modifier = Modifier.size(56.dp))
+            // TNK -->
+            AppLoadingIndicator(modifier = Modifier.size(56.dp))
+            // TNK <--
         }
     }
 }
