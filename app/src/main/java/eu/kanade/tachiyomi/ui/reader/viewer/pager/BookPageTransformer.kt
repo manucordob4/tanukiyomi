@@ -1,15 +1,24 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.drawable.ColorDrawable
 import android.view.View
+import android.view.ViewOutlineProvider
 import androidx.annotation.ColorInt
 import androidx.viewpager.widget.ViewPager
+import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.sin
 
 /**
  * Tanukiyomi-specific file
  *
  * Turns pages like a book: the page being turned swings over the spine at the screen's edge while the page beneath
  * stays put. The spine is on the left when reading left to right and on the right otherwise.
+ *
+ * Light makes it read as paper rather than a flat card: the turning page lifts and casts a shadow, darkens as it
+ * faces away and has rounded corners, while the page beneath comes out of its shade as it's uncovered.
  *
  * Pages before the shown one have negative positions, so with the spine on the left those are the ones turning; the
  * pager must draw them on top, which `reverseDrawingOrder` does.
@@ -21,18 +30,73 @@ class BookPageTransformer(
 
     override fun transformPage(page: View, position: Float) {
         val inMotion = position != 0f && abs(position) < 1f
+        if (!inMotion) {
+            page.resetBookTurn()
+            return
+        }
+        val progress = abs(position)
+        val isTurning = (position < 0f) == spineOnLeft
         // Every page stays where the shown one is, the turning one only rotates
-        page.translationX = if (inMotion) -position * page.width else 0f
-        val isTurning = inMotion && (position < 0f) == spineOnLeft
+        page.translationX = -position * page.width
         page.pivotX = if (spineOnLeft) 0f else page.width.toFloat()
         page.pivotY = page.height / 2f
         // Far enough that the page swinging towards the reader isn't cut off
         page.cameraDistance = page.width * CAMERA_DISTANCE_FACTOR
-        page.rotationY = if (isTurning) MAX_ROTATION * position else 0f
         // A transparent page would show the one under it through its margins
-        if (inMotion) page.setBackgroundColor(canvasColor) else page.background = null
+        page.setBackgroundColor(canvasColor)
+
+        val shade = page.shade()
+        if (isTurning) {
+            val lift = sin(progress * PI).toFloat()
+            page.rotationY = MAX_ROTATION * position
+            page.scaleX = 1f + MAX_LIFT_SCALE * lift
+            page.scaleY = page.scaleX
+            page.translationZ = MAX_LIFT_ELEVATION_DP * page.resources.displayMetrics.density * lift
+            page.outlineProvider = RoundedPageOutline
+            page.clipToOutline = true
+            // Squared, so the page stays lit while it still faces the reader and darkens as it turns edge-on
+            shade.alpha = (TURNING_SHADE * progress * progress * 255).toInt()
+        } else {
+            page.rotationY = 0f
+            page.scaleX = 1f
+            page.scaleY = 1f
+            page.translationZ = 0f
+            page.clipToOutline = false
+            shade.alpha = (BENEATH_SHADE * progress * 255).toInt()
+        }
+    }
+}
+
+internal fun View.resetBookTurn() {
+    translationX = 0f
+    rotationY = 0f
+    scaleX = 1f
+    scaleY = 1f
+    translationZ = 0f
+    clipToOutline = false
+    background = null
+    foreground = null
+}
+
+private fun View.shade(): ColorDrawable {
+    return foreground as? ColorDrawable ?: ColorDrawable(Color.BLACK).also { foreground = it }
+}
+
+private object RoundedPageOutline : ViewOutlineProvider() {
+    override fun getOutline(view: View, outline: Outline) {
+        val radius = CORNER_RADIUS_DP * view.resources.displayMetrics.density
+        outline.setRoundRect(0, 0, view.width, view.height, radius)
     }
 }
 
 private const val MAX_ROTATION = 90f
 private const val CAMERA_DISTANCE_FACTOR = 20f
+
+// The page rises off the one beneath halfway through the turn, as paper does
+private const val MAX_LIFT_SCALE = 0.03f
+private const val MAX_LIFT_ELEVATION_DP = 16f
+private const val CORNER_RADIUS_DP = 14f
+
+// Fractions of black over a page: the turning page faces away from the light, the one beneath sits in its shadow
+private const val TURNING_SHADE = 0.5f
+private const val BENEATH_SHADE = 0.3f
