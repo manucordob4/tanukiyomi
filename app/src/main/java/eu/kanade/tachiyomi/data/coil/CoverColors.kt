@@ -40,8 +40,8 @@ object CoverColors {
 
     private val inFlight = ConcurrentHashMap.newKeySet<Long>()
 
-    // Decoding is CPU-bound and runs for every cover shown, so it mustn't crowd out the rest of the app
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(2))
+    // Decoding is CPU-bound and runs for every cover shown, so it mustn't crowd out scrolling
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
 
     operator fun get(mangaId: Long): Color? = colors[mangaId]?.let(::Color)
 
@@ -53,7 +53,11 @@ object CoverColors {
         if (colors[mangaId] != null || !inFlight.add(mangaId)) return
         scope.launch {
             try {
-                val options = BitmapFactory.Options().apply { inSampleSize = PRELOAD_SUB_SAMPLE }
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(file.path, bounds)
+                var sampleSize = 1
+                while (minOf(bounds.outWidth, bounds.outHeight) / (sampleSize * 2) >= QUANTIZE_SIZE) sampleSize *= 2
+                val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
                 val bitmap = BitmapFactory.decodeFile(file.path, options) ?: return@launch
                 bitmap.seedColor()?.let { colors.put(mangaId, it) }
             } catch (e: Exception) {
@@ -81,9 +85,21 @@ object CoverColors {
         return Color(color)
     }
 
-    private fun Bitmap.seedColor(): Int? = asImageBitmap().themeColorOrNull()?.toArgb()
+    private fun Bitmap.seedColor(): Int? {
+        // The quantizer's cost grows with the pixels, and a thumbnail gives the same dominant color
+        val scale = QUANTIZE_SIZE.toFloat() / maxOf(width, height)
+        val small = if (scale < 1f) {
+            Bitmap.createScaledBitmap(this, (width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1), true)
+        } else {
+            this
+        }
+        return small.asImageBitmap().themeColorOrNull(maxColors = QUANTIZE_COLORS)?.toArgb()
+    }
 
     private const val MAX_COLORS = 500
-    private const val PRELOAD_SUB_SAMPLE = 4
+    private const val QUANTIZE_SIZE = 64
+
+    // Enough clusters to find the dominant color; the default 128 costs four times as much
+    private const val QUANTIZE_COLORS = 32
     private const val LOAD_SIZE = 256
 }
