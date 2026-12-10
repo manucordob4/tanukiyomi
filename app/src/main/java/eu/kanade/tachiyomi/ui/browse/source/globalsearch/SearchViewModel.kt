@@ -19,10 +19,15 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import mihon.domain.manga.model.toDomainManga
+import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.data.source.antiBotChallengeOr
+import tachiyomi.domain.chapter.interactor.GetChapterSummaryByMangaId
+import tachiyomi.domain.chapter.model.ChapterSummary
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
@@ -43,6 +48,10 @@ abstract class SearchViewModel(
     // SY -->
     private val sourceCategoryRepository: SourceCategoryRepository,
     // SY <--
+    // TNK -->
+    private val updateMangaFromRemote: UpdateMangaFromRemote,
+    private val getChapterSummaryByMangaId: GetChapterSummaryByMangaId,
+    // TNK <--
 ) : ViewModel() {
 
     val state: StateFlow<State>
@@ -119,6 +128,33 @@ abstract class SearchViewModel(
                 }
         }
     }
+
+    // TNK -->
+    private val showChapterInfo = sourcePreferences.globalSearchChapterInfo.get()
+    private val chapterInfoPermits = Semaphore(CHAPTER_INFO_PARALLELISM)
+
+    /**
+     * The chapter count and latest chapter of a result, or null when the option is off. Asked for only while the
+     * result is on screen, so scrolling past results doesn't fetch them.
+     */
+    @Composable
+    fun getChapterInfo(manga: Manga): androidx.compose.runtime.State<ChapterSummary?> {
+        return produceState<ChapterSummary?>(initialValue = null, key1 = manga.id) {
+            if (!showChapterInfo) return@produceState
+            val storedSummary = getChapterSummaryByMangaId.await(manga.id)
+            if (storedSummary.chapterCount > 0) {
+                value = storedSummary
+                return@produceState
+            }
+            value = chapterInfoPermits.withPermit {
+                withContext(Dispatchers.IO) {
+                    updateMangaFromRemote(manga, updateChapters = true)
+                    getChapterSummaryByMangaId.await(manga.id)
+                }
+            }
+        }
+    }
+    // TNK <--
 
     open suspend fun getEnabledSources(): List<Source> {
         // TNK -->
@@ -349,3 +385,7 @@ sealed interface SearchItemResult {
         return !onlyShowHasResults || (this is Success && !this.isEmpty)
     }
 }
+
+// TNK -->
+private const val CHAPTER_INFO_PARALLELISM = 5
+// TNK <--

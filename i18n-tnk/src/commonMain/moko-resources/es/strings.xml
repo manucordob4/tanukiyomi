@@ -219,4 +219,7 @@
     <string name="pref_page_transition_duration">Velocidad al pasar página</string>
     <string name="pref_webtoon_scroll_distance">Distancia que avanza un toque</string>
     <string name="pref_library_filter_sources_details">Las series de fuentes excluidas no se muestran. Si incluyes fuentes, solo se muestran las series de esas fuentes.</string>
+    <string name="pref_global_search_chapter_info">Capítulos en la búsqueda global</string>
+    <string name="pref_global_search_chapter_info_summary">Muestra el número de capítulos y el último capítulo de cada resultado. Descarga la lista de capítulos de los resultados que aún no la tienen</string>
+    <string name="badge_latest_chapter">Cap. %1$s</string>
 </resources>

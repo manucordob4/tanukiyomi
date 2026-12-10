@@ -29,6 +29,9 @@ fun MigrateSearchScreen(mangaId: Long) {
         onChangeSearchQuery = viewModel::updateSearchQuery,
         onSearch = { viewModel.search() },
         getManga = { viewModel.getManga(it) },
+        // TNK -->
+        getChapterInfo = { viewModel.getChapterInfo(it) },
+        // TNK <--
         onChangeSearchFilter = viewModel::setSourceFilter,
         onToggleResults = viewModel::toggleFilterResults,
         onClickSource = { navigator.push(MigrateSourceSearchRoute(state.from!!.id, it.id, state.searchQuery)) },

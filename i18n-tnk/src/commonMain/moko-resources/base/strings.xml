@@ -219,4 +219,7 @@
     <string name="pref_page_transition_duration">Page turn speed</string>
     <string name="pref_webtoon_scroll_distance">Distance a tap scrolls</string>
     <string name="pref_library_filter_sources_details">Entries from excluded sources are not shown. When you include sources, only entries from them are shown.</string>
+    <string name="pref_global_search_chapter_info">Chapter info in global search</string>
+    <string name="pref_global_search_chapter_info_summary">Shows the chapter count and latest chapter of each result. Fetches the chapters of results that don\'t have them yet</string>
+    <string name="badge_latest_chapter">Ch. %1$s</string>
 </resources>

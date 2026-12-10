@@ -17,10 +17,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.library.components.CommonMangaItemDefaults
 import eu.kanade.presentation.library.components.MangaComfortableGridItem
+import eu.kanade.presentation.util.formatChapterNumber
+import tachiyomi.domain.chapter.model.ChapterSummary
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaCover
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -32,6 +36,7 @@ fun GlobalSearchCardRow(
     onLongClick: (Manga) -> Unit,
     // TNK -->
     selection: Set<Long> = emptySet(),
+    getChapterInfo: (@Composable (Manga) -> State<ChapterSummary?>)? = null,
     // TNK <--
 ) {
     if (titles.isEmpty()) {
@@ -57,6 +62,7 @@ fun GlobalSearchCardRow(
                 onLongClick = { onLongClick(title) },
                 // TNK -->
                 isSelected = title.id in selection,
+                chapterInfo = getChapterInfo?.invoke(title)?.value,
                 // TNK <--
             )
         }
@@ -76,6 +82,7 @@ private fun MangaItem(
     onLongClick: () -> Unit,
     // TNK -->
     isSelected: Boolean,
+    chapterInfo: ChapterSummary?,
     // TNK <--
 ) {
     Box(modifier = Modifier.width(96.dp)) {
@@ -86,6 +93,11 @@ private fun MangaItem(
             coverBadgeStart = {
                 InLibraryBadge(enabled = isFavorite)
             },
+            // TNK -->
+            coverBadgeEnd = chapterInfo?.takeIf { it.chapterCount > 0 }?.let { info ->
+                { ChapterInfoBadges(info) }
+            },
+            // TNK <--
             coverAlpha = if (isFavorite) CommonMangaItemDefaults.BrowseFavoriteCoverAlpha else 1f,
             onClick = onClick,
             onLongClick = onLongClick,
@@ -95,6 +107,21 @@ private fun MangaItem(
         )
     }
 }
+
+// TNK -->
+@Composable
+private fun ChapterInfoBadges(info: ChapterSummary) {
+    // Sources report an unknown chapter number as -1
+    info.latestChapterNumber?.takeIf { it >= 0 }?.let { latest ->
+        Badge(text = stringResource(TNKMR.strings.badge_latest_chapter, formatChapterNumber(latest)))
+    }
+    Badge(
+        text = info.chapterCount.toString(),
+        color = MaterialTheme.colorScheme.tertiary,
+        textColor = MaterialTheme.colorScheme.onTertiary,
+    )
+}
+// TNK <--
 
 @Composable
 private fun EmptyResultItem() {

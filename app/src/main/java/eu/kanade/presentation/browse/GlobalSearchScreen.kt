@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import tachiyomi.domain.chapter.model.ChapterSummary
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.components.material.Scaffold
 
@@ -35,6 +36,9 @@ fun GlobalSearchScreen(
     onChangeSearchFilter: (SourceFilter) -> Unit,
     onToggleResults: () -> Unit,
     getManga: @Composable (Manga) -> State<Manga>,
+    // TNK -->
+    getChapterInfo: @Composable (Manga) -> State<ChapterSummary?>,
+    // TNK <--
     onClickSource: (Source) -> Unit,
     onClickItem: (Manga) -> Unit,
     onLongClickItem: (Manga) -> Unit,
@@ -97,6 +101,9 @@ fun GlobalSearchScreen(
             items = state.filteredItems,
             contentPadding = paddingValues,
             getManga = getManga,
+            // TNK -->
+            getChapterInfo = getChapterInfo,
+            // TNK <--
             onClickSource = onClickSource,
             onClickItem = onClickItem,
             onLongClickItem = onLongClickItem,
@@ -112,6 +119,9 @@ internal fun GlobalSearchContent(
     items: Map<Source, SearchItemResult>,
     contentPadding: PaddingValues,
     getManga: @Composable (Manga) -> State<Manga>,
+    // TNK -->
+    getChapterInfo: @Composable (Manga) -> State<ChapterSummary?>,
+    // TNK <--
     onClickSource: (Source) -> Unit,
     onClickItem: (Manga) -> Unit,
     onLongClickItem: (Manga) -> Unit,
@@ -144,6 +154,9 @@ internal fun GlobalSearchContent(
                             GlobalSearchCardRow(
                                 titles = result.result,
                                 getManga = getManga,
+                                // TNK -->
+                                getChapterInfo = getChapterInfo,
+                                // TNK <--
                                 onClick = onClickItem,
                                 onLongClick = onLongClickItem,
                                 // TNK -->

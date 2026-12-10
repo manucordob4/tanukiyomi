@@ -70,6 +70,9 @@ class SourcePreferences(
 
     /** Spaces out page loads in browse; read by SourceRepositoryImpl through the same key. */
     val paceBrowseLoads: Preference<Boolean> = preferenceStore.getBoolean("browse_pace_loads", false)
+
+    /** Shows each global search result's chapter count and latest chapter, fetching them when unknown. */
+    val globalSearchChapterInfo: Preference<Boolean> = preferenceStore.getBoolean("global_search_chapter_info", false)
     // TNK <--
 
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())

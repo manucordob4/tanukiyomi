@@ -12,6 +12,8 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.coroutines.launch
+import mihon.domain.source.interactor.UpdateMangaFromRemote
+import tachiyomi.domain.chapter.interactor.GetChapterSummaryByMangaId
 import tachiyomi.domain.hiddenmanga.model.HiddenManga
 import tachiyomi.domain.hiddenmanga.model.withoutHidden
 import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
@@ -40,6 +42,8 @@ class GlobalSearchViewModel(
     // SY <--
     // TNK -->
     hiddenMangaRepository: HiddenMangaRepository,
+    updateMangaFromRemote: UpdateMangaFromRemote,
+    getChapterSummaryByMangaId: GetChapterSummaryByMangaId,
     // TNK <--
 ) : SearchViewModel(
     // SY -->
@@ -54,6 +58,10 @@ class GlobalSearchViewModel(
     // SY -->
     sourceCategoryRepository = sourceCategoryRepository,
     // SY <--
+    // TNK -->
+    updateMangaFromRemote = updateMangaFromRemote,
+    getChapterSummaryByMangaId = getChapterSummaryByMangaId,
+    // TNK <--
 ) {
 
     @AssistedFactory

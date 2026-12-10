@@ -69,6 +69,9 @@ fun GlobalSearchScreen(
             onSearch = { viewModel.search() },
             getManga = { viewModel.getManga(it) },
             // TNK -->
+            getChapterInfo = { viewModel.getChapterInfo(it) },
+            // TNK <--
+            // TNK -->
             onChangeSearchFilter = viewModel::selectSourceFilter,
             // TNK <--
             onToggleResults = viewModel::toggleFilterResults,

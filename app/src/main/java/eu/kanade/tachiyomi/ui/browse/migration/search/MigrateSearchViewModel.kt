@@ -14,6 +14,8 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import kotlinx.coroutines.launch
+import mihon.domain.source.interactor.UpdateMangaFromRemote
+import tachiyomi.domain.chapter.interactor.GetChapterSummaryByMangaId
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.repository.SourceCategoryRepository
@@ -31,6 +33,10 @@ class MigrateSearchViewModel(
     // SY -->
     sourceCategoryRepository: SourceCategoryRepository,
     // SY <--
+    // TNK -->
+    updateMangaFromRemote: UpdateMangaFromRemote,
+    getChapterSummaryByMangaId: GetChapterSummaryByMangaId,
+    // TNK <--
 ) : SearchViewModel(
     sourcePreferences = sourcePreferences,
     sourceManager = sourceManager,
@@ -41,6 +47,10 @@ class MigrateSearchViewModel(
     // SY -->
     sourceCategoryRepository = sourceCategoryRepository,
     // SY <--
+    // TNK -->
+    updateMangaFromRemote = updateMangaFromRemote,
+    getChapterSummaryByMangaId = getChapterSummaryByMangaId,
+    // TNK <--
 ) {
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey
