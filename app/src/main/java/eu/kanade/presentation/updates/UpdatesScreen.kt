@@ -21,6 +21,7 @@ import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.isPullToRefreshEnabled
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -123,7 +124,7 @@ fun UpdateScreen(
                             isRefreshing = false
                         }
                     },
-                    enabled = !state.selectionMode,
+                    enabled = !state.selectionMode /* TNK --> */ && isPullToRefreshEnabled() /* TNK <-- */,
                     indicatorPadding = contentPadding,
                 ) {
                     if (state.items.isEmpty()) {

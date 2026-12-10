@@ -185,6 +185,9 @@ class LibraryPreferences(
     /** Moves the library search from the top bar to a field at the bottom of the screen. */
     val floatingSearch: Preference<Boolean> = preferenceStore.getBoolean("library_floating_search", false)
 
+    /** Lets pulling down refresh the library, an entry and Updates. */
+    val pullToRefresh: Preference<Boolean> = preferenceStore.getBoolean("pull_to_refresh", true)
+
     /** Pre-checks the categories last picked when adding an entry to the library. */
     val rememberLastCategories: Preference<Boolean> = preferenceStore.getBoolean("library_remember_last_categories", true)
 

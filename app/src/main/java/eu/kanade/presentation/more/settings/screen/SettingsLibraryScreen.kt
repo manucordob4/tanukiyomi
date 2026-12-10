@@ -100,6 +100,11 @@ data object SettingsLibraryScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.pullToRefresh,
+                    title = stringResource(TNKMR.strings.pref_pull_to_refresh),
+                    subtitle = stringResource(TNKMR.strings.pref_pull_to_refresh_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
                     preference = libraryPreferences.rememberLastCategories,
                     title = stringResource(TNKMR.strings.pref_remember_last_categories),
                     subtitle = stringResource(TNKMR.strings.pref_remember_last_categories_summary),
