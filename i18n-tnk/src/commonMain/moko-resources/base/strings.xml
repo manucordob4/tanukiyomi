@@ -210,4 +210,6 @@
     <string name="pref_library_floating_search">Search from the bottom of the screen</string>
     <string name="pref_pace_browse_loads">Space out page loads</string>
     <string name="pref_pace_browse_loads_summary">Waits a random 1.5 to 3 seconds between pages while browsing, so sources that ban fast scraping don't block you</string>
+    <string name="pref_remember_last_categories">Remember the last categories</string>
+    <string name="pref_remember_last_categories_summary">When adding an entry, the categories picked last time are already checked</string>
 </resources>

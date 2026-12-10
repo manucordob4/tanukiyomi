@@ -34,6 +34,8 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MangaDex
+import eu.kanade.tachiyomi.ui.library.lastAddedCategoryIds
+import eu.kanade.tachiyomi.ui.library.rememberAddedCategories
 import eu.kanade.tachiyomi.util.removeCovers
 import exh.metadata.metadata.RaisedSearchMetadata
 import exh.metadata.metadata.raiseMetadata
@@ -399,7 +401,10 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
                     setDialog(
                         Dialog.ChangeMangaCategory(
                             manga,
-                            categories.mapAsCheckboxState { it.id in preselectedIds },
+                            categories.mapAsCheckboxState {
+                                it.id in preselectedIds ||
+                                    /* TNK --> */ it.id in libraryPreferences.lastAddedCategoryIds() /* TNK <-- */
+                            },
                         ),
                     )
                 }
@@ -434,6 +439,9 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     }
 
     fun moveMangaToCategories(manga: Manga, categoryIds: List<Long>) {
+        // TNK -->
+        if (!manga.favorite) libraryPreferences.rememberAddedCategories(categoryIds)
+        // TNK <--
         viewModelScope.launch(Dispatchers.IO) {
             setMangaCategories.await(
                 mangaId = manga.id,

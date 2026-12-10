@@ -210,4 +210,6 @@
     <string name="pref_library_floating_search">Buscar desde la parte de abajo</string>
     <string name="pref_pace_browse_loads">Espaciar la carga de páginas</string>
     <string name="pref_pace_browse_loads_summary">Espera entre 1,5 y 3 segundos al azar entre páginas al explorar, para que las fuentes que bloquean la descarga rápida no te bloqueen</string>
+    <string name="pref_remember_last_categories">Recordar las últimas categorías</string>
+    <string name="pref_remember_last_categories_summary">Al añadir una serie, las categorías elegidas la última vez ya salen marcadas</string>
 </resources>

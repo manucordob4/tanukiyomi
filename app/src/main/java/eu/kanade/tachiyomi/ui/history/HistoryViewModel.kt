@@ -14,6 +14,8 @@ import eu.kanade.domain.chapter.interactor.HideFilteredChapters
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.presentation.history.HistoryUiModel
+import eu.kanade.tachiyomi.ui.library.lastAddedCategoryIds
+import eu.kanade.tachiyomi.ui.library.rememberAddedCategories
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -282,6 +284,9 @@ class HistoryViewModel(
     }
 
     fun moveMangaToCategoriesAndAddToLibrary(manga: Manga, categories: List<Long>) {
+        // TNK -->
+        if (!manga.favorite) libraryPreferences.rememberAddedCategories(categories)
+        // TNK <--
         moveMangaToCategory(manga.id, categories)
         if (manga.favorite) return
 
@@ -351,7 +356,10 @@ class HistoryViewModel(
             dialog.update {
                 Dialog.ChangeCategory(
                     manga = manga,
-                    initialSelection = categories.mapAsCheckboxState { it.id in selection },
+                    initialSelection = categories.mapAsCheckboxState {
+                        it.id in selection ||
+                            /* TNK --> */ (!manga.favorite && it.id in libraryPreferences.lastAddedCategoryIds()) /* TNK <-- */
+                    },
                 )
             }
         }

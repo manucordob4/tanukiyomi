@@ -185,6 +185,15 @@ class LibraryPreferences(
     /** Moves the library search from the top bar to a field at the bottom of the screen. */
     val floatingSearch: Preference<Boolean> = preferenceStore.getBoolean("library_floating_search", false)
 
+    /** Pre-checks the categories last picked when adding an entry to the library. */
+    val rememberLastCategories: Preference<Boolean> = preferenceStore.getBoolean("library_remember_last_categories", true)
+
+    /** Ids of the categories last picked when adding an entry to the library. */
+    val lastAddedCategories: Preference<Set<String>> = preferenceStore.getStringSet(
+        "library_last_added_categories",
+        emptySet(),
+    )
+
     /** Ids of the categories folded in the category list. */
     val collapsedCategories: Preference<Set<String>> = preferenceStore.getStringSet(
         "library_collapsed_categories",

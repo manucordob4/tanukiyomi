@@ -62,6 +62,8 @@ import eu.kanade.tachiyomi.source.isLocalOrStub
 import eu.kanade.tachiyomi.source.model.FilterList
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
+import eu.kanade.tachiyomi.ui.library.lastAddedCategoryIds
+import eu.kanade.tachiyomi.ui.library.rememberAddedCategories
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.webview.WebViewActivity
 import eu.kanade.tachiyomi.util.chapter.getNextUnread
@@ -923,7 +925,10 @@ class MangaViewModel(
             val selection = getMangaCategoryIds(manga)
             dialog.value = Dialog.ChangeCategory(
                 manga = manga,
-                initialSelection = categories.mapAsCheckboxState { it.id in selection },
+                initialSelection = categories.mapAsCheckboxState {
+                    it.id in selection ||
+                        /* TNK --> */ (!manga.favorite && it.id in libraryPreferences.lastAddedCategoryIds()) /* TNK <-- */
+                },
             )
         }
     }
@@ -990,6 +995,9 @@ class MangaViewModel(
     }
 
     fun moveMangaToCategoriesAndAddToLibrary(manga: Manga, categories: List<Long>) {
+        // TNK -->
+        if (!manga.favorite) libraryPreferences.rememberAddedCategories(categories)
+        // TNK <--
         moveMangaToCategory(categories)
         if (manga.favorite) return
 

@@ -98,6 +98,13 @@ data object SettingsLibraryScreen : SearchableSettings {
                     entries = ids.zip(labels).toMap(),
                     title = stringResource(MR.strings.default_category),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = libraryPreferences.rememberLastCategories,
+                    title = stringResource(TNKMR.strings.pref_remember_last_categories),
+                    subtitle = stringResource(TNKMR.strings.pref_remember_last_categories_summary),
+                ),
+                // TNK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = libraryPreferences.categorizedDisplaySettings,
                     title = stringResource(MR.strings.categorized_display_settings),
