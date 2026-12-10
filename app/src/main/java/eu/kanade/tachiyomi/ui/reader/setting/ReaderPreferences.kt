@@ -373,6 +373,9 @@ class ReaderPreferences(
 
     // TNK -->
     val firstPageAlone: Preference<Boolean> = preferenceStore.getBoolean("first_page_alone", false)
+
+    /** Re-pairs double pages when a spread cut in two would otherwise show split across two screens. */
+    val detectSplitSpreads: Preference<Boolean> = preferenceStore.getBoolean("detect_split_spreads", true)
     // TNK <--
 
     val centerMarginType: Preference<Int> = preferenceStore.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)

@@ -193,6 +193,7 @@ class ReaderSettingsViewModel(
         preferences.pagedDoubleTapZoomEnabled,
         preferences.firstPageAlone,
         preferences.pagedLongPressZoom,
+        preferences.detectSplitSpreads,
         // TNK <--
     ) {
         SimplePagedSettings(
@@ -211,6 +212,7 @@ class ReaderSettingsViewModel(
             doubleTapZoom = pagedDoubleTapZoomEnabled.get(),
             firstPageAlone = firstPageAlone.get(),
             longPressZoom = pagedLongPressZoom.get(),
+            detectSplitSpreads = detectSplitSpreads.get(),
             // TNK <--
         )
     }

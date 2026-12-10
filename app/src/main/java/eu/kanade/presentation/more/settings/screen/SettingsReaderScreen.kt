@@ -632,6 +632,12 @@ data object SettingsReaderScreen : SearchableSettings {
                     subtitle = stringResource(TNKMR.strings.pref_first_page_alone_summary),
                     visible = pageLayout != PagerConfig.PageLayout.SINGLE_PAGE,
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.detectSplitSpreads,
+                    title = stringResource(TNKMR.strings.pref_detect_split_spreads),
+                    subtitle = stringResource(TNKMR.strings.pref_detect_split_spreads_summary),
+                    visible = pageLayout != PagerConfig.PageLayout.SINGLE_PAGE,
+                ),
                 // TNK <--
                 Preference.PreferenceItem.ListPreference(
                     preference = readerPreferences.centerMarginType,

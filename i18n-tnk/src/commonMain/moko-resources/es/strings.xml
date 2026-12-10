@@ -225,4 +225,6 @@
     <string name="pref_ink_effect">Tinta impresa</string>
     <string name="pref_ink_bleed">Expansión de la tinta</string>
     <string name="pref_ink_relief">Relieve de la tinta</string>
+    <string name="pref_detect_split_spreads">Unir dobles páginas cortadas</string>
+    <string name="pref_detect_split_spreads_summary">Desplaza la doble página una vez por capítulo cuando las dos mitades de una doble página quedarían en pantallas distintas</string>
 </resources>

@@ -244,6 +244,10 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
                 label = stringResource(TNKMR.strings.pref_first_page_alone),
                 pref = viewModel.preferences.firstPageAlone,
             )
+            CheckboxItem(
+                label = stringResource(TNKMR.strings.pref_detect_split_spreads),
+                pref = viewModel.preferences.detectSplitSpreads,
+            )
             // TNK <--
 
             val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()

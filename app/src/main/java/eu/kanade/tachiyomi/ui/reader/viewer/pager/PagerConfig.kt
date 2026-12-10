@@ -31,6 +31,9 @@ class PagerConfig(settings: SimplePagedSettings, theme: ReaderPreferences.Reader
     // TNK -->
     var firstPageAlone = false
         private set
+
+    var detectSplitSpreads = false
+        private set
     // TNK <--
 
     @ColorInt
@@ -51,6 +54,7 @@ class PagerConfig(settings: SimplePagedSettings, theme: ReaderPreferences.Reader
         autoDoublePages = settings.pageLayout == PageLayout.AUTOMATIC
         // TNK -->
         firstPageAlone = settings.firstPageAlone
+        detectSplitSpreads = settings.detectSplitSpreads
         // TNK <--
         if (!autoDoublePages) {
             doublePages = settings.pageLayout == PageLayout.DOUBLE_PAGES && !settings.dualPageSplit

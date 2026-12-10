@@ -1281,7 +1281,7 @@ class ReaderActivity : BaseActivity() {
         viewModel.setDoublePages(viewer.config.doublePages)
     }
 
-    private fun shiftDoublePages() {
+    /* TNK --> */ internal /* TNK <-- */ fun shiftDoublePages() {
         val viewer = this.viewer as? PagerViewer ?: return
         viewer.config.let { config ->
             config.shiftDoublePage = !config.shiftDoublePage

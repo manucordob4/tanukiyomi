@@ -17,6 +17,7 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.viewpager.widget.ViewPager
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.reader.model.ChapterTransition
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
@@ -30,10 +31,13 @@ import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.collectChanges
 import eu.kanade.tachiyomi.ui.reader.viewer.mouseWheelInput
 import eu.kanade.tachiyomi.ui.reader.viewer.position
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
 import kotlin.math.min
@@ -301,8 +305,41 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         }
         // TNK <--
         tracker.onPageChange(position)
+        // TNK -->
+        checkSpreadPairing(position)
+        // TNK <--
     }
     // SY <--
+
+    // TNK -->
+
+    /** Chapters already re-paired for a spread, so differing spreads in one chapter can't flip it back and forth. */
+    private val spreadPairedChapterIds = mutableSetOf<Long>()
+
+    /**
+     * Shifts the double pages once per chapter when the shown pair's second page is the first half of a spread whose
+     * other half sits in the next pair.
+     */
+    private fun checkSpreadPairing(position: Int) {
+        if (!config.doublePages || !config.detectSplitSpreads) return
+        val (firstItem, secondItem) = pagerItems.joinedItems.getOrNull(position) ?: return
+        val first = firstItem as? ReaderPage ?: return
+        val second = secondItem as? ReaderPage ?: return
+        if (first is InsertPage || second is InsertPage) return
+        val chapterId = first.chapter.chapter.id ?: return
+        if (chapterId in spreadPairedChapterIds) return
+        val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return
+        if (listOf(first, second, next).any { it.status != Page.State.Ready }) return
+        val isR2L = (this is R2LPagerViewer) xor config.invertDoublePages
+        scope.launch {
+            val misPaired = withContext(Dispatchers.Default) {
+                PageSpreadDetector.isSpread(second, next, isR2L) && !PageSpreadDetector.isSpread(first, second, isR2L)
+            }
+            val stillShown = pagerItems.joinedItems.getOrNull(pager.currentItem)?.first == first
+            if (misPaired && stillShown && spreadPairedChapterIds.add(chapterId)) activity.shiftDoublePages()
+        }
+    }
+    // TNK <--
 
     /**
      * Tells this viewer to set the given [chapters] as active. If the pager is currently idle,
