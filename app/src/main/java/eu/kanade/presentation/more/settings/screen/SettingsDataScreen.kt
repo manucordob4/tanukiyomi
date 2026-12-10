@@ -81,6 +81,7 @@ import mihon.core.navigation.SyncSettingsSelectorRoute
 import mihon.core.navigation.SyncTriggerOptionsRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
+import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.rounded.QrCodeScanner
 import tachiyomi.core.common.i18n.pluralStringResource
@@ -95,6 +96,7 @@ import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import com.google.api.services.drive.model.File as DriveFile
 
 @Serializable
 data object SettingsDataScreen : SearchableSettings {
@@ -393,6 +395,11 @@ data object SettingsDataScreen : SearchableSettings {
                 ) {
                     if (webDavUrl.isNotBlank()) WebDavRestoreItem()
                 },
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(TNKMR.strings.action_google_drive_backups),
+                ) {
+                    if (uploadToGoogleDrive) GoogleDriveBackupsItem()
+                },
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(TNKMR.strings.action_backup_upload_now),
                     visible = uploadToGoogleDrive || uploadToWebDav,
@@ -404,6 +411,114 @@ data object SettingsDataScreen : SearchableSettings {
     }
 
     // TNK -->
+
+    /** Lists the backups in the app's Drive folder, to restore or delete one. */
+    @Composable
+    private fun GoogleDriveBackupsItem() {
+        val context = LocalContext.current
+        val navigator = LocalNavigator.current
+        val scope = rememberCoroutineScope()
+        val uploader = remember { context.appGraph.googleDriveBackupUploader }
+        var backups by remember { mutableStateOf<List<DriveFile>?>(null) }
+        var toDelete by remember { mutableStateOf<DriveFile?>(null) }
+        var isBusy by remember { mutableStateOf(false) }
+
+        fun runOrToast(block: suspend () -> Unit) {
+            if (isBusy) return
+            scope.launch {
+                isBusy = true
+                try {
+                    block()
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    logcat(LogPriority.ERROR, e)
+                    context.toast(e.message)
+                } finally {
+                    isBusy = false
+                }
+            }
+        }
+
+        TextPreferenceWidget(
+            title = stringResource(TNKMR.strings.action_google_drive_backups),
+            subtitle = stringResource(TNKMR.strings.action_google_drive_backups_summary),
+            onPreferenceClick = {
+                runOrToast {
+                    val found = uploader.listBackups()
+                    if (found.isEmpty()) context.toast(TNKMR.strings.google_drive_no_backups) else backups = found
+                }
+            },
+        )
+
+        toDelete?.let { backup ->
+            AlertDialog(
+                onDismissRequest = { toDelete = null },
+                title = { Text(text = backup.name) },
+                text = { Text(text = stringResource(TNKMR.strings.google_drive_delete_backup_confirm)) },
+                confirmButton = {
+                    TextButton(
+                        enabled = !isBusy,
+                        onClick = {
+                            runOrToast {
+                                uploader.delete(backup)
+                                toDelete = null
+                                backups = backups?.minus(backup)
+                            }
+                        },
+                    ) {
+                        Text(text = stringResource(MR.strings.action_delete))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { toDelete = null }) { Text(text = stringResource(MR.strings.action_cancel)) }
+                },
+            )
+        }
+
+        val files = backups ?: return
+        AlertDialog(
+            onDismissRequest = { if (!isBusy) backups = null },
+            title = { Text(text = stringResource(TNKMR.strings.action_google_drive_backups)) },
+            text = {
+                LazyColumn {
+                    items(files, key = { it.id }) { backup ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = backup.name,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable(enabled = !isBusy) {
+                                        runOrToast {
+                                            if (BackupRestoreWorker.isRunning(context.workManager)) {
+                                                context.toast(MR.strings.restore_in_progress)
+                                                return@runOrToast
+                                            }
+                                            val file = uploader.download(backup)
+                                            backups = null
+                                            navigator.push(RestoreBackupRoute(file.toUri().toString()))
+                                        }
+                                    }
+                                    .padding(vertical = 12.dp),
+                            )
+                            IconButton(enabled = !isBusy, onClick = { toDelete = backup }) {
+                                Icon(
+                                    imageVector = MaterialSymbols.Rounded.Delete,
+                                    contentDescription = stringResource(MR.strings.action_delete),
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(enabled = !isBusy, onClick = { backups = null }) {
+                    Text(stringResource(MR.strings.action_cancel))
+                }
+            },
+        )
+    }
+
     @Composable
     private fun WebDavRestoreItem() {
         val context = LocalContext.current

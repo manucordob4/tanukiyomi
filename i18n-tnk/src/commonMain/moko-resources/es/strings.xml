@@ -255,4 +255,8 @@
     <string name="guide_downloads_text">Carpetas por categoría, reintentar cada capítulo fallido, páginas comprimidas en JPEG XL y limpieza de carpetas huérfanas.</string>
     <string name="guide_extras_title">Y más</string>
     <string name="guide_extras_text">Un widget con actualizaciones o continuar leyendo, accesos en Ajustes rápidos y fondo desenfocado tras los diálogos.</string>
+    <string name="action_google_drive_backups">Copias en Google Drive</string>
+    <string name="action_google_drive_backups_summary">Restaura o borra las copias subidas a Google Drive</string>
+    <string name="google_drive_no_backups">No hay copias en Google Drive</string>
+    <string name="google_drive_delete_backup_confirm">¿Borrar esta copia de Google Drive?</string>
 </resources>

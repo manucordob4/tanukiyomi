@@ -255,4 +255,8 @@
     <string name="guide_downloads_text">Folders by category, a retry for each failed chapter, pages compressed to JPEG XL and a cleanup of orphaned folders.</string>
     <string name="guide_extras_title">And more</string>
     <string name="guide_extras_text">A widget that shows updates or continue reading, Quick Settings tiles and a blurred background behind dialogs.</string>
+    <string name="action_google_drive_backups">Backups in Google Drive</string>
+    <string name="action_google_drive_backups_summary">Restore or delete the backups uploaded to Google Drive</string>
+    <string name="google_drive_no_backups">No backups in Google Drive</string>
+    <string name="google_drive_delete_backup_confirm">Delete this backup from Google Drive?</string>
 </resources>

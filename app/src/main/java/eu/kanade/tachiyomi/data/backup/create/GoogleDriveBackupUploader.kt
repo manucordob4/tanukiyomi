@@ -27,11 +27,7 @@ class GoogleDriveBackupUploader(
 ) {
 
     suspend fun upload(file: UniFile) = withContext(Dispatchers.IO) {
-        val googleDriveService = googleDriveServiceLazy.value
-        googleDriveService.refreshToken()
-        val drive = googleDriveService.driveService
-            ?: throw IllegalStateException(context.stringResource(SYMR.strings.google_drive_not_signed_in))
-
+        val drive = signedInDrive()
         val folderId = findOrCreateFolder(drive)
         val metadata = File().apply {
             name = file.name
@@ -56,6 +52,46 @@ class GoogleDriveBackupUploader(
             .forEach { drive.files().delete(it.id).execute() }
     }
 
+    /** The backups in the app's Drive folder, newest first. */
+    suspend fun listBackups(): List<File> = withContext(Dispatchers.IO) {
+        val drive = signedInDrive()
+        val folderId = findOrCreateFolder(drive)
+        drive.files().list()
+            .setQ("'$folderId' in parents and trashed = false")
+            .setFields("files(id, name, size, modifiedTime)")
+            .execute()
+            .files
+            .filter { BackupCreator.FILENAME_REGEX.matches(it.name) }
+            .sortedByDescending { it.name }
+    }
+
+    /** Downloads [backup] to a unique cache file, removing previous Drive restore files first. */
+    suspend fun download(backup: File): java.io.File = withContext(Dispatchers.IO) {
+        val drive = signedInDrive()
+        context.cacheDir
+            .listFiles { file -> file.name.startsWith(RESTORE_FILE_PREFIX) }
+            ?.forEach { it.delete() }
+        val target = java.io.File.createTempFile(RESTORE_FILE_PREFIX, ".tachibk", context.cacheDir)
+        try {
+            target.outputStream().use { drive.files().get(backup.id).executeMediaAndDownloadTo(it) }
+            target
+        } catch (e: Throwable) {
+            target.delete()
+            throw e
+        }
+    }
+
+    suspend fun delete(backup: File) = withContext(Dispatchers.IO) {
+        signedInDrive().files().delete(backup.id).execute()
+    }
+
+    private suspend fun signedInDrive(): Drive {
+        val googleDriveService = googleDriveServiceLazy.value
+        googleDriveService.refreshToken()
+        return googleDriveService.driveService
+            ?: throw IllegalStateException(context.stringResource(SYMR.strings.google_drive_not_signed_in))
+    }
+
     // The drive.file scope only sees files this app created, so a folder made by hand with the same name is ignored.
     private fun findOrCreateFolder(drive: Drive): String {
         val folderName = "${context.stringResource(MR.strings.app_name)} backups"
@@ -76,3 +112,4 @@ class GoogleDriveBackupUploader(
 }
 
 private const val FOLDER_MIME_TYPE = "application/vnd.google-apps.folder"
+private const val RESTORE_FILE_PREFIX = "drive_restore_"

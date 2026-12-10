@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.App
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
+import eu.kanade.tachiyomi.data.backup.create.GoogleDriveBackupUploader
 import eu.kanade.tachiyomi.data.backup.create.WebDavBackupClient
 import eu.kanade.tachiyomi.data.backup.create.WebDavPasswordStore
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
@@ -193,6 +194,7 @@ interface AppGraph : ViewModelGraph {
     val getNextChapters: GetNextChapters
     val hideFilteredChapters: HideFilteredChapters
     val webDavBackupClient: WebDavBackupClient
+    val googleDriveBackupUploader: GoogleDriveBackupUploader
     val webDavPasswordStore: WebDavPasswordStore
     // TNK <--
 
