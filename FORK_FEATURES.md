@@ -15,9 +15,9 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 2 | One-tap e-ink mode | Y | small | ⬜ |
 | 3 | Fill mode and alignment in double pages | Y | small | ⬜ |
 | 4 | Vertical page inset in the pager | U | small | ⬜ |
-| 5 | Page animation speed and scroll distance | T | small | ⬜ |
+| 5 | Page animation speed and scroll distance | T | small | ✅ 40b9b5929e |
 | 6 | Webtoon side padding up to 40 % | T | small | ✅ c813a26014 |
-| 7 | Resume at the last page seen, from History | T | small | ⬜ |
+| 7 | Resume at the last page seen, from History | T | small | ✅ f96d6da77a (SY already had it; finished chapters now start over) |
 | 8 | Detect spreads cut in two from the seam | U | medium | ⬜ |
 | 9 | Ink filter | U | medium | ⬜ |
 | 10 | Better online page prefetch | U | medium | ⬜ |
@@ -93,7 +93,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 58 | Automatic backup every 3 hours, keep up to 100 | T | small | ⬜ |
+| 58 | Automatic backup every 3 hours, keep up to 100 | T | small | ✅ b8d915bd9b |
 | 59 | Drive folder browser | T | medium | ⬜ |
 
 ## Capture
@@ -132,7 +132,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 81 | Better updater: resumable download, SHA check, background check, silent install | S | medium | ⬜ |
-| 82 | Quick Settings tiles: incognito, update library, pause downloads | S | small | ⬜ |
+| 82 | Quick Settings tiles: incognito, update library, pause downloads | S | small | ✅ ecce8aa077 |
 | 83 | Configurable widget | S | medium | ⬜ |
 | 84 | Live Update notifications for downloads and backups | S | small | ⬜ |
 | 85 | Native crash report | Y | small/medium | ⬜ |
