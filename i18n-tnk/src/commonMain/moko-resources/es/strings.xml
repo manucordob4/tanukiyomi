@@ -222,4 +222,7 @@
     <string name="pref_global_search_chapter_info">Capítulos en la búsqueda global</string>
     <string name="pref_global_search_chapter_info_summary">Muestra el número de capítulos y el último capítulo de cada resultado. Descarga la lista de capítulos de los resultados que aún no la tienen</string>
     <string name="badge_latest_chapter">Cap. %1$s</string>
+    <string name="pref_ink_effect">Tinta impresa</string>
+    <string name="pref_ink_bleed">Expansión de la tinta</string>
+    <string name="pref_ink_relief">Relieve de la tinta</string>
 </resources>

@@ -55,6 +55,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -117,6 +118,8 @@ import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerEasing
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.Action
 import eu.kanade.tachiyomi.ui.reader.viewer.ViewerNavigation.NavigationRegion
+import eu.kanade.tachiyomi.ui.reader.viewer.inkRenderEffect
+import eu.kanade.tachiyomi.ui.reader.viewer.isInkEffectSupported
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.fitsDoublePages
@@ -780,6 +783,15 @@ class ReaderActivity : BaseActivity() {
         val colorFilter = remember(general.grayscale, general.invertedColors) {
             viewerColorFilter(general.grayscale, general.invertedColors)
         }
+        // TNK -->
+        val readerPreferences = settingsViewModel.preferences
+        val inkEffectEnabled by readerPreferences.inkEffect.collectAsState()
+        val inkBleed by readerPreferences.inkBleed.collectAsState()
+        val inkRelief by readerPreferences.inkRelief.collectAsState()
+        val inkEffect = remember(inkEffectEnabled, inkBleed, inkRelief) {
+            if (inkEffectEnabled && isInkEffectSupported) inkRenderEffect(inkBleed / 100f, inkRelief / 100f) else null
+        }
+        // TNK <--
 
         // Each viewer filters its page images alone: transition, loading and error pages keep their colours.
         CompositionLocalProvider(LocalPageColorFilter provides colorFilter) {
@@ -787,7 +799,8 @@ class ReaderActivity : BaseActivity() {
                 viewer?.Content(
                     modifier = Modifier
                         .fillMaxSize()
-                        .windowInsetsPadding(insets),
+                        .windowInsetsPadding(insets)
+                        /* TNK --> */.graphicsLayer { renderEffect = inkEffect }, /* TNK <-- */
                 )
             }
         }

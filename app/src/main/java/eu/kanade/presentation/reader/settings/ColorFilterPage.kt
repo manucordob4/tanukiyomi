@@ -12,8 +12,10 @@ import androidx.core.graphics.green
 import androidx.core.graphics.red
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences.Companion.ColorFilterMode
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
+import eu.kanade.tachiyomi.ui.reader.viewer.isInkEffectSupported
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
@@ -122,6 +124,37 @@ internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
         label = stringResource(MR.strings.pref_inverted_colors),
         pref = viewModel.preferences.invertedColors,
     )
+    // TNK -->
+    if (isInkEffectSupported) {
+        CheckboxItem(
+            label = stringResource(TNKMR.strings.pref_ink_effect),
+            pref = viewModel.preferences.inkEffect,
+        )
+        val inkEffect by viewModel.preferences.inkEffect.collectAsState()
+        if (inkEffect) {
+            val inkBleed by viewModel.preferences.inkBleed.collectAsState()
+            SliderItem(
+                value = inkBleed,
+                valueRange = 0..100 step 5,
+                steps = 19,
+                label = stringResource(TNKMR.strings.pref_ink_bleed),
+                valueString = "$inkBleed%",
+                onChange = { viewModel.preferences.inkBleed.set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+            val inkRelief by viewModel.preferences.inkRelief.collectAsState()
+            SliderItem(
+                value = inkRelief,
+                valueRange = 0..100 step 5,
+                steps = 19,
+                label = stringResource(TNKMR.strings.pref_ink_relief),
+                valueString = "$inkRelief%",
+                onChange = { viewModel.preferences.inkRelief.set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
+        }
+    }
+    // TNK <--
 }
 
 private fun getColorValue(currentColor: Int, color: Int, mask: Long, bitShift: Int): Int {

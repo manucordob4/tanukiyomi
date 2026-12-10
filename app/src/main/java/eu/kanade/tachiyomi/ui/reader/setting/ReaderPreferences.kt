@@ -225,6 +225,16 @@ class ReaderPreferences(
 
     val invertedColors: Preference<Boolean> = preferenceStore.getBoolean("pref_inverted_colors", false)
 
+    // TNK -->
+    val inkEffect: Preference<Boolean> = preferenceStore.getBoolean("pref_ink_effect", false)
+
+    /** How far ink spreads into the paper, from 0 to 100. */
+    val inkBleed: Preference<Int> = preferenceStore.getInt("pref_ink_bleed", 40)
+
+    /** How much ink edges stand out, from 0 to 100. */
+    val inkRelief: Preference<Int> = preferenceStore.getInt("pref_ink_relief", 40)
+    // TNK <--
+
     // endregion
 
     // region Controls
