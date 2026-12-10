@@ -24,6 +24,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import mihon.core.metro.AppCoroutineScope
+import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.data.source.BaseSourcePagingSource
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
@@ -80,6 +81,7 @@ class MangaDexFollowsViewModel(
     // TNK -->
     hiddenMangaRepository: HiddenMangaRepository,
     mangaRepository: MangaRepository,
+    updateMangaFromRemote: UpdateMangaFromRemote,
     // TNK <--
     @AppCoroutineScope appScope: CoroutineScope,
 ) : BrowseSourceViewModel(
@@ -113,6 +115,7 @@ class MangaDexFollowsViewModel(
     // TNK -->
     hiddenMangaRepository = hiddenMangaRepository,
     mangaRepository = mangaRepository,
+    updateMangaFromRemote = updateMangaFromRemote,
     // TNK <--
 ) {
     @AssistedFactory

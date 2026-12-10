@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import mihon.core.metro.AppCoroutineScope
+import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
@@ -95,6 +96,7 @@ class BrowseRecommendsViewModel(
     // TNK -->
     hiddenMangaRepository: HiddenMangaRepository,
     mangaRepository: MangaRepository,
+    updateMangaFromRemote: UpdateMangaFromRemote,
     // TNK <--
     @AppCoroutineScope appScope: CoroutineScope,
 ) : BrowseSourceViewModel(
@@ -131,6 +133,7 @@ class BrowseRecommendsViewModel(
     // TNK -->
     hiddenMangaRepository = hiddenMangaRepository,
     mangaRepository = mangaRepository,
+    updateMangaFromRemote = updateMangaFromRemote,
     // TNK <--
 ) {
     @AssistedFactory

@@ -231,4 +231,5 @@
     <string name="browse_entry_filter">Filter entries</string>
     <string name="browse_filter_started">Started</string>
     <string name="browse_filter_details">Details fetched</string>
+    <string name="action_fetch_details">Fetch missing details</string>
 </resources>

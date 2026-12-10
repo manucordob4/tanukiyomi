@@ -78,8 +78,10 @@ import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.core.common.Constants
+import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -210,6 +212,14 @@ fun BrowseSourceScreen(
                         // TNK -->
                         onBulkSelectClick = { bulkFavoriteViewModel.toggleSelectionMode(true) },
                         onEntryFilterClick = { showEntryFilter = true },
+                        onFetchDetailsClick = {
+                            val count = viewModel.fetchMissingDetails(loadedManga())
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    context.pluralStringResource(TNKMR.plurals.fetching_details, count, count),
+                                )
+                            }
+                        },
                         // TNK <--
                     )
                     // TNK -->

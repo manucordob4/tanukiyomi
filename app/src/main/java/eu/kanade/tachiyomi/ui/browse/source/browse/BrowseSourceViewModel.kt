@@ -60,11 +60,15 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import mihon.core.metro.AppCoroutineScope
+import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.mapAsCheckboxState
@@ -138,6 +142,7 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     // TNK -->
     hiddenMangaRepository: HiddenMangaRepository,
     private val mangaRepository: MangaRepository,
+    private val updateMangaFromRemote: UpdateMangaFromRemote,
     // TNK <--
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
@@ -237,6 +242,22 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     ) { inLibrary, started, details ->
         val startedIds = if (started == TriState.DISABLED) emptySet() else loadStartedMangaIds()
         BrowseEntryFilter(inLibrary, started, details, startedIds)
+    }
+
+    /**
+     * Fetches the details of the entries in [manga] that don't have them yet, a few at a time and outside this screen
+     * so leaving it doesn't stop them. Returns how many it fetches.
+     */
+    fun fetchMissingDetails(manga: List<Manga>): Int {
+        val pending = manga.filterNot { it.initialized }.distinctBy { it.id }
+        if (pending.isEmpty()) return 0
+        appScope.launch {
+            val permits = Semaphore(DETAILS_PARALLELISM)
+            pending
+                .map { entry -> launch { permits.withPermit { updateMangaFromRemote(entry, updateDetails = true) } } }
+                .joinAll()
+        }
+        return pending.size
     }
 
     /** Entries with a chapter read or begun, read once per filter change rather than per entry. */
@@ -743,4 +764,9 @@ private data class BrowseEntryFilter(
         TriState.ENABLED_NOT -> !value
     }
 }
+// TNK <--
+
+// TNK -->
+// Few at once, as a whole page of details is a burst of requests to one source
+private const val DETAILS_PARALLELISM = 2
 // TNK <--

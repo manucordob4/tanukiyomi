@@ -231,4 +231,5 @@
     <string name="browse_entry_filter">Filtrar series</string>
     <string name="browse_filter_started">Empezadas</string>
     <string name="browse_filter_details">Con detalles</string>
+    <string name="action_fetch_details">Obtener detalles que faltan</string>
 </resources>

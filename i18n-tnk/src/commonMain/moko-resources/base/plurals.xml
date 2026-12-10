@@ -4,4 +4,8 @@
         <item quantity="one">About %d per row</item>
         <item quantity="other">About %d per row</item>
     </plurals>
+    <plurals name="fetching_details">
+        <item quantity="one">Fetching the details of %d entry</item>
+        <item quantity="other">Fetching the details of %d entries</item>
+    </plurals>
 </resources>

@@ -5,4 +5,8 @@
         <item quantity="many">Unas %d por fila</item>
         <item quantity="other">Unas %d por fila</item>
     </plurals>
+    <plurals name="fetching_details">
+        <item quantity="one">Obteniendo los detalles de %d serie</item>
+        <item quantity="other">Obteniendo los detalles de %d series</item>
+    </plurals>
 </resources>
