@@ -48,6 +48,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.active
 import tachiyomi.presentation.core.util.collectAsState
+import tachiyomi.presentation.core.util.maxContentWidth
 
 @Composable
 fun HistoryScreen(
@@ -179,6 +180,9 @@ private fun HistoryScreenContent(
     val segments = remember(history) { segmentsOf(history) { it is HistoryUiModel.Header } }
     // TNK <--
     FastScrollLazyColumn(
+        // TNK -->
+        modifier = Modifier.maxContentWidth(),
+        // TNK <--
         contentPadding = contentPadding,
     ) {
         items(

@@ -45,6 +45,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.active
+import tachiyomi.presentation.core.util.maxContentWidth
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -145,6 +146,9 @@ fun UpdateScreen(
                         }
                     } else {
                         FastScrollLazyColumn(
+                            // TNK -->
+                            modifier = Modifier.maxContentWidth(),
+                            // TNK <--
                             contentPadding = contentPadding,
                         ) {
                             updatesLastUpdatedItem(lastUpdated)
