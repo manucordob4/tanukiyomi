@@ -66,6 +66,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import mihon.core.metro.AppCoroutineScope
 import tachiyomi.core.common.preference.CheckboxState
+import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
@@ -78,6 +79,7 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.MangaWithChapterCount
+import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.source.interactor.CountFeedSavedSearchBySourceId
 import tachiyomi.domain.source.interactor.DeleteSavedSearchById
 import tachiyomi.domain.source.interactor.GetRemoteManga
@@ -107,7 +109,8 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     @Assisted private val savedSearch: Long? = null,
     // SY <--
     private val sourceManager: SourceManager,
-    sourcePreferences: SourcePreferences,
+    /* TNK --> */
+    val /* TNK <-- */ sourcePreferences: SourcePreferences,
     private val libraryPreferences: LibraryPreferences,
     private val coverCache: CoverCache,
     private val getRemoteManga: GetRemoteManga,
@@ -134,6 +137,7 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     // SY <--
     // TNK -->
     hiddenMangaRepository: HiddenMangaRepository,
+    private val mangaRepository: MangaRepository,
     // TNK <--
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
@@ -224,6 +228,27 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
      * Flow of Pager flow tied to [State.listing]
      */
     private val hideInLibraryItems = sourcePreferences.hideInLibraryItems.get()
+
+    // TNK -->
+    private val entryFilter = combine(
+        sourcePreferences.browseFilterInLibrary.changes(),
+        sourcePreferences.browseFilterStarted.changes(),
+        sourcePreferences.browseFilterDetails.changes(),
+    ) { inLibrary, started, details ->
+        val startedIds = if (started == TriState.DISABLED) emptySet() else loadStartedMangaIds()
+        BrowseEntryFilter(inLibrary, started, details, startedIds)
+    }
+
+    /** Entries with a chapter read or begun, read once per filter change rather than per entry. */
+    private suspend fun loadStartedMangaIds(): Set<Long> {
+        val library = mangaRepository.getLibraryManga()
+            .filter { it.readCount > 0 || it.lastRead != null }
+            .map { it.id }
+        val outsideLibrary = mangaRepository.getReadMangaNotInLibrary().map { it.id }
+        return (library + outsideLibrary).toHashSet()
+    }
+
+    // TNK <--
     val mangaPagerFlowFlow = state.map { it.source to it.listing }
         .filter { (source, _) -> source != null }
         .map { (_, listing) -> listing }
@@ -251,6 +276,7 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
                     val hiddenKeys = hidden.mapTo(HashSet()) { it.source to it.url }
                     pagingData.filter { (it.value.first.source to it.value.first.url) !in hiddenKeys }
                 }
+                .combine(entryFilter) { pagingData, filter -> pagingData.filter { filter.matches(it.value.first) } }
             // TNK <--
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyFlow())
@@ -697,3 +723,24 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     }
     // SY <--
 }
+
+// TNK -->
+private data class BrowseEntryFilter(
+    val inLibrary: TriState,
+    val started: TriState,
+    val details: TriState,
+    val startedIds: Set<Long>,
+) {
+    fun matches(manga: Manga): Boolean {
+        return inLibrary.matches(manga.favorite) &&
+            started.matches(manga.id in startedIds) &&
+            details.matches(manga.initialized)
+    }
+
+    private fun TriState.matches(value: Boolean) = when (this) {
+        TriState.DISABLED -> true
+        TriState.ENABLED_IS -> value
+        TriState.ENABLED_NOT -> !value
+    }
+}
+// TNK <--

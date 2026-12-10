@@ -228,4 +228,7 @@
     <string name="pref_detect_split_spreads">Join spreads cut in two</string>
     <string name="pref_detect_split_spreads_summary">Shifts the double pages once per chapter when the two halves of a spread would land on different screens</string>
     <string name="pref_book_page_turn">Turn pages like a book</string>
+    <string name="browse_entry_filter">Filter entries</string>
+    <string name="browse_filter_started">Started</string>
+    <string name="browse_filter_details">Details fetched</string>
 </resources>

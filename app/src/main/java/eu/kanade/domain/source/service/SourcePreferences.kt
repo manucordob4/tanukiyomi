@@ -10,6 +10,7 @@ import mihon.domain.extension.model.ContentWarning
 import mihon.domain.migration.models.MigrationFlag
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
+import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.preference.getEnumSet
 import tachiyomi.core.common.preference.getLongArray
@@ -73,6 +74,11 @@ class SourcePreferences(
 
     /** Shows each global search result's chapter count and latest chapter, fetching them when unknown. */
     val globalSearchChapterInfo: Preference<Boolean> = preferenceStore.getBoolean("global_search_chapter_info", false)
+
+    /** Which browse entries show, by whether they're in the library, started and have their details, in every source. */
+    val browseFilterInLibrary: Preference<TriState> = preferenceStore.getEnum("browse_filter_in_library", TriState.DISABLED)
+    val browseFilterStarted: Preference<TriState> = preferenceStore.getEnum("browse_filter_started", TriState.DISABLED)
+    val browseFilterDetails: Preference<TriState> = preferenceStore.getEnum("browse_filter_details", TriState.DISABLED)
     // TNK <--
 
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())

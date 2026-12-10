@@ -34,6 +34,7 @@ import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.source.interactor.CountFeedSavedSearchBySourceId
 import tachiyomi.domain.source.interactor.DeleteSavedSearchById
 import tachiyomi.domain.source.interactor.GetRemoteManga
@@ -78,6 +79,7 @@ class MangaDexFollowsViewModel(
     getExhSavedSearch: GetExhSavedSearch,
     // TNK -->
     hiddenMangaRepository: HiddenMangaRepository,
+    mangaRepository: MangaRepository,
     // TNK <--
     @AppCoroutineScope appScope: CoroutineScope,
 ) : BrowseSourceViewModel(
@@ -110,6 +112,7 @@ class MangaDexFollowsViewModel(
     getExhSavedSearch = getExhSavedSearch,
     // TNK -->
     hiddenMangaRepository = hiddenMangaRepository,
+    mangaRepository = mangaRepository,
     // TNK <--
 ) {
     @AssistedFactory

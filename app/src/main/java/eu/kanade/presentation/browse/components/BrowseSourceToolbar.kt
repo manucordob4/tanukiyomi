@@ -25,6 +25,7 @@ import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.automirroredroundedfilled.Help
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.source.local.LocalSource
 
@@ -43,6 +44,7 @@ fun BrowseSourceToolbar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     // TNK -->
     onBulkSelectClick: (() -> Unit)? = null,
+    onEntryFilterClick: (() -> Unit)? = null,
     // TNK <--
 ) {
     // Avoid capturing unstable source in actions lambda
@@ -124,6 +126,16 @@ fun BrowseSourceToolbar(
                         }
                     }
                     // SY <--
+                    // TNK -->
+                    if (onEntryFilterClick != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(TNKMR.strings.browse_entry_filter),
+                                onClick = onEntryFilterClick,
+                            ),
+                        )
+                    }
+                    // TNK <--
                     if (isConfigurableSource) {
                         add(
                             AppBar.OverflowAction(

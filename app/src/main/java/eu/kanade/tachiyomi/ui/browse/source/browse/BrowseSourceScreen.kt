@@ -42,6 +42,7 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.BrowseSourceContent
 import eu.kanade.presentation.browse.MissingSourceScreen
+import eu.kanade.presentation.browse.components.BrowseEntryFilterDialog
 import eu.kanade.presentation.browse.components.BrowseSourceToolbar
 import eu.kanade.presentation.browse.components.BulkFavoriteDialogs
 import eu.kanade.presentation.browse.components.BulkSelectionToolbar
@@ -166,6 +167,13 @@ fun BrowseSourceScreen(
     )
     // Searching from the bottom bar, in reach of the thumb, instead of the top one
     var isFloatingSearchOpen by rememberSaveable { mutableStateOf(false) }
+    var showEntryFilter by rememberSaveable { mutableStateOf(false) }
+    if (showEntryFilter) {
+        BrowseEntryFilterDialog(
+            sourcePreferences = viewModel.sourcePreferences,
+            onDismissRequest = { showEntryFilter = false },
+        )
+    }
     // TNK <--
 
     Scaffold(
@@ -201,6 +209,7 @@ fun BrowseSourceScreen(
                         onSearch = viewModel::search,
                         // TNK -->
                         onBulkSelectClick = { bulkFavoriteViewModel.toggleSelectionMode(true) },
+                        onEntryFilterClick = { showEntryFilter = true },
                         // TNK <--
                     )
                     // TNK -->
