@@ -29,5 +29,18 @@ fun Modifier.preferenceSegment(index: Int, count: Int): Modifier {
         .background(MaterialTheme.colorScheme.surfaceContainer)
 }
 
+/**
+ * The place of each row in its group, for [preferenceSegment], where groups are the runs of rows between headers.
+ */
+fun <T> segmentsOf(items: List<T>, isHeader: (T) -> Boolean): Map<T, Pair<Int, Int>> = buildMap {
+    val group = mutableListOf<T>()
+    fun closeGroup() {
+        group.forEachIndexed { index, item -> put(item, index to group.size) }
+        group.clear()
+    }
+    items.forEach { if (isHeader(it)) closeGroup() else group += it }
+    closeGroup()
+}
+
 internal val SegmentHorizontalPadding = 16.dp
 private val SegmentGap = 2.dp
