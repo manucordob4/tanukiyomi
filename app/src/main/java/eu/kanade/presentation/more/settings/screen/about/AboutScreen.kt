@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,9 +22,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.more.LogoHeader
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import eu.kanade.presentation.util.rememberIs24HourSystem
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
@@ -70,8 +72,11 @@ fun AboutScreen() {
     // SY <--
 
     Scaffold(
+        // TNK -->
+        topBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(),
+        // TNK <--
         topBar = { scrollBehavior ->
-            AppBar(
+            /* TNK --> */ ExpressiveAppBar /* TNK <-- */(
                 title = stringResource(MR.strings.pref_category_about),
                 navigateUp = {
                     navigator.pop()
@@ -81,17 +86,25 @@ fun AboutScreen() {
             )
         },
     ) { contentPadding ->
+        // TNK -->
+        val showUpdater = BuildConfig.INCLUDE_UPDATER
+        val showWhatsNew = !BuildConfig.DEBUG
+        val rowCount = 3 + (if (showUpdater) 1 else 0) + (if (showWhatsNew) 1 else 0)
+        // TNK <--
         ScrollbarLazyColumn(
             contentPadding = contentPadding,
         ) {
             item {
                 LogoHeader(
-                    iconPadding = PaddingValues(vertical = 56.dp),
+                    iconPadding = PaddingValues(/* TNK --> */ top = 32.dp, bottom = 24.dp /* TNK <-- */),
                 )
             }
 
             item {
                 TextPreferenceWidget(
+                    // TNK -->
+                    modifier = Modifier.preferenceSegment(0, rowCount),
+                    // TNK <--
                     title = stringResource(MR.strings.version),
                     // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
                     // Date/time prefs only change in Appearance, which recreates this screen on return.
@@ -105,9 +118,12 @@ fun AboutScreen() {
                 )
             }
 
-            if (/* SY --> */ BuildConfig.INCLUDE_UPDATER /* SY <-- */) {
+            if (/* SY --> */ /* TNK --> */ showUpdater /* TNK <-- */ /* SY <-- */) {
                 item {
                     TextPreferenceWidget(
+                        // TNK -->
+                        modifier = Modifier.preferenceSegment(1, rowCount),
+                        // TNK <--
                         title = stringResource(MR.strings.check_for_updates),
                         widget = {
                             AnimatedVisibility(visible = isCheckingUpdates) {
@@ -147,9 +163,12 @@ fun AboutScreen() {
                 }
             }
 
-            if (!BuildConfig.DEBUG) {
+            if (/* TNK --> */ showWhatsNew /* TNK <-- */) {
                 item {
                     TextPreferenceWidget(
+                        // TNK -->
+                        modifier = Modifier.preferenceSegment(if (showUpdater) 2 else 1, rowCount),
+                        // TNK <--
                         title = stringResource(MR.strings.whats_new),
                         // SY -->
                         onPreferenceClick = { showWhatsNewDialog = true },
@@ -169,6 +188,9 @@ fun AboutScreen() {
 
             item {
                 TextPreferenceWidget(
+                    // TNK -->
+                    modifier = Modifier.preferenceSegment(rowCount - 2, rowCount),
+                    // TNK <--
                     title = stringResource(MR.strings.licenses),
                     onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
                 )
@@ -176,6 +198,9 @@ fun AboutScreen() {
 
             item {
                 TextPreferenceWidget(
+                    // TNK -->
+                    modifier = Modifier.preferenceSegment(rowCount - 1, rowCount),
+                    // TNK <--
                     title = stringResource(MR.strings.privacy_policy),
                     onPreferenceClick = {
                         uriHandler.openUri(/* TNK --> */ "https://github.com/${BuildConfig.GITHUB_REPO}#privacy" /* TNK <-- */)
