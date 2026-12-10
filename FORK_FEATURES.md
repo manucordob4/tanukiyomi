@@ -18,10 +18,10 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 5 | Page animation speed and scroll distance | T | small | ✅ 40b9b5929e |
 | 6 | Webtoon side padding up to 40 % | T | small | ✅ c813a26014 |
 | 7 | Resume at the last page seen, from History | T | small | ✅ f96d6da77a (SY already had it; finished chapters now start over) |
-| 8 | Detect spreads cut in two from the seam | U | medium | ⬜ |
-| 9 | Ink filter | U | medium | ⬜ |
-| 10 | Better online page prefetch | U | medium | ⬜ |
-| 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ⬜ own spine-rotation turn; maths from EasyFlipViewPager (Apache-2.0) |
+| 8 | Detect spreads cut in two from the seam | U | medium | ✅ f2826ee163 (shifts the pairs once per chapter; not seen on a real split spread, scorer unit-tested) |
+| 9 | Ink filter | U | medium | ✅ e7ad859369 (GPU shader, Android 13+) |
+| 10 | Better online page prefetch | U | medium | ✅ ee0633445a |
+| 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ✅ 0763981ecf (own spine-rotation turn) |
 | 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ⬜ |
 | 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ⬜ not universal (needs Vulkan); plan: Anime4K as a built-in WebGPU shader |
 
@@ -36,7 +36,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 18 | Saved library searches | Y | small | ⬜ |
 | 19 | Daily reading statistics | Y | small/medium | ⬜ |
 | 20 | "Also delete the files" when removing a local entry | Y | small | ⬜ |
-| 21 | Filter the library by source, orphaned ones included | T | medium | ⬜ |
+| 21 | Filter the library by source, orphaned ones included | T | medium | ✅ 0f33bf5cbe |
 | 22 | Orphaned source badge | T | small | ⬜ |
 | 23 | Tap the toolbar title to search | T | small | ⬜ |
 | 24 | Latest chapter written on the cover | T | small | ⬜ |
@@ -56,7 +56,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 33 | Jump to a page in browse | U | small | ⬜ |
 | 34 | Multi-select in browse, then download all | U | small | ⬜ |
 | 35 | Global search survives a broken extension | U | small | ⬜ |
-| 36 | Chapter count and latest chapter in global search | T | medium | ⬜ |
+| 36 | Chapter count and latest chapter in global search | T | medium | ✅ 8459e8351a (opt-in) |
 | 37 | Search matches every kind of apostrophe | T | small | ✅ 0e5437b0bb |
 | 38 | Settings and uninstall in a source's long-press menu | T | small | ⬜ |
 | 39 | Hide the extension update badge | T | small | ⬜ |
@@ -136,7 +136,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 83 | Configurable widget | S | medium | ⬜ |
 | 84 | Live Update notifications for downloads and backups | S | small | ⬜ |
 | 85 | Native crash report | Y | small/medium | ⬜ |
-| 86 | Diagnostic log | Y | medium | ⬜ |
+| 86 | Diagnostic log | Y | medium | ✅ d12f90a249 (adds memory and process exit reasons to the existing dump) |
 | 87 | Clean up orphaned download folders | S | medium | ⬜ |
 | 88 | Sharpen and re-encode saved pages as WebP | S | small | ⬜ |
 
