@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.visualName
 import tachiyomi.domain.category.model.Category
+import tachiyomi.presentation.core.components.material.PillTabIndicator
 import tachiyomi.presentation.core.components.material.TabText
 
 @Composable
@@ -21,6 +22,10 @@ internal fun LibraryTabs(
     PrimaryScrollableTabRow(
         selectedTabIndex = currentPageIndex,
         edgePadding = 0.dp,
+        // TNK -->
+        indicator = { PillTabIndicator(currentPageIndex) },
+        divider = {},
+        // TNK <--
     ) {
         categories.forEachIndexed { index, category ->
             Tab(
@@ -32,6 +37,9 @@ internal fun LibraryTabs(
                         badgeCount = getItemCountForCategory(category),
                     )
                 },
+                // TNK -->
+                selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                // TNK <--
                 unselectedContentColor = MaterialTheme.colorScheme.onSurface,
             )
         }

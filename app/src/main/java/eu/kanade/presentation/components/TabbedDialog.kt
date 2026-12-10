@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.MoreVert
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.PillTabIndicator
 import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -57,12 +58,19 @@ fun TabbedDialog(
                     modifier = Modifier.weight(1f),
                     selectedTabIndex = pagerState.currentPage,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    // TNK -->
+                    indicator = { PillTabIndicator(pagerState.currentPage) },
+                    divider = {},
+                    // TNK <--
                 ) {
                     tabTitles.fastForEachIndexed { index, tab ->
                         Tab(
                             selected = pagerState.currentPage == index,
                             onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
                             text = { TabText(text = tab) },
+                            // TNK -->
+                            selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                            // TNK <--
                             unselectedContentColor = MaterialTheme.colorScheme.onSurface,
                         )
                     }

@@ -1,13 +1,22 @@
 package tachiyomi.presentation.core.components.material
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TabIndicatorScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import tachiyomi.presentation.core.components.Pill
 
 @Composable
@@ -42,3 +51,23 @@ fun TabText(text: String, badgeCount: Int? = null) {
         }
     }
 }
+
+// TNK -->
+
+/**
+ * Expressive pill behind the selected tab. Pair it with `divider = {}` on the row and
+ * `selectedContentColor = onSecondaryContainer` on the tabs.
+ */
+@Composable
+fun TabIndicatorScope.PillTabIndicator(selectedTabIndex: Int) {
+    Box(
+        modifier = Modifier
+            .tabIndicatorOffset(selectedTabIndex)
+            // Tab rows place the indicator after the tabs, so it would cover their labels
+            .zIndex(-1f)
+            .fillMaxSize()
+            .padding(horizontal = 4.dp, vertical = 6.dp)
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+    )
+}
+// TNK <--
