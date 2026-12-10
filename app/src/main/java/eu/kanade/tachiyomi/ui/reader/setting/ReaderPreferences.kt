@@ -517,7 +517,7 @@ class ReaderPreferences(
 
     companion object {
         const val WEBTOON_PADDING_MIN = /* TNK --> */ -25 /* TNK <-- */
-        const val WEBTOON_PADDING_MAX = 25
+        const val WEBTOON_PADDING_MAX = /* TNK --> */ 40 /* TNK <-- */
 
         const val MILLI_CONVERSION = 100
 
