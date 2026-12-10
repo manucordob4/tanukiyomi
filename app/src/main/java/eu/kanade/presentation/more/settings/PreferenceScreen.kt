@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -8,11 +9,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import kotlinx.coroutines.delay
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
@@ -41,6 +44,28 @@ fun PreferenceScreen(
         }
     }
 
+    // TNK -->
+    // Consecutive items outside a group share a card, like a group's items
+    val looseRuns = remember(items) {
+        val runs = mutableMapOf<Preference, Pair<Int, Int>>()
+        var run = mutableListOf<Preference>()
+        fun close() {
+            run.forEachIndexed { index, preference -> runs[preference] = index to run.size }
+            run = mutableListOf()
+        }
+        items.forEach { preference ->
+            when {
+                preference is Preference.PreferenceItem<*, *> && preference.visible -> run.add(preference)
+                // A hidden item leaves its neighbours in one card
+                preference is Preference.PreferenceItem<*, *> -> Unit
+                else -> close()
+            }
+        }
+        close()
+        runs
+    }
+    // TNK <--
+
     ScrollbarLazyColumn(
         modifier = modifier,
         state = state,
@@ -60,11 +85,20 @@ fun PreferenceScreen(
                             )
                         }
                     }
+                    // TNK -->
+                    val visibleItems = preference.preferenceItems.filter { it.visible }
+                    // TNK <--
                     items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
+                        // TNK -->
+                        Box(Modifier.preferenceSegment(visibleItems.indexOf(item), visibleItems.size)) {
+                            // TNK <--
+                            PreferenceItem(
+                                item = item,
+                                highlightKey = highlightKey,
+                            )
+                            // TNK -->
+                        }
+                        // TNK <--
                     }
                     item {
                         if (i < items.lastIndex) {
@@ -75,10 +109,17 @@ fun PreferenceScreen(
 
                 // Create Preference Item
                 is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
-                    )
+                    // TNK -->
+                    val (index, count) = looseRuns[preference] ?: (-1 to 0)
+                    Box(Modifier.preferenceSegment(index, count)) {
+                        // TNK <--
+                        PreferenceItem(
+                            item = preference,
+                            highlightKey = highlightKey,
+                        )
+                        // TNK -->
+                    }
+                    // TNK <--
                 }
             }
         }

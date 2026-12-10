@@ -1,0 +1,33 @@
+package eu.kanade.presentation.more.settings.widget
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+
+/**
+ * Tanukiyomi-specific file
+ * Draws a preference as one segment of its group's card: the group's first and last rows round the card's outer
+ * corners and the rows between join with small corners, as in Material 3 Expressive lists.
+ */
+@Composable
+fun Modifier.preferenceSegment(index: Int, count: Int): Modifier {
+    if (index < 0 || count <= 0) return this
+    val outer = 24.dp
+    val inner = 6.dp
+    val top = if (index == 0) outer else inner
+    val bottom = if (index == count - 1) outer else inner
+    val shape = RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+    return this
+        .padding(horizontal = SegmentHorizontalPadding)
+        .padding(bottom = if (index == count - 1) 0.dp else SegmentGap)
+        .clip(shape)
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+}
+
+internal val SegmentHorizontalPadding = 16.dp
+private val SegmentGap = 2.dp

@@ -29,6 +29,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.LocalNavigator
@@ -136,29 +137,46 @@ data object SettingsMainScreen : NavKey {
                         key = { _, item -> item.hashCode() },
                     ) { index, item ->
                         val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
+                        // TNK -->
+                        var modifier: Modifier = Modifier.preferenceSegment(index, items.size)
+                        // TNK <--
                         var contentColor = LocalContentColor.current
                         if (twoPane) {
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
+                            modifier = modifier
                                 .then(
                                     if (selected) {
-                                        Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                                        Modifier.background(
+                                            /* TNK --> */ MaterialTheme.colorScheme.secondaryContainer, /* TNK <-- */
+                                        )
                                     } else {
                                         Modifier
                                     },
                                 )
                             if (selected) {
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                contentColor = /* TNK --> */ MaterialTheme.colorScheme.onSecondaryContainer /* TNK <-- */
                             }
                         }
+                        // TNK -->
+                        val (iconContainer, iconColor) = when (index % 3) {
+                            0 -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+                            1 ->
+                                MaterialTheme.colorScheme.secondaryContainer to
+                                    MaterialTheme.colorScheme.onSecondaryContainer
+                            else ->
+                                MaterialTheme.colorScheme.tertiaryContainer to
+                                    MaterialTheme.colorScheme.onTertiaryContainer
+                        }
+                        // TNK <--
                         CompositionLocalProvider(LocalContentColor provides contentColor) {
                             TextPreferenceWidget(
                                 modifier = modifier,
                                 title = stringResource(item.titleRes),
                                 subtitle = item.formatSubtitle(),
                                 icon = item.icon,
+                                // TNK -->
+                                iconTint = iconColor,
+                                iconContainerColor = iconContainer,
+                                // TNK <--
                                 onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
                             )
                         }
