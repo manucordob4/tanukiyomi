@@ -1,17 +1,35 @@
+<div align="center">
+
+<a href="https://github.com/manucordob4/tanukiyomi">
+    <img src="./.github/assets/logo.png" alt="Tanukiyomi logo" title="Tanukiyomi logo" width="80"/>
+</a>
+
 # Tanukiyomi
 
-Tanukiyomi is a free and open source manga reader for Android 8.0 and above. It is a fork of
-[TachiyomiSY](https://github.com/jobobby04/TachiyomiSY), which is itself based on [Mihon](https://github.com/mihonapp/mihon).
-It keeps everything from SY and Mihon, regularly cherry-picks their updates, and adds features from other forks such as
-[Komikku](https://github.com/komikku-app/komikku), [Yōkai](https://github.com/null2264/yokai) and J2K, plus long-requested
-features from the Mihon and SY issue trackers.
+### A manga reader that brings the best of the Mihon forks together
+Read manga, webtoons and comics on your Android device, with everything from
+[TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) and [Mihon](https://github.com/mihonapp/mihon) and features
+gathered from other forks.
+
+[![GitHub downloads](https://img.shields.io/github/downloads/manucordob4/tanukiyomi/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://github.com/manucordob4/tanukiyomi/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/manucordob4/tanukiyomi/build_check.yml?labelColor=27303D)](https://github.com/manucordob4/tanukiyomi/actions/workflows/build_check.yml)
+[![License: GPL-3.0](https://img.shields.io/github/license/manucordob4/tanukiyomi?labelColor=27303D&color=0877d2)](/LICENSE)
 
 ## Download
 
-Get the latest APK from the [releases page](https://github.com/manucordob4/tanukiyomi/releases/latest).
-If you're unsure which file to pick, take `Tanukiyomi-universal.apk`. The app checks that page for updates.
+[![Tanukiyomi Stable](https://img.shields.io/github/release/manucordob4/tanukiyomi.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://github.com/manucordob4/tanukiyomi/releases/latest)
 
-Report bugs and request features in the [issue tracker](https://github.com/manucordob4/tanukiyomi/issues).
+*Requires Android 8.0 or higher.* If you're unsure which file to pick, take `Tanukiyomi-universal.apk`.
+The app checks the releases page for updates.
+
+<img src="./.github/assets/screenshots/library_dark.webp" alt="Library" width="24%"/>
+<img src="./.github/assets/screenshots/entry.webp" alt="Entry screen" width="24%"/>
+<img src="./.github/assets/screenshots/reader.webp" alt="Reader" width="24%"/>
+<img src="./.github/assets/screenshots/reader_settings.webp" alt="Reader settings" width="24%"/>
+
+[Report a bug or request a feature](https://github.com/manucordob4/tanukiyomi/issues)
+
+</div>
 
 ## Features
 
@@ -19,11 +37,18 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 
 ### Tanukiyomi's own features
 
-#### Library
+<img src="./.github/assets/screenshots/library_sections.webp" alt="Library with folding categories" width="30%" align="right"/>
+
+<details open>
+  <summary><b>Library</b></summary>
+
 - Unread count shown as a small dot instead of a number, optionally.
 - Source icon and source language flag on library entries.
 - `Panorama comfortable grid` that fits wide covers.
 - Cover badges that scale with the size of the grid.
+- Set the cover size of the automatic grid, with a preview of how many covers fit in a row.
+- Show the library as one list with a folding header per category, instead of a tab per category.
+- Search the library from a floating button at the bottom of the screen, in reach of the thumb.
 - Group the library by tag, author or language.
 - Hide categories from the library; show hidden ones on demand.
 - Include and exclude categories in the library filter, with excluded categories' tabs hidden too.
@@ -38,7 +63,11 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - `Manual` sort: drag the entries of a category into your own order.
 - `Reading lists`: ordered lists of series apart from categories, with a button to continue the first unfinished one.
 
-#### Browse, sources and extensions
+</details>
+
+<details open>
+  <summary><b>Browse, sources and extensions</b></summary>
+
 - Search box and an "18+ only" filter in the sources list.
 - Set a reading mode per source, used when an entry has no mode of its own.
 - Hide series from browse, global search and feeds, manage them in Settings → Browse → Hidden series, and sync them between devices.
@@ -55,7 +84,11 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - Optionally get notified about orphaned extensions no store lists anymore.
 - Confirm before revoking trust in unknown extensions.
 
-#### Entry screen
+</details>
+
+<details open>
+  <summary><b>Entry screen</b></summary>
+
 - Theme the entry screen after its cover.
 - Panorama and top-aligned covers, and a read button that can be moved to either side.
 - Suggestions from the same source, loaded automatically or only when asked for.
@@ -66,7 +99,15 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - Merge mode that reads merged entries one after another, for sequels.
 - Offer smart search when migrating a single entry.
 
-#### Reader
+</details>
+
+<details open>
+  <summary><b>Reader</b></summary>
+
+- Automatic background that matches the colour of the page's edges, gray included, and splits in two when two pages
+  with different backgrounds are side by side.
+- Reader settings grouped into folding sections, with dropdowns for long lists of choices.
+- A separate reading mode for tablets and other large screens.
 - Panel-by-panel reading in the paged viewer, optionally hiding everything around the current panel.
 - The long strip remembers how far into a page it was left.
 - Page grid with thumbnails of the current chapter's pages.
@@ -82,7 +123,11 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - Narrow the long strip to a phone's width on wide screens, including a negative side padding.
 - Split, rotate and measure wide JXL pages.
 
-#### Updates and History
+</details>
+
+<details open>
+  <summary><b>Updates and History</b></summary>
+
 - New chapters of the same entry and day grouped in Updates.
 - Clear the Updates list.
 - Lists of the entries whose last update failed and of those the next update will check.
@@ -94,7 +139,11 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - Resume from the furthest read chapter instead of the last one read, optionally.
 - Resuming skips chapters hidden by the chapter filters.
 
-#### Downloads and local source
+</details>
+
+<details open>
+  <summary><b>Downloads and local source</b></summary>
+
 - Optionally compress downloaded pages to JPEG XL without losing quality.
 - Configurable refresh interval for the download index.
 - Downloads stay found when a source renames a chapter's scanlator.
@@ -103,21 +152,35 @@ Report bugs and request features in the [issue tracker](https://github.com/manuc
 - Local series inside grouping folders, such as `local/Group/Series`.
 - Name local chapters by their file instead of ComicInfo or EPUB metadata, optionally.
 
-#### Tracking
+</details>
+
+<details open>
+  <summary><b>Tracking</b></summary>
+
 - `Local` tracker that needs no account and stores status, score, progress and dates on the device.
 
-#### Backups
+</details>
+
+<details open>
+  <summary><b>Backups</b></summary>
+
 - Upload automatic backups to Google Drive or a WebDAV server, and restore from WebDAV.
 - Custom covers are kept in backups.
 - Sync decodes downloaded data as it arrives, so huge libraries don't run out of memory.
 
-#### Appearance and navigation
+</details>
+
+<details open>
+  <summary><b>Appearance and navigation</b></summary>
+
 - Themes: Tanukiyomi, Yōkai, Doki, Cloudflare, Cotton Candy, Doom, Matrix, Mocha and Sapphire.
 - Custom theme built from a picked seed color, with palette styles.
 - Choose and order the navigation bar tabs.
 - Choose what long-pressing Browse, Updates and History does.
 - Launcher shortcut to the manga last read.
 - Spanish translation of everything Tanukiyomi adds.
+
+</details>
 
 <details>
   <summary><h3>Features from TachiyomiSY</h3></summary>
