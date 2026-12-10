@@ -1,7 +1,11 @@
 package eu.kanade.tachiyomi.util
 
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
+import android.os.Debug
+import androidx.core.content.getSystemService
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.tachiyomi.BuildConfig
@@ -22,6 +26,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Inject
 class CrashLogUtil(
@@ -39,6 +44,10 @@ class CrashLogUtil(
 
             file.appendText(getDebugInfo() + "\n\n")
             getExtensionsInfo()?.let { file.appendText("$it\n\n") }
+            // TNK -->
+            file.appendText(getMemoryInfo() + "\n\n")
+            getProcessExitInfo()?.let { file.appendText("$it\n\n") }
+            // TNK <--
             exception?.let { file.appendText("$it\n\n") }
 
             // SY -->
@@ -72,6 +81,57 @@ class CrashLogUtil(
             Current time: ${now.toLocalDateTime(tz)}${tz.offsetAt(now)}
         """.trimIndent()
     }
+
+    // TNK -->
+    private fun getMemoryInfo(): String {
+        val megabyte = 1024L * 1024L
+        val runtime = Runtime.getRuntime()
+        val javaHeapUsed = (runtime.totalMemory() - runtime.freeMemory()) / megabyte
+        val systemMemory = ActivityManager.MemoryInfo()
+        context.getSystemService<ActivityManager>()?.getMemoryInfo(systemMemory)
+        return """
+            Java heap: $javaHeapUsed of ${runtime.maxMemory() / megabyte} MB
+            Native heap: ${Debug.getNativeHeapAllocatedSize() / megabyte} MB
+            System memory available: ${systemMemory.availMem / megabyte} MB (low: ${systemMemory.lowMemory})
+        """.trimIndent()
+    }
+
+    /**
+     * Why the app's last processes ended. A native crash or an out-of-memory kill ends the process before
+     * anything reaches logcat, so this is the only trace of it.
+     */
+    private fun getProcessExitInfo(): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        val activityManager = context.getSystemService<ActivityManager>() ?: return null
+        val exits = activityManager.getHistoricalProcessExitReasons(context.packageName, 0, MAX_PROCESS_EXITS)
+        if (exits.isEmpty()) return null
+        return exits.joinToString("\n", prefix = "Recent process exits:\n") { exit ->
+            val time = Instant.fromEpochMilliseconds(exit.timestamp)
+            "$time: ${exitReasonName(exit.reason)} (${exit.description ?: "no description"}), " +
+                "PSS ${exit.pss / 1024} MB, RSS ${exit.rss / 1024} MB"
+        }
+    }
+
+    private fun exitReasonName(reason: Int): String = when (reason) {
+        ApplicationExitInfo.REASON_ANR -> "ANR"
+        ApplicationExitInfo.REASON_CRASH -> "Crash"
+        ApplicationExitInfo.REASON_CRASH_NATIVE -> "Native crash"
+        ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "Dependency died"
+        ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "Excessive resource usage"
+        ApplicationExitInfo.REASON_EXIT_SELF -> "Exited itself"
+        ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "Initialization failure"
+        ApplicationExitInfo.REASON_LOW_MEMORY -> "Low memory"
+        ApplicationExitInfo.REASON_OTHER -> "Other"
+        ApplicationExitInfo.REASON_PACKAGE_STATE_CHANGE -> "Package state changed"
+        ApplicationExitInfo.REASON_PACKAGE_UPDATED -> "Package updated"
+        ApplicationExitInfo.REASON_FREEZER -> "Freezer"
+        ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "Permission change"
+        ApplicationExitInfo.REASON_SIGNALED -> "Signaled"
+        ApplicationExitInfo.REASON_USER_REQUESTED -> "User requested"
+        ApplicationExitInfo.REASON_USER_STOPPED -> "User stopped"
+        else -> "Unknown ($reason)"
+    }
+    // TNK <--
 
     private suspend fun getExtensionsInfo(): String? {
         val availableExtensions = extensionManager.availableExtensionsFlow.value.associateBy { it.pkgName }
@@ -127,3 +187,7 @@ private val Extension.NotLoaded.Reason.description: String
         Extension.NotLoaded.Reason.Malformed -> "Malformed"
         is Extension.NotLoaded.Reason.Failed -> "Failed ($message)"
     }
+
+// TNK -->
+private const val MAX_PROCESS_EXITS = 5
+// TNK <--
