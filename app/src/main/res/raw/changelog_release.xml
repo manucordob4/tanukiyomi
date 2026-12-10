@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.1.0" changeDate="December 10, 2026">
+        <changelogtext>[b]Reader[/b]</changelogtext>
+        <changelogtext>The automatic background follows the colour of the page's edges, such as grey margins</changelogtext>
+        <changelogtext>Two pages side by side, or one page in landscape, get a background per side</changelogtext>
+        <changelogtext>Reader settings use dropdowns for long lists and fold rarely used ones into sections</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.0.0" changeDate="December 9, 2026">
         <changelogtext>[b]First Tanukiyomi release[/b]</changelogtext>
         <changelogtext>Based on TachiyomiSY 1.13.2 and Mihon 0.21.3</changelogtext>
