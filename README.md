@@ -116,6 +116,7 @@ The app checks the releases page for updates.
 - Chapters left in the top bar, an optional clock and an optional bookmark button.
 - Undo a jump made with the page slider.
 - Optional delay between volume key page turns.
+- Optional book page turn in the paged viewer: the page curls like paper, drawn with OpenGL.
 - Smaller tap zones, disabling zoom, and double tap to zoom in the paged viewer.
 - Hold a finger on a page to zoom in, release to zoom back out.
 - Show the first page of a chapter alone in double pages.
@@ -175,6 +176,9 @@ The app checks the releases page for updates.
 
 - Themes: Tanukiyomi, Yōkai, Doki, Cloudflare, Cotton Candy, Doom, Matrix, Mocha and Sapphire.
 - Custom theme built from a picked seed color, with palette styles.
+- Floating navigation bar, and Material 3 Expressive styling: lists grouped into rounded cards, pill tabs, wavy
+  progress and large collapsing titles.
+- The entry screen zooms out of the tapped cover, with the cover as its background.
 - Choose and order the navigation bar tabs.
 - Choose what long-pressing Browse, Updates and History does.
 - Launcher shortcut to the manga last read.
