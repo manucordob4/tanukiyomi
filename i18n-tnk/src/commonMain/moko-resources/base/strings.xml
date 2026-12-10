@@ -234,4 +234,6 @@
     <string name="action_fetch_details">Fetch missing details</string>
     <string name="action_save_browse_snapshot">Save for offline</string>
     <string name="label_browse_snapshot">Saved</string>
+    <string name="pref_download_folders_by_category">Folders by category</string>
+    <string name="pref_download_folders_by_category_summary">New series download into a folder named after their category. Series already downloaded keep their folder</string>
 </resources>

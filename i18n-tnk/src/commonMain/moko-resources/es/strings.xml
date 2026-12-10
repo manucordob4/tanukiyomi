@@ -234,4 +234,6 @@
     <string name="action_fetch_details">Obtener detalles que faltan</string>
     <string name="action_save_browse_snapshot">Guardar para sin conexión</string>
     <string name="label_browse_snapshot">Guardada</string>
+    <string name="pref_download_folders_by_category">Carpetas por categoría</string>
+    <string name="pref_download_folders_by_category_summary">Las series nuevas se descargan en una carpeta con el nombre de su categoría. Las series ya descargadas conservan su carpeta</string>
 </resources>

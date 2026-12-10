@@ -324,11 +324,15 @@ class DownloadManager(
             cache.removeManga(manga)
 
             // Delete source directory if empty
-            val sourceDir = provider.findSourceDir(source)
-            if (sourceDir?.listFiles()?.isEmpty() == true) {
-                sourceDir.delete()
+            // TNK -->
+            // With folders by category a source has a folder in each category, and keeps its index while one is left
+            val sourceDirs = provider.findAllSourceDirs(source)
+            val emptySourceDirs = sourceDirs.filter { it.listFiles()?.isEmpty() == true }
+            emptySourceDirs.forEach { it.delete() }
+            if (emptySourceDirs.size == sourceDirs.size) {
                 cache.removeSource(source)
             }
+            // TNK <--
         }
     }
 
@@ -422,22 +426,25 @@ class DownloadManager(
      * @param newSource the new source.
      */
     suspend fun renameSource(oldSource: Source, newSource: Source) = withContext(Dispatchers.IO) {
-        val oldFolder = provider.findSourceDir(oldSource) ?: return@withContext
         val newName = provider.getSourceDirName(newSource)
+        // TNK -->
+        // Folders by category give a source a folder in each category
+        provider.findAllSourceDirs(oldSource).forEach { oldFolder ->
+            // TNK <--
+            if (oldFolder.name == newName) return@forEach
 
-        if (oldFolder.name == newName) return@withContext
-
-        val capitalizationChanged = oldFolder.name.equals(newName, ignoreCase = true)
-        if (capitalizationChanged) {
-            val tempName = newName + Downloader.TMP_DIR_SUFFIX
-            if (!oldFolder.renameTo(tempName)) {
-                logcat(LogPriority.ERROR) { "Failed to rename source download folder: ${oldFolder.name}" }
-                return@withContext
+            val capitalizationChanged = oldFolder.name.equals(newName, ignoreCase = true)
+            if (capitalizationChanged) {
+                val tempName = newName + Downloader.TMP_DIR_SUFFIX
+                if (!oldFolder.renameTo(tempName)) {
+                    logcat(LogPriority.ERROR) { "Failed to rename source download folder: ${oldFolder.name}" }
+                    return@forEach
+                }
             }
-        }
 
-        if (!oldFolder.renameTo(newName)) {
-            logcat(LogPriority.ERROR) { "Failed to rename source download folder: ${oldFolder.name}" }
+            if (!oldFolder.renameTo(newName)) {
+                logcat(LogPriority.ERROR) { "Failed to rename source download folder: ${oldFolder.name}" }
+            }
         }
     }
 

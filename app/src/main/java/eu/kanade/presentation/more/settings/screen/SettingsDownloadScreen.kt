@@ -53,6 +53,11 @@ data object SettingsDownloadScreen : SearchableSettings {
                 title = stringResource(TNKMR.strings.pref_compress_pages_jxl),
                 subtitle = stringResource(TNKMR.strings.pref_compress_pages_jxl_summary),
             ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = downloadPreferences.foldersByCategory,
+                title = stringResource(TNKMR.strings.pref_download_folders_by_category),
+                subtitle = stringResource(TNKMR.strings.pref_download_folders_by_category_summary),
+            ),
             // TNK <--
             Preference.PreferenceItem.SliderPreference(
                 preference = downloadPreferences.parallelSourceLimit,

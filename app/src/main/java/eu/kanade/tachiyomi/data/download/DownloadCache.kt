@@ -274,7 +274,10 @@ class DownloadCache(
             var sourceDir = rootDownloadsDir.sourceDirs[manga.source]
             if (sourceDir == null) {
                 val source = sourceManager.get(manga.source) ?: return
-                val sourceUniFile = provider.findSourceDir(source) ?: return
+                // TNK -->
+                // A source may only have a folder inside a category folder
+                val sourceUniFile = provider.findSourceDir(source) ?: mangaUniFile.parentFile ?: return
+                // TNK <--
                 sourceDir = SourceDirectory(sourceUniFile)
                 rootDownloadsDir.sourceDirs += manga.source to sourceDir
             }
@@ -459,17 +462,33 @@ class DownloadCache(
             rootDownloadsDirMutex.withLock {
                 val updatedRootDir = RootDirectory(storageManager.getDownloadsDirectory())
 
-                updatedRootDir.sourceDirs = updatedRootDir.dir?.listFiles().orEmpty()
+                // TNK -->
+                val rootChildDirs = updatedRootDir.dir?.listFiles().orEmpty()
                     .filter { it.isDirectory && !it.name.isNullOrBlank() }
-                    .flatMap { dir ->
-                        val sourceDir = SourceDirectory(dir)
-                        sourceIdsByDirName[dir.name!!.lowercase()].orEmpty().map { it to sourceDir }
-                    }
+                val (rootSourceUniFiles, categoryUniFiles) = rootChildDirs
+                    .partition { it.name!!.lowercase() in sourceIdsByDirName }
+                // Folders by category keep more source folders one level down
+                val categorySourceUniFiles = categoryUniFiles.flatMap { categoryDir ->
+                    categoryDir.listFiles().orEmpty()
+                        .filter { it.isDirectory && it.name?.lowercase() in sourceIdsByDirName }
+                }
+                // A source's folders, with the one at the root first
+                val sourceUniFilesByName = (rootSourceUniFiles + categorySourceUniFiles)
+                    .groupBy { it.name!!.lowercase() }
+                val sourceDirsByName = sourceUniFilesByName.mapValues { (_, dirs) -> SourceDirectory(dirs.first()) }
+                updatedRootDir.sourceDirs = sourceDirsByName
+                    .flatMap { (dirName, sourceDir) -> sourceIdsByDirName[dirName].orEmpty().map { it to sourceDir } }
                     .toMap()
+                // TNK <--
 
                 updatedRootDir.sourceDirs.values.distinct().map { sourceDir ->
                     async {
-                        sourceDir.mangaDirs = sourceDir.dir?.listFiles().orEmpty()
+                        // TNK -->
+                        val sourceUniFiles = sourceUniFilesByName[sourceDir.dir?.name?.lowercase()].orEmpty()
+                        // A manga in several of them keeps the first, as the provider finds that one first
+                        sourceDir.mangaDirs = sourceUniFiles.reversed()
+                            .flatMap { it.listFiles().orEmpty().toList() }
+                            // TNK <--
                             .filter { it.isDirectory && !it.name.isNullOrBlank() }
                             .associate { it.name!! to MangaDirectory(it) }
 

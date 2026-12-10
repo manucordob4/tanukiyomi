@@ -19,7 +19,9 @@ import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.storage.service.StorageManager
@@ -29,6 +31,7 @@ import java.io.IOException
 /**
  * This class is used to provide the directories where the downloads should be saved.
  * It uses the following path scheme: /<root downloads dir>/<source name>/<manga>/<chapter>
+ * TNK: with folders by category, new manga go in /<root downloads dir>/<category>/<source name>/<manga>/<chapter>
  *
  * @param context the application context.
  */
@@ -38,6 +41,10 @@ class DownloadProvider(
     private val context: Context,
     private val storageManager: StorageManager,
     private val libraryPreferences: LibraryPreferences,
+    // TNK -->
+    private val downloadPreferences: DownloadPreferences,
+    private val getCategories: GetCategories,
+    // TNK <--
 ) {
 
     private val downloadsDir: UniFile?
@@ -49,10 +56,43 @@ class DownloadProvider(
      * @param mangaTitle the title of the manga to query.
      * @param source the source of the manga.
      */
-    internal suspend fun getMangaDir(mangaTitle: String, source: Source): Result<UniFile> =
-        withContext(Dispatchers.IO) { createMangaDir(mangaTitle, source) }
+    internal suspend fun getMangaDir(
+        mangaTitle: String,
+        source: Source,
+        // TNK -->
+        categoryDirName: String? = null,
+        // TNK <--
+    ): Result<UniFile> =
+        withContext(Dispatchers.IO) {
+            // TNK -->
+            // A manga keeps the folder it already has, so its chapters stay together when its category changes
+            findMangaDir(mangaTitle, source)?.let { return@withContext Result.success(it) }
+            // TNK <--
+            createMangaDir(mangaTitle, source, /* TNK --> */ categoryDirName /* TNK <-- */)
+        }
 
-    private fun createMangaDir(mangaTitle: String, source: Source): Result<UniFile> {
+    // TNK -->
+
+    /** The folder for new downloads of [manga] when downloads go in folders by category, otherwise null. */
+    suspend fun getCategoryDirName(manga: Manga): String? {
+        if (!downloadPreferences.foldersByCategory.get()) return null
+        val category = getCategories.await(manga.id).minByOrNull { it.order }
+        val categoryName = category?.takeUnless { it.isSystemCategory }?.name
+            ?: context.stringResource(MR.strings.label_default)
+        return DiskUtil.buildValidFilename(
+            categoryName,
+            disallowNonAscii = libraryPreferences.disallowNonAsciiFilenames.get(),
+        )
+    }
+    // TNK <--
+
+    private fun createMangaDir(
+        mangaTitle: String,
+        source: Source,
+        /* TNK --> */
+        categoryDirName: String?,
+        /* TNK <-- */
+    ): Result<UniFile> {
         val downloadsDir = downloadsDir
         if (downloadsDir == null) {
             logcat(LogPriority.ERROR) { "Failed to create download directory" }
@@ -61,10 +101,24 @@ class DownloadProvider(
             )
         }
 
+        // TNK -->
+        val parentDir = if (categoryDirName == null) {
+            downloadsDir
+        } else {
+            downloadsDir.createDirectory(categoryDirName) ?: return Result.failure(
+                IOException(
+                    context.stringResource(
+                        MR.strings.storage_failed_to_create_directory,
+                        downloadsDir.displayablePath + "/$categoryDirName",
+                    ),
+                ),
+            )
+        }
+        // TNK <--
         val sourceDirName = getSourceDirName(source)
-        val sourceDir = downloadsDir.createDirectory(sourceDirName)
+        val sourceDir = /* TNK --> */ parentDir /* TNK <-- */.createDirectory(sourceDirName)
         if (sourceDir == null) {
-            val displayablePath = downloadsDir.displayablePath + "/$sourceDirName"
+            val displayablePath = /* TNK --> */ parentDir /* TNK <-- */.displayablePath + "/$sourceDirName"
             logcat(LogPriority.ERROR) { "Failed to create source download directory: $displayablePath" }
             return Result.failure(
                 IOException(context.stringResource(MR.strings.storage_failed_to_create_directory, displayablePath)),
@@ -100,8 +154,23 @@ class DownloadProvider(
      * @param source the source of the manga.
      */
     suspend fun findMangaDir(mangaTitle: String, source: Source): UniFile? = withContext(Dispatchers.IO) {
-        findSourceDir(source)?.findFile(getMangaDirName(mangaTitle))
+        val mangaDirName = getMangaDirName(mangaTitle)
+        findSourceDir(source)?.findFile(mangaDirName)
+            // TNK -->
+            ?: findCategorySourceDirs(source).firstNotNullOfOrNull { it.findFile(mangaDirName) }
+        // TNK <--
     }
+
+    // TNK -->
+
+    /** The folders of [source] inside the category folders of the downloads directory. */
+    private fun findCategorySourceDirs(source: Source): Sequence<UniFile> {
+        val sourceDirName = getSourceDirName(source)
+        return downloadsDir?.listFiles().orEmpty().asSequence()
+            .filter { it.isDirectory && !it.name.equals(sourceDirName, ignoreCase = true) }
+            .mapNotNull { it.findFile(sourceDirName)?.takeIf(UniFile::isDirectory) }
+    }
+    // TNK <--
 
     /**
      * Returns the download directory for a chapter if it exists.

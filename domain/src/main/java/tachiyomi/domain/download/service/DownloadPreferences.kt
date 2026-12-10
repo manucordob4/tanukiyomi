@@ -62,6 +62,8 @@ class DownloadPreferences(
     val downloadCacheRenewInterval: Preference<Int> = preferenceStore.getInt("download_cache_renew_interval", 1)
 
     val compressPagesToJxl: Preference<Boolean> = preferenceStore.getBoolean("download_compress_pages_jxl", false)
+
+    val foldersByCategory: Preference<Boolean> = preferenceStore.getBoolean("download_folders_by_category", false)
     // TNK <--
 
     companion object {

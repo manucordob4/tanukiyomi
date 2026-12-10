@@ -453,7 +453,11 @@ class Downloader(
      */
     private suspend fun downloadChapter(download: Download, slots: Semaphore, pagesStarted: CompletableDeferred<Unit>) {
         val mangaDir =
-            provider.getMangaDir(/* SY --> */ download.manga.ogTitle /* SY <-- */, download.source).getOrElse { e ->
+            provider.getMangaDir(
+                /* SY --> */ download.manga.ogTitle /* SY <-- */,
+                download.source,
+                /* TNK --> */ provider.getCategoryDirName(download.manga) /* TNK <-- */,
+            ).getOrElse { e ->
                 download.status = Download.State.ERROR
                 notifier.onError(e.message, download.chapter.name, download.manga.title, download.manga.id)
                 return
