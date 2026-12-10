@@ -24,6 +24,7 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -53,14 +54,17 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.drop
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.ArrowDownward
 import mihon.icons.materialsymbols.rounded.ArrowUpward
 import mihon.icons.materialsymbols.rounded.CheckBoxOutlineBlank
+import mihon.icons.materialsymbols.rounded.Remove
 import mihon.icons.materialsymbols.roundedfilled.CheckBox
 import mihon.icons.materialsymbols.roundedfilled.DisabledByDefault
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.toggle
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.Slider
 import tachiyomi.presentation.core.components.material.padding
@@ -236,16 +240,44 @@ fun BaseSliderItem(
                 color = pillColor,
             )
         }
-        Slider(
-            value = value,
-            onValueChange = f@{
-                if (it == value) return@f
-                onChange(it)
+        // TNK -->
+        val changeBy: (Int) -> Unit = { delta ->
+            val changed = (value + delta).coerceIn(valueRange.first, valueRange.last)
+            if (changed != value) {
+                onChange(changed)
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            },
-            valueRange = valueRange,
-            steps = steps,
-        )
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { changeBy(-valueRange.step) }, enabled = value > valueRange.first) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Remove,
+                    contentDescription = stringResource(TNKMR.strings.action_decrease),
+                )
+            }
+            // TNK <--
+            Slider(
+                value = value,
+                onValueChange = f@{
+                    if (it == value) return@f
+                    onChange(it)
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                },
+                valueRange = valueRange,
+                steps = steps,
+                // TNK -->
+                modifier = Modifier.weight(1f),
+                // TNK <--
+            )
+            // TNK -->
+            IconButton(onClick = { changeBy(valueRange.step) }, enabled = value < valueRange.last) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Add,
+                    contentDescription = stringResource(TNKMR.strings.action_increase),
+                )
+            }
+        }
+        // TNK <--
     }
 }
 

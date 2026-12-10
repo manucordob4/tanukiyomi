@@ -240,4 +240,6 @@
     <string name="widget_content_updates">Recent updates</string>
     <string name="widget_content_history">Continue reading</string>
     <string name="widget_config_summary">To change it later, hold the widget and choose its settings</string>
+    <string name="action_decrease">Decrease</string>
+    <string name="action_increase">Increase</string>
 </resources>

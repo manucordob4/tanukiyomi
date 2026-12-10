@@ -29,6 +29,9 @@ dependencies {
     // SY -->
     api(projects.i18nSy)
     // SY <--
+    // TNK -->
+    implementation(projects.i18nTnk)
+    // TNK <--
     implementation(projects.icons.materialSymbols)
 
     // Compose
