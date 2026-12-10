@@ -12,6 +12,7 @@ import exh.source.MERGED_SOURCE_ID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.data.Database
 import tachiyomi.data.subscribeToList
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
@@ -29,7 +30,15 @@ class SourceRepositoryImpl(
     private val sourceManager: SourceManager,
     private val database: Database,
     private val networkToLocalManga: NetworkToLocalManga,
+    // TNK -->
+    preferenceStore: PreferenceStore,
+    // TNK <--
 ) : SourceRepository {
+
+    // TNK -->
+    // Same key as SourcePreferences.paceBrowseLoads, which lives in the app module
+    private val paceBrowseLoads = preferenceStore.getBoolean("browse_pace_loads", false)
+    // TNK <--
 
     override fun getSources(): Flow<List<DomainSource>> {
         return sourceManager.sources.map { sources ->
@@ -88,6 +97,7 @@ class SourceRepositoryImpl(
         }
         // SY <--
         return SourceSearchPagingSource({ sourceManager.getOrStub(sourceId) }, query, filterList, networkToLocalManga)
+            /* TNK --> */.apply { paceLoads = paceBrowseLoads::get } /* TNK <-- */
     }
 
     override fun getPopular(sourceId: Long): SourcePagingSource {
@@ -97,6 +107,7 @@ class SourceRepositoryImpl(
         }
         // SY <--
         return SourcePopularPagingSource({ sourceManager.getOrStub(sourceId) }, networkToLocalManga)
+            /* TNK --> */.apply { paceLoads = paceBrowseLoads::get } /* TNK <-- */
     }
 
     override fun getLatest(sourceId: Long): SourcePagingSource {
@@ -106,6 +117,7 @@ class SourceRepositoryImpl(
         }
         // SY <--
         return SourceLatestPagingSource({ sourceManager.getOrStub(sourceId) }, networkToLocalManga)
+            /* TNK --> */.apply { paceLoads = paceBrowseLoads::get } /* TNK <-- */
     }
 
     private fun mapSourceToDomainSource(source: Source): DomainSource = DomainSource(

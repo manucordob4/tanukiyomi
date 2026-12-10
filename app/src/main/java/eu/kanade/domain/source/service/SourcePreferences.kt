@@ -66,6 +66,12 @@ class SourcePreferences(
 
     val hideInLibraryItems: Preference<Boolean> = preferenceStore.getBoolean("browse_hide_in_library_items", false)
 
+    // TNK -->
+
+    /** Spaces out page loads in browse; read by SourceRepositoryImpl through the same key. */
+    val paceBrowseLoads: Preference<Boolean> = preferenceStore.getBoolean("browse_pace_loads", false)
+    // TNK <--
+
     val extensionRepos: Preference<Set<String>> = preferenceStore.getStringSet("extension_repos", emptySet())
 
     // TNK -->

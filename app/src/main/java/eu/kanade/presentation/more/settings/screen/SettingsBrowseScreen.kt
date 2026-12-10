@@ -135,6 +135,11 @@ data object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(MR.strings.pref_hide_in_library_items),
                     ),
                     // TNK -->
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.paceBrowseLoads,
+                        title = stringResource(TNKMR.strings.pref_pace_browse_loads),
+                        subtitle = stringResource(TNKMR.strings.pref_pace_browse_loads_summary),
+                    ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(TNKMR.strings.label_hidden_series),
                         onClick = { navigator.push(HiddenMangaRoute) },

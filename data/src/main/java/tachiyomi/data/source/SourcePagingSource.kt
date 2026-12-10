@@ -1,5 +1,6 @@
 package tachiyomi.data.source
 
+import android.os.SystemClock
 import androidx.paging.PagingState
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -8,11 +9,13 @@ import eu.kanade.tachiyomi.source.model.MetadataMangasPage
 import exh.metadata.metadata.RaisedSearchMetadata
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import mihon.domain.manga.model.toDomainManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.repository.SourcePagingSource
+import kotlin.random.Random
 
 class SourceSearchPagingSource(
     source: suspend () -> Source,
@@ -58,6 +61,13 @@ abstract class BaseSourcePagingSource(
 
     private val seenManga = hashSetOf<String>()
 
+    // TNK -->
+
+    /** Whether to space out page loads, set by the repository from the user's setting. */
+    internal var paceLoads: () -> Boolean = { false }
+    private var lastLoadAt = 0L
+    // TNK <--
+
     // SY -->
     abstract suspend fun requestNextPage(source: Source?, currentPage: Int): MangasPage
     // SY <--
@@ -67,6 +77,13 @@ abstract class BaseSourcePagingSource(
     ): LoadResult<Long, /* SY --> */Pair<Manga, RaisedSearchMetadata?>/* SY <-- */> {
         val page = params.key ?: 1
         // TNK -->
+        // Pages loaded back to back at a steady beat look like a bot to sources that ban scrapers
+        if (page > 1 && paceLoads()) {
+            val target = PACE_MIN_MS + Random.nextLong(PACE_JITTER_MS)
+            val wait = target - (SystemClock.elapsedRealtime() - lastLoadAt)
+            if (wait > 0) delay(wait)
+        }
+        lastLoadAt = SystemClock.elapsedRealtime()
         var loadedSource: Source? = null
         // TNK <--
 
@@ -129,6 +146,13 @@ abstract class BaseSourcePagingSource(
             anchorPage?.prevKey ?: anchorPage?.nextKey
         }
     }
+
+    // TNK -->
+    private companion object {
+        const val PACE_MIN_MS = 1500L
+        const val PACE_JITTER_MS = 1500L
+    }
+    // TNK <--
 }
 
 class NoResultsException : Exception()

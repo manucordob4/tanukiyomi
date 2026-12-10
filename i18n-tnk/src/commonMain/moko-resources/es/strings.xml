@@ -208,4 +208,6 @@
     <string name="same_as_default_reading_mode">Igual que el modo por defecto</string>
     <string name="action_display_category_list">Mostrar las categorías en una sola lista</string>
     <string name="pref_library_floating_search">Buscar desde la parte de abajo</string>
+    <string name="pref_pace_browse_loads">Espaciar la carga de páginas</string>
+    <string name="pref_pace_browse_loads_summary">Espera entre 1,5 y 3 segundos al azar entre páginas al explorar, para que las fuentes que bloquean la descarga rápida no te bloqueen</string>
 </resources>
