@@ -1,6 +1,7 @@
 package mihon.feature.library
 
 import eu.kanade.tachiyomi.ui.library.LibraryItem
+import eu.kanade.tachiyomi.util.lang.normalizeApostrophe
 import exh.metadata.metadata.base.RaisedTag
 import exh.metadata.metadata.base.RaisedTitle
 import kotlinx.datetime.LocalDate
@@ -45,16 +46,18 @@ private fun GeneralQueryNode.matches(item: LibraryItem, /* SY --> */ extras: Lib
         if (field.fieldOnly) return@any false
 
         when (field) {
-            MangaField.TITLE -> manga.title.contains(value, ignoreCase = true)
-            MangaField.AUTHOR -> manga.author?.contains(value, ignoreCase = true) ?: false
-            MangaField.ARTIST -> manga.artist?.contains(value, ignoreCase = true) ?: false
-            MangaField.DESCRIPTION -> manga.description?.contains(value, ignoreCase = true) ?: false
-            MangaField.GENRE -> manga.genre?.any { it.contains(value, ignoreCase = true) } ?: false
+            MangaField.TITLE -> /* TNK --> */ manga.title.matchesLoosely(value) /* TNK <-- */
+            MangaField.AUTHOR -> /* TNK --> */ manga.author.matchesLoosely(value) /* TNK <-- */
+            MangaField.ARTIST -> /* TNK --> */ manga.artist.matchesLoosely(value) /* TNK <-- */
+            MangaField.DESCRIPTION -> /* TNK --> */ manga.description.matchesLoosely(value) /* TNK <-- */
+            MangaField.GENRE -> manga.genre?.any {
+                /* TNK --> */ it.matchesLoosely(value) /* TNK <-- */
+            } ?: false
             MangaField.SOURCE -> {
-                item.sourceName.contains(value, ignoreCase = true) ||
+                /* TNK --> */ item.sourceName.matchesLoosely(value) /* TNK <-- */ ||
                     (value.equals("local", ignoreCase = true) && manga.source == LocalSource.ID)
             }
-            MangaField.NOTES -> manga.notes.contains(value, ignoreCase = true)
+            MangaField.NOTES -> /* TNK --> */ manga.notes.matchesLoosely(value) /* TNK <-- */
 
             // field-only queries; unreachable; added here to make `when` exhaustive
             MangaField.LANGUAGE, MangaField.SOURCE_ID -> error("How did we get here?")
@@ -71,7 +74,9 @@ private fun FieldQueryNode.matches(item: LibraryItem, /* SY --> */ extras: Libra
             if (value.isEmpty()) {
                 manga.genre.isNullOrEmpty()
             } else {
-                manga.genre?.any { it.contains(value, ignoreCase = true) } ?: false
+                manga.genre?.any {
+                    /* TNK --> */ it.matchesLoosely(value) /* TNK <-- */
+                } ?: false
             }
         }
 
@@ -79,7 +84,7 @@ private fun FieldQueryNode.matches(item: LibraryItem, /* SY --> */ extras: Libra
             if (value.isEmpty()) {
                 item.sourceName.isEmpty()
             } else {
-                item.sourceName.contains(value, ignoreCase = true) ||
+                /* TNK --> */ item.sourceName.matchesLoosely(value) /* TNK <-- */ ||
                     (value.equals("local", ignoreCase = true) && manga.source == LocalSource.ID)
             }
         }
@@ -104,7 +109,7 @@ private fun FieldQueryNode.matches(item: LibraryItem, /* SY --> */ extras: Libra
             if (value.isEmpty()) {
                 text.isNullOrEmpty()
             } else {
-                text?.contains(value, ignoreCase = true) ?: false
+                /* TNK --> */ text.matchesLoosely(value) /* TNK <-- */
             }
         }
     } /* SY --> */ || extras.matchesField(field, value) /* SY <-- */
@@ -169,8 +174,12 @@ class LibrarySearchExtras(
     fun matchesGeneral(item: LibraryItem, value: String): Boolean {
         val source = item.libraryManga.manga.source
         return (source != LocalSource.ID && source.toString() == value) ||
-            searchTags.any { it.name.contains(value, ignoreCase = true) } ||
-            searchTitles.any { it.title.contains(value, ignoreCase = true) } ||
+            searchTags.any {
+                /* TNK --> */ it.name.matchesLoosely(value) /* TNK <-- */
+            } ||
+            searchTitles.any {
+                /* TNK --> */ it.title.matchesLoosely(value) /* TNK <-- */
+            } ||
             trackMatches(value)
     }
 
@@ -181,9 +190,13 @@ class LibrarySearchExtras(
         if (value.isEmpty()) return false
         return searchTags.any { tag ->
             field.aliases.any { tag.namespace.equals(it, ignoreCase = true) } &&
-                tag.name.contains(value, ignoreCase = true)
+                /* TNK --> */ tag.name.matchesLoosely(value) /* TNK <-- */
         } ||
-            (field == MangaField.TITLE && searchTitles.any { it.title.contains(value, ignoreCase = true) })
+            (
+                field == MangaField.TITLE && searchTitles.any {
+                    /* TNK --> */ it.title.matchesLoosely(value) /* TNK <-- */
+                }
+                )
     }
 }
 
@@ -210,7 +223,7 @@ private fun NamespaceQueryNode.matches(item: LibraryItem, extras: LibrarySearchE
             when {
                 value.isEmpty() -> true
                 exact -> tag.name.equals(value, ignoreCase = true)
-                else -> tag.name.contains(value, ignoreCase = true)
+                else -> /* TNK --> */ tag.name.matchesLoosely(value) /* TNK <-- */
             }
     } ||
         // An exact tag on a key that's also a field, e.g. `artist:name$`, still searches that field
@@ -223,3 +236,11 @@ private fun NamespaceQueryNode.matches(item: LibraryItem, extras: LibrarySearchE
     return if (negated) !match else match
 }
 // SY <--
+
+// TNK -->
+
+/** Case-insensitive contains that treats every kind of apostrophe the same. */
+private fun String?.matchesLoosely(value: String): Boolean {
+    return this?.normalizeApostrophe()?.contains(value.normalizeApostrophe(), ignoreCase = true) ?: false
+}
+// TNK <--

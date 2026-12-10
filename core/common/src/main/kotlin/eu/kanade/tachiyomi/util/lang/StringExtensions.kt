@@ -39,6 +39,15 @@ fun String.compareToCaseInsensitiveNaturalOrder(other: String): Int {
     return comparator.compare(this, other)
 }
 
+// TNK -->
+private val apostropheVariants = Regex("['\u2019\u2018\u02BC\u02B9\u2032\u201B\u055A\uA78C\uFF07]")
+
+/**
+ * Replaces every kind of apostrophe with a plain one, so "Manga’s" matches "Manga's".
+ */
+fun String.normalizeApostrophe(): String = replace(apostropheVariants, "'")
+// TNK <--
+
 /**
  * Returns the size of the string as the number of bytes.
  */
