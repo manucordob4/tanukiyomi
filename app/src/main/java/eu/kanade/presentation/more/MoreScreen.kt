@@ -1,12 +1,32 @@
 package eu.kanade.presentation.more
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
+import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
@@ -69,177 +89,174 @@ fun MoreScreen(
     // TNK <--
 ) {
     val uriHandler = LocalUriHandler.current
+    // TNK -->
+    val downloadQueueState = downloadQueueStateProvider()
+    val downloadQueueSummary = when (downloadQueueState) {
+        DownloadQueueState.Stopped -> null
+        is DownloadQueueState.Paused -> {
+            val pending = downloadQueueState.pending
+            if (pending == 0) {
+                stringResource(MR.strings.paused)
+            } else {
+                "${stringResource(MR.strings.paused)} • ${
+                    pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
+                }"
+            }
+        }
+        is DownloadQueueState.Downloading -> {
+            val pending = downloadQueueState.pending
+            pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
+        }
+    }
+
+    val modes = listOf<MoreRow>(
+        { modifier, _, _ ->
+            SwitchPreferenceWidget(
+                modifier = modifier,
+                title = stringResource(MR.strings.label_downloaded_only),
+                subtitle = stringResource(MR.strings.downloaded_only_summary),
+                icon = MaterialSymbols.Rounded.CloudOff,
+                checked = downloadedOnly,
+                onCheckedChanged = onDownloadedOnlyChange,
+            )
+        },
+        { modifier, _, _ ->
+            SwitchPreferenceWidget(
+                modifier = modifier,
+                title = stringResource(MR.strings.pref_incognito_mode),
+                subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
+                icon = MaterialSymbols.Rounded.Eyeglasses2,
+                checked = incognitoMode,
+                onCheckedChanged = onIncognitoModeChange,
+            )
+        },
+    )
+    val shortcuts = buildList {
+        if (!showNavLibrary) {
+            add(moreLink(stringResource(MR.strings.label_library), MaterialSymbols.Rounded.CollectionsBookmark, onClickLibrary))
+        }
+        // SY -->
+        if (!showNavUpdates) {
+            add(moreLink(stringResource(MR.strings.label_recent_updates), MaterialSymbols.Rounded.Verified, onClickUpdates))
+        }
+        if (!showNavHistory) {
+            add(moreLink(stringResource(MR.strings.label_recent_manga), SYMaterialSymbols.Rounded.History, onClickHistory))
+        }
+        // SY <--
+        if (!showNavBrowse) {
+            add(moreLink(stringResource(MR.strings.browse), MaterialSymbols.Rounded.Explore, onClickBrowse))
+        }
+        add(
+            moreLink(
+                stringResource(MR.strings.label_download_queue),
+                MaterialSymbols.Rounded.Download,
+                onClickDownloadQueue,
+                downloadQueueSummary,
+            ),
+        )
+        add(moreLink(stringResource(MR.strings.categories), MaterialSymbols.AutoMirroredRounded.Label, onClickCategories))
+        add(moreLink(stringResource(MR.strings.label_stats), MaterialSymbols.Rounded.QueryStats, onClickStats))
+        add(
+            moreLink(
+                stringResource(TNKMR.strings.label_library_update_errors),
+                MaterialSymbols.Rounded.Error,
+                onClickLibraryUpdateErrors,
+            ),
+        )
+        add(
+            moreLink(
+                stringResource(TNKMR.strings.label_reading_lists),
+                MaterialSymbols.Rounded.FormatListNumbered,
+                onClickReadingLists,
+            ),
+        )
+        add(moreLink(stringResource(MR.strings.label_data_storage), MaterialSymbols.Rounded.Storage, onClickDataAndStorage))
+        // SY -->
+        add(moreLink(stringResource(SYMR.strings.eh_batch_add), SYMaterialSymbols.AutoMirroredRounded.PlaylistAdd, onClickBatchAdd))
+        // SY <--
+    }
+    val app = listOf(
+        moreLink(stringResource(MR.strings.label_settings), MaterialSymbols.Rounded.Settings, onClickSettings),
+        moreLink(stringResource(MR.strings.pref_category_about), MaterialSymbols.Rounded.Info, onClickAbout),
+        moreLink(
+            title = stringResource(MR.strings.label_help),
+            icon = MaterialSymbols.AutoMirroredRounded.Help,
+            onClick = { uriHandler.openUri(Constants.URL_HELP) },
+        ),
+    )
+    val groups = listOf(modes, shortcuts, app)
 
     Scaffold { contentPadding ->
         ScrollbarLazyColumn(contentPadding = contentPadding) {
-            item {
-                LogoHeader(
-                    iconPadding = PaddingValues(vertical = 32.dp),
-                )
-            }
-            item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.label_downloaded_only),
-                    subtitle = stringResource(MR.strings.downloaded_only_summary),
-                    icon = MaterialSymbols.Rounded.CloudOff,
-                    checked = downloadedOnly,
-                    onCheckedChanged = onDownloadedOnlyChange,
-                )
-            }
-            item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.pref_incognito_mode),
-                    subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
-                    icon = MaterialSymbols.Rounded.Eyeglasses2,
-                    checked = incognitoMode,
-                    onCheckedChanged = onIncognitoModeChange,
-                )
-            }
-
-            item { HorizontalDivider() }
-
-            // TNK -->
-            if (!showNavLibrary) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.label_library),
-                        icon = MaterialSymbols.Rounded.CollectionsBookmark,
-                        onPreferenceClick = onClickLibrary,
-                    )
+            item { MoreHeader() }
+            groups.forEachIndexed { groupIndex, rows ->
+                if (groupIndex > 0) item { Spacer(Modifier.height(GroupGap)) }
+                itemsIndexed(rows) { index, row ->
+                    val (container, tint) = iconColors(index)
+                    row(Modifier.preferenceSegment(index, rows.size), container, tint)
                 }
             }
-            // TNK <--
-            // SY -->
-            if (!showNavUpdates) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.label_recent_updates),
-                        icon = MaterialSymbols.Rounded.Verified,
-                        onPreferenceClick = onClickUpdates,
-                    )
-                }
-            }
-            if (!showNavHistory) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.label_recent_manga),
-                        icon = SYMaterialSymbols.Rounded.History,
-                        onPreferenceClick = onClickHistory,
-                    )
-                }
-            }
-            // SY <--
-            // TNK -->
-            if (!showNavBrowse) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.browse),
-                        icon = MaterialSymbols.Rounded.Explore,
-                        onPreferenceClick = onClickBrowse,
-                    )
-                }
-            }
-            // TNK <--
-
-            item {
-                val downloadQueueState = downloadQueueStateProvider()
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_download_queue),
-                    subtitle = when (downloadQueueState) {
-                        DownloadQueueState.Stopped -> null
-                        is DownloadQueueState.Paused -> {
-                            val pending = downloadQueueState.pending
-                            if (pending == 0) {
-                                stringResource(MR.strings.paused)
-                            } else {
-                                "${stringResource(MR.strings.paused)} • ${
-                                    pluralStringResource(
-                                        MR.plurals.download_queue_summary,
-                                        count = pending,
-                                        pending,
-                                    )
-                                }"
-                            }
-                        }
-                        is DownloadQueueState.Downloading -> {
-                            val pending = downloadQueueState.pending
-                            pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
-                        }
-                    },
-                    icon = MaterialSymbols.Rounded.Download,
-                    onPreferenceClick = onClickDownloadQueue,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.categories),
-                    icon = MaterialSymbols.AutoMirroredRounded.Label,
-                    onPreferenceClick = onClickCategories,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_stats),
-                    icon = MaterialSymbols.Rounded.QueryStats,
-                    onPreferenceClick = onClickStats,
-                )
-            }
-            // TNK -->
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(TNKMR.strings.label_library_update_errors),
-                    icon = MaterialSymbols.Rounded.Error,
-                    onPreferenceClick = onClickLibraryUpdateErrors,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(TNKMR.strings.label_reading_lists),
-                    icon = MaterialSymbols.Rounded.FormatListNumbered,
-                    onPreferenceClick = onClickReadingLists,
-                )
-            }
-            // TNK <--
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_data_storage),
-                    icon = MaterialSymbols.Rounded.Storage,
-                    onPreferenceClick = onClickDataAndStorage,
-                )
-            }
-            // SY -->
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(SYMR.strings.eh_batch_add),
-                    icon = SYMaterialSymbols.AutoMirroredRounded.PlaylistAdd,
-                    onPreferenceClick = onClickBatchAdd,
-                )
-            }
-            // SY <--
-
-            item { HorizontalDivider() }
-
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_settings),
-                    icon = MaterialSymbols.Rounded.Settings,
-                    onPreferenceClick = onClickSettings,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.pref_category_about),
-                    icon = MaterialSymbols.Rounded.Info,
-                    onPreferenceClick = onClickAbout,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_help),
-                    icon = MaterialSymbols.AutoMirroredRounded.Help,
-                    onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
-                )
-            }
+            item { Spacer(Modifier.height(GroupGap)) }
         }
     }
+    // TNK <--
 }
+
+// TNK -->
+private typealias MoreRow = @Composable (modifier: Modifier, iconContainer: Color, iconTint: Color) -> Unit
+
+private fun moreLink(title: String, icon: ImageVector, onClick: () -> Unit, subtitle: String? = null): MoreRow =
+    { modifier, iconContainer, iconTint ->
+        TextPreferenceWidget(
+            modifier = modifier,
+            title = title,
+            subtitle = subtitle,
+            icon = icon,
+            iconTint = iconTint,
+            iconContainerColor = iconContainer,
+            onPreferenceClick = onClick,
+        )
+    }
+
+@Composable
+private fun iconColors(index: Int): Pair<Color, Color> {
+    val colors = MaterialTheme.colorScheme
+    return when (index % 3) {
+        0 -> colors.primaryContainer to colors.onPrimaryContainer
+        1 -> colors.secondaryContainer to colors.onSecondaryContainer
+        else -> colors.tertiaryContainer to colors.onTertiaryContainer
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun MoreHeader() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 32.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(96.dp)
+                .background(MaterialTheme.colorScheme.primaryContainer, MaterialShapes.Cookie9Sided.toShape()),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_mihon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(56.dp),
+            )
+        }
+        Text(
+            text = stringResource(MR.strings.app_name),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+    }
+}
+
+private val GroupGap = 16.dp
+// TNK <--
