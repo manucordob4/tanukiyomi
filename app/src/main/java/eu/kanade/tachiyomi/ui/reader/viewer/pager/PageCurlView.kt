@@ -387,9 +387,14 @@ private class CurlGl(output: SurfaceTexture, onPageCaptured: () -> Unit) {
 
 private fun program(vertexSource: String, fragmentSource: String): Int {
     val program = GLES20.glCreateProgram()
-    GLES20.glAttachShader(program, shader(GLES20.GL_VERTEX_SHADER, vertexSource))
-    GLES20.glAttachShader(program, shader(GLES20.GL_FRAGMENT_SHADER, fragmentSource))
+    val vertexShader = shader(GLES20.GL_VERTEX_SHADER, vertexSource)
+    val fragmentShader = shader(GLES20.GL_FRAGMENT_SHADER, fragmentSource)
+    GLES20.glAttachShader(program, vertexShader)
+    GLES20.glAttachShader(program, fragmentShader)
     GLES20.glLinkProgram(program)
+    // Deleting a shader before it's attached frees it at once, so only now, when the program keeps them alive
+    GLES20.glDeleteShader(vertexShader)
+    GLES20.glDeleteShader(fragmentShader)
     val status = IntArray(1)
     GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, status, 0)
     check(status[0] != 0) { "Link failed: ${GLES20.glGetProgramInfoLog(program)}" }
@@ -403,8 +408,6 @@ private fun shader(type: Int, source: String): Int {
     val status = IntArray(1)
     GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, status, 0)
     check(status[0] != 0) { "Compile failed: ${GLES20.glGetShaderInfoLog(shader)}" }
-    // Freed along with the program it's attached to
-    GLES20.glDeleteShader(shader)
     return shader
 }
 
