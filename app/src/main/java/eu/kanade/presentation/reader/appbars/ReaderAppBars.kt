@@ -1,7 +1,6 @@
 package eu.kanade.presentation.reader.appbars
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -48,9 +47,6 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.presentation.core.components.material.padding
-
-private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
-private val readerBarsFadeAnimationSpec = tween<Float>(150)
 
 @Composable
 fun ReaderAppBars(
@@ -119,6 +115,10 @@ fun ReaderAppBars(
         .surfaceColorAtElevation(3.dp)
         .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
     val navigatorInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+    // TNK -->
+    val readerBarsSlideAnimationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val readerBarsFadeAnimationSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    // TNK <--
 
     Column(modifier = Modifier.fillMaxHeight()) {
         AnimatedVisibility(
