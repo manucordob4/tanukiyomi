@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,7 +35,6 @@ import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DragHandle
-import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -139,7 +140,13 @@ private fun LazyGridScope.categoryHeader(
         var menuExpanded by remember { mutableStateOf(false) }
         val haptic = LocalHapticFeedback.current
         val hasMenu = onClickSort != null || onClickRename != null
-        Box {
+        val arrowRotation by animateFloatAsState(
+            targetValue = if (isCollapsed) 180f else 0f,
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            label = "foldArrow",
+        )
+        // Headers below a folding category slide up and down with it
+        Box(Modifier.animateItem()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -188,12 +195,9 @@ private fun LazyGridScope.categoryHeader(
                     }
                     IconButton(onClick = onToggleCollapsed) {
                         Icon(
-                            imageVector = if (isCollapsed) {
-                                MaterialSymbols.Rounded.KeyboardArrowDown
-                            } else {
-                                MaterialSymbols.Rounded.KeyboardArrowUp
-                            },
+                            imageVector = MaterialSymbols.Rounded.KeyboardArrowUp,
                             contentDescription = null,
+                            modifier = Modifier.rotate(arrowRotation),
                         )
                     }
                 }
@@ -254,30 +258,33 @@ private fun LazyGridScope.categoryItems(
         key = { "${category.id}-${it.id}" },
         contentType = { "library_category_list_item" },
     ) { libraryItem ->
-        when (displayMode) {
-            LibraryDisplayMode.List -> LibraryListItem(
-                libraryItem = libraryItem,
-                selection = selection,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onClickContinueReading = onClickContinueReading,
-            )
-            LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> LibraryCompactGridItem(
-                libraryItem = libraryItem,
-                selection = selection,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onClickContinueReading = onClickContinueReading,
-                showTitle = displayMode is LibraryDisplayMode.CompactGrid,
-            )
-            LibraryDisplayMode.ComfortableGrid, LibraryDisplayMode.ComfortableGridPanorama -> LibraryComfortableGridItem(
-                libraryItem = libraryItem,
-                selection = selection,
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onClickContinueReading = onClickContinueReading,
-                usePanoramaCover = displayMode is LibraryDisplayMode.ComfortableGridPanorama,
-            )
+        // Entries fade in and out as their category folds, and move as filters and sorting change
+        Box(Modifier.animateItem()) {
+            when (displayMode) {
+                LibraryDisplayMode.List -> LibraryListItem(
+                    libraryItem = libraryItem,
+                    selection = selection,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onClickContinueReading = onClickContinueReading,
+                )
+                LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> LibraryCompactGridItem(
+                    libraryItem = libraryItem,
+                    selection = selection,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onClickContinueReading = onClickContinueReading,
+                    showTitle = displayMode is LibraryDisplayMode.CompactGrid,
+                )
+                LibraryDisplayMode.ComfortableGrid, LibraryDisplayMode.ComfortableGridPanorama -> LibraryComfortableGridItem(
+                    libraryItem = libraryItem,
+                    selection = selection,
+                    onClick = onClick,
+                    onLongClick = onLongClick,
+                    onClickContinueReading = onClickContinueReading,
+                    usePanoramaCover = displayMode is LibraryDisplayMode.ComfortableGridPanorama,
+                )
+            }
         }
     }
 }
