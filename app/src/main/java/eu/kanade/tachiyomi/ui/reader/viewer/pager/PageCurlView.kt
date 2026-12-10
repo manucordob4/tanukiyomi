@@ -331,10 +331,13 @@ private class CurlGl(output: SurfaceTexture, onPageCaptured: () -> Unit) {
     }
 
     fun release() {
-        if (context != EGL14.EGL_NO_CONTEXT && surface != EGL14.EGL_NO_SURFACE) {
-            makeCurrent()
-            pageSurface?.release()
-            pageSurfaceTexture?.release()
+        pageSurface?.release()
+        pageSurfaceTexture?.release()
+        // Release runs after GL failures too, when the context may be lost: its objects go with it then
+        val current = context != EGL14.EGL_NO_CONTEXT &&
+            surface != EGL14.EGL_NO_SURFACE &&
+            EGL14.eglMakeCurrent(display, surface, surface, context)
+        if (current) {
             GLES20.glDeleteTextures(1, pageTexture, 0)
             GLES20.glDeleteBuffers(2, meshBuffers, 0)
             GLES20.glDeleteProgram(pageProgram)
