@@ -34,6 +34,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -73,6 +74,9 @@ fun ReaderAppBars(
     totalPages: Int,
     onPageIndexChange: (Int) -> Unit,
     onPageIndexChangeFinished: () -> Unit,
+    // TNK -->
+    loadPageThumbnail: suspend (Int) -> ImageBitmap?,
+    // TNK <--
     // TNK -->
     onUndoPageJump: (() -> Unit)?,
     // TNK <--
@@ -192,6 +196,7 @@ fun ReaderAppBars(
                                     onPageIndexChangeFinished = onPageIndexChangeFinished,
                                     // TNK -->
                                     onUndoPageJump = onUndoPageJump,
+                                    loadPageThumbnail = loadPageThumbnail,
                                     // TNK <--
                                 )
                             }
@@ -256,6 +261,7 @@ fun ReaderAppBars(
                         onPageIndexChangeFinished = onPageIndexChangeFinished,
                         // TNK -->
                         onUndoPageJump = onUndoPageJump,
+                        loadPageThumbnail = loadPageThumbnail,
                         // TNK <--
                     )
                 }

@@ -1,5 +1,6 @@
 package eu.kanade.presentation.reader.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledIconButton
@@ -29,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,13 +39,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.SkipNext
@@ -82,6 +89,7 @@ fun ChapterNavigator(
     modifier: Modifier = Modifier,
     // TNK -->
     onUndoPageJump: (() -> Unit)? = null,
+    loadPageThumbnail: (suspend (Int) -> ImageBitmap?)? = null,
     // TNK <--
 ) {
     val haptic = LocalHapticFeedback.current
@@ -122,6 +130,12 @@ fun ChapterNavigator(
     )
 
     val onPageChange: (Int) -> Unit = { onPageIndexChange(it - 1) }
+
+    // TNK -->
+    if (sliderDragged && state != null && loadPageThumbnail != null) {
+        PageThumbnailPopup(pageIndex = state.value.roundToInt() - 1, loadPageThumbnail = loadPageThumbnail)
+    }
+    // TNK <--
 
     if (type.isHorizontal()) {
         HorizontalChapterNavigator(
@@ -170,6 +184,31 @@ fun ChapterNavigator(
         )
     }
 }
+
+// TNK -->
+
+/** The page under the slider's thumb, above the navigator, once it's loaded. */
+@Composable
+private fun PageThumbnailPopup(pageIndex: Int, loadPageThumbnail: suspend (Int) -> ImageBitmap?) {
+    val thumbnail by produceState<ImageBitmap?>(initialValue = null, pageIndex) {
+        value = loadPageThumbnail(pageIndex)
+    }
+    val image = thumbnail ?: return
+    val height = with(LocalDensity.current) { PAGE_THUMBNAIL_HEIGHT.roundToPx() }
+    Popup(alignment = Alignment.TopCenter, offset = IntOffset(0, -height - 16)) {
+        Image(
+            bitmap = image,
+            contentDescription = null,
+            modifier = Modifier
+                .height(PAGE_THUMBNAIL_HEIGHT)
+                .clip(RoundedCornerShape(8.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        )
+    }
+}
+
+private val PAGE_THUMBNAIL_HEIGHT = 180.dp
+// TNK <--
 
 @Composable
 fun HorizontalChapterNavigator(

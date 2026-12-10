@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -55,6 +56,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -1116,6 +1119,7 @@ class ReaderActivity : BaseActivity() {
                 pageIndexBeforeSliderJump = null
                 showUndoPageJump = false
             }.takeIf { showUndoPageJump },
+            loadPageThumbnail = ::loadPageThumbnail,
             // TNK <--
 
             showAutoScrollControls = autoScroll,
@@ -1458,6 +1462,27 @@ class ReaderActivity : BaseActivity() {
      * Moves the viewer to the given page [index]. It does nothing if the viewer is null or the
      * page is not found.
      */
+    // TNK -->
+    // A small copy of a page of the current chapter, only if it's already loaded: dragging fetches nothing
+    private suspend fun loadPageThumbnail(index: Int): ImageBitmap? {
+        val page = viewModel.state.value.currentChapter?.pages?.getOrNull(index) ?: return null
+        if (page.status != Page.State.Ready) return null
+        val stream = page.stream ?: return null
+        return withContext(Dispatchers.IO) {
+            try {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                stream().use { BitmapFactory.decodeStream(it, null, bounds) }
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = Integer.highestOneBit((bounds.outHeight / PAGE_THUMBNAIL_PIXELS).coerceAtLeast(1))
+                }
+                stream().use { BitmapFactory.decodeStream(it, null, options) }?.asImageBitmap()
+            } catch (e: Exception) {
+                null
+            }
+        }
+    }
+    // TNK <--
+
     private fun moveToPageIndex(index: Int) {
         val viewer = this.viewer ?: return
         val currentChapter = viewModel.state.value.currentChapter ?: return
@@ -1673,3 +1698,7 @@ private fun viewerColorFilter(grayscale: Boolean, invertedColors: Boolean): Colo
 }
 
 private const val NANOS_PER_SECOND = 1_000_000_000f
+
+// TNK -->
+private const val PAGE_THUMBNAIL_PIXELS = 360
+// TNK <--
