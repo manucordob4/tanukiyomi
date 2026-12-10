@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
+import eu.kanade.tachiyomi.util.storage.DiskUtil
 import exh.log.xLogE
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -342,8 +343,22 @@ class DownloadManager(
      * return the list of all manga folders
      */
     suspend fun getMangaFolders(source: Source): List<UniFile> {
-        return provider.findSourceDir(source)?.listFiles()?.toList().orEmpty()
+        // TNK -->
+        return provider.findAllSourceDirs(source).flatMap { it.listFiles().orEmpty().toList() }
+        // TNK <--
     }
+
+    // TNK -->
+
+    /** Every folder name a manga can have, lowercase, as folders made before "only ASCII" changed keep their name. */
+    fun getMangaDirNames(mangaTitle: String): Set<String> {
+        return setOf(true, false).mapTo(HashSet()) { disallowNonAscii ->
+            DiskUtil.buildValidFilename(mangaTitle, disallowNonAscii = disallowNonAscii).lowercase()
+        }
+    }
+
+    fun getSourceDirName(source: Source): String = provider.getSourceDirName(source)
+    // TNK <--
 
     /**
      * Deletes the directories of chapters that were read or have no match
@@ -385,7 +400,11 @@ class DownloadManager(
             cache.removeChapters(readChapters, manga)
         }
 
-        if (cache.getDownloadCount(manga) == 0) {
+        // TNK -->
+        // The disk decides, as the index can still be loading or miss a folder
+        val hasChapterDirs = provider.findChapterDirs(allChapters, manga, source).second.isNotEmpty()
+        if (!hasChapterDirs) {
+            // TNK <--
             val mangaFolder = provider.getMangaDir(/* SY --> */ manga.ogTitle /* SY <-- */, source).getOrNull()
             if (mangaFolder != null && !mangaFolder.listFiles().isNullOrEmpty()) {
                 mangaFolder.delete()

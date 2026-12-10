@@ -49,7 +49,6 @@ import eu.kanade.tachiyomi.network.PREF_DOH_SHECAN
 import eu.kanade.tachiyomi.network.importUrl
 import eu.kanade.tachiyomi.network.parseCookieFile
 import eu.kanade.tachiyomi.source.AndroidSourceManager
-import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import eu.kanade.tachiyomi.util.system.isPreviewBuildType
 import eu.kanade.tachiyomi.util.system.isShizukuInstalled
@@ -162,7 +161,7 @@ data object SettingsAdvancedScreen : SearchableSettings {
             getReaderGroup(basePreferences = basePreferences),
             getExtensionsGroup(basePreferences = basePreferences),
             // SY -->
-            // getDownloaderGroup(),
+            /* TNK --> */ getDownloaderGroup() /* TNK <-- */,
             getDataSaverGroup(),
             getDeveloperToolsGroup(),
             // SY <--
@@ -587,18 +586,47 @@ data object SettingsAdvancedScreen : SearchableSettings {
                         val mangaList = context.appGraph.getAllManga.await()
                         val downloadManager: DownloadManager = context.appGraph.downloadManager
                         var foldersCleared = 0
-                        context.appGraph.sourceManager.getOnlineSources().forEach { source ->
+                        // TNK -->
+                        val sourceManager = context.appGraph.sourceManager
+                        val onlineSources = sourceManager.getOnlineSources()
+                        val onlineSourceIds = onlineSources.mapTo(HashSet()) { it.id }
+                        // Sources no longer installed still have downloads, which their manga may own
+                        val uninstalledSources = sourceManager.getStubSources().filter { it.id !in onlineSourceIds }
+                        // TNK <--
+                        // TNK -->
+                        val allSources = onlineSources + uninstalledSources
+                        // Sources with the same name share a folder, so its manga can belong to any of them
+                        val sourceIdsByDirName = allSources.groupBy(
+                            keySelector = { downloadManager.getSourceDirName(it).lowercase() },
+                            valueTransform = { it.id },
+                        )
+                        // TNK <--
+                        (/* TNK --> */ allSources /* TNK <-- */).forEach { source ->
                             val mangaFolders = downloadManager.getMangaFolders(source)
+                            // TNK -->
+                            val folderSourceIds = sourceIdsByDirName
+                                .getValue(downloadManager.getSourceDirName(source).lowercase())
+                                .toSet()
+                            // TNK <--
                             val sourceManga = mangaList
                                 .asSequence()
-                                .filter { it.source == source.id }
-                                .map { it to DiskUtil.buildValidFilename(it.ogTitle) }
+                                .filter {
+                                    /* TNK --> */ it.source in folderSourceIds /* TNK <-- */
+                                }
+                                // TNK -->
+                                // Named as the provider names them, and case is ignored as when finding a folder
+                                .map { it to downloadManager.getMangaDirNames(it.ogTitle) }
+                                // TNK <--
                                 .toList()
 
                             mangaFolders.forEach mangaFolder@{ mangaFolder ->
+                                // TNK -->
+                                // A folder whose name is unknown is kept rather than deleted as an orphan
+                                val folderName = mangaFolder.name?.lowercase() ?: return@mangaFolder
+                                // TNK <--
                                 val manga =
-                                    sourceManga.find { (_, folderName) ->
-                                        folderName == mangaFolder.name
+                                    sourceManga.find { (_, mangaDirNames) ->
+                                        /* TNK --> */ folderName in mangaDirNames /* TNK <-- */
                                     }?.first
                                 if (manga == null) {
                                     // download is orphaned delete it

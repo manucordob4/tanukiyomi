@@ -163,6 +163,11 @@ class DownloadProvider(
 
     // TNK -->
 
+    /** Every download folder of [source]: the one at the root and those inside category folders. */
+    suspend fun findAllSourceDirs(source: Source): List<UniFile> = withContext(Dispatchers.IO) {
+        listOfNotNull(findSourceDir(source)) + findCategorySourceDirs(source)
+    }
+
     /** The folders of [source] inside the category folders of the downloads directory. */
     private fun findCategorySourceDirs(source: Source): Sequence<UniFile> {
         val sourceDirName = getSourceDirName(source)
