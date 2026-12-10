@@ -1,7 +1,7 @@
 package eu.kanade.presentation.library.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.visualName
@@ -33,7 +35,6 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
-import mihon.icons.materialsymbols.rounded.MoreVert
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
@@ -134,89 +135,104 @@ private fun LazyGridScope.categoryHeader(
         key = "header-${category.id}",
         contentType = "library_category_header",
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                .clickable(onClick = onToggleCollapsed)
-                .padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        // Sorting and renaming open on a long press, so the header doesn't repeat the toolbar's overflow menu
+        var menuExpanded by remember { mutableStateOf(false) }
+        val haptic = LocalHapticFeedback.current
+        val hasMenu = onClickSort != null || onClickRename != null
+        Box {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .combinedClickable(
+                        onClick = onToggleCollapsed,
+                        onLongClick = if (hasMenu) {
+                            {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                menuExpanded = true
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                    .padding(start = 8.dp, top = 8.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    text = category.visualName,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Text(
-                    text = count.toString(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Row {
-                if (onClickReorder != null && !isCollapsed) {
-                    IconButton(onClick = onClickReorder) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = category.visualName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Text(
+                        text = count.toString(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row {
+                    if (onClickReorder != null && !isCollapsed) {
+                        IconButton(onClick = onClickReorder) {
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.DragHandle,
+                                contentDescription = stringResource(MR.strings.action_sort),
+                            )
+                        }
+                    }
+                    IconButton(onClick = onToggleCollapsed) {
                         Icon(
-                            imageVector = MaterialSymbols.Rounded.DragHandle,
-                            contentDescription = stringResource(MR.strings.action_sort),
+                            imageVector = if (isCollapsed) {
+                                MaterialSymbols.Rounded.KeyboardArrowDown
+                            } else {
+                                MaterialSymbols.Rounded.KeyboardArrowUp
+                            },
+                            contentDescription = null,
                         )
                     }
                 }
-                if (onClickSort != null || onClickRename != null) {
-                    CategoryHeaderMenu(onClickSort = onClickSort, onClickRename = onClickRename)
-                }
-                IconButton(onClick = onToggleCollapsed) {
-                    Icon(
-                        imageVector = if (isCollapsed) {
-                            MaterialSymbols.Rounded.KeyboardArrowDown
-                        } else {
-                            MaterialSymbols.Rounded.KeyboardArrowUp
-                        },
-                        contentDescription = null,
-                    )
-                }
             }
+            CategoryHeaderMenu(
+                expanded = menuExpanded,
+                onDismiss = { menuExpanded = false },
+                onClickSort = onClickSort,
+                onClickRename = onClickRename,
+            )
         }
     }
 }
 
 @Composable
-private fun CategoryHeaderMenu(onClickSort: (() -> Unit)?, onClickRename: (() -> Unit)?) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                imageVector = MaterialSymbols.Rounded.MoreVert,
-                contentDescription = stringResource(MR.strings.action_menu_overflow_description),
+private fun CategoryHeaderMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    onClickSort: (() -> Unit)?,
+    onClickRename: (() -> Unit)?,
+) {
+    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+        if (onClickSort != null) {
+            DropdownMenuItem(
+                text = { Text(stringResource(MR.strings.action_sort)) },
+                onClick = {
+                    onDismiss()
+                    onClickSort()
+                },
             )
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            if (onClickSort != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(MR.strings.action_sort)) },
-                    onClick = {
-                        expanded = false
-                        onClickSort()
-                    },
-                )
-            }
-            if (onClickRename != null) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(MR.strings.action_rename_category)) },
-                    onClick = {
-                        expanded = false
-                        onClickRename()
-                    },
-                )
-            }
+        if (onClickRename != null) {
+            DropdownMenuItem(
+                text = { Text(stringResource(MR.strings.action_rename_category)) },
+                onClick = {
+                    onDismiss()
+                    onClickRename()
+                },
+            )
         }
     }
 }
