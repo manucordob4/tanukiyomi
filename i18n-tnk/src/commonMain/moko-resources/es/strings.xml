@@ -206,4 +206,5 @@
     <string name="pref_library_auto_cover_size">Tamaño de portada</string>
     <string name="pref_large_screen_reading_mode">Modo de lectura en pantallas grandes</string>
     <string name="same_as_default_reading_mode">Igual que el modo por defecto</string>
+    <string name="action_display_category_list">Mostrar las categorías en una sola lista</string>
 </resources>

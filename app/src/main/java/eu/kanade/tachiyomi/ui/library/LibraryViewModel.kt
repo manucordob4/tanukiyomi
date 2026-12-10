@@ -90,6 +90,7 @@ import mihon.feature.library.matches
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.TriState
+import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.core.common.util.lang.compareToWithCollator
 import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
@@ -195,6 +196,7 @@ class LibraryViewModel(
         libraryPreferences.showContinueReadingButton.changes(),
         // TNK -->
         libraryPreferences.showEmptyCategoriesSearch.changes(),
+        libraryPreferences.categoryList.changes(),
         // TNK <--
         ::DisplayPreferences,
     )
@@ -387,6 +389,9 @@ class LibraryViewModel(
             selection = selection,
             hasActiveFilters = hasActiveFilters,
             showCategoryTabs = display.showCategoryTabs,
+            // TNK -->
+            showCategoryList = display.showCategoryList,
+            // TNK <--
             showMangaCount = display.showMangaCount,
             showMangaContinueButton = display.showMangaContinueButton,
             dialog = dialog,
@@ -417,6 +422,7 @@ class LibraryViewModel(
         val showMangaContinueButton: Boolean,
         // TNK -->
         val showEmptyCategoriesSearch: Boolean,
+        val showCategoryList: Boolean,
         // TNK <--
     )
 
@@ -1226,6 +1232,9 @@ class LibraryViewModel(
 
     fun getRandomLibraryItemForCurrentCategory(): LibraryItem? {
         val state = state.value
+        // TNK -->
+        if (state.showCategoryList) return getRandomLibraryItem()
+        // TNK <--
         return state.getItemsForCategoryId(state.activeCategory?.id).randomOrNull()
     }
 
@@ -1358,7 +1367,7 @@ class LibraryViewModel(
         val state = state.value
         selection.update { selection ->
             selection.mutate { list ->
-                state.getItemsForCategoryId(state.activeCategory?.id).map { it.id }.let(list::addAll)
+                /* TNK --> */ state.visibleItemIds() /* TNK <-- */.let(list::addAll)
             }
         }
     }
@@ -1368,13 +1377,26 @@ class LibraryViewModel(
         val state = state.value
         selection.update { selection ->
             selection.mutate { list ->
-                val itemIds = state.getItemsForCategoryId(state.activeCategory?.id).fastMap { it.id }
+                val itemIds = /* TNK --> */ state.visibleItemIds() /* TNK <-- */
                 val (toRemove, toAdd) = itemIds.partition { it in list }
                 list.removeAll(toRemove.toSet())
                 list.addAll(toAdd)
             }
         }
     }
+
+    // TNK -->
+    val collapsedCategoryIds = libraryPreferences.collapsedCategories.changes()
+        .map { ids -> ids.mapNotNull(String::toLongOrNull).toSet() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun toggleCategoryCollapsed(categoryId: Long) {
+        libraryPreferences.collapsedCategories.getAndSet { ids ->
+            val id = categoryId.toString()
+            if (id in ids) ids - id else ids + id
+        }
+    }
+    // TNK <--
 
     fun search(query: String?) {
         searchQuery.update { query }
@@ -1713,6 +1735,9 @@ class LibraryViewModel(
         val selection: Set</* Manga */ Long> = setOf(),
         val hasActiveFilters: Boolean = false,
         val showCategoryTabs: Boolean = false,
+        // TNK -->
+        val showCategoryList: Boolean = false,
+        // TNK <--
         val showMangaCount: Boolean = false,
         val showMangaContinueButton: Boolean = false,
         val dialog: Dialog? = null,
@@ -1779,6 +1804,15 @@ class LibraryViewModel(
             return if (showMangaCount || !searchQuery.isNullOrEmpty()) groupedFavorites[category]?.size else null
         }
 
+        // TNK -->
+
+        /** Entries the select-all actions work on: the active category's, or every category's in the category list. */
+        fun visibleItemIds(): List<Long> {
+            if (!showCategoryList) return getItemsForCategoryId(activeCategory?.id).fastMap { it.id }
+            return displayedCategories.flatMap(::getItemsForCategory).map { it.id }.distinct()
+        }
+        // TNK <--
+
         fun getToolbarTitle(
             defaultTitle: String,
             defaultCategoryTitle: String,
@@ -1788,9 +1822,12 @@ class LibraryViewModel(
             val categoryName = category.let {
                 if (it.isSystemCategory) defaultCategoryTitle else it.name
             }
-            val title = if (showCategoryTabs) defaultTitle else categoryName
+            val title = if (showCategoryTabs /* TNK --> */ || showCategoryList /* TNK <-- */) defaultTitle else categoryName
             val count = when {
                 !showMangaCount -> null
+                // TNK -->
+                showCategoryList -> libraryData.favorites.size
+                // TNK <--
                 !showCategoryTabs -> getItemCountForCategory(category)
                 // Whole library count
                 else -> libraryData.favorites.size

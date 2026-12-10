@@ -9,6 +9,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -100,6 +101,8 @@ fun LibraryTab() {
     val snackbarHostState = remember { SnackbarHostState() }
     // TNK -->
     var readingListMangaIds by rememberSaveable { mutableStateOf<List<Long>?>(null) }
+    val persistedCollapsedIds by viewModel.collapsedCategoryIds.collectAsState()
+    var sessionCollapsedIds by rememberSaveable(state.groupType) { mutableStateOf(emptySet<Long>()) }
     // TNK <--
 
     val onClickRefresh: suspend (Category?) -> Boolean = { category ->
@@ -146,7 +149,9 @@ fun LibraryTab() {
                 onClickSelectAll = viewModel::selectAll,
                 onClickInvertSelection = viewModel::invertSelection,
                 onClickFilter = viewModel::showSettingsDialog,
-                onClickRefresh = { scope.launch { onClickRefresh(state.activeCategory) } },
+                onClickRefresh = {
+                    scope.launch { onClickRefresh(/* TNK --> */ state.activeCategory.takeUnless { state.showCategoryList } /* TNK <-- */) }
+                },
                 onClickGlobalUpdate = { scope.launch { onClickRefresh(null) } },
                 onClickOpenRandomManga = {
                     scope.launch {
@@ -176,6 +181,7 @@ fun LibraryTab() {
                 incognitoMode = viewModel.incognitoMode,
                 onIncognitoModeChange = { viewModel.incognitoMode = it },
                 onClickReorder = state.activeCategory
+                    ?.takeIf { !state.showCategoryList }
                     ?.takeIf {
                         state.groupType == LibraryGroup.BY_DEFAULT &&
                             !it.isSystemCategory &&
@@ -323,7 +329,7 @@ fun LibraryTab() {
                         viewModel.toggleRangeSelection(category, manga)
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     },
-                    onRefresh = { onClickRefresh(state.activeCategory) },
+                    onRefresh = { onClickRefresh(/* TNK --> */ state.activeCategory.takeUnless { state.showCategoryList } /* TNK <-- */) },
                     onGlobalSearchClicked = {
                         navigator.push(GlobalSearchRoute(viewModel.state.value.searchQuery ?: ""))
                     },
@@ -331,6 +337,36 @@ fun LibraryTab() {
                     getDisplayMode = { viewModel.getDisplayMode() },
                     getColumnsForOrientation = { viewModel.getColumnsForOrientation(it) },
                     getItemsForCategory = { state.getItemsForCategory(it) },
+                    // TNK -->
+                    showCategoryList = state.showCategoryList,
+                    collapsedCategoryIds = if (state.groupType == LibraryGroup.BY_DEFAULT) {
+                        persistedCollapsedIds
+                    } else {
+                        sessionCollapsedIds
+                    },
+                    onToggleCategoryCollapsed = { category ->
+                        // Groups other than categories have made-up ids that can match a real category's
+                        if (state.groupType == LibraryGroup.BY_DEFAULT) {
+                            viewModel.toggleCategoryCollapsed(category.id)
+                        } else {
+                            sessionCollapsedIds = if (category.id in sessionCollapsedIds) {
+                                sessionCollapsedIds - category.id
+                            } else {
+                                sessionCollapsedIds + category.id
+                            }
+                        }
+                    },
+                    getReorderAction = { category ->
+                        val canReorder = state.groupType == LibraryGroup.BY_DEFAULT &&
+                            !category.isSystemCategory &&
+                            category.sort.type == LibrarySort.Type.Manual
+                        if (canReorder) {
+                            { navigator.push(LibraryReorderRoute(category.id, category.name)) }
+                        } else {
+                            null
+                        }
+                    },
+                    // TNK <--
                 )
             }
         }

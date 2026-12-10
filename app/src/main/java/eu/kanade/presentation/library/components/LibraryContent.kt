@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -14,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.tachiyomi.ui.library.LibraryItem
@@ -45,6 +47,12 @@ fun LibraryContent(
     getDisplayMode: (Int) -> PreferenceMutableState<LibraryDisplayMode>,
     getColumnsForOrientation: (Boolean) -> PreferenceMutableState<Int>,
     getItemsForCategory: (Category) -> List<LibraryItem>,
+    // TNK -->
+    showCategoryList: Boolean,
+    collapsedCategoryIds: Set<Long>,
+    onToggleCategoryCollapsed: (Category) -> Unit,
+    getReorderAction: (Category) -> (() -> Unit)?,
+    // TNK <--
 ) {
     Column(
         modifier = Modifier.padding(
@@ -67,7 +75,7 @@ fun LibraryContent(
         val scope = rememberCoroutineScope()
         var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
 
-        if (showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
+        if (/* TNK --> */ !showCategoryList && /* TNK <-- */ showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
             LaunchedEffect(categories) {
                 if (categories.size <= pagerState.currentPage) {
                     pagerState.scrollToPage(categories.size - 1)
@@ -98,6 +106,33 @@ fun LibraryContent(
                 }
             },
         ) {
+            // TNK -->
+            if (showCategoryList) {
+                val displayMode by getDisplayMode(0)
+                val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+                val columns by remember(isLandscape) { getColumnsForOrientation(isLandscape) }
+                LibraryCategoryList(
+                    categories = categories,
+                    getItemsForCategory = getItemsForCategory,
+                    displayMode = displayMode,
+                    columns = columns,
+                    contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
+                    selection = selection,
+                    searchQuery = searchQuery,
+                    hasActiveFilters = hasActiveFilters,
+                    collapsedCategoryIds = collapsedCategoryIds,
+                    onToggleCollapsed = onToggleCategoryCollapsed,
+                    getReorderAction = getReorderAction,
+                    onClickManga = { category, manga ->
+                        if (selection.isNotEmpty()) onToggleSelection(category, manga) else onClickManga(manga.manga.id)
+                    },
+                    onLongClickManga = onToggleRangeSelection,
+                    onClickContinueReading = onContinueReadingClicked,
+                    onGlobalSearchClicked = onGlobalSearchClicked,
+                )
+                return@PullRefresh
+            }
+            // TNK <--
             LibraryPager(
                 state = pagerState,
                 contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),

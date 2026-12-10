@@ -177,6 +177,18 @@ class LibraryPreferences(
 
     val categoryTabs: Preference<Boolean> = preferenceStore.getBoolean("display_category_tabs", true)
 
+    // TNK -->
+
+    /** Shows the library as one list with a folding header per category instead of a tab per category. */
+    val categoryList: Preference<Boolean> = preferenceStore.getBoolean("display_category_list", false)
+
+    /** Ids of the categories folded in the category list. */
+    val collapsedCategories: Preference<Set<String>> = preferenceStore.getStringSet(
+        "library_collapsed_categories",
+        emptySet(),
+    )
+    // TNK <--
+
     val categoryNumberOfItems: Preference<Boolean> = preferenceStore.getBoolean("display_number_of_items", false)
 
     val categorizedDisplaySettings: Preference<Boolean> = preferenceStore.getBoolean("categorized_display", false)

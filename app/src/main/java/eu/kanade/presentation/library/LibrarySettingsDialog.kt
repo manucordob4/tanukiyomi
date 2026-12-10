@@ -453,11 +453,20 @@ private fun ColumnScope.DisplayPage(
     )
 
     HeadingItem(MR.strings.tabs_header)
-    CheckboxItem(
-        label = stringResource(MR.strings.action_display_show_tabs),
-        pref = viewModel.libraryPreferences.categoryTabs,
-    )
     // TNK -->
+    val categoryList by viewModel.libraryPreferences.categoryList.collectAsState()
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.action_display_category_list),
+        pref = viewModel.libraryPreferences.categoryList,
+    )
+    if (!categoryList) {
+        // TNK <--
+        CheckboxItem(
+            label = stringResource(MR.strings.action_display_show_tabs),
+            pref = viewModel.libraryPreferences.categoryTabs,
+        )
+        // TNK -->
+    }
     CheckboxItem(
         label = stringResource(TNKMR.strings.action_show_hidden_categories),
         pref = viewModel.libraryPreferences.showHiddenCategories,

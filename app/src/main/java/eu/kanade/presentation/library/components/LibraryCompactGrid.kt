@@ -33,46 +33,73 @@ internal fun LibraryCompactGrid(
             items = items,
             contentType = { "library_compact_grid_item" },
         ) { libraryItem ->
-            val manga = libraryItem.libraryManga.manga
-            MangaCompactGridItem(
-                isSelected = manga.id in selection,
-                title = manga.title.takeIf { showTitle },
-                coverData = MangaCover(
-                    mangaId = manga.id,
-                    sourceId = manga.source,
-                    isMangaFavorite = manga.favorite,
-                    /* SY --> */ ogUrl /* SY <-- */ = manga.thumbnailUrl,
-                    lastModified = manga.coverLastModified,
-                ),
-                coverBadgeStart = {
-                    DownloadsBadge(count = libraryItem.badges.downloadCount)
-                    UnreadBadge(
-                        count = libraryItem.badges.unreadCount,
-                        // TNK -->
-                        asDot = libraryItem.badges.unreadAsDot,
-                        // TNK <--
-                    )
-                },
-                coverBadgeEnd = {
-                    LanguageBadge(
-                        isLocal = libraryItem.badges.isLocal,
-                        sourceLanguage = libraryItem.badges.sourceLanguage,
-                        // TNK -->
-                        useLangIcon = libraryItem.badges.useLangIcon,
-                        // TNK <--
-                    )
-                    // TNK -->
-                    SourceIconBadge(source = libraryItem.badges.source)
-                    // TNK <--
-                },
-                onLongClick = { onLongClick(libraryItem.libraryManga) },
-                onClick = { onClick(libraryItem.libraryManga) },
-                onClickContinueReading = if (onClickContinueReading != null && libraryItem.unreadCount > 0) {
-                    { onClickContinueReading(libraryItem.libraryManga) }
-                } else {
-                    null
-                },
+            // TNK -->
+            LibraryCompactGridItem(
+                libraryItem = libraryItem,
+                selection = selection,
+                onClick = onClick,
+                onLongClick = onLongClick,
+                onClickContinueReading = onClickContinueReading,
+                showTitle = showTitle,
             )
+            // TNK <--
         }
     }
 }
+
+// TNK -->
+
+/**
+ * One entry of the library, shared by the category pager and the collapsible category list.
+ */
+@Composable
+internal fun LibraryCompactGridItem(
+    libraryItem: LibraryItem,
+    selection: Set<Long>,
+    onClick: (LibraryManga) -> Unit,
+    onLongClick: (LibraryManga) -> Unit,
+    onClickContinueReading: ((LibraryManga) -> Unit)?,
+    showTitle: Boolean,
+) {
+    val manga = libraryItem.libraryManga.manga
+    MangaCompactGridItem(
+        isSelected = manga.id in selection,
+        title = manga.title.takeIf { showTitle },
+        coverData = MangaCover(
+            mangaId = manga.id,
+            sourceId = manga.source,
+            isMangaFavorite = manga.favorite,
+            /* SY --> */ ogUrl /* SY <-- */ = manga.thumbnailUrl,
+            lastModified = manga.coverLastModified,
+        ),
+        coverBadgeStart = {
+            DownloadsBadge(count = libraryItem.badges.downloadCount)
+            UnreadBadge(
+                count = libraryItem.badges.unreadCount,
+                // TNK -->
+                asDot = libraryItem.badges.unreadAsDot,
+                // TNK <--
+            )
+        },
+        coverBadgeEnd = {
+            LanguageBadge(
+                isLocal = libraryItem.badges.isLocal,
+                sourceLanguage = libraryItem.badges.sourceLanguage,
+                // TNK -->
+                useLangIcon = libraryItem.badges.useLangIcon,
+                // TNK <--
+            )
+            // TNK -->
+            SourceIconBadge(source = libraryItem.badges.source)
+            // TNK <--
+        },
+        onLongClick = { onLongClick(libraryItem.libraryManga) },
+        onClick = { onClick(libraryItem.libraryManga) },
+        onClickContinueReading = if (onClickContinueReading != null && libraryItem.unreadCount > 0) {
+            { onClickContinueReading(libraryItem.libraryManga) }
+        } else {
+            null
+        },
+    )
+}
+// TNK <--
