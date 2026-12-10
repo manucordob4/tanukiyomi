@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -94,12 +95,17 @@ fun MangaChapterListItem(
     ) {
         Row(
             modifier = modifier
+                // TNK -->
+                // Inset so the selection and ripple read as a rounded card; the inner padding shrinks to match
+                .padding(horizontal = 4.dp)
+                .clip(MaterialTheme.shapes.large)
+                // TNK <--
                 .selectedBackground(selected)
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+                .padding(/* TNK --> */ start = 12.dp, top = 14.dp, end = 4.dp, bottom = 14.dp /* TNK <-- */),
         ) {
             Column(
                 modifier = Modifier.weight(1f),
@@ -131,7 +137,7 @@ fun MangaChapterListItem(
                     }
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = /* TNK --> */ if (read) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleSmall /* TNK <-- */,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textHeight = it.size.height },
