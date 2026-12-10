@@ -3,6 +3,7 @@ package eu.kanade.presentation.manga
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -56,6 +57,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastFilter
@@ -64,6 +66,7 @@ import eu.kanade.presentation.components.isPullToRefreshEnabled
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
+import eu.kanade.presentation.manga.components.ChapterListJumpButtons
 import eu.kanade.presentation.manga.components.ExpandableMangaDescription
 import eu.kanade.presentation.manga.components.JumpToChapterDialog
 import eu.kanade.presentation.manga.components.MangaActionRow
@@ -159,6 +162,9 @@ fun MangaScreen(
     onFilterButtonClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
+    // TNK -->
+    nextUnreadChapterId: Long?,
+    // TNK <--
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -227,6 +233,9 @@ fun MangaScreen(
             onFilterClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
+            // TNK -->
+            nextUnreadChapterId = nextUnreadChapterId,
+            // TNK <--
             onSearch = onSearch,
             onCoverClicked = onCoverClicked,
             onShareClicked = onShareClicked,
@@ -278,6 +287,9 @@ fun MangaScreen(
             onFilterButtonClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
+            // TNK -->
+            nextUnreadChapterId = nextUnreadChapterId,
+            // TNK <--
             onSearch = onSearch,
             onCoverClicked = onCoverClicked,
             onShareClicked = onShareClicked,
@@ -335,6 +347,9 @@ private fun MangaScreenSmallImpl(
     onFilterClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
+    // TNK -->
+    nextUnreadChapterId: Long?,
+    // TNK <--
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -478,25 +493,41 @@ private fun MangaScreenSmallImpl(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             val isFABVisible = state.hasUnreadChapters && !isAnySelected
-            SmallExtendedFloatingActionButton(
-                text = {
-                    Text(
-                        text = stringResource(
-                            if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
-                        ),
+            // TNK -->
+            Column(
+                horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (!isAnySelected) {
+                    ChapterListJumpButtons(
+                        listState = chapterListState,
+                        visibleListItems = visibleListItems,
+                        nextUnreadChapterId = nextUnreadChapterId,
                     )
-                },
-                icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
-                onClick = onContinueReading,
-                expanded = chapterListState.shouldExpandFAB(),
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = isFABVisible,
-                    alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
-                )
-                    // TNK -->
-                    .draggableToSide { readButtonAtStartPref.set(it) },
+                }
                 // TNK <--
-            )
+                SmallExtendedFloatingActionButton(
+                    text = {
+                        Text(
+                            text = stringResource(
+                                if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                            ),
+                        )
+                    },
+                    icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
+                    onClick = onContinueReading,
+                    expanded = chapterListState.shouldExpandFAB(),
+                    modifier = Modifier.animateFloatingActionButton(
+                        visible = isFABVisible,
+                        alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
+                    )
+                        // TNK -->
+                        .draggableToSide { readButtonAtStartPref.set(it) },
+                    // TNK <--
+                )
+                // TNK -->
+            }
+            // TNK <--
         },
         // TNK -->
         floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,
@@ -722,6 +753,9 @@ fun MangaScreenLargeImpl(
     onFilterButtonClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: () -> Unit,
+    // TNK -->
+    nextUnreadChapterId: Long?,
+    // TNK <--
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -859,25 +893,41 @@ fun MangaScreenLargeImpl(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         floatingActionButton = {
             val isFABVisible = state.hasUnreadChapters && !isAnySelected
-            SmallExtendedFloatingActionButton(
-                text = {
-                    Text(
-                        text = stringResource(
-                            if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
-                        ),
+            // TNK -->
+            Column(
+                horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (!isAnySelected) {
+                    ChapterListJumpButtons(
+                        listState = chapterListState,
+                        visibleListItems = visibleListItems,
+                        nextUnreadChapterId = nextUnreadChapterId,
                     )
-                },
-                icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
-                onClick = onContinueReading,
-                expanded = chapterListState.shouldExpandFAB(),
-                modifier = Modifier.animateFloatingActionButton(
-                    visible = isFABVisible,
-                    alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
-                )
-                    // TNK -->
-                    .draggableToSide { readButtonAtStartPref.set(it) },
+                }
                 // TNK <--
-            )
+                SmallExtendedFloatingActionButton(
+                    text = {
+                        Text(
+                            text = stringResource(
+                                if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                            ),
+                        )
+                    },
+                    icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
+                    onClick = onContinueReading,
+                    expanded = chapterListState.shouldExpandFAB(),
+                    modifier = Modifier.animateFloatingActionButton(
+                        visible = isFABVisible,
+                        alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
+                    )
+                        // TNK -->
+                        .draggableToSide { readButtonAtStartPref.set(it) },
+                    // TNK <--
+                )
+                // TNK -->
+            }
+            // TNK <--
         },
         // TNK -->
         floatingActionButtonPosition = if (readButtonAtStart) FabPosition.Start else FabPosition.End,

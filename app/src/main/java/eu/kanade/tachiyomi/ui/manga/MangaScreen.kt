@@ -246,6 +246,9 @@ fun MangaScreen(
             onFilterButtonClicked = viewModel::showSettingsDialog,
             onRefresh = viewModel::fetchAllFromSource,
             onContinueReading = { continueReading(context, viewModel.getNextUnreadChapter()) },
+            // TNK -->
+            nextUnreadChapterId = remember(successState.chapters) { viewModel.getNextUnreadChapter()?.id },
+            // TNK <--
             onSearch = { query, global -> performSearch(navigator, resultEventBus, query, global) },
             onCoverClicked = viewModel::showCoverDialog,
             onShareClicked = { shareManga(context, viewModel.manga, viewModel.source) }.takeIf { isHttpSource },

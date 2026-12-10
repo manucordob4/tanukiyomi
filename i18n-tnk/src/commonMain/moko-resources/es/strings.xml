@@ -214,4 +214,5 @@
     <string name="pref_remember_last_categories_summary">Al añadir una serie, las categorías elegidas la última vez ya salen marcadas</string>
     <string name="pref_pull_to_refresh">Tirar hacia abajo para actualizar</string>
     <string name="pref_pull_to_refresh_summary">En la biblioteca, las series y Actualizaciones</string>
+    <string name="action_jump_to_next_unread">Ir al siguiente capítulo sin leer</string>
 </resources>
