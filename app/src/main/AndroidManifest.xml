@@ -253,6 +253,39 @@
             android:name=".data.notification.NotificationReceiver"
             android:exported="false" />
 
+        <!-- TNK -->
+        <service
+            android:name=".ui.tiles.IncognitoTileService"
+            android:exported="true"
+            android:icon="@drawable/rounded_eyeglasses_2"
+            android:label="@string/pref_incognito_mode"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".ui.tiles.UpdateLibraryTileService"
+            android:exported="true"
+            android:icon="@drawable/rounded_refresh"
+            android:label="@string/action_update_library"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".ui.tiles.DownloadsTileService"
+            android:exported="true"
+            android:icon="@drawable/rounded_filled_pause"
+            android:label="@string/label_download_queue"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+        <!-- TNK -->
+
         <service
             android:name=".extension.util.ExtensionInstallService"
             android:exported="false"
