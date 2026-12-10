@@ -105,7 +105,7 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<MangaNotesRoute> { route ->
         MangaNotesScreen(route.mangaId)
     }
-    entry<MangaRoute> { route ->
+    entry<MangaRoute>(/* TNK --> */ metadata = entryScreenTransition /* TNK <-- */) { route ->
         LocalAssistContentManager.current.Provide(route) {
             MangaScreen(route.mangaId, route.fromSource, /* SY --> */ route.smartSearchConfig /* SY <-- */)
         }

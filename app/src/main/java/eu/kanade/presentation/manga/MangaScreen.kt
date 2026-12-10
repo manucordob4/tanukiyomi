@@ -85,6 +85,7 @@ import eu.kanade.presentation.manga.components.PagePreviewItems
 import eu.kanade.presentation.manga.components.PagePreviews
 import eu.kanade.presentation.manga.components.SearchMetadataChips
 import eu.kanade.presentation.manga.components.VolumeHeaderListItem
+import eu.kanade.presentation.manga.components.entranceFade
 import eu.kanade.presentation.manga.components.indexOfChapterNumber
 import eu.kanade.presentation.manga.components.rememberCollapsedVolumes
 import eu.kanade.presentation.manga.components.scrollToChapter
@@ -432,7 +433,7 @@ private fun MangaScreenSmallImpl(
     }
 
     // TNK -->
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().entranceFade()) {
         MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
         // TNK <--
         Scaffold(
@@ -854,7 +855,7 @@ fun MangaScreenLargeImpl(
     }
 
     // TNK -->
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().entranceFade()) {
         MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
         // TNK <--
         Scaffold(
