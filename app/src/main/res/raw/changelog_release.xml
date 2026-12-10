@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.2.0" changeDate="December 10, 2026">
+        <changelogtext>[b]New look[/b]</changelogtext>
+        <changelogtext>Material 3 Expressive: floating navigation, rounded cards, pill tabs and expressive motion</changelogtext>
+        <changelogtext>The entry screen zooms out of the tapped cover, with the cover behind it</changelogtext>
+        <changelogtext>Lists stay at a readable width on tablets, and text on every theme is easier to read</changelogtext>
+        <changelogtext>[b]Reader[/b]</changelogtext>
+        <changelogtext>Optional book page turn that curls the page like paper</changelogtext>
+        <changelogtext>A reading mode for large screens, a printed ink effect and page thumbnails on the slider</changelogtext>
+        <changelogtext>Spreads cut in two are paired again in double pages</changelogtext>
+        <changelogtext>[b]Library[/b]</changelogtext>
+        <changelogtext>Show every category in one list with folding headers, and search from the bottom of the screen</changelogtext>
+        <changelogtext>Filter by source and remember the categories picked last</changelogtext>
+        <changelogtext>[b]Browse, downloads and backups[/b]</changelogtext>
+        <changelogtext>Save a source's list to browse it offline and fetch missing details in the background</changelogtext>
+        <changelogtext>Download folders by category, retry single downloads and backups every 3 hours</changelogtext>
+        <changelogtext>[b]System[/b]</changelogtext>
+        <changelogtext>Quick Settings tiles, a configurable widget and resumable, verified app updates</changelogtext>
+        <changelogtext>Tanukiyomi is now licensed under the GPL-3.0</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.1.0" changeDate="December 10, 2026">
         <changelogtext>[b]Reader[/b]</changelogtext>
         <changelogtext>The automatic background follows the colour of the page's edges, such as grey margins</changelogtext>
