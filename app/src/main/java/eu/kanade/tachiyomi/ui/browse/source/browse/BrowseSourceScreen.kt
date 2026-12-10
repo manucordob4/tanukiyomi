@@ -15,6 +15,7 @@ import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -23,8 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -48,6 +52,7 @@ import eu.kanade.presentation.browse.components.SavedSearchRenameDialog
 import eu.kanade.presentation.browse.components.SavedSearchUpdateDialog
 import eu.kanade.presentation.browse.components.SourceFeedAddDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.components.FloatingSearch
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
@@ -67,6 +72,7 @@ import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
+import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
@@ -158,6 +164,8 @@ fun BrowseSourceScreen(
     val floatingToolbarScrollBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(
         exitDirection = FloatingToolbarExitDirection.Bottom,
     )
+    // Searching from the bottom bar, in reach of the thumb, instead of the top one
+    var isFloatingSearchOpen by rememberSaveable { mutableStateOf(false) }
     // TNK <--
 
     Scaffold(
@@ -181,7 +189,7 @@ fun BrowseSourceScreen(
                 } else {
                     // TNK <--
                     BrowseSourceToolbar(
-                        searchQuery = state.toolbarQuery,
+                        searchQuery = state.toolbarQuery/* TNK --> */.takeUnless { isFloatingSearchOpen } /* TNK <-- */,
                         onSearchQueryChange = viewModel::setToolbarQuery,
                         source = source,
                         displayMode = viewModel.displayMode,
@@ -203,6 +211,19 @@ fun BrowseSourceScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         // TNK -->
         floatingActionButton = {
+            if (isFloatingSearchOpen) {
+                FloatingSearch(
+                    searchQuery = state.toolbarQuery.orEmpty(),
+                    onSearchQueryChange = { query ->
+                        if (query == null) isFloatingSearchOpen = false
+                        viewModel.setToolbarQuery(query)
+                    },
+                    onLongClick = {},
+                    onSearch = { viewModel.search(state.toolbarQuery) },
+                    modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
+                )
+                return@Scaffold
+            }
             HorizontalFloatingToolbar(
                 expanded = true,
                 scrollBehavior = floatingToolbarScrollBehavior,
@@ -213,6 +234,14 @@ fun BrowseSourceScreen(
                         .padding(horizontal = MaterialTheme.padding.small),
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
                 ) {
+                    if (state.filterable) {
+                        IconButton(onClick = { isFloatingSearchOpen = true }) {
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.Search,
+                                contentDescription = stringResource(MR.strings.action_search),
+                            )
+                        }
+                    }
                     FilterChip(
                         selected = state.listing == Listing.Popular,
                         onClick = {

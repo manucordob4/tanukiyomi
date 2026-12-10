@@ -31,11 +31,11 @@ import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.CategoryRenameDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.components.FloatingSearch
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LIBRARY_SETTINGS_SORT_PAGE
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
-import eu.kanade.presentation.library.components.LibraryFloatingSearch
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.MergeFinishedDialog
 import eu.kanade.presentation.library.components.SetTrackStatusDialog
@@ -293,7 +293,7 @@ fun LibraryTab() {
         // TNK -->
         floatingActionButton = {
             if (floatingSearch && state.selection.isEmpty()) {
-                LibraryFloatingSearch(
+                FloatingSearch(
                     searchQuery = state.searchQuery,
                     onSearchQueryChange = viewModel::search,
                     onLongClick = viewModel::showSettingsDialog,

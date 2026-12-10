@@ -1,4 +1,4 @@
-package eu.kanade.presentation.library.components
+package eu.kanade.presentation.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
@@ -38,15 +38,17 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 /**
  * Tanukiyomi-specific file
  *
- * A search field at the bottom of the library, in reach of the thumb. It rests as a round button and opens into a
- * bar while a search is active. A long press on the button opens the filters.
+ * A search field at the bottom of the screen, in reach of the thumb. It rests as a round button and opens into a
+ * bar while a search is active. A long press on the button runs [onLongClick], and the keyboard's search key
+ * [onSearch].
  */
 @Composable
-fun LibraryFloatingSearch(
+fun FloatingSearch(
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onSearch: () -> Unit = {},
 ) {
     val isOpen = searchQuery != null
     BackHandler(enabled = isOpen) { onSearchQueryChange(null) }
@@ -112,7 +114,12 @@ fun LibraryFloatingSearch(
                     ),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            focusManager.clearFocus()
+                            onSearch()
+                        },
+                    ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.onPrimaryContainer),
                 )
             }
