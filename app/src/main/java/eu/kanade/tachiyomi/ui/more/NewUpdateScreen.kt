@@ -15,12 +15,19 @@ fun NewUpdateScreen(
     changelogInfo: String,
     releaseLink: String,
     downloadLink: String,
+    // TNK -->
+    downloadSha256: String?,
+    // TNK <--
 ) {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val viewModel =
         assistedMetroViewModel<NewUpdateScreenModel, NewUpdateScreenModel.Factory> {
-            create(changelogInfo = changelogInfo, downloadLink = downloadLink)
+            create(
+                changelogInfo = changelogInfo,
+                downloadLink = downloadLink,
+                /* TNK --> */ downloadSha256 = downloadSha256, /* TNK <-- */
+            )
         }
 
     val state by viewModel.state.collectAsState()

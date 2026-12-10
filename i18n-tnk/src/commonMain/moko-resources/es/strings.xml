@@ -259,4 +259,6 @@
     <string name="action_google_drive_backups_summary">Restaura o borra las copias subidas a Google Drive</string>
     <string name="google_drive_no_backups">No hay copias en Google Drive</string>
     <string name="google_drive_delete_backup_confirm">¿Borrar esta copia de Google Drive?</string>
+    <string name="app_update_available">Hay una actualización de Tanukiyomi</string>
+    <string name="channel_app_updates">Actualizaciones de la app</string>
 </resources>

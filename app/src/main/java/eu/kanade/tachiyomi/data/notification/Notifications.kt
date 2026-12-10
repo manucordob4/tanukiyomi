@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.util.system.buildNotificationChannel
 import eu.kanade.tachiyomi.util.system.buildNotificationChannelGroup
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 
 /**
  * Class to manage the basic information of all the notifications used in the app.
@@ -87,6 +88,8 @@ object Notifications {
     // TNK -->
     const val ID_OBSOLETE_EXTS = -403
     const val ID_AUTO_UPDATED_EXTS = -404
+    const val CHANNEL_APP_UPDATE = "tnk_app_update_channel"
+    const val ID_APP_UPDATE = -405
     // TNK <--
 
     private val deprecatedChannels = listOf(
@@ -177,6 +180,12 @@ object Notifications {
                     setGroup(GROUP_APK_UPDATES)
                     setName(context.stringResource(MR.strings.channel_ext_updates))
                 },
+                // TNK -->
+                buildNotificationChannel(CHANNEL_APP_UPDATE, IMPORTANCE_DEFAULT) {
+                    setGroup(GROUP_APK_UPDATES)
+                    setName(context.stringResource(TNKMR.strings.channel_app_updates))
+                },
+                // TNK <--
                 // SY -->
                 buildNotificationChannel(CHANNEL_LIBRARY_EHENTAI, IMPORTANCE_LOW) {
                     setName("EHentai")

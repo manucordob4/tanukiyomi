@@ -106,6 +106,9 @@ data class NewUpdateRoute(
     val changelogInfo: String,
     val releaseLink: String,
     val downloadLink: String,
+    // TNK -->
+    val downloadSha256: String? = null,
+    // TNK <--
 ) : NavKey
 
 @Serializable

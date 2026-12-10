@@ -12,6 +12,9 @@ data class Release(
     // SY -->
     private val assets: List<String>,
     // SY <--
+    // TNK -->
+    private val assetDigests: Map<String, String> = emptyMap(),
+    // TNK <--
 ) {
     // SY -->
 
@@ -28,6 +31,14 @@ data class Release(
             ?: releaseLink
         // TNK <--
     }
+
+    // TNK -->
+
+    /** The SHA-256 of [getDownloadLink]'s file, when the release publishes it. */
+    fun getDownloadSha256(): String? {
+        return assetDigests[getDownloadLink()]?.takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
+    }
+    // TNK <--
 
     /**
      * Assets class containing download url.

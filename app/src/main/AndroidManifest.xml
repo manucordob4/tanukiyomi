@@ -184,6 +184,10 @@
         </activity>
 
         <!-- TNK -->
+        <receiver
+            android:name=".data.updater.AppUpdateInstallReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".ui.widget.WidgetConfigActivity"
             android:exported="false"

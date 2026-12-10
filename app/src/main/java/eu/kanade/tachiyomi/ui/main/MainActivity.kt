@@ -78,6 +78,7 @@ import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+import eu.kanade.tachiyomi.data.updater.AppUpdateCheckWorker
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
@@ -541,6 +542,9 @@ class MainActivity : BaseActivity() {
         // App updates
         LaunchedEffect(Unit) {
             if (!/* SY --> */BuildConfig.INCLUDE_UPDATER/* SY <-- */) return@LaunchedEffect
+            // TNK -->
+            AppUpdateCheckWorker.setupTask(context)
+            // TNK <--
             var lastCheck: Long? = null
             // The app can stay open for days now, so a cold start alone rarely checks.
             // Elapsed realtime keeps counting while the device sleeps, unlike the monotonic clock.
@@ -562,6 +566,9 @@ class MainActivity : BaseActivity() {
                                 changelogInfo = result.release.info,
                                 releaseLink = result.release.releaseLink,
                                 downloadLink = result.release/* SY --> */.getDownloadLink()/* SY <-- */,
+                                // TNK -->
+                                downloadSha256 = result.release.getDownloadSha256(),
+                                // TNK <--
                             )
                             navigator.push(updateRoute)
                         }

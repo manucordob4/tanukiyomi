@@ -130,6 +130,9 @@ fun AboutScreen() {
                                                 changelogInfo = result.release.info,
                                                 releaseLink = result.release.releaseLink,
                                                 downloadLink = /* SY --> */ result.release.getDownloadLink() /* SY <-- */,
+                                                // TNK -->
+                                                downloadSha256 = result.release.getDownloadSha256(),
+                                                // TNK <--
                                             )
                                             navigator.push(updateRoute)
                                         },

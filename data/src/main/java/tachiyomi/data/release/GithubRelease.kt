@@ -20,7 +20,13 @@ data class GithubRelease(
  */
 @Serializable
 // SY -->
-data class GitHubAssets(@SerialName("browser_download_url") val downloadLink: String)
+data class GitHubAssets(
+    @SerialName("browser_download_url") val downloadLink: String,
+    // TNK -->
+    // Like "sha256:<hex>", given by GitHub for assets uploaded since mid 2025
+    @SerialName("digest") val digest: String? = null,
+    // TNK <--
+)
 // SY <--
 
 /**
@@ -47,6 +53,10 @@ val releaseMapper: (GithubRelease) -> Release = {
         },
         it.releaseLink,
         it.assets.map(GitHubAssets::downloadLink),
+        // TNK -->
+        assetDigests = it.assets.mapNotNull { asset -> asset.digest?.let { digest -> asset.downloadLink to digest } }
+            .toMap(),
+        // TNK <--
     )
 }
 // SY <--

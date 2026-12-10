@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.ui.more
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,15 +11,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.base.BasePreferences
-import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
-import eu.kanade.tachiyomi.network.GET
-import eu.kanade.tachiyomi.network.NetworkHelper
-import eu.kanade.tachiyomi.network.ProgressListener
-import eu.kanade.tachiyomi.network.awaitSuccess
-import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
-import eu.kanade.tachiyomi.util.storage.getUriCompat
-import eu.kanade.tachiyomi.util.storage.saveTo
-import eu.kanade.tachiyomi.util.system.startActivityOrToast
+import eu.kanade.tachiyomi.data.updater.AppUpdateInstaller
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,8 +28,10 @@ import java.io.File
 class NewUpdateScreenModel(
     @Assisted changelogInfo: String,
     @Assisted private val downloadLink: String,
-    private val context: Context,
-    private val network: NetworkHelper,
+    // TNK -->
+    @Assisted private val downloadSha256: String?,
+    private val updateInstaller: AppUpdateInstaller,
+    // TNK <--
     private val preferences: BasePreferences,
 ) : ViewModel() {
 
@@ -50,11 +42,17 @@ class NewUpdateScreenModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(changelogInfo: String, downloadLink: String): NewUpdateScreenModel
+        fun create(
+            changelogInfo: String,
+            downloadLink: String,
+            /* TNK --> */
+            downloadSha256: String?, /* TNK <-- */
+        ): NewUpdateScreenModel
     }
 
-    private val apkFile: File
-        get() = File(context.externalCacheDir, "update.apk")
+    // TNK -->
+    private var apkFile: File? = null
+    // TNK <--
 
     private var downloadJob: Job? = null
 
@@ -64,39 +62,27 @@ class NewUpdateScreenModel(
         downloadJob = viewModelScope.launch {
             state.update { it.copy(downloadProgress = 0, stage = Stage.Downloading) }
             try {
-                withContext(Dispatchers.IO) { downloadApk() }
+                // TNK -->
+                val apk = updateInstaller.download(downloadLink) { progress ->
+                    state.update { it.copy(downloadProgress = progress) }
+                }
+                try {
+                    withContext(Dispatchers.IO) { updateInstaller.verify(apk, downloadSha256) }
+                } catch (e: SecurityException) {
+                    // A file that fails the checks isn't kept to resume or install later
+                    apk.delete()
+                    throw e
+                }
+                apkFile = apk
+                // TNK <--
                 state.update { it.copy(downloadProgress = 100, stage = Stage.Downloaded) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e)
-                apkFile.delete()
                 state.update { it.copy(stage = Stage.Failed) }
             }
         }
-    }
-
-    private suspend fun downloadApk() {
-        val progressListener = object : ProgressListener {
-            // Progress of the download
-            var savedProgress = 0
-
-            // Keep track of the last update sent to avoid updating the state too often.
-            var lastTick = 0L
-
-            override fun update(bytesRead: Long, contentLength: Long, done: Boolean) {
-                val progress = (100 * (bytesRead.toFloat() / contentLength)).toInt()
-                val currentTime = System.currentTimeMillis()
-                if (progress > savedProgress && currentTime - 200 > lastTick) {
-                    savedProgress = progress
-                    lastTick = currentTime
-                    state.update { it.copy(downloadProgress = progress) }
-                }
-            }
-        }
-
-        val response = network.client.newCachelessCallWithProgress(GET(downloadLink), progressListener).awaitSuccess()
-        response.body.source().saveTo(apkFile)
     }
 
     fun skipUpdate(versionName: String) {
@@ -105,11 +91,19 @@ class NewUpdateScreenModel(
     }
 
     fun installUpdate() {
-        val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(apkFile.getUriCompat(context), ExtensionInstaller.APK_MIME)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION
+        // TNK -->
+        val apk = apkFile ?: return
+        viewModelScope.launch {
+            try {
+                withContext(Dispatchers.IO) { updateInstaller.install(apk) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e)
+                state.update { it.copy(stage = Stage.Failed) }
+            }
         }
-        context.startActivityOrToast(intent)
+        // TNK <--
     }
 
     @Immutable
