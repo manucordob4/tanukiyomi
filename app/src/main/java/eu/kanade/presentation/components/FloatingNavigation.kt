@@ -1,6 +1,5 @@
 package eu.kanade.presentation.components
 
-import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,12 +43,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.blur.BlurRadiusSpec
-import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -66,7 +60,7 @@ import tachiyomi.presentation.core.components.material.LocalFloatingBarPadding
 /**
  * Tanukiyomi-specific file
  * Material 3 Expressive's floating navigation: a translucent capsule over the bottom of the content, which scrolls on
- * under it, blurred.
+ * under it.
  */
 @Immutable
 data class FloatingNavItem(
@@ -93,12 +87,9 @@ fun FloatingNavigationLayout(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "barSpace",
     )
-    val navigationBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.blurBehindBar(barVisible, BarHeight + BarMargin * 2 + navigationBarBottom)) {
-            CompositionLocalProvider(LocalFloatingBarPadding provides barSpace) {
-                content()
-            }
+        CompositionLocalProvider(LocalFloatingBarPadding provides barSpace) {
+            content()
         }
         AnimatedVisibility(
             visible = barVisible,
@@ -114,25 +105,6 @@ fun FloatingNavigationLayout(
     }
 }
 
-/** Blurs the strip of content under the capsule, more towards the bottom, so the capsule reads over covers. */
-private fun Modifier.blurBehindBar(enabled: Boolean, height: Dp): Modifier {
-    // RenderEffect blur exists from Android 12 on
-    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
-    return blur {
-        edgeTreatment = BlurredEdgeTreatment.Rectangle
-        val fullHeight = size.height.toPx()
-        if (fullHeight <= 0f) return@blur
-        val stripStart = (1f - height.toPx() / fullHeight).coerceIn(0f, 1f)
-        blurRadiusSpec = BlurRadiusSpec.verticalGradient(
-            listOf(
-                BlurStop(0f, 0.dp),
-                BlurStop(stripStart, 0.dp),
-                BlurStop(1f, BarBlurRadius),
-            ),
-        )
-    }
-}
-
 @Composable
 private fun FloatingNavBar(
     compact: Boolean,
@@ -141,7 +113,7 @@ private fun FloatingNavBar(
 ) {
     Surface(
         shape = CircleShape,
-        // Translucent, so the blurred covers show through
+        // Translucent, so the covers show through
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
         shadowElevation = 8.dp,
@@ -248,4 +220,3 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWid
 
 private val BarHeight = 64.dp
 private val BarMargin = 12.dp
-private val BarBlurRadius = 20.dp
