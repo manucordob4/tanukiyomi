@@ -44,8 +44,8 @@ android {
 
         // TNK -->
         // Keeps counting from TachiyomiSY's 87 so installed builds upgrade; migrations key on this code
-        versionCode = 89
-        versionName = "1.1.0"
+        versionCode = 90
+        versionName = "1.2.0"
         // TNK <--
 
         buildConfigField("String", "UPSTREAM_VERSION", """"0.21.3"""")
