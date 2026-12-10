@@ -23,7 +23,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 10 | Better online page prefetch | U | medium | ✅ ee0633445a |
 | 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ✅ 0763981ecf (own spine-rotation turn) |
 | 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ✅ ac2dae9da3 (only pages already loaded or downloaded) |
-| 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ⬜ not universal (needs Vulkan); plan: Anime4K as a built-in WebGPU shader |
+| 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ⏸ deferred; not universal (needs Vulkan); plan: Anime4K as a built-in WebGPU shader |
 
 ## Library
 
@@ -49,7 +49,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 26 | Long-press menu in browse | Y | small | ⬜ |
 | 27 | Offline snapshot of a source's list | Y | medium | ✅ 7c342ef506 |
 | 28 | Fetch details of a filtered list in the background | Y | medium | ✅ 1bf6545f21 |
-| 29 | Per-source anchor with a background crawl | Y | long | ⬜ |
+| 29 | Per-source anchor with a background crawl | Y | long | ⏸ deferred |
 | 30 | Ban-safe pacing with random jitter | Y | small | ✅ 8f800bcbca |
 | 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ⬜ |
 | 32 | Floating search in browse | Y | medium | ✅ 9862412002 |
@@ -84,10 +84,10 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 51 | Random hash in CBZ files | U | small | ⬜ |
 | 52 | Fix CBZ name collisions | U | small | ⬜ |
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
-| 54 | CSTR chapter format | U | long | ⬜ own format of the fork author (MIT spec); read-only at most |
-| 55 | "Files" tab: local comic browser | U | long | ⬜ |
-| 56 | Read remote comics over WebDAV or SMB | U | long | ⬜ |
-| 57 | Chapter sync to WebDAV or OneDrive | U | long | ⬜ |
+| 54 | CSTR chapter format | U | long | ⏸ deferred; own format of the fork author (MIT spec); read-only at most |
+| 55 | "Files" tab: local comic browser | U | long | ⏸ deferred |
+| 56 | Read remote comics over WebDAV or SMB | U | long | ⏸ deferred |
+| 57 | Chapter sync to WebDAV or OneDrive | U | long | ⏸ deferred |
 
 ## Backups
 
@@ -100,7 +100,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 60 | Built-in browser that saves pages as a local chapter | Y | long | ⬜ |
+| 60 | Built-in browser that saves pages as a local chapter | Y | long | ⏸ deferred |
 | 61 | Save WebView cookies when leaving it | Y | small | ⬜ |
 
 ## Design (Material 3 Expressive)
@@ -114,13 +114,13 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 66 | Expressive shapes (squircle) | S | small | ⬜ |
 | 67 | Button groups, split button, slider with ticks | S | medium | ✅ f937abafd7 (button groups in the reader settings; sliders already show ticks) |
 | 68 | Better sliders (from ImageToolbox) | S | medium | ✅ f038f21cd3 (step buttons beside every settings slider) |
-| 69 | Full settings restyle | S | long | ⬜ |
+| 69 | Full settings restyle | S | long | ⬜ next, with Material 3 Expressive |
 | 70 | Expressive loading indicator and skeletons | S | small | ⬜ |
 | 71 | Expressive header | S | medium | ✅ f3862d4a98 (settings screens) |
-| 72 | Floating navigation bar | S | long | ⬜ |
+| 72 | Floating navigation bar | S | long | ⬜ next, with Material 3 Expressive |
 | 73 | Blur under the bars | S | small | ⬜ |
 | 74 | Blur behind sheets and dialogs | S | medium | ✅ 7a850534bb (blurred in the app, as the Tab S9 has no window blur; dark scrim below Android 12) |
-| 75 | Cover to entry screen transition | S | medium/long | ⬜ |
+| 75 | Cover to entry screen transition | S | medium/long | ⬜ next, with Material 3 Expressive |
 | 76 | "Continue reading" carousel | S | small/medium | ⬜ |
 | 77 | Variable fonts | S | medium | ✅ c37ecb9113 (Google Sans Flex, +1.8 MB APK) |
 | 78 | Animated launch screen | S | small | ⬜ |
@@ -146,3 +146,4 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 |---|---|---|---|---|
 | 89 | Fast scroller crash with no visible item | Y | small | ⛔ not needed: our fast scroller already handles it |
 | 90 | Cancel stale decodes in the reader | Y | small | ⬜ |
+| 91 | Cover as the background of the entry screen, opened from the library | ? | medium | ⬜ source fork to confirm |
