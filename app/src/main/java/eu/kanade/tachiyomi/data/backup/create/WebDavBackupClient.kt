@@ -31,7 +31,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Tanukiyomi-specific file
- * Copies automatic backups to a WebDAV folder, keeps only the newest [BackupCreator.MAX_AUTO_BACKUPS] there and
+ * Copies automatic backups to a WebDAV folder, keeps only the newest [BackupPreferences.numberOfAutoBackups] there and
  * lists and downloads them for restoring.
  */
 @Inject
@@ -74,7 +74,7 @@ class WebDavBackupClient(
         }
         execute(request(fileUrl(folder, name)).put(body).build()).use { it.requireSuccess() }
 
-        backupsToDelete(existing + name).forEach { oldName ->
+        backupsToDelete(existing + name, backupPreferences.numberOfAutoBackups.get()).forEach { oldName ->
             execute(request(fileUrl(folder, oldName)).delete().build()).use {
                 if (it.code != 404) it.requireSuccess()
             }
@@ -243,13 +243,13 @@ internal fun parsePropfindFileNames(xml: String, requestUrl: HttpUrl): List<Stri
         }
 }
 
-/** Automatic backups past the newest [BackupCreator.MAX_AUTO_BACKUPS], which the file names order by date. */
-internal fun backupsToDelete(names: Collection<String>): List<String> {
+/** Automatic backups past the newest [keep], which the file names order by date. */
+internal fun backupsToDelete(names: Collection<String>, keep: Int): List<String> {
     return names
         .filter { BackupCreator.FILENAME_REGEX.matches(it) }
         .distinct()
         .sortedDescending()
-        .drop(BackupCreator.MAX_AUTO_BACKUPS)
+        .drop(keep)
 }
 
 private const val BACKUP_EXTENSION = ".tachibk"

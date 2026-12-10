@@ -55,6 +55,7 @@ import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TrailingWidgetBuffer
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
+import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
@@ -285,6 +286,9 @@ data object SettingsDataScreen : SearchableSettings {
                     preference = backupPreferences.backupInterval,
                     entries = mapOf(
                         0 to stringResource(MR.strings.off),
+                        // TNK -->
+                        3 to stringResource(SYMR.strings.update_3hour),
+                        // TNK <--
                         6 to stringResource(MR.strings.update_6hour),
                         12 to stringResource(MR.strings.update_12hour),
                         24 to stringResource(MR.strings.update_24hour),
@@ -297,6 +301,13 @@ data object SettingsDataScreen : SearchableSettings {
                         true
                     },
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SliderPreference(
+                    preference = backupPreferences.numberOfAutoBackups,
+                    valueRange = BackupCreator.MIN_AUTO_BACKUPS..BackupCreator.MAX_AUTO_BACKUPS,
+                    title = stringResource(TNKMR.strings.pref_number_of_auto_backups),
+                ),
+                // TNK <--
                 Preference.PreferenceItem.InfoPreference(
                     stringResource(MR.strings.backup_info) + "\n\n" +
                         stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup)),

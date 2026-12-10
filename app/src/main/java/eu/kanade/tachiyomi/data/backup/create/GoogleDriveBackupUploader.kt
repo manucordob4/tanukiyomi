@@ -10,16 +10,18 @@ import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 
 /**
  * Tanukiyomi-specific file
- * Copies a backup file to a visible folder in Google Drive and keeps only the newest [BackupCreator.MAX_AUTO_BACKUPS].
+ * Copies a backup file to a visible folder in Google Drive and keeps only the newest [BackupPreferences.numberOfAutoBackups].
  */
 @Inject
 class GoogleDriveBackupUploader(
     private val context: Context,
+    private val backupPreferences: BackupPreferences,
     // Lazy so the Drive client, which reads client_secrets.json, is only built when uploading
     private val googleDriveServiceLazy: Lazy<GoogleDriveService>,
 ) {
@@ -50,7 +52,7 @@ class GoogleDriveBackupUploader(
         uploaded
             .filter { BackupCreator.FILENAME_REGEX.matches(it.name) }
             .sortedByDescending { it.name }
-            .drop(BackupCreator.MAX_AUTO_BACKUPS)
+            .drop(backupPreferences.numberOfAutoBackups.get())
             .forEach { drive.files().delete(it.id).execute() }
     }
 

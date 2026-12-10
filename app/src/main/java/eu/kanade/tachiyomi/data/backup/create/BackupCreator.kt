@@ -95,7 +95,7 @@ class BackupCreator(
                 dir?.listFiles { _, filename -> FILENAME_REGEX.matches(filename) }
                     .orEmpty()
                     .sortedByDescending { it.name }
-                    .drop(MAX_AUTO_BACKUPS - 1)
+                    .drop(/* TNK --> */ backupPreferences.numberOfAutoBackups.get() /* TNK <-- */ - 1)
                     .forEach { it.delete() }
 
                 // Create new file to place backup
@@ -239,7 +239,10 @@ class BackupCreator(
     // TNK <--
 
     companion object {
-        /* TNK --> */ internal /* TNK <-- */ const val MAX_AUTO_BACKUPS: Int = 4
+        // TNK -->
+        const val MIN_AUTO_BACKUPS: Int = 1
+        const val MAX_AUTO_BACKUPS: Int = 100
+        // TNK <--
 
         /* TNK --> */ internal /* TNK <-- */ val FILENAME_REGEX =
             """${BuildConfig.APPLICATION_ID}_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}(-\d{2})?\.tachibk""".toRegex()

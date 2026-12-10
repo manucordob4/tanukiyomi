@@ -70,11 +70,11 @@ class WebDavBackupClientTest {
             "notes.txt",
         )
 
-        backupsToDelete(names) shouldBe listOf(
+        backupsToDelete(names, keep = 4) shouldBe listOf(
             "${prefix}_2026-01-02_10-00.tachibk",
             "${prefix}_2026-01-01_10-00.tachibk",
         )
-        backupsToDelete(names.take(3)) shouldBe emptyList()
+        backupsToDelete(names.take(3), keep = 4) shouldBe emptyList()
     }
 
     @Test

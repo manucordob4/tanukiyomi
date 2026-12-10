@@ -215,4 +215,5 @@
     <string name="pref_pull_to_refresh">Tirar hacia abajo para actualizar</string>
     <string name="pref_pull_to_refresh_summary">En la biblioteca, las series y Actualizaciones</string>
     <string name="action_jump_to_next_unread">Ir al siguiente capítulo sin leer</string>
+    <string name="pref_number_of_auto_backups">Copias automáticas que se guardan</string>
 </resources>

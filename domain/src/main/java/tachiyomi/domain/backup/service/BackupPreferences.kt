@@ -14,6 +14,12 @@ class BackupPreferences(
 
     val backupInterval: Preference<Int> = preferenceStore.getInt("backup_interval", 12)
 
+    // TNK -->
+
+    /** How many automatic backups to keep, on the device and in the cloud. */
+    val numberOfAutoBackups: Preference<Int> = preferenceStore.getInt("number_of_auto_backups", 4)
+    // TNK <--
+
     val lastAutoBackupTimestamp: Preference<Long> = preferenceStore.getLong(
         Preference.appStateKey("last_auto_backup_timestamp"),
         0L,
