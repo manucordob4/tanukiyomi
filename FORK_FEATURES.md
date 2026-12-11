@@ -46,20 +46,20 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 25 | Browse filter: in library / started / details fetched | Y | medium | ✅ 245ffde27a |
-| 26 | Long-press menu in browse | Y | small | ⬜ |
+| 26 | Long-press menu in browse | Y | small | ✅ 1c2519a3bf (add/remove, select, hide; also in global search and feeds) |
 | 27 | Offline snapshot of a source's list | Y | medium | ✅ 7c342ef506 |
 | 28 | Fetch details of a filtered list in the background | Y | medium | ✅ 1bf6545f21 |
 | 29 | Per-source anchor with a background crawl | Y | long | ⏸ deferred |
 | 30 | Ban-safe pacing with random jitter | Y | small | ✅ 8f800bcbca |
-| 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ⬜ |
+| 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ✅ d86f8e9f3b |
 | 32 | Floating search in browse | Y | medium | ✅ 9862412002 |
-| 33 | Jump to a page in browse | U | small | ⬜ |
-| 34 | Multi-select in browse, then download all | U | small | ⬜ |
-| 35 | Global search survives a broken extension | U | small | ⬜ |
+| 33 | Jump to a page in browse | U | small | ✅ e504f00fd3 (not for E-Hentai, the local source or snapshots) |
+| 34 | Multi-select in browse, then download all | U | small | ✅ b735d8700a |
+| 35 | Global search survives a broken extension | U | small | ✅ 06a563ef5c |
 | 36 | Chapter count and latest chapter in global search | T | medium | ✅ 8459e8351a (opt-in) |
 | 37 | Search matches every kind of apostrophe | T | small | ✅ 0e5437b0bb |
-| 38 | Settings and uninstall in a source's long-press menu | T | small | ⬜ |
-| 39 | Hide the extension update badge | T | small | ⬜ |
+| 38 | Settings and uninstall in a source's long-press menu | T | small | ✅ 6897b235f3 |
+| 39 | Hide the extension update badge | T | small | ✅ 0cebcffd9f (navigation bar only) |
 
 ## Entry screen
 
@@ -101,16 +101,16 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 60 | Built-in browser that saves pages as a local chapter | Y | long | ✅ Browser on More: saves the page's original images (review grid, series and chapter from the title) as a CBZ in the local source; not screenshots, so canvas-drawn pages are out |
-| 61 | Save WebView cookies when leaving it | Y | small | ⬜ |
+| 61 | Save WebView cookies when leaving it | Y | small | ✅ e21c9b7942 |
 
 ## Design (Material 3 Expressive)
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 62 | Compact bottom bar, icons only | Y | small | ⬜ |
-| 63 | "Tanukiyomi" badge on the app's own settings | T/Y | small | ⬜ |
+| 62 | Compact bottom bar, icons only | Y | small | ✅ 2c4367ac41 |
+| 63 | "Tanukiyomi" badge on the app's own settings | T/Y | small | ✅ cc87842ae3 |
 | 64 | Expressive motion and haptics | S | small | ✅ d8b8772530 (expressive motion scheme; ticks on switches and navigation taps) |
-| 65 | Tap sounds | S | small | ⬜ |
+| 65 | Tap sounds | S | small | ✅ a9d9541d10 (system click; dialogs and sheets stay silent) |
 | 66 | Expressive shapes (squircle) | S | small | ✅ d8b8772530 (rounder theme shapes; covers keep theirs) |
 | 67 | Button groups, split button, slider with ticks | S | medium | ✅ f937abafd7 (button groups in the reader settings; sliders already show ticks) |
 | 68 | Better sliders (from ImageToolbox) | S | medium | ✅ f038f21cd3 (step buttons beside every settings slider) |
@@ -123,8 +123,8 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 75 | Cover to entry screen transition | S | medium/long | ✅ 0e9adc5477 (entry screen zooms out of the tapped cover once loaded; shared cover dropped: the entry screen has no cover while it loads) |
 | 76 | "Continue reading" carousel | S | small/medium | ✅ 50a1e9488e (top of History) |
 | 77 | Variable fonts | S | medium | ✅ c37ecb9113 (Google Sans Flex, +1.8 MB APK) |
-| 78 | Animated launch screen | S | small | ⬜ |
-| 79 | Choose the app icon | S | small | ⬜ |
+| 78 | Animated launch screen | S | small | ✅ 62fc0922c2 |
+| 79 | Choose the app icon | S | small | ✅ a273b3fd1c (four backgrounds of the same tanuki; home screen shortcuts must be added again once) |
 | 80 | Feature guide on first launch | Y | medium | ✅ f26c05cbe9 |
 
 ## Infrastructure
@@ -134,8 +134,8 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 81 | Better updater: resumable download, SHA check, background check, silent install | S | medium | ✅ 46f6f81df6 (daily check not tested on device: debug builds have no updater) |
 | 82 | Quick Settings tiles: incognito, update library, pause downloads | S | small | ✅ ecce8aa077 |
 | 83 | Configurable widget | S | medium | ✅ 577367192c (home screen widget: updates or continue reading) |
-| 84 | Live Update notifications for downloads and backups | S | small | ⬜ |
-| 85 | Native crash report | Y | small/medium | ⬜ |
+| 84 | Live Update notifications for downloads and backups | S | small | ✅ 10b24359d0 |
+| 85 | Native crash report | Y | small/medium | ✅ 21d96734de |
 | 86 | Diagnostic log | Y | medium | ✅ d12f90a249 (adds memory and process exit reasons to the existing dump) |
 | 87 | Clean up orphaned download folders | S | medium | ✅ 28fbe3942c (SY's hidden cleanup, fixed and shown again) |
 | 88 | Sharpen and re-encode saved pages as WebP | S | small | ✅ d74ea4495c |
