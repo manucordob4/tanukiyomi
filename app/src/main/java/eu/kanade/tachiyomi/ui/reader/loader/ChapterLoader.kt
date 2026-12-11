@@ -25,6 +25,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.MR
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.Format
+import tachiyomi.source.local.io.openCstr
 
 /**
  * Loader used to retrieve the [PageLoader] for a given chapter.
@@ -157,6 +158,9 @@ class ChapterLoader(
                                 is Format.Directory -> DirectoryPageLoader(format.file)
                                 is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context, cbzCrypto::getDecryptedPasswordCbz), context, readerPrefs)
                                 is Format.Epub -> EpubPageLoader(format.file.epubReader(context, cbzCrypto::getDecryptedPasswordCbz))
+                                // TNK -->
+                                is Format.Cstr -> CstrPageLoader(format.file.openCstr(context))
+                                // TNK <--
                             }
                         }
                     else -> error(context.stringResource(MR.strings.loader_not_implemented_error))
@@ -182,6 +186,9 @@ class ChapterLoader(
                         is Format.Directory -> DirectoryPageLoader(format.file)
                         is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context, /* SY --> */cbzCrypto::getDecryptedPasswordCbz/* SY <-- */), /* SY --> */context, readerPrefs/* SY <-- */)
                         is Format.Epub -> EpubPageLoader(format.file.epubReader(context, /* SY --> */cbzCrypto::getDecryptedPasswordCbz/* SY <-- */))
+                        // TNK -->
+                        is Format.Cstr -> CstrPageLoader(format.file.openCstr(context))
+                        // TNK <--
                     }
                 }
             source is HttpSource -> HttpPageLoader(

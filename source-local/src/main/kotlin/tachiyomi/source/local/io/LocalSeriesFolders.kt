@@ -41,7 +41,8 @@ internal fun isGroupFolder(
 private fun isHidden(file: UniFile) = file.name.orEmpty().startsWith('.')
 
 private fun isChapterFile(file: UniFile) =
-    file.isFile && (Archive.isSupported(file) || file.extension.equals("epub", ignoreCase = true))
+    file.isFile &&
+        (Archive.isSupported(file) || file.extension.equals("epub", true) || CstrArchive.isCstrName(file.name))
 
 // A series folder's own cover would otherwise make the group above it look like a series
 private fun isPageImage(file: UniFile) =

@@ -49,6 +49,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
+import tachiyomi.source.local.io.CstrArchive
 import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.LocalSourceFileSystem
@@ -56,6 +57,7 @@ import tachiyomi.source.local.io.MAX_GROUP_DEPTH
 import tachiyomi.source.local.io.RemoteComicBook
 import tachiyomi.source.local.io.RemoteComicLibrary
 import tachiyomi.source.local.io.findGroupSubfolderChildren
+import tachiyomi.source.local.io.openCstr
 import tachiyomi.source.local.metadata.fillMetadata
 import java.io.InputStream
 import java.nio.charset.StandardCharsets
@@ -544,7 +546,10 @@ class LocalSource(
         val chapters = fileSystem.getFilesInMangaDirectory(manga.url)
             // Only keep supported formats
             .filterNot { it.name.orEmpty().startsWith('.') }
-            .filter { it.isDirectory || Archive.isSupported(it) || it.extension.equals("epub", true) }
+            .filter {
+                it.isDirectory || Archive.isSupported(it) || it.extension.equals("epub", true) ||
+                    /* TNK --> */ CstrArchive.isCstrName(it.name) /* TNK <-- */
+            }
             .map { chapterFile ->
                 SChapter.create().apply {
                     url = "${manga.url}/${chapterFile.name}"
@@ -567,7 +572,7 @@ class LocalSource(
                             EpubReader(format.file.archiveReader(context, cbzCrypto::getDecryptedPasswordCbz)).use { epub ->
                                 epub.fillMetadata(manga, this)
                             }
-                        } else {
+                        } else /* TNK --> */ if (format !is Format.Cstr) /* TNK <-- */ {
                             getComicInfoForChapter(chapterFile) { stream, encrypted ->
                                 setChapterDetailsFromComicInfoFile(stream, this)
                             }
@@ -673,6 +678,11 @@ class LocalSource(
                         entry?.let { coverManager.update(manga, epub.getInputStream(it)!!) }
                     }
                 }
+                // TNK -->
+                is Format.Cstr -> format.file.openCstr(context).use { input ->
+                    coverManager.update(manga, CstrArchive.open(input.channel).cover().inputStream())
+                }
+                // TNK <--
             }
         } catch (e: Throwable) {
             logcat(LogPriority.ERROR, e) { "Error updating cover for ${manga.title}" }

@@ -18,16 +18,19 @@ import mihon.core.archive.EpubReader
 import mihon.core.archive.archiveReader
 import okio.Buffer
 import okio.source
+import tachiyomi.source.local.io.CstrArchive
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.LocalBrowserFiles
 import tachiyomi.source.local.io.RangeZip
 import tachiyomi.source.local.io.RemoteComicLibrary
+import tachiyomi.source.local.io.openCstr
 import java.io.IOException
 import java.io.InputStream
 
 /**
  * Tanukiyomi-specific file
- * The first page of a comic in the Files tab: an image itself, the first image of a folder, or of an archive.
+ * The first page of a comic in the Files tab: an image itself, the first image of a folder, or of an archive,
+ * or a CSTR archive's cover.
  */
 data class FileThumbnail(val uri: Uri, val name: String, val directory: Boolean)
 
@@ -67,6 +70,9 @@ suspend fun FileThumbnail.firstPage(context: Context): InputStream = withContext
     if (LocalBook.isImageName(name)) return@withContext context.open(uri)
 
     val file = UniFile.fromUri(context, uri) ?: throw IOException("Cannot open $name")
+    if (CstrArchive.isCstrName(name)) {
+        return@withContext file.openCstr(context).use { CstrArchive.open(it.channel).cover() }.inputStream()
+    }
     file.archiveReader(context, null).use { reader ->
         val page = if (name.endsWith(".epub", ignoreCase = true)) {
             val epub = EpubReader(reader)
@@ -89,7 +95,7 @@ private fun Context.open(uri: Uri): InputStream =
 /** A comic on a share, by its [RemoteComicLibrary.bookUrl]. */
 data class RemoteThumbnail(val url: String, val name: String, val directory: Boolean)
 
-/** Reads this comic's first page over the network, fetching only that page of a ZIP. */
+/** Reads this comic's first page over the network, fetching only that page of a ZIP or the cover of a CSTR. */
 suspend fun RemoteThumbnail.firstPage(library: RemoteComicLibrary): InputStream = withContext(Dispatchers.IO) {
     val book = library.resolve(url) ?: throw IOException("No connection for $name")
     when {
@@ -105,6 +111,9 @@ suspend fun RemoteThumbnail.firstPage(library: RemoteComicLibrary): InputStream 
                 .minWithOrNull { first, second -> first.name.compareToCaseInsensitiveNaturalOrder(second.name) }
                 ?: throw IOException("No pages in $name")
             zip.bytes(first).inputStream()
+        }
+        CstrArchive.isCstrName(name) -> book.openArchive().use { source ->
+            CstrArchive(source::read, source.size).cover().inputStream()
         }
         else -> throw IOException("No thumbnail for $name")
     }

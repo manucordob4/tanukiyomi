@@ -39,5 +39,5 @@ object LocalBook {
 
     private val imageExtensions = ImageUtil.ImageType.entries.map { it.extension }.toSet() + setOf("jpeg", "jpe", "heic")
 
-    private val comicExtensions = setOf("zip", "cbz", "rar", "cbr", "7z", "cb7", "tar", "cbt", "epub")
+    private val comicExtensions = setOf("zip", "cbz", "rar", "cbr", "7z", "cb7", "tar", "cbt", "epub", CstrArchive.EXTENSION)
 }

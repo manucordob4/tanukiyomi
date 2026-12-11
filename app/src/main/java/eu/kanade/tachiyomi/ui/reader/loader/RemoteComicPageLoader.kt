@@ -19,6 +19,7 @@ import logcat.LogPriority
 import mihon.core.archive.ArchiveReader
 import mihon.core.archive.EpubReader
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.source.local.io.CstrArchive
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.RangeZip
 import tachiyomi.source.local.io.RemoteArchiveSource
@@ -82,6 +83,9 @@ internal class RemoteComicPageLoader(
 
     private suspend fun downloadedPages(): List<ReaderPage> {
         val file = book.download().also { download = it }
+        if (CstrArchive.isCstrName(file.name)) {
+            return CstrPageLoader(file.inputStream()).also { delegate = it }.getPages()
+        }
         // The reader maps the file, so the descriptor can close straight away
         val reader = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { ArchiveReader(it, null) }
         val loader = if (file.extension.equals("epub", true)) {
