@@ -243,10 +243,12 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.expandMangaDescription,
                     title = stringResource(TNKMR.strings.pref_expand_manga_description),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.coverSoftwareRendering,
                     title = stringResource(TNKMR.strings.pref_cover_software_rendering),
                     subtitle = stringResource(TNKMR.strings.pref_cover_software_rendering_summary),

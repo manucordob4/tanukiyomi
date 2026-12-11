@@ -304,6 +304,7 @@ data object SettingsLibraryScreen : SearchableSettings {
                     subtitle = stringResource(TNKMR.strings.pref_resume_from_furthest_read_summary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = libraryPreferences.refreshChaptersOnOpen,
                     title = stringResource(TNKMR.strings.pref_refresh_chapters_on_open),
                     subtitle = stringResource(TNKMR.strings.pref_refresh_chapters_on_open_summary),

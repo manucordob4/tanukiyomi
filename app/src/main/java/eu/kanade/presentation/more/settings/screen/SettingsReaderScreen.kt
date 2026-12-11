@@ -597,6 +597,7 @@ data object SettingsReaderScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.sharpenSavedPages,
                     title = stringResource(TNKMR.strings.pref_sharpen_saved_pages),
                     subtitle = stringResource(TNKMR.strings.pref_sharpen_saved_pages_summary),
