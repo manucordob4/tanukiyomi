@@ -1,0 +1,201 @@
+// Adapted from https://github.com/joyeli/Yakuyomi (BrowseAnchorLoadJob, BrowseAnchorLoadManager)
+// Copyright joyeli, GPL-3.0
+package eu.kanade.tachiyomi.data.browse
+
+import android.content.Context
+import android.content.pm.ServiceInfo
+import android.os.Build
+import androidx.work.Constraints
+import androidx.work.CoroutineWorker
+import androidx.work.ExistingWorkPolicy
+import androidx.work.ForegroundInfo
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
+import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.source.CatalogueSource
+import eu.kanade.tachiyomi.ui.browse.source.browse.AnchorCrawl
+import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSnapshotStore
+import eu.kanade.tachiyomi.util.system.cancelNotification
+import eu.kanade.tachiyomi.util.system.notificationBuilder
+import eu.kanade.tachiyomi.util.system.notify
+import eu.kanade.tachiyomi.util.system.setForegroundSafely
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import logcat.LogPriority
+import mihon.app.di.AppGraph
+import mihon.core.metro.metroGraph
+import mihon.domain.manga.model.toDomainManga
+import tachiyomi.core.common.i18n.pluralStringResource
+import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.manga.interactor.NetworkToLocalManga
+import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.tnk.TNKMR
+import kotlin.random.Random
+
+/**
+ * Tanukiyomi-specific file
+ * Loads a source's Latest list down to its anchor, the entry read up to last time, into its offline snapshot.
+ * Sources ban a burst of pages however it's paced, so it fetches a few pages, rests a few minutes and goes on, until
+ * it finds the anchor or the list ends. Stopped, it resumes from the page it reached.
+ */
+class BrowseAnchorCrawlWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+
+    @Inject private lateinit var sourceManager: SourceManager
+
+    @Inject private lateinit var networkToLocalManga: NetworkToLocalManga
+
+    private val store = BrowseSnapshotStore(context)
+
+    init {
+        context.metroGraph<AppGraph>().inject(this)
+    }
+
+    override suspend fun getForegroundInfo(): ForegroundInfo = ForegroundInfo(
+        ID_PROGRESS,
+        progressNotification(store.crawl()?.let { sourceManager.getOrStub(it.sourceId).name }.orEmpty(), loaded = 0),
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+    )
+
+    override suspend fun doWork(): Result {
+        var crawl = store.crawl() ?: return Result.success()
+        val sourceId = crawl.sourceId
+        val source = sourceManager.get(sourceId) as? CatalogueSource
+        val anchor = store.anchor(sourceId)
+        if (source == null || anchor == null) {
+            store.setCrawl(null)
+            return Result.success()
+        }
+        setForegroundSafely()
+
+        // A crawl resumed past its first page carries on the list it saved
+        val loaded = LinkedHashMap<String, Manga>()
+        if (crawl.nextPage > 1) {
+            val saved = store.load(sourceId)?.entries.orEmpty().map {
+                Manga.create().copy(url = it.url, ogTitle = it.title, ogThumbnailUrl = it.thumbnailUrl, source = sourceId)
+            }
+            networkToLocalManga(saved).forEach { loaded[it.url] = it }
+        }
+
+        var failedChunks = 0
+        while (!isStopped) {
+            var page = crawl.nextPage
+            var finished = false
+            var fetched = 0
+            for (i in 0 until PAGES_PER_CHUNK) {
+                val mangasPage = try {
+                    source.getLatestUpdates(page)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logcat(LogPriority.WARN, e) { "Anchor crawl of ${source.name} failed on page $page" }
+                    break
+                }
+                fetched++
+                val local = networkToLocalManga(mangasPage.mangas.map { it.toDomainManga(sourceId) })
+                local.forEach { loaded.putIfAbsent(it.url, it) }
+                page++
+                if (local.any { it.url == anchor } || !mangasPage.hasNextPage || mangasPage.mangas.isEmpty()) {
+                    finished = true
+                    break
+                }
+                delay(PAGE_DELAY_MS + Random.nextLong(PAGE_DELAY_JITTER_MS))
+            }
+
+            val entries = loaded.values.toList()
+            val anchorIndex = entries.indexOfFirst { it.url == anchor }
+            // The anchor closes the list: what's after it was read before
+            store.save(sourceId, if (anchorIndex >= 0) entries.take(anchorIndex + 1) else entries)
+            crawl = AnchorCrawl(sourceId, page)
+            store.setCrawl(crawl)
+
+            if (finished) {
+                store.setCrawl(null)
+                notifyDone(source.name, newEntries = if (anchorIndex >= 0) anchorIndex else entries.size, anchorIndex >= 0)
+                return Result.success()
+            }
+            failedChunks = if (fetched == 0) failedChunks + 1 else 0
+            if (failedChunks >= MAX_FAILED_CHUNKS) {
+                // Likely banned for now; loading again carries on from here
+                notifyPaused(source.name)
+                return Result.success()
+            }
+            setForeground(
+                ForegroundInfo(
+                    ID_PROGRESS,
+                    progressNotification(source.name, loaded.size),
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
+                ),
+            )
+            delay((CHUNK_PAUSE_MS * (0.8 + Random.nextDouble() * 0.4)).toLong())
+        }
+        return Result.success()
+    }
+
+    private fun progressNotification(sourceName: String, loaded: Int) =
+        applicationContext.notificationBuilder(Notifications.CHANNEL_COMMON) {
+            setContentTitle(applicationContext.stringResource(TNKMR.strings.browse_anchor_loading, sourceName))
+            setContentText(applicationContext.pluralStringResource(TNKMR.plurals.browse_anchor_loaded, loaded, loaded))
+            setSmallIcon(android.R.drawable.stat_sys_download)
+            setOngoing(true)
+            setOnlyAlertOnce(true)
+            addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                applicationContext.stringResource(TNKMR.strings.action_stop),
+                WorkManager.getInstance(applicationContext).createCancelPendingIntent(id),
+            )
+        }.build()
+
+    private fun notifyDone(sourceName: String, newEntries: Int, foundAnchor: Boolean) {
+        applicationContext.cancelNotification(ID_PROGRESS)
+        applicationContext.notify(ID_RESULT, Notifications.CHANNEL_COMMON) {
+            setContentTitle(sourceName)
+            setContentText(
+                if (foundAnchor) {
+                    applicationContext.pluralStringResource(TNKMR.plurals.browse_anchor_found, newEntries, newEntries)
+                } else {
+                    applicationContext.stringResource(TNKMR.strings.browse_anchor_not_found)
+                },
+            )
+            setSmallIcon(android.R.drawable.stat_sys_download_done)
+            setAutoCancel(true)
+        }
+    }
+
+    private fun notifyPaused(sourceName: String) {
+        applicationContext.cancelNotification(ID_PROGRESS)
+        applicationContext.notify(ID_RESULT, Notifications.CHANNEL_COMMON) {
+            setContentTitle(sourceName)
+            setContentText(applicationContext.stringResource(TNKMR.strings.browse_anchor_paused))
+            setSmallIcon(android.R.drawable.stat_sys_warning)
+            setAutoCancel(true)
+        }
+    }
+
+    companion object {
+        private const val TAG = "BrowseAnchorCrawl"
+        private const val ID_PROGRESS = -801
+        private const val ID_RESULT = -802
+
+        private const val PAGES_PER_CHUNK = 5
+        private const val PAGE_DELAY_MS = 1_000L
+        private const val PAGE_DELAY_JITTER_MS = 500L
+        private const val CHUNK_PAUSE_MS = 2 * 60_000L
+        private const val MAX_FAILED_CHUNKS = 3
+
+        /** Loads [sourceId]'s Latest list down to its anchor, from where a stopped load left off. */
+        fun start(context: Context, sourceId: Long) {
+            val store = BrowseSnapshotStore(context)
+            if (store.crawl()?.sourceId != sourceId) store.setCrawl(AnchorCrawl(sourceId, nextPage = 1))
+            val request = OneTimeWorkRequestBuilder<BrowseAnchorCrawlWorker>()
+                .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .addTag(TAG)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(TAG, ExistingWorkPolicy.REPLACE, request)
+        }
+    }
+}

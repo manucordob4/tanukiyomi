@@ -338,4 +338,12 @@
     <string name="app_icon_matcha">Matcha</string>
     <string name="app_icon_sakura">Sakura</string>
     <string name="tanukiyomi_setting">Ajuste de Tanukiyomi</string>
+    <string name="action_stop">Detener</string>
+    <string name="browse_anchor_loading">Cargando %1$s hasta el ancla</string>
+    <string name="browse_anchor_not_found">La lista terminó antes del ancla. Todo lo cargado está en la lista sin conexión.</string>
+    <string name="browse_anchor_paused">La fuente dejó de responder. Vuelve a cargar hasta el ancla más tarde para seguir.</string>
+    <string name="action_mark_anchor">Marcar la primera como leída hasta aquí</string>
+    <string name="action_load_to_anchor">Cargar hasta el ancla</string>
+    <string name="browse_anchor_marked">Marcada %1$s como leída hasta aquí</string>
+    <string name="browse_anchor_started">Cargando en segundo plano. La lista sin conexión se va llenando.</string>
 </resources>

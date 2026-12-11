@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.data.backup.create.GoogleDriveBackupUploader
 import eu.kanade.tachiyomi.data.backup.create.WebDavBackupClient
 import eu.kanade.tachiyomi.data.backup.create.WebDavPasswordStore
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
+import eu.kanade.tachiyomi.data.browse.BrowseAnchorCrawlWorker
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.data.cache.PagePreviewCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
@@ -100,6 +101,11 @@ interface AppGraph : ViewModelGraph {
     fun inject(backupCreateWorker: BackupCreateWorker)
     fun inject(delayedTrackingUpdateWorker: DelayedTrackingUpdateWorker)
     fun inject(downloadWorker: DownloadWorker)
+
+    // TNK -->
+    fun inject(browseAnchorCrawlWorker: BrowseAnchorCrawlWorker)
+
+    // TNK <--
     fun inject(notificationReceiver: NotificationReceiver)
     fun inject(notificationReceiver: SecureActivityDelegateImpl)
     fun inject(extensionInstallActivity: ExtensionInstallActivity)

@@ -30,6 +30,7 @@ import eu.kanade.domain.source.interactor.GetIncognitoState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.tachiyomi.data.browse.BrowseAnchorCrawlWorker
 import eu.kanade.tachiyomi.data.cache.CoverCache
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
@@ -247,6 +248,21 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     /** Keeps [manga], the list as loaded, to browse again later without the source. */
     fun saveSnapshot(manga: List<Manga>) {
         snapshotStore.save(sourceId, manga)
+        hasSnapshot.value = true
+    }
+
+    val hasAnchor: StateFlow<Boolean>
+        field = MutableStateFlow(snapshotStore.anchor(sourceId) != null)
+
+    /** Marks [manga], the newest entry of the Latest list, as read up to. */
+    fun markAnchor(manga: Manga) {
+        snapshotStore.setAnchor(sourceId, manga.url)
+        hasAnchor.value = true
+    }
+
+    /** Loads the Latest list down to the anchor in the background, into the offline list. */
+    fun loadToAnchor(context: Context) {
+        BrowseAnchorCrawlWorker.start(context, sourceId)
         hasSnapshot.value = true
     }
 

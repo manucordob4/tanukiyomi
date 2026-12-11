@@ -16,4 +16,12 @@
         <item quantity="one">Download every chapter of %d series?</item>
         <item quantity="other">Download every chapter of %d series?</item>
     </plurals>
+    <plurals name="browse_anchor_loaded">
+        <item quantity="one">%d entry loaded</item>
+        <item quantity="other">%d entries loaded</item>
+    </plurals>
+    <plurals name="browse_anchor_found">
+        <item quantity="one">Reached the anchor: %d new entry</item>
+        <item quantity="other">Reached the anchor: %d new entries</item>
+    </plurals>
 </resources>

@@ -48,6 +48,8 @@ fun BrowseSourceToolbar(
     onFetchDetailsClick: (() -> Unit)? = null,
     onSaveSnapshotClick: (() -> Unit)? = null,
     onJumpToPageClick: (() -> Unit)? = null,
+    onMarkAnchorClick: (() -> Unit)? = null,
+    onLoadToAnchorClick: (() -> Unit)? = null,
     // TNK <--
 ) {
     // Avoid capturing unstable source in actions lambda
@@ -159,6 +161,22 @@ fun BrowseSourceToolbar(
                             AppBar.OverflowAction(
                                 title = stringResource(TNKMR.strings.action_save_browse_snapshot),
                                 onClick = onSaveSnapshotClick,
+                            ),
+                        )
+                    }
+                    if (onMarkAnchorClick != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(TNKMR.strings.action_mark_anchor),
+                                onClick = onMarkAnchorClick,
+                            ),
+                        )
+                    }
+                    if (onLoadToAnchorClick != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(TNKMR.strings.action_load_to_anchor),
+                                onClick = onLoadToAnchorClick,
                             ),
                         )
                     }

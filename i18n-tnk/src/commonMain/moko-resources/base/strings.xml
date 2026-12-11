@@ -338,4 +338,12 @@
     <string name="app_icon_matcha">Matcha</string>
     <string name="app_icon_sakura">Sakura</string>
     <string name="tanukiyomi_setting">Tanukiyomi setting</string>
+    <string name="action_stop">Stop</string>
+    <string name="browse_anchor_loading">Loading %1$s down to the anchor</string>
+    <string name="browse_anchor_not_found">The list ended before the anchor. Everything loaded is in the offline list.</string>
+    <string name="browse_anchor_paused">The source stopped answering. Load down to the anchor again later to carry on.</string>
+    <string name="action_mark_anchor">Mark the first entry as read up to</string>
+    <string name="action_load_to_anchor">Load down to the anchor</string>
+    <string name="browse_anchor_marked">Marked %1$s as read up to</string>
+    <string name="browse_anchor_started">Loading in the background. The offline list fills up as it goes.</string>
 </resources>

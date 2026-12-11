@@ -17,4 +17,12 @@
         <item quantity="one">¿Descargar todos los capítulos de %d serie?</item>
         <item quantity="other">¿Descargar todos los capítulos de %d series?</item>
     </plurals>
+    <plurals name="browse_anchor_loaded">
+        <item quantity="one">%d serie cargada</item>
+        <item quantity="other">%d series cargadas</item>
+    </plurals>
+    <plurals name="browse_anchor_found">
+        <item quantity="one">Llegó al ancla: %d serie nueva</item>
+        <item quantity="other">Llegó al ancla: %d series nuevas</item>
+    </plurals>
 </resources>

@@ -45,7 +45,35 @@ class BrowseSnapshotStore(context: Context) {
         if (!file.exists()) return null
         return runCatching { Json.decodeFromString<BrowseSnapshot>(file.readText()) }.getOrNull()
     }
+
+    private fun anchorFile(sourceId: Long) = File(directory, "$sourceId.anchor")
+
+    /** The URL of the entry marked as read up to, in the source's Latest list. */
+    fun anchor(sourceId: Long): String? = anchorFile(sourceId).takeIf { it.exists() }?.readText()?.ifEmpty { null }
+
+    fun setAnchor(sourceId: Long, url: String) {
+        directory.mkdirs()
+        anchorFile(sourceId).writeText(url)
+    }
+
+    private val crawlFile = File(directory, "anchor_crawl.json")
+
+    /** The Latest list being loaded down to its anchor, and the page to load next; one source at a time. */
+    fun crawl(): AnchorCrawl? =
+        runCatching { Json.decodeFromString<AnchorCrawl>(crawlFile.readText()) }.getOrNull()
+
+    fun setCrawl(crawl: AnchorCrawl?) {
+        if (crawl == null) {
+            crawlFile.delete()
+        } else {
+            directory.mkdirs()
+            crawlFile.writeText(Json.encodeToString(crawl))
+        }
+    }
 }
+
+@Serializable
+data class AnchorCrawl(val sourceId: Long, val nextPage: Int)
 
 /** Lists a saved [BrowseSnapshot] in one page, through the library's copies of its entries. */
 class BrowseSnapshotPagingSource(

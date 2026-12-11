@@ -85,6 +85,7 @@ import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
@@ -180,6 +181,19 @@ fun BrowseSourceScreen(
     // EH keys its pages by gallery and the local source and snapshots have a single one
     val canJumpToPage = !source.isEhBasedSource() && source !is LocalSource && state.listing != Listing.Snapshot
     val hasSnapshot by viewModel.hasSnapshot.collectAsState()
+    val hasAnchor by viewModel.hasAnchor.collectAsState()
+    val onMarkAnchor: () -> Unit = {
+        loadedManga().firstOrNull()?.let { first ->
+            viewModel.markAnchor(first)
+            scope.launch {
+                snackbarHostState.showSnackbar(context.stringResource(TNKMR.strings.browse_anchor_marked, first.title))
+            }
+        }
+    }
+    val onLoadToAnchor: () -> Unit = {
+        viewModel.loadToAnchor(context)
+        scope.launch { snackbarHostState.showSnackbar(context.stringResource(TNKMR.strings.browse_anchor_started)) }
+    }
     val onSaveSnapshot: () -> Unit = {
         val manga = loadedManga()
         viewModel.saveSnapshot(manga)
@@ -240,6 +254,8 @@ fun BrowseSourceScreen(
                         onEntryFilterClick = { showEntryFilter = true },
                         onSaveSnapshotClick = onSaveSnapshot.takeIf { state.listing != Listing.Snapshot },
                         onJumpToPageClick = { showJumpToPage = true }.takeIf { canJumpToPage },
+                        onMarkAnchorClick = onMarkAnchor.takeIf { state.listing == Listing.Latest },
+                        onLoadToAnchorClick = onLoadToAnchor.takeIf { hasAnchor && state.listing != Listing.Snapshot },
                         onFetchDetailsClick = {
                             val count = viewModel.fetchMissingDetails(loadedManga())
                             scope.launch {
