@@ -83,11 +83,12 @@ fun TodayScreen(
             return@Scaffold
         }
         LazyColumn(
-            contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = contentPadding + PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(key = "header") { TodayHeader(onClickSearch) }
             val continueReading = state.continueReading
+            // The welcome already shows the tanuki
+            item(key = "header") { TodayHeader(showTanuki = continueReading != null, onClickSearch = onClickSearch) }
             if (continueReading == null) {
                 item(key = "welcome") { Welcome(onClickBrowse) }
             } else {
@@ -125,18 +126,16 @@ fun TodayScreen(
 }
 
 @Composable
-private fun TodayHeader(onClickSearch: () -> Unit) {
+private fun TodayHeader(showTanuki: Boolean, onClickSearch: () -> Unit) {
     val locale = LocalLocale.current.platformLocale
     val date = remember(locale) {
         val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
         LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale)).uppercase(locale)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        TanukiBadge(size = 56.dp)
+        if (showTanuki) TanukiBadge(size = 56.dp, modifier = Modifier.padding(end = 12.dp))
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(start = 12.dp),
+            modifier = Modifier.weight(1f),
         ) {
             Text(
                 text = date,
@@ -299,7 +298,6 @@ private fun InProgressRow(
                 Column(
                     modifier = Modifier
                         .width(InProgressCoverWidth)
-                        .clip(MaterialTheme.shapes.medium)
                         .clickable { onClickManga(item.mangaId) },
                 ) {
                     MangaCover.Book(
