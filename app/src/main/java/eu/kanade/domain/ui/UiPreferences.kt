@@ -54,6 +54,9 @@ class UiPreferences(
     val topAlignCover: Preference<Boolean> = preferenceStore.getBoolean("top_align_cover", true)
 
     val readButtonAtStart: Preference<Boolean> = preferenceStore.getBoolean("read_button_at_start", false)
+
+    /** On by default, as the tablet layout always opened it expanded. */
+    val expandMangaDescription: Preference<Boolean> = preferenceStore.getBoolean("expand_manga_description", true)
     // TNK <--
 
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)

@@ -302,4 +302,5 @@
     <string name="action_display_orphaned_badge">Aviso en entradas cuya fuente no está instalada</string>
     <string name="pref_refresh_chapters_on_open">Actualizar capítulos al abrir una entrada</string>
     <string name="pref_refresh_chapters_on_open_summary">Busca capítulos nuevos en la fuente cada vez que se abre la página de una entrada</string>
+    <string name="pref_expand_manga_description">Abrir las descripciones desplegadas</string>
 </resources>

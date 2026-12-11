@@ -443,6 +443,7 @@ private fun MangaScreenSmallImpl(
     val context = LocalContext.current
     val readButtonAtStartPref = remember { context.appGraph.uiPreferences.readButtonAtStart }
     val readButtonAtStart by readButtonAtStartPref.collectAsState()
+    val expandDescription = remember { context.appGraph.uiPreferences.expandMangaDescription.get() }
     // TNK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -667,7 +668,7 @@ private fun MangaScreenSmallImpl(
                             contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
                         ) {
                             ExpandableMangaDescription(
-                                defaultExpandState = state.isFromSource,
+                                defaultExpandState = state.isFromSource /* TNK --> */ || expandDescription /* TNK <-- */,
                                 description = state.manga.description,
                                 tagsProvider = { state.manga.genre },
                                 notes = state.manga.notes,
@@ -868,6 +869,7 @@ fun MangaScreenLargeImpl(
     val context = LocalContext.current
     val readButtonAtStartPref = remember { context.appGraph.uiPreferences.readButtonAtStart }
     val readButtonAtStart by readButtonAtStartPref.collectAsState()
+    val expandDescription = remember { context.appGraph.uiPreferences.expandMangaDescription.get() }
     // TNK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -1054,7 +1056,7 @@ fun MangaScreenLargeImpl(
                             }
                             // SY <--
                             ExpandableMangaDescription(
-                                defaultExpandState = true,
+                                defaultExpandState = /* TNK --> */ state.isFromSource || expandDescription /* TNK <-- */,
                                 description = state.manga.description,
                                 tagsProvider = { state.manga.genre },
                                 notes = state.manga.notes,

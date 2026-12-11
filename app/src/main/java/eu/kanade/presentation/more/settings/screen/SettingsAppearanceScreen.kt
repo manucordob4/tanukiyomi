@@ -225,6 +225,12 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.imagesInDescription,
                     title = stringResource(MR.strings.pref_display_images_description),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.expandMangaDescription,
+                    title = stringResource(TNKMR.strings.pref_expand_manga_description),
+                ),
+                // TNK <--
             ),
         )
     }

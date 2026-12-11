@@ -302,4 +302,5 @@
     <string name="action_display_orphaned_badge">Warning on entries whose source isn\'t installed</string>
     <string name="pref_refresh_chapters_on_open">Refresh chapters when opening an entry</string>
     <string name="pref_refresh_chapters_on_open_summary">Checks the source for new chapters every time an entry\'s page opens</string>
+    <string name="pref_expand_manga_description">Open entry descriptions expanded</string>
 </resources>
