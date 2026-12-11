@@ -15,8 +15,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
+import logcat.LogPriority
 import mihon.core.archive.ArchiveReader
 import mihon.core.archive.EpubReader
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.RangeZip
 import tachiyomi.source.local.io.RemoteArchiveSource
@@ -131,7 +133,16 @@ internal class RemoteComicPageLoader(
     override fun recycle() {
         super.recycle()
         scope.cancel()
-        archive?.close()
+        // Recycling runs on the main thread, and closing an SMB session talks to the server
+        archive?.let { source ->
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    source.close()
+                } catch (e: Exception) {
+                    logcat(LogPriority.WARN, e) { "Couldn't close ${book.name}" }
+                }
+            }
+        }
         delegate?.recycle()
         download?.delete()
         pagesDir.deleteRecursively()
