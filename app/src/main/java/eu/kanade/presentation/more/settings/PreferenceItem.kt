@@ -39,6 +39,10 @@ import tachiyomi.presentation.core.util.collectAsState
 val LocalPreferenceHighlighted = compositionLocalOf(structuralEqualityPolicy()) { false }
 val LocalPreferenceMinHeight = compositionLocalOf(structuralEqualityPolicy()) { 56.dp }
 
+// TNK -->
+val LocalPreferenceTanukiyomi = compositionLocalOf(structuralEqualityPolicy()) { false }
+// TNK <--
+
 @Composable
 fun StatusWrapper(
     item: Preference.PreferenceItem<*, *>,
@@ -54,6 +58,9 @@ fun StatusWrapper(
         content = {
             CompositionLocalProvider(
                 LocalPreferenceHighlighted provides highlighted,
+                // TNK -->
+                LocalPreferenceTanukiyomi provides item.tanukiyomi,
+                // TNK <--
                 content = content,
             )
         },

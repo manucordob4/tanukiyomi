@@ -81,25 +81,30 @@ data object SettingsBrowseScreen : SearchableSettings {
                     ),
                     // TNK -->
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.relatedMangas,
                         title = stringResource(TNKMR.strings.pref_source_related_mangas),
                         subtitle = stringResource(TNKMR.strings.pref_source_related_mangas_summary),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = uiPreferences.expandRelatedMangas,
                         title = stringResource(TNKMR.strings.pref_expand_related_mangas),
                         subtitle = stringResource(TNKMR.strings.pref_expand_related_mangas_summary),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.openLatestByDefault,
                         title = stringResource(TNKMR.strings.pref_open_latest_by_default),
                         subtitle = stringResource(TNKMR.strings.pref_open_latest_by_default_summary),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.hideLastUsedSource,
                         title = stringResource(TNKMR.strings.pref_hide_last_used_source),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.hideLocalSource,
                         title = stringResource(TNKMR.strings.pref_hide_local_source),
                     ),
@@ -111,6 +116,7 @@ data object SettingsBrowseScreen : SearchableSettings {
                     ),
                     // TNK -->
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.localSourcePreferFileNames,
                         title = stringResource(TNKMR.strings.pref_local_source_prefer_file_names),
                         subtitle = stringResource(TNKMR.strings.pref_local_source_prefer_file_names_summary),
@@ -149,16 +155,19 @@ data object SettingsBrowseScreen : SearchableSettings {
                     ),
                     // TNK -->
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.paceBrowseLoads,
                         title = stringResource(TNKMR.strings.pref_pace_browse_loads),
                         subtitle = stringResource(TNKMR.strings.pref_pace_browse_loads_summary),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.globalSearchChapterInfo,
                         title = stringResource(TNKMR.strings.pref_global_search_chapter_info),
                         subtitle = stringResource(TNKMR.strings.pref_global_search_chapter_info_summary),
                     ),
                     Preference.PreferenceItem.TextPreference(
+                        tanukiyomi = true,
                         title = stringResource(TNKMR.strings.label_hidden_series),
                         onClick = { navigator.push(HiddenMangaRoute) },
                     ),
@@ -177,16 +186,19 @@ data object SettingsBrowseScreen : SearchableSettings {
                 preferenceItems = listOf(
                     // TNK -->
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.notifyObsoleteExtensions,
                         title = stringResource(TNKMR.strings.pref_notify_obsolete_extensions),
                         subtitle = stringResource(TNKMR.strings.pref_notify_obsolete_extensions_summary),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.autoUpdateExtensions,
                         title = stringResource(TNKMR.strings.pref_auto_update_extensions),
                         subtitle = stringResource(TNKMR.strings.pref_auto_update_extensions_summary),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        tanukiyomi = true,
                         preference = sourcePreferences.hideExtensionUpdatesBadge,
                         title = stringResource(TNKMR.strings.pref_hide_extension_updates_badge),
                         subtitle = stringResource(TNKMR.strings.pref_hide_extension_updates_badge_summary),

@@ -282,6 +282,7 @@ data object SettingsAdvancedScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.TextPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.pref_import_cookies),
                     subtitle = stringResource(TNKMR.strings.pref_import_cookies_summary),
                     onClick = { chooseCookieFile.launch(arrayOf("*/*")) },

@@ -102,12 +102,14 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 },
                 // TNK -->
                 Preference.PreferenceItem.TextPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.pref_custom_color),
                     subtitle = stringResource(TNKMR.strings.custom_color_description),
                     visible = appTheme == AppTheme.CUSTOM,
                     onClick = { navigator.push(CustomThemeColorRoute) },
                 ),
                 Preference.PreferenceItem.ListPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.customThemeStyle,
                     entries = PaletteStyle.entries.associateWith { stringResource(it.titleRes()) },
                     title = stringResource(TNKMR.strings.pref_custom_theme_style),
@@ -134,21 +136,25 @@ data object SettingsAppearanceScreen : SearchableSettings {
             title = stringResource(TNKMR.strings.pref_category_entry),
             preferenceItems = listOf(
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.themeCoverBased,
                     title = stringResource(TNKMR.strings.pref_theme_cover_based),
                 ),
                 Preference.PreferenceItem.ListPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.themeCoverBasedStyle,
                     entries = PaletteStyle.entries.associateWith { stringResource(it.titleRes()) },
                     title = stringResource(TNKMR.strings.pref_theme_cover_based_style),
                     visible = themeCoverBased,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.usePanoramaCoverMangaInfo,
                     title = stringResource(TNKMR.strings.pref_panorama_cover),
                     subtitle = stringResource(TNKMR.strings.pref_panorama_cover_summary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.topAlignCover,
                     title = stringResource(TNKMR.strings.pref_top_align_cover),
                     subtitle = stringResource(TNKMR.strings.pref_top_align_cover_summary),
@@ -183,6 +189,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.ListPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.appIcon,
                     entries = AppIcon.entries.associateWith { stringResource(it.titleRes) },
                     title = stringResource(TNKMR.strings.pref_app_icon),
@@ -286,6 +293,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.tapSounds,
                     title = stringResource(TNKMR.strings.pref_tap_sounds),
                     subtitle = stringResource(TNKMR.strings.pref_tap_sounds_summary),
@@ -305,6 +313,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
             preferenceItems = listOf(
                 // TNK -->
                 Preference.PreferenceItem.CustomPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.pref_nav_tabs),
                     content = { NavTabsPreferenceWidget(uiPreferences) },
                 ),
@@ -315,6 +324,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.navIconsOnly,
                     title = stringResource(TNKMR.strings.pref_nav_icons_only),
                     subtitle = stringResource(TNKMR.strings.pref_nav_icons_only_summary),
@@ -323,12 +333,14 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 // TNK <--
                 // TNK -->
                 Preference.PreferenceItem.ListPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.browseNavLongPress,
                     entries = BrowseNavLongPress.entries
                         .associateWith { stringResource(it.titleRes) },
                     title = stringResource(TNKMR.strings.pref_browse_nav_long_press),
                 ),
                 Preference.PreferenceItem.ListPreference(
+                    tanukiyomi = true,
                     preference = uiPreferences.recentsNavLongPress,
                     entries = RecentsNavLongPress.entries
                         .associateWith { stringResource(it.titleRes) },

@@ -52,17 +52,20 @@ data object SettingsDownloadScreen : SearchableSettings {
             ),
             // TNK -->
             Preference.PreferenceItem.SwitchPreference(
+                tanukiyomi = true,
                 preference = downloadPreferences.randomizeCbzHash,
                 title = stringResource(TNKMR.strings.pref_randomize_cbz_hash),
                 subtitle = stringResource(TNKMR.strings.pref_randomize_cbz_hash_summary),
                 visible = saveChaptersAsCbz,
             ),
             Preference.PreferenceItem.SwitchPreference(
+                tanukiyomi = true,
                 preference = downloadPreferences.compressPagesToJxl,
                 title = stringResource(TNKMR.strings.pref_compress_pages_jxl),
                 subtitle = stringResource(TNKMR.strings.pref_compress_pages_jxl_summary),
             ),
             Preference.PreferenceItem.SwitchPreference(
+                tanukiyomi = true,
                 preference = downloadPreferences.foldersByCategory,
                 title = stringResource(TNKMR.strings.pref_download_folders_by_category),
                 subtitle = stringResource(TNKMR.strings.pref_download_folders_by_category_summary),
@@ -234,6 +237,7 @@ data object SettingsDownloadScreen : SearchableSettings {
             title = stringResource(TNKMR.strings.download_cache_renew_interval),
             preferenceItems = listOf(
                 Preference.PreferenceItem.ListPreference(
+                    tanukiyomi = true,
                     preference = downloadPreferences.downloadCacheRenewInterval,
                     entries = mapOf(
                         -1 to stringResource(TNKMR.strings.download_cache_renew_interval_manual),

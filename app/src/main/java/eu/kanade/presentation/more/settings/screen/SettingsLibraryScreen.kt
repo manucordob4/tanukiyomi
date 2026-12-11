@@ -100,11 +100,13 @@ data object SettingsLibraryScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = libraryPreferences.pullToRefresh,
                     title = stringResource(TNKMR.strings.pref_pull_to_refresh),
                     subtitle = stringResource(TNKMR.strings.pref_pull_to_refresh_summary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = libraryPreferences.rememberLastCategories,
                     title = stringResource(TNKMR.strings.pref_remember_last_categories),
                     subtitle = stringResource(TNKMR.strings.pref_remember_last_categories_summary),
@@ -291,10 +293,12 @@ data object SettingsLibraryScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = libraryPreferences.showEmptyCategoriesSearch,
                     title = stringResource(TNKMR.strings.pref_show_empty_categories_search),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = libraryPreferences.resumeFromFurthestRead,
                     title = stringResource(TNKMR.strings.pref_resume_from_furthest_read),
                     subtitle = stringResource(TNKMR.strings.pref_resume_from_furthest_read_summary),
@@ -326,6 +330,7 @@ data object SettingsLibraryScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = libraryPreferences.removeArticles,
                     title = stringResource(TNKMR.strings.pref_remove_articles),
                     subtitle = stringResource(TNKMR.strings.pref_remove_articles_summary),

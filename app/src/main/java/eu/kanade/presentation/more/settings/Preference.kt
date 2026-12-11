@@ -19,6 +19,12 @@ sealed class Preference {
         abstract val icon: ImageVector?
         abstract val onValueChanged: suspend (value: T) -> R
 
+        // TNK -->
+
+        /** Marks a setting Tanukiyomi adds, with a badge next to its title. */
+        abstract val tanukiyomi: Boolean
+        // TNK <--
+
         /**
          * A basic [PreferenceItem] that only displays texts.
          */
@@ -28,6 +34,9 @@ sealed class Preference {
             override val visible: Boolean = true,
             val widget: @Composable (() -> Unit)? = null,
             val onClick: (() -> Unit)? = null,
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<String, Unit>() {
             override val icon: ImageVector? = null
             override val onValueChanged: suspend (value: String) -> Unit = {}
@@ -42,6 +51,9 @@ sealed class Preference {
             override val subtitle: /* SY --> */ CharSequence /* SY <-- */? = null,
             override val visible: Boolean = true,
             override val onValueChanged: suspend (value: Boolean) -> Boolean = { true },
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<Boolean, Boolean>() {
             override val icon: ImageVector? = null
         }
@@ -58,6 +70,9 @@ sealed class Preference {
             @IntRange(from = 0) val steps: Int = with(valueRange) { ((last - first) / step) - 1 },
             override val visible: Boolean = true,
             override val onValueChanged: suspend (value: Int) -> Boolean = { true },
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<Int, Boolean>() {
             override val icon: ImageVector? = null
         }
@@ -76,6 +91,9 @@ sealed class Preference {
             override val icon: ImageVector? = null,
             override val visible: Boolean = true,
             override val onValueChanged: suspend (value: T) -> Boolean = { true },
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<T, Boolean>() {
             internal fun internalSet(value: Any) = preference.set(value as T)
             internal suspend fun internalOnValueChanged(value: Any) = onValueChanged(value as T)
@@ -98,6 +116,9 @@ sealed class Preference {
             override val icon: ImageVector? = null,
             override val visible: Boolean = true,
             override val onValueChanged: suspend (value: String) -> Unit = {},
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<String, Unit>()
 
         /**
@@ -123,6 +144,9 @@ sealed class Preference {
             override val icon: ImageVector? = null,
             override val visible: Boolean = true,
             override val onValueChanged: suspend (value: Set<T>) -> Boolean = { true },
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<Set<T>, Boolean>() {
             internal fun internalSet(value: Set<Any?>) = preference.set(value as Set<T>)
             internal suspend fun internalOnValueChanged(value: Set<Any?>) = onValueChanged(value as Set<T>)
@@ -144,6 +168,9 @@ sealed class Preference {
             val allowBlank: Boolean = false,
             // TNK <--
             override val onValueChanged: suspend (value: String) -> Boolean = { true },
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<String, Boolean>() {
             override val icon: ImageVector? = null
         }
@@ -161,10 +188,17 @@ sealed class Preference {
             override val subtitle: String? = null
             override val icon: ImageVector? = null
             override val onValueChanged: suspend (value: String) -> Unit = {}
+
+            // TNK -->
+            override val tanukiyomi: Boolean = false
+            // TNK <--
         }
 
         data class InfoPreference(
             override val title: String,
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
         ) : PreferenceItem<String, Unit>() {
             override val visible: Boolean = true
             override val subtitle: String? = null
@@ -174,6 +208,9 @@ sealed class Preference {
 
         data class CustomPreference(
             override val title: String,
+            // TNK -->
+            override val tanukiyomi: Boolean = false,
+            // TNK <--
             val content: @Composable () -> Unit,
         ) : PreferenceItem<Unit, Unit>() {
             override val visible: Boolean = true

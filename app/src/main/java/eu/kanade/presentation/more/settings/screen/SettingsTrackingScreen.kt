@@ -142,6 +142,7 @@ data object SettingsTrackingScreen : SearchableSettings {
             ),
             // TNK -->
             Preference.PreferenceItem.SwitchPreference(
+                tanukiyomi = true,
                 preference = trackPreferences.autoSyncProgressFromTrackers,
                 title = stringResource(TNKMR.strings.pref_auto_sync_progress_from_trackers),
                 subtitle = stringResource(TNKMR.strings.pref_auto_sync_progress_from_trackers_summary),

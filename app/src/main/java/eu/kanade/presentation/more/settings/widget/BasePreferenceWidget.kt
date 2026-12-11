@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,12 +29,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.more.settings.LocalPreferenceHighlighted
 import eu.kanade.presentation.more.settings.LocalPreferenceMinHeight
+import eu.kanade.presentation.more.settings.LocalPreferenceTanukiyomi
+import eu.kanade.tachiyomi.R
 import kotlinx.coroutines.delay
+import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -71,14 +78,33 @@ internal fun BasePreferenceWidget(
                 .alpha(contentAlpha),
         ) {
             if (!title.isNullOrBlank()) {
-                Text(
+                // TNK -->
+                Row(
                     modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
-                    text = title,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 2,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontSize = TitleFontSize,
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    // TNK <--
+                    Text(
+                        modifier = /* TNK --> */ Modifier.weight(1f, fill = false) /* TNK <-- */,
+                        text = title,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontSize = TitleFontSize,
+                    )
+                    // TNK -->
+                    if (LocalPreferenceTanukiyomi.current) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_mihon),
+                            contentDescription = stringResource(TNKMR.strings.tanukiyomi_setting),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(start = 6.dp)
+                                .size(14.dp),
+                        )
+                    }
+                }
+                // TNK <--
             }
             subcomponent?.invoke(this)
         }

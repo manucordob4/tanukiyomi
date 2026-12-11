@@ -305,6 +305,7 @@ data object SettingsDataScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SliderPreference(
+                    tanukiyomi = true,
                     preference = backupPreferences.numberOfAutoBackups,
                     valueRange = BackupCreator.MIN_AUTO_BACKUPS..BackupCreator.MAX_AUTO_BACKUPS,
                     title = stringResource(TNKMR.strings.pref_number_of_auto_backups),
@@ -316,11 +317,13 @@ data object SettingsDataScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = backupPreferences.uploadToGoogleDrive,
                     title = stringResource(TNKMR.strings.pref_backup_upload_google_drive),
                     subtitle = stringResource(TNKMR.strings.pref_backup_upload_google_drive_summary),
                 ),
                 Preference.PreferenceItem.TextPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.pref_backup_google_drive_sign_in),
                     visible = uploadToGoogleDrive,
                     onClick = {
@@ -333,22 +336,26 @@ data object SettingsDataScreen : SearchableSettings {
                     },
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = backupPreferences.uploadToWebDav,
                     title = stringResource(TNKMR.strings.pref_backup_upload_webdav),
                     subtitle = stringResource(TNKMR.strings.pref_backup_upload_webdav_summary),
                 ),
                 Preference.PreferenceItem.EditTextPreference(
+                    tanukiyomi = true,
                     preference = backupPreferences.webDavUrl,
                     title = stringResource(TNKMR.strings.pref_webdav_url),
                     allowBlank = true,
                 ),
                 Preference.PreferenceItem.EditTextPreference(
+                    tanukiyomi = true,
                     preference = backupPreferences.webDavUsername,
                     title = stringResource(TNKMR.strings.pref_webdav_username),
                     visible = uploadToWebDav || webDavUrl.isNotBlank(),
                     allowBlank = true,
                 ),
                 Preference.PreferenceItem.CustomPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.pref_webdav_password),
                 ) {
                     if (uploadToWebDav || webDavUrl.isNotBlank()) {
@@ -370,12 +377,14 @@ data object SettingsDataScreen : SearchableSettings {
                     }
                 },
                 Preference.PreferenceItem.EditTextPreference(
+                    tanukiyomi = true,
                     preference = backupPreferences.webDavFolder,
                     title = stringResource(TNKMR.strings.pref_webdav_folder),
                     visible = uploadToWebDav || webDavUrl.isNotBlank(),
                     allowBlank = true,
                 ),
                 Preference.PreferenceItem.TextPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.action_webdav_test_connection),
                     visible = uploadToWebDav || webDavUrl.isNotBlank(),
                     onClick = {
@@ -391,16 +400,19 @@ data object SettingsDataScreen : SearchableSettings {
                     },
                 ),
                 Preference.PreferenceItem.CustomPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.action_webdav_restore),
                 ) {
                     if (webDavUrl.isNotBlank()) WebDavRestoreItem()
                 },
                 Preference.PreferenceItem.CustomPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.action_google_drive_backups),
                 ) {
                     if (uploadToGoogleDrive) GoogleDriveBackupsItem()
                 },
                 Preference.PreferenceItem.TextPreference(
+                    tanukiyomi = true,
                     title = stringResource(TNKMR.strings.action_backup_upload_now),
                     visible = uploadToGoogleDrive || uploadToWebDav,
                     onClick = { BackupCreateWorker.uploadNow(context) },

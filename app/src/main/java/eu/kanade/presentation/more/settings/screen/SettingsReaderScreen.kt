@@ -44,6 +44,7 @@ data object SettingsReaderScreen : SearchableSettings {
             ),
             // TNK -->
             Preference.PreferenceItem.ListPreference(
+                tanukiyomi = true,
                 preference = readerPref.largeScreenReadingMode,
                 entries = ReadingMode.entries
                     .associate { mode ->
@@ -74,6 +75,7 @@ data object SettingsReaderScreen : SearchableSettings {
             ),
             // TNK -->
             Preference.PreferenceItem.SwitchPreference(
+                tanukiyomi = true,
                 preference = readerPref.smallerTapZone,
                 title = stringResource(TNKMR.strings.pref_viewer_nav_smaller_tap_zone),
             ),
@@ -147,6 +149,7 @@ data object SettingsReaderScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.showClock,
                     title = stringResource(TNKMR.strings.pref_reader_show_clock),
                 ),
@@ -328,26 +331,31 @@ data object SettingsReaderScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.panelNavigation,
                     title = stringResource(TNKMR.strings.pref_panel_navigation),
                     subtitle = stringResource(TNKMR.strings.pref_panel_navigation_summary),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.panelIsolation,
                     title = stringResource(TNKMR.strings.pref_panel_isolation),
                     subtitle = stringResource(TNKMR.strings.pref_panel_isolation_summary),
                     visible = panelNavigation,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.pagedDisableZoomIn,
                     title = stringResource(TNKMR.strings.pref_paged_disable_zoom_in),
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.pagedDoubleTapZoomEnabled,
                     title = stringResource(MR.strings.pref_double_tap_zoom),
                     visible = !pagedDisableZoomIn,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.pagedLongPressZoom,
                     title = stringResource(TNKMR.strings.pref_long_press_zoom),
                     subtitle = stringResource(TNKMR.strings.pref_long_press_zoom_summary),
@@ -421,6 +429,7 @@ data object SettingsReaderScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.ListPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.webtoonScaleType,
                     entries = ReaderPreferences.WebtoonScaleType.entries
                         .associateWith { stringResource(it.titleRes) },
@@ -536,6 +545,7 @@ data object SettingsReaderScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SliderPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.volumeKeysDelay,
                     valueRange = 0..1000 step 50,
                     title = stringResource(TNKMR.strings.pref_volume_keys_delay),
@@ -634,12 +644,14 @@ data object SettingsReaderScreen : SearchableSettings {
                 ),
                 // TNK -->
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.firstPageAlone,
                     title = stringResource(TNKMR.strings.pref_first_page_alone),
                     subtitle = stringResource(TNKMR.strings.pref_first_page_alone_summary),
                     visible = pageLayout != PagerConfig.PageLayout.SINGLE_PAGE,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
                     preference = readerPreferences.detectSplitSpreads,
                     title = stringResource(TNKMR.strings.pref_detect_split_spreads),
                     subtitle = stringResource(TNKMR.strings.pref_detect_split_spreads_summary),
