@@ -100,7 +100,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 60 | Built-in browser that saves pages as a local chapter | Y | long | ⏸ deferred |
+| 60 | Built-in browser that saves pages as a local chapter | Y | long | ✅ Browser on More: saves the page's original images (review grid, series and chapter from the title) as a CBZ in the local source; not screenshots, so canvas-drawn pages are out |
 | 61 | Save WebView cookies when leaving it | Y | small | ⬜ |
 
 ## Design (Material 3 Expressive)

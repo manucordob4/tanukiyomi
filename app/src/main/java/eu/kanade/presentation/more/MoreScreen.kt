@@ -28,6 +28,7 @@ import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Folder
 import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Info
+import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
@@ -79,6 +80,7 @@ fun MoreScreen(
     onClickLibrary: () -> Unit,
     onClickBrowse: () -> Unit,
     onClickFiles: () -> Unit,
+    onClickBrowser: () -> Unit,
     // TNK <--
 ) {
     val uriHandler = LocalUriHandler.current
@@ -168,6 +170,7 @@ fun MoreScreen(
                 onClickReadingLists,
             ),
         )
+        add(moreLink(stringResource(TNKMR.strings.label_browser), MaterialSymbols.Rounded.Public, onClickBrowser))
         add(moreLink(stringResource(MR.strings.label_data_storage), MaterialSymbols.Rounded.Storage, onClickDataAndStorage))
         // SY -->
         add(moreLink(stringResource(SYMR.strings.eh_batch_add), SYMaterialSymbols.AutoMirroredRounded.PlaylistAdd, onClickBatchAdd))

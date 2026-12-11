@@ -19,6 +19,7 @@ import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.tachiyomi.data.download.DownloadManager
+import eu.kanade.tachiyomi.ui.browser.BrowserRoute
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import eu.kanade.tachiyomi.ui.readinglist.ReadingListsRoute
@@ -76,6 +77,7 @@ fun MoreTab() {
         onClickLibrary = { navigator.push(TopLevelRoute.Library) },
         onClickBrowse = { navigator.push(TopLevelRoute.Browse) },
         onClickFiles = { navigator.push(TopLevelRoute.Files) },
+        onClickBrowser = { navigator.push(BrowserRoute) },
         // TNK <--
     )
 

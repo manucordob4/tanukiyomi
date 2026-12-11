@@ -281,4 +281,15 @@
     <string name="files_remove_connection">Quitar conexión</string>
     <string name="files_connection_error">No se pudo conectar: %1$s</string>
     <string name="files_invalid_address">Escribe una dirección como %1$s</string>
+    <string name="label_browser">Navegador</string>
+    <string name="browser_address_hint">Dirección o búsqueda</string>
+    <string name="browser_save_chapter">Guardar como capítulo</string>
+    <string name="browser_no_images">No hay páginas aquí. Baja hasta el final para que carguen y vuelve a probar.</string>
+    <string name="browser_no_storage">Elige antes una ubicación de almacenamiento en Ajustes</string>
+    <string name="browser_series">Serie</string>
+    <string name="browser_chapter">Capítulo</string>
+    <string name="browser_pages_selected">%1$d de %2$d páginas</string>
+    <string name="browser_saving">Guardando %1$d de %2$d</string>
+    <string name="browser_saved">Guardado en la fuente local</string>
+    <string name="browser_save_error">No se pudo guardar: %1$s</string>
 </resources>

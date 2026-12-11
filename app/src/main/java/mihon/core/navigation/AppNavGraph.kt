@@ -43,6 +43,8 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.browse.source.feed.SourceFeedScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.savedsearches.SavedSearchesScreen
+import eu.kanade.tachiyomi.ui.browser.BrowserRoute
+import eu.kanade.tachiyomi.ui.browser.BrowserScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.category.biometric.BiometricTimesScreen
 import eu.kanade.tachiyomi.ui.category.genre.SortTagScreen
@@ -308,6 +310,10 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<TopLevelRoute.Files> {
         FilesTab()
+    }
+    entry<BrowserRoute> {
+        val navigator = LocalNavigator.current
+        BrowserScreen(onNavigateUp = navigator::pop)
     }
     // TNK <--
     entry<SourcesRoute> { route ->

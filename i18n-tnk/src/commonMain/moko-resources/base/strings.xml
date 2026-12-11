@@ -281,4 +281,15 @@
     <string name="files_remove_connection">Remove connection</string>
     <string name="files_connection_error">Couldn\'t connect: %1$s</string>
     <string name="files_invalid_address">Enter an address such as %1$s</string>
+    <string name="label_browser">Browser</string>
+    <string name="browser_address_hint">Address or search</string>
+    <string name="browser_save_chapter">Save as chapter</string>
+    <string name="browser_no_images">No pages found here. Scroll to the end so they load, then try again.</string>
+    <string name="browser_no_storage">Choose a storage location in Settings first</string>
+    <string name="browser_series">Series</string>
+    <string name="browser_chapter">Chapter</string>
+    <string name="browser_pages_selected">%1$d of %2$d pages</string>
+    <string name="browser_saving">Saving %1$d of %2$d</string>
+    <string name="browser_saved">Saved to the local source</string>
+    <string name="browser_save_error">Couldn\'t save: %1$s</string>
 </resources>
