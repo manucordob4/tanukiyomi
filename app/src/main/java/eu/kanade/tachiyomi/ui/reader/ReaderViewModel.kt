@@ -124,6 +124,7 @@ import tachiyomi.domain.chapter.model.ChapterUpdate
 import tachiyomi.domain.chapter.repository.ChapterPageOffsetRepository
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.download.service.DownloadPreferences
+import tachiyomi.domain.history.interactor.AddReadingSession
 import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.history.interactor.UpsertHistory
 import tachiyomi.domain.history.model.HistoryUpdate
@@ -161,6 +162,9 @@ class ReaderViewModel(
     private val getChaptersByMangaId: GetChaptersByMangaId,
     private val getNextChapters: GetNextChapters,
     private val upsertHistory: UpsertHistory,
+    // TNK -->
+    private val addReadingSession: AddReadingSession,
+    // TNK <--
     private val updateChapter: UpdateChapter,
     private val setMangaViewerFlags: SetMangaViewerFlags,
     private val getIncognitoState: GetIncognitoState,
@@ -1012,11 +1016,15 @@ class ReaderViewModel(
 
             val chapterId = readerChapter.chapter.id
             val endTime = Clock.System.now()
+            // TNK -->
+            val sessionStartTime = chapterReadStartTime
+            // TNK <--
             val sessionReadDuration = chapterReadStartTime?.let { (endTime - it).inWholeMilliseconds } ?: 0
             chapterReadStartTime = null
 
             upsertHistory.await(HistoryUpdate(chapterId, endTime, sessionReadDuration))
             // TNK -->
+            sessionStartTime?.let { addReadingSession.await(chapterId, it, sessionReadDuration) }
             // Called on the main thread when the reader pauses, and the launcher's shortcut store is disk work
             manga?.let { withContext(Dispatchers.IO) { pushRecentMangaShortcut(it) } }
             // TNK <--
