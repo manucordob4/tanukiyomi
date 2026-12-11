@@ -303,4 +303,6 @@
     <string name="pref_refresh_chapters_on_open">Actualizar capítulos al abrir una entrada</string>
     <string name="pref_refresh_chapters_on_open_summary">Busca capítulos nuevos en la fuente cada vez que se abre la página de una entrada</string>
     <string name="pref_expand_manga_description">Abrir las descripciones desplegadas</string>
+    <string name="action_continue_chapter">Continuar capítulo %1$s</string>
+    <string name="action_start_chapter">Empezar capítulo %1$s</string>
 </resources>

@@ -75,6 +75,7 @@ import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
 import eu.kanade.presentation.manga.components.ChapterListJumpButtons
+import eu.kanade.presentation.manga.components.ContinueReadingChip
 import eu.kanade.presentation.manga.components.ExpandableMangaDescription
 import eu.kanade.presentation.manga.components.JumpToChapterDialog
 import eu.kanade.presentation.manga.components.MangaActionRow
@@ -444,6 +445,9 @@ private fun MangaScreenSmallImpl(
     val readButtonAtStartPref = remember { context.appGraph.uiPreferences.readButtonAtStart }
     val readButtonAtStart by readButtonAtStartPref.collectAsState()
     val expandDescription = remember { context.appGraph.uiPreferences.expandMangaDescription.get() }
+    val nextUnreadChapter = remember(state.chapters, nextUnreadChapterId) {
+        state.chapters.firstOrNull { it.chapter.id == nextUnreadChapterId }?.chapter
+    }
     // TNK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -663,6 +667,17 @@ private fun MangaScreenSmallImpl(
                         }
                         // SY <--
 
+                        // TNK -->
+                        if (nextUnreadChapter != null) {
+                            item(
+                                key = MangaScreenItem.CONTINUE_READING,
+                                contentType = MangaScreenItem.CONTINUE_READING,
+                            ) {
+                                ContinueReadingChip(chapter = nextUnreadChapter, onClick = onContinueReading)
+                            }
+                        }
+                        // TNK <--
+
                         item(
                             key = MangaScreenItem.DESCRIPTION_WITH_TAG,
                             contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
@@ -870,6 +885,9 @@ fun MangaScreenLargeImpl(
     val readButtonAtStartPref = remember { context.appGraph.uiPreferences.readButtonAtStart }
     val readButtonAtStart by readButtonAtStartPref.collectAsState()
     val expandDescription = remember { context.appGraph.uiPreferences.expandMangaDescription.get() }
+    val nextUnreadChapter = remember(state.chapters, nextUnreadChapterId) {
+        state.chapters.firstOrNull { it.chapter.id == nextUnreadChapterId }?.chapter
+    }
     // TNK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -1055,6 +1073,11 @@ fun MangaScreenLargeImpl(
                                 onSearch(it, false)
                             }
                             // SY <--
+                            // TNK -->
+                            if (nextUnreadChapter != null) {
+                                ContinueReadingChip(chapter = nextUnreadChapter, onClick = onContinueReading)
+                            }
+                            // TNK <--
                             ExpandableMangaDescription(
                                 defaultExpandState = /* TNK --> */ state.isFromSource || expandDescription /* TNK <-- */,
                                 description = state.manga.description,
