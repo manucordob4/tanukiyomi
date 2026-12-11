@@ -10,7 +10,7 @@ class NavTabTest {
 
     @Test
     fun `a saved order round-trips`() {
-        val order = listOf(NavTab.BROWSE, NavTab.FILES, NavTab.LIBRARY, NavTab.HISTORY, NavTab.UPDATES)
+        val order = listOf(NavTab.BROWSE, NavTab.FILES, NavTab.LIBRARY, NavTab.TODAY, NavTab.UPDATES)
         assertEquals(order, NavTab.deserializeOrder(NavTab.serializeOrder(order)))
     }
 
@@ -22,8 +22,16 @@ class NavTabTest {
     @Test
     fun `unknown and repeated names are dropped and missing tabs are appended`() {
         assertEquals(
-            listOf(NavTab.HISTORY, NavTab.LIBRARY, NavTab.UPDATES, NavTab.BROWSE, NavTab.FILES),
-            NavTab.deserializeOrder("HISTORY,FEED,HISTORY"),
+            listOf(NavTab.UPDATES, NavTab.TODAY, NavTab.LIBRARY, NavTab.BROWSE, NavTab.FILES),
+            NavTab.deserializeOrder("UPDATES,FEED,UPDATES"),
+        )
+    }
+
+    @Test
+    fun `a saved History takes Today in its place`() {
+        assertEquals(
+            listOf(NavTab.LIBRARY, NavTab.TODAY, NavTab.UPDATES, NavTab.BROWSE, NavTab.FILES),
+            NavTab.deserializeOrder("LIBRARY,HISTORY,UPDATES,BROWSE,FILES"),
         )
     }
 }

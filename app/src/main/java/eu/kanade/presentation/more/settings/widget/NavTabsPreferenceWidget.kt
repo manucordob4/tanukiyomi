@@ -64,9 +64,9 @@ fun NavTabsPreferenceWidget(uiPreferences: UiPreferences) {
 
 private val NavTab.titleRes
     get() = when (this) {
+        NavTab.TODAY -> MR.strings.relative_time_today
         NavTab.LIBRARY -> MR.strings.label_library
         NavTab.UPDATES -> MR.strings.label_recent_updates
-        NavTab.HISTORY -> MR.strings.label_recent_manga
         NavTab.BROWSE -> MR.strings.browse
         NavTab.FILES -> TNKMR.strings.label_files
     }

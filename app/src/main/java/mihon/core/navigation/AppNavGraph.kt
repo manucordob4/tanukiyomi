@@ -74,6 +74,7 @@ import eu.kanade.tachiyomi.ui.readinglist.ReadingListScreen
 import eu.kanade.tachiyomi.ui.readinglist.ReadingListsRoute
 import eu.kanade.tachiyomi.ui.readinglist.ReadingListsScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
+import eu.kanade.tachiyomi.ui.today.TodayTab
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import exh.debug.SettingsDebugScreen
@@ -310,6 +311,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<TopLevelRoute.Files> {
         FilesTab()
+    }
+    entry<TopLevelRoute.Today> {
+        TodayTab()
     }
     entry<BrowserRoute> {
         val navigator = LocalNavigator.current

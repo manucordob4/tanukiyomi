@@ -41,11 +41,11 @@ import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.FeedRefreshEvent
 import eu.kanade.tachiyomi.ui.files.FilesTab
-import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.library.LibrarySearchEvent
 import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.more.MoreTab
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.today.TodayTab
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.flow.Flow
@@ -67,6 +67,9 @@ import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Folder
 import mihon.icons.materialsymbols.roundedfilled.Folder
+import mihon.icons.sy.materialsymbols.SYMaterialSymbols
+import mihon.icons.sy.materialsymbols.rounded.LightMode
+import mihon.icons.sy.materialsymbols.roundedfilled.LightMode
 import mihon.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
@@ -135,6 +138,19 @@ sealed interface TopLevelRoute : NavKey {
 
     // TNK -->
     @Serializable
+    data object Today : TopLevelRoute {
+        @Composable
+        override fun options(isSelected: Boolean): TabOptions {
+            return TabOptions(
+                title = stringResource(MR.strings.relative_time_today),
+                icon = rememberVectorPainter(
+                    if (isSelected) SYMaterialSymbols.RoundedFilled.LightMode else SYMaterialSymbols.Rounded.LightMode,
+                ),
+            )
+        }
+    }
+
+    @Serializable
     data object Files : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
@@ -200,7 +216,7 @@ fun HomeScreen() {
                     }
                 }
             }
-            TopLevelRoute.Updates, TopLevelRoute.History -> {
+            TopLevelRoute.Updates, /* TNK --> */ TopLevelRoute.Today /* TNK <-- */ -> {
                 {
                     when (recentsNavLongPress) {
                         RecentsNavLongPress.DOWNLOAD_QUEUE -> navigator.push(DownloadQueueRoute)
@@ -230,7 +246,7 @@ fun HomeScreen() {
                 BrowseNavLongPress.EXTENSIONS -> stringResource(MR.strings.label_extensions)
                 BrowseNavLongPress.GLOBAL_SEARCH -> stringResource(MR.strings.action_global_search)
             }
-            TopLevelRoute.Updates, TopLevelRoute.History -> when (recentsNavLongPress) {
+            TopLevelRoute.Updates, /* TNK --> */ TopLevelRoute.Today /* TNK <-- */ -> when (recentsNavLongPress) {
                 RecentsNavLongPress.DOWNLOAD_QUEUE -> stringResource(MR.strings.label_download_queue)
                 RecentsNavLongPress.RESUME_READING -> stringResource(MR.strings.action_resume)
             }
@@ -287,15 +303,15 @@ fun HomeScreen() {
                     UpdatesTab()
                 }
 
-                entry<TopLevelRoute.History> {
-                    HistoryTab()
-                }
-
                 entry<TopLevelRoute.Browse> {
                     BrowseTab()
                 }
 
                 // TNK -->
+                entry<TopLevelRoute.Today> {
+                    TodayTab()
+                }
+
                 entry<TopLevelRoute.Files> {
                     FilesTab()
                 }
@@ -326,7 +342,6 @@ fun HomeScreen() {
                 TopLevelRoute.Library
             }
             TabEvent.Updates -> TopLevelRoute.Updates
-            TabEvent.History -> TopLevelRoute.History
             is TabEvent.Browse -> {
                 if (it.toExtensions) resultEventBus.sendResult(BrowseShowExtensionsEvent)
                 TopLevelRoute.Browse
@@ -404,7 +419,6 @@ private fun tabBadge(tab: TopLevelRoute): (@Composable () -> Unit)? {
 sealed interface TabEvent {
     data class Library(val mangaIdToOpen: Long? = null, val query: String? = null) : TabEvent
     data object Updates : TabEvent
-    data object History : TabEvent
     data class Browse(val toExtensions: Boolean = false) : TabEvent
     data class More(val toDownloads: Boolean) : TabEvent
 }
@@ -426,9 +440,9 @@ private val spec = materialFadeThroughIn(
 
 // TNK -->
 private fun NavTab.route(): TopLevelRoute = when (this) {
+    NavTab.TODAY -> TopLevelRoute.Today
     NavTab.LIBRARY -> TopLevelRoute.Library
     NavTab.UPDATES -> TopLevelRoute.Updates
-    NavTab.HISTORY -> TopLevelRoute.History
     NavTab.BROWSE -> TopLevelRoute.Browse
     NavTab.FILES -> TopLevelRoute.Files
 }
@@ -446,7 +460,7 @@ private fun UiPreferences.shownTabsChanges(): Flow<List<TopLevelRoute>> {
     }
 }
 
-/** Opens on the first tab of the bar, which is Library unless the user hid or moved it. */
+/** Opens on the first tab of the bar, which is Today unless the user hid or moved it. */
 @Composable
 private fun rememberStartTab(): TopLevelRoute {
     val uiPreferences = LocalContext.current.appGraph.uiPreferences

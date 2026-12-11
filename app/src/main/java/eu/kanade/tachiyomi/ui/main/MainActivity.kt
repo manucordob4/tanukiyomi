@@ -87,6 +87,7 @@ import eu.kanade.tachiyomi.data.updater.AppUpdateCheckWorker
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
+import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
@@ -691,7 +692,14 @@ import kotlin.time.TimeSource
                 TabEvent.Library(idToOpen)
             }
             Constants.SHORTCUT_UPDATES -> TabEvent.Updates
-            Constants.SHORTCUT_HISTORY -> TabEvent.History
+            // TNK -->
+            // History is no longer a tab
+            Constants.SHORTCUT_HISTORY -> {
+                navigator.popToRoot()
+                navigator.push(TopLevelRoute.History)
+                null
+            }
+            // TNK <--
             Constants.SHORTCUT_SOURCES -> TabEvent.Browse(false)
             Constants.SHORTCUT_EXTENSIONS -> {
                 // TNK -->
