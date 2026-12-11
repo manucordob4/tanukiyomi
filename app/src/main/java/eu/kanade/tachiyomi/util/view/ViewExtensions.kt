@@ -5,24 +5,31 @@ package eu.kanade.tachiyomi.util.view
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Rect
+import android.media.AudioManager
 import android.view.View
 import android.widget.EditText
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.content.getSystemService
 import androidx.core.view.inputmethod.EditorInfoCompat
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.presentation.components.tapSounds
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import kotlinx.coroutines.CoroutineScope
@@ -42,7 +49,19 @@ inline fun ComponentActivity.setComposeContent(
                 LocalMetroViewModelFactory provides appGraph.viewModelFactory,
                 LocalUriHandler provides remember { ToastingUriHandler(this) },
             ) {
-                content()
+                // TNK -->
+                val tapSounds by remember { appGraph.uiPreferences.tapSounds.changes() }
+                    .collectAsState(appGraph.uiPreferences.tapSounds.get())
+                val audioManager = remember { getSystemService<AudioManager>()!! }
+                Box(
+                    modifier = if (tapSounds) Modifier.tapSounds(audioManager) else Modifier,
+                    propagateMinConstraints = true,
+                ) {
+                    // TNK <--
+                    content()
+                    // TNK -->
+                }
+                // TNK <--
             }
         }
     }

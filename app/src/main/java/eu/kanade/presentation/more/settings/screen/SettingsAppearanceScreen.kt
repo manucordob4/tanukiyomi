@@ -272,6 +272,13 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     },
                     valueRange = 0..10,
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.tapSounds,
+                    title = stringResource(TNKMR.strings.pref_tap_sounds),
+                    subtitle = stringResource(TNKMR.strings.pref_tap_sounds_summary),
+                ),
+                // TNK <--
             ),
         )
     }

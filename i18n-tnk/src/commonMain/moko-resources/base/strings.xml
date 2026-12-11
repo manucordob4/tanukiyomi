@@ -330,4 +330,6 @@
     <string name="pref_hide_extension_updates_badge_summary">The Extensions tab still counts the updates</string>
     <string name="pref_nav_icons_only">Icons only</string>
     <string name="pref_nav_icons_only_summary">The selected button doesn\'t show its name either</string>
+    <string name="pref_tap_sounds">Tap sounds</string>
+    <string name="pref_tap_sounds_summary">Clicks on every tap, even with the system\'s touch sounds off. Follows the media volume</string>
 </resources>

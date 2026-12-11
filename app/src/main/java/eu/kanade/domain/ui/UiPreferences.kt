@@ -107,6 +107,8 @@ class UiPreferences(
     /** Without labels, leaves the title off the selected button too, so every button is just its icon. */
     val navIconsOnly: Preference<Boolean> = preferenceStore.getBoolean("pref_nav_icons_only", false)
 
+    val tapSounds: Preference<Boolean> = preferenceStore.getBoolean("pref_tap_sounds", false)
+
     val showNavLibrary: Preference<Boolean> = preferenceStore.getBoolean("pref_show_library_button", true)
 
     val showNavBrowse: Preference<Boolean> = preferenceStore.getBoolean("pref_show_browse_button", true)
