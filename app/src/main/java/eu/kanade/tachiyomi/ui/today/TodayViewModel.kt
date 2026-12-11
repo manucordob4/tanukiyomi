@@ -66,9 +66,12 @@ class TodayViewModel(
 
     val state: StateFlow<State> = combine(history, newChapters, readingWeek) { history, newChapters, week ->
         val recent = history.distinctBy { it.mangaId }
+        // A series read to its last chapter has nothing to continue, so the panel offers the next one that has
+        val continueReading = recent.take(CONTINUE_CANDIDATES).firstOrNull { nextChapter(it) != null }
+            ?: recent.firstOrNull()
         State(
-            continueReading = recent.firstOrNull(),
-            inProgress = recent.drop(1).take(IN_PROGRESS_COUNT),
+            continueReading = continueReading,
+            inProgress = recent.filter { it != continueReading }.take(IN_PROGRESS_COUNT),
             newChapters = newChapters,
             readingWeek = week,
             loaded = true,
@@ -85,14 +88,17 @@ class TodayViewModel(
 
     fun resume(item: HistoryWithRelations) {
         viewModelScope.launch {
-            val chapter = getNextChapters.await(
-                item.mangaId,
-                item.chapterId,
-                onlyUnread = false,
-                chapterFilter = hideFilteredChapters,
-            ).firstOrNull()
-            _events.send(Event.OpenChapter(chapter))
+            _events.send(Event.OpenChapter(nextChapter(item)))
         }
+    }
+
+    private suspend fun nextChapter(item: HistoryWithRelations): Chapter? {
+        return getNextChapters.await(
+            item.mangaId,
+            item.chapterId,
+            onlyUnread = false,
+            chapterFilter = hideFilteredChapters,
+        ).firstOrNull()
     }
 
     @Immutable
@@ -110,6 +116,7 @@ class TodayViewModel(
 
     companion object {
         private const val IN_PROGRESS_COUNT = 12
+        private const val CONTINUE_CANDIDATES = 6
         private const val NEW_CHAPTERS_COUNT = 6
     }
 }
