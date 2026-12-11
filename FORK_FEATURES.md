@@ -33,13 +33,13 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 15 | Category header extras: sticky, own sort, rename, drag into another category | Y | medium | ✅ sticky 185ab66a7d, sort 782c536361, rename c598068eaa; dragging into another category ⛔, "Move to category" covers it |
 | 16 | Remember the last categories when adding an entry | Y | small | ✅ 1be601871c |
 | 17 | Switch to turn off pull to refresh | Y | small | ✅ 653e073b00 |
-| 18 | Saved library searches | Y | small | ⬜ |
-| 19 | Daily reading statistics | Y | small/medium | ⬜ |
-| 20 | "Also delete the files" when removing a local entry | Y | small | ⬜ |
+| 18 | Saved library searches | Y | small | ✅ 181b081028 (overflow menu; the query is its own name) |
+| 19 | Daily reading statistics | Y | small/medium | ✅ 2f71d31346 (a chapter counts on the day it was last read) |
+| 20 | "Also delete the files" when removing a local entry | Y | small | ✅ 4595863049 (local source folders only; Files tab comics are never deleted) |
 | 21 | Filter the library by source, orphaned ones included | T | medium | ✅ 0f33bf5cbe |
-| 22 | Orphaned source badge | T | small | ⬜ |
-| 23 | Tap the toolbar title to search | T | small | ⬜ |
-| 24 | Latest chapter written on the cover | T | small | ⬜ |
+| 22 | Orphaned source badge | T | small | ✅ c2b64e7738 |
+| 23 | Tap the toolbar title to search | T | small | ✅ 0475605620 |
+| 24 | Latest chapter written on the cover | T | small | ✅ 8459e8351a (Taihon writes it only on global search covers, which #36 already does) |
 
 ## Browse and search
 
@@ -65,12 +65,12 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 40 | Refresh chapters every time an entry opens | Y | small | ⬜ |
-| 41 | Choose whether the description opens expanded | Y | small | ⬜ |
+| 40 | Refresh chapters every time an entry opens | Y | small | ✅ 3a9eed2caf (opt-in) |
+| 41 | Choose whether the description opens expanded | Y | small | ✅ abf1e7e3ac (on by default, as on tablets before) |
 | 42 | Jump buttons in the chapter list | T | small | ✅ 2e2596425c |
 | 43 | Tap the title to scroll to the top | T | small | ✅ 46ece536fd |
-| 44 | Continue chip next to the description | T | small | ⬜ |
-| 45 | Fix for blank covers (software rendering) | T | small | ⬜ |
+| 44 | Continue chip next to the description | T | small | ✅ 72b313619f |
+| 45 | Fix for blank covers (software rendering) | T | small | ✅ 8ea801d4db (opt-in) |
 
 ## Downloads and storage
 
@@ -121,7 +121,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 73 | Blur under the bars | S | small | ⛔ d5dfdd8d2f, removed in f9ce5ac3ba (looked wrong in landscape) |
 | 74 | Blur behind sheets and dialogs | S | medium | ✅ 7a850534bb (blurred in the app, as the Tab S9 has no window blur; dark scrim below Android 12) |
 | 75 | Cover to entry screen transition | S | medium/long | ✅ 0e9adc5477 (entry screen zooms out of the tapped cover once loaded; shared cover dropped: the entry screen has no cover while it loads) |
-| 76 | "Continue reading" carousel | S | small/medium | ⬜ |
+| 76 | "Continue reading" carousel | S | small/medium | ✅ 50a1e9488e (top of History) |
 | 77 | Variable fonts | S | medium | ✅ c37ecb9113 (Google Sans Flex, +1.8 MB APK) |
 | 78 | Animated launch screen | S | small | ⬜ |
 | 79 | Choose the app icon | S | small | ⬜ |
