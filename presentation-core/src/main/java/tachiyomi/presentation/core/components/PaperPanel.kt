@@ -1,0 +1,113 @@
+package tachiyomi.presentation.core.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+
+/**
+ * Tanukiyomi-specific file
+ * The colours of a [PaperPanel]. They are fixed rather than taken from the colour scheme, so the panel reads as
+ * the same sheet of paper under every app theme.
+ */
+@Immutable
+data class PaperColors(
+    val container: Color,
+    val content: Color,
+    val accent: Color,
+) {
+    /** The filled button on the panel takes the content colour, and its label the container's. */
+    val button: Color get() = content
+    val onButton: Color get() = container
+}
+
+private val Cream = Color(0xFFF2EEE3)
+private val Ink = Color(0xFF16130F)
+
+private val PaperOnDark = PaperColors(container = Cream, content = Ink, accent = Color(0xFF2F6B12))
+
+// On a light theme cream has no contrast against the background, so the sheet turns to ink
+private val PaperOnLight = PaperColors(container = Ink, content = Cream, accent = Color(0xFF9DD67D))
+
+val LocalPaperColors = staticCompositionLocalOf { PaperOnDark }
+
+@Composable
+fun paperColors(): PaperColors {
+    val isLightTheme = MaterialTheme.colorScheme.background.luminance() > 0.5f
+    return if (isLightTheme) PaperOnLight else PaperOnDark
+}
+
+/**
+ * The one highlighted block of a screen: a sheet of paper with a halftone corner, holding the screen's main
+ * figure or action. Use at most one per screen.
+ */
+@Composable
+fun PaperPanel(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(24.dp),
+    contentPadding: PaddingValues = PaddingValues(20.dp),
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val colors = paperColors()
+    CompositionLocalProvider(
+        LocalPaperColors provides colors,
+        LocalContentColor provides colors.content,
+    ) {
+        Box(
+            modifier = modifier
+                .clip(shape)
+                .background(colors.container)
+                .drawBehind { drawHalftone(colors.content) }
+                .padding(contentPadding),
+            content = content,
+        )
+    }
+}
+
+/** Dots that shrink away from the top end corner, like a printed halftone screen. */
+private fun DrawScope.drawHalftone(color: Color) {
+    val step = 9.dp.toPx()
+    val maxRadius = 1.6.dp.toPx()
+    val reach = minOf(size.width * 0.6f, 260.dp.toPx())
+    val columns = (reach / step).toInt()
+    val rows = (minOf(size.height, reach) / step).toInt()
+    for (column in 0..columns) {
+        for (row in 0..rows) {
+            val distance = (column + row) * step
+            val strength = 1f - distance / reach
+            if (strength <= 0f) continue
+            drawCircle(
+                color = color.copy(alpha = 0.38f),
+                radius = maxRadius * strength,
+                center = Offset(size.width - column * step - step / 2, row * step + step / 2),
+            )
+        }
+    }
+}
+
+/** The heavy, tight style of Tanukiyomi's screen titles and big figures. */
+fun TextStyle.heavy(): TextStyle = copy(
+    fontWeight = FontWeight.Black,
+    letterSpacing = (-0.03).em,
+    lineHeight = 1.em,
+)

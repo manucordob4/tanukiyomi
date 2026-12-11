@@ -12,7 +12,7 @@ import eu.kanade.tachiyomi.R
  * Google Sans Flex, a variable font, so each weight is drawn from its weight axis rather than a separate file.
  */
 private val googleSansFlex = FontFamily(
-    listOf(300, 400, 500, 600, 700, 800).map { weight ->
+    listOf(300, 400, 500, 600, 700, 800, 900).map { weight ->
         Font(
             resId = R.font.google_sans_flex,
             weight = FontWeight(weight),
