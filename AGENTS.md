@@ -175,7 +175,7 @@ class Baz { ... }
 
 ## SQLDelight migrations (cherry-pick rule)
 
-Tanukiyomi owns migrations `55.sqm` through `62.sqm` (`Database.Schema.version = 63`). When cherry-picking a schema migration from Mihon or TachiyomiSY, **do not overwrite `55.sqm`–`62.sqm`**; renumber the incoming migration to the next Tanukiyomi schema file (`63.sqm`, etc.).
+Tanukiyomi owns migrations `55.sqm` through `63.sqm` (`Database.Schema.version = 64`). When cherry-picking a schema migration from Mihon or TachiyomiSY, **do not overwrite `55.sqm`–`63.sqm`**; renumber the incoming migration to the next Tanukiyomi schema file (`64.sqm`, etc.).
 
 ## Dependency injection (Metro)
 
