@@ -293,7 +293,10 @@ abstract class SearchViewModel(
                         if (isActive) {
                             updateItem(source, SearchItemResult.Error(/* TNK --> */source.antiBotChallengeOr(e)/* TNK <-- */))
                         }
-                    }
+                    } /* TNK --> */ catch (e: LinkageError) {
+                        // Thrown by an extension built against another API version; uncaught, it ends the whole search
+                        if (isActive) updateItem(source, SearchItemResult.Error(e))
+                    } /* TNK <-- */
                 }
             }
                 .awaitAll()
