@@ -87,7 +87,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 54 | CSTR chapter format | U | long | ✅ 331cf0f1d5 (read-only: local source, Files tab and shares; a page split into strips reads as one page per strip) |
 | 55 | "Files" tab: local comic browser | U | long | ✅ Files tab: a folder opens as an entry whose comics are its chapters (the local source entry inside its folder); first-page thumbnails and covers |
 | 56 | Read remote comics over WebDAV or SMB | U | long | ✅ Files tab roots: ZIP/CBZ pages fetched by byte range, other formats downloaded whole; passwords in the Keystore; SMB through smbj (+1.3 MB APK) |
-| 57 | Chapter sync to WebDAV or OneDrive | U | long | ⏸ deferred |
+| 57 | Chapter sync to WebDAV or OneDrive | U | long | ✅ a45738c1c8 (WebDAV only: downloaded CBZ chapters upload to the backup server and download from it when already there; OneDrive dropped, it needs an Azure app registration) |
 
 ## Backups
 
