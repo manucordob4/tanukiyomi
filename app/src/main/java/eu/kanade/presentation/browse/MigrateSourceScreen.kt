@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.domain.source.interactor.SetMigrateSorting
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.SourceIcon
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
+import eu.kanade.presentation.more.settings.widget.segmentsOf
 import eu.kanade.tachiyomi.ui.browse.migration.sources.MigrateSourceViewModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -140,12 +142,21 @@ private fun MigrateSourceList(
             }
         }
 
+        // TNK -->
+        val segments = segmentsOf(list) { false }
+        // TNK <--
         items(
             items = list,
             key = { (source, _) -> "migrate-${source.id}" },
-        ) { (source, count) ->
+        ) { /* TNK --> */ item /* TNK <-- */ ->
+            // TNK -->
+            val (source, count) = item
+            // TNK <--
             MigrateSourceItem(
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(
+                    segments[item]?.first ?: 0,
+                    segments[item]?.second ?: 1,
+                )/* TNK <-- */,
                 source = source,
                 count = count,
                 onClickItem = { onClickItem(source) },
