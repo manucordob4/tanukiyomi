@@ -6,6 +6,12 @@
 
 # Tanukiyomi
 
+### [⬇️ Download Tanukiyomi for Android](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)
+
+[![Download the APK](https://img.shields.io/badge/Download-Tanukiyomi--universal.apk-0877d2?style=for-the-badge&logo=android&logoColor=white)](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)
+
+*Android 8.0 or higher.* The button always gets the latest version. [Other APKs and older versions](https://github.com/manucordob4/tanukiyomi/releases)
+
 ### A manga reader that brings the best of the Mihon forks together
 Read manga, webtoons and comics on your Android device, with everything from
 [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) and [Mihon](https://github.com/mihonapp/mihon) and features
@@ -19,8 +25,12 @@ gathered from other forks.
 
 [![Tanukiyomi Stable](https://img.shields.io/github/release/manucordob4/tanukiyomi.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://github.com/manucordob4/tanukiyomi/releases/latest)
 
-*Requires Android 8.0 or higher.* If you're unsure which file to pick, take `Tanukiyomi-universal.apk`.
-The app checks the releases page for updates.
+1. Tap **[Download Tanukiyomi](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)** on your Android device.
+2. Open the downloaded `Tanukiyomi-universal.apk` and allow installing from your browser if Android asks.
+3. Updates arrive inside the app: it checks this page and installs new versions for you.
+
+*Requires Android 8.0 or higher.* The [releases page](https://github.com/manucordob4/tanukiyomi/releases/latest) also
+has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-universal.apk`.
 
 <img src="./.github/assets/screenshots/library_dark.webp" alt="Library" width="24%"/>
 <img src="./.github/assets/screenshots/entry.webp" alt="Entry screen" width="24%"/>
@@ -66,6 +76,20 @@ The app checks the releases page for updates.
 - Remember the categories picked last time when adding an entry.
 - Filter the library by source, including sources that are no longer installed.
 - Turn off pull to refresh in the library, entries and Updates.
+- Save library searches, and open the search by tapping the library title.
+- A warning on entries whose source isn't installed.
+- Offer to delete a local entry's files when removing it from the library.
+
+</details>
+
+<details open>
+  <summary><b>Files and browser</b></summary>
+
+- `Files` tab that reads comics straight from a folder on the device, a WebDAV server or an SMB share, without
+  adding them to the library.
+- Read CSTR chapters from the local source and the Files tab.
+- Built-in browser that saves the images of a page as a local chapter.
+- Sync downloaded chapters to the WebDAV backup server, and download them from it on other devices.
 
 </details>
 
@@ -95,6 +119,12 @@ The app checks the releases page for updates.
 - Chapter count and latest chapter in global search results, optionally.
 - Search matches every kind of apostrophe.
 - Global search queries up to 10 sources at once.
+- Global search keeps going when an extension is broken.
+- A menu of actions on a long press in browse, including a source's settings and uninstalling it.
+- Download every chapter of the selected entries in browse.
+- Jump to a page of a source in browse.
+- Hide the last used and local sources, and open sources on Latest.
+- Mark where you stopped in a source's Latest list and load it down to that point in the background.
 
 </details>
 
@@ -112,6 +142,8 @@ The app checks the releases page for updates.
 - Offer smart search when migrating a single entry.
 - Buttons to jump back to the top and to the next unread chapter.
 - Tap the title to scroll back to the top.
+- A continue chip above the description, and descriptions that open expanded, optionally.
+- Refresh chapters every time an entry opens, optionally.
 
 </details>
 
@@ -144,6 +176,10 @@ The app checks the releases page for updates.
 - Printed ink effect over the pages, on Android 13 and later.
 - Page thumbnails while dragging the page slider.
 - Online pages keep loading past a slow one, with up to 30 at once.
+- Space above and below pages in the paged viewers.
+- Scale and place double pages apart from single pages.
+- One-tap e-ink mode in the More tab, which puts your settings back when turned off.
+- Anime4K upscaling filter for the WebGPU reader.
 
 </details>
 
@@ -162,6 +198,8 @@ The app checks the releases page for updates.
 - Resuming skips chapters hidden by the chapter filters.
 - Resume from History at the last page seen; finished chapters start over.
 - Library updates check up to 10 entries at once.
+- Continue reading carousel at the top of History.
+- Reading activity by day in statistics.
 
 </details>
 
@@ -179,6 +217,11 @@ The app checks the releases page for updates.
 - Natural sort of downloaded chapter files.
 - Retry a single failed download from the queue.
 - Clean up download folders that no entry uses anymore.
+- Chapters with the same name no longer share one download.
+- Give each downloaded CBZ a unique hash, optionally.
+- Sharpen saved pages and store them as WebP, optionally.
+- Fetch the page lists of the next queued chapters ahead, so downloads start sooner.
+- Download, backup and restore progress as Android 16 Live Updates.
 
 </details>
 
@@ -216,6 +259,11 @@ The app checks the releases page for updates.
 - Choose what long-pressing Browse, Updates and History does.
 - Launcher shortcut to the manga last read.
 - Spanish translation of everything Tanukiyomi adds.
+- Choose the app icon, and an animated launch screen icon.
+- Navigation bar with icons only, optionally.
+- A click on every tap, optionally, even with the system's touch sounds off.
+- A badge on the settings Tanukiyomi adds.
+- Draw covers in software, for devices that show them glitched.
 
 </details>
 
@@ -227,6 +275,8 @@ The app checks the releases page for updates.
 - Quick Settings tiles for incognito mode, updating the library and pausing downloads.
 - Home screen widget with the latest updates or the series to continue.
 - Crash log with memory use and the reasons the last processes ended.
+- The crash screen also shows after a native crash.
+- WebView and browser cookies are saved on leaving, so a login isn't lost.
 
 </details>
 
