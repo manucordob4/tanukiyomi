@@ -332,6 +332,15 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     // TNK -->
 
+    /** Where the image is drawn within this view, or null unless it's a still image that's ready. */
+    fun imageBounds(): RectF? {
+        val view = (pageView as? SubsamplingScaleImageView)?.takeIf { it.isReady } ?: return null
+        val topLeft = view.sourceToViewCoord(0f, 0f) ?: return null
+        val bottomRight = view.sourceToViewCoord(view.sWidth.toFloat(), view.sHeight.toFloat()) ?: return null
+        val bounds = RectF(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y)
+        return bounds.takeIf { it.intersect(0f, 0f, width.toFloat(), height.toFloat()) }
+    }
+
     /**
      * Fit a normalised region (0..1 of SSIV's source space). Returns false (no-op) unless SSIV is ready.
      * Animates with the double-tap animation speed; jumps when that is "No animation".

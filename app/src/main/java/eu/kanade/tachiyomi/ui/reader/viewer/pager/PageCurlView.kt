@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import android.content.Context
+import android.graphics.RectF
 import android.graphics.SurfaceTexture
 import android.opengl.EGL14
 import android.opengl.EGLConfig
@@ -47,6 +48,9 @@ class PageCurlView(context: Context) : TextureView(context), TextureView.Surface
     private var progress = 0f
     private var spineOnLeft = true
 
+    /** The turning page's paper, as fractions of its size; only it curls and casts a shadow. */
+    private var paper = RectF(0f, 0f, 1f, 1f)
+
     init {
         isOpaque = false
         isInvisible = true
@@ -69,6 +73,9 @@ class PageCurlView(context: Context) : TextureView(context), TextureView.Surface
         if (page !== turningPage) {
             stop()
             turningPage = page
+            paper = page.paperBounds()
+                ?.let { RectF(it.left / page.width, it.top / page.height, it.right / page.width, it.bottom / page.height) }
+                ?: RectF(0f, 0f, 1f, 1f)
             isInvisible = false
             capture()
         } else if (pageReady) {
@@ -122,7 +129,7 @@ class PageCurlView(context: Context) : TextureView(context), TextureView.Surface
     }
 
     private fun render() {
-        guarded { gl?.draw(width, height, progress, spineOnLeft) }
+        guarded { gl?.draw(width, height, progress, spineOnLeft, paper) }
         drawn = true
     }
 
@@ -252,7 +259,7 @@ private class CurlGl(output: SurfaceTexture, onPageCaptured: () -> Unit) {
      * the bottom corner lifts first, and sweeps from beyond that corner to past the spine, where the curl has left
      * the screen.
      */
-    fun draw(width: Int, height: Int, progress: Float, spineOnLeft: Boolean) {
+    fun draw(width: Int, height: Int, progress: Float, spineOnLeft: Boolean, paper: RectF) {
         makeCurrent()
         GLES20.glViewport(0, 0, width, height)
         GLES20.glClearColor(0f, 0f, 0f, 0f)
@@ -293,6 +300,13 @@ private class CurlGl(output: SurfaceTexture, onPageCaptured: () -> Unit) {
         GLES20.glUniform2f(GLES20.glGetUniformLocation(shadowProgram, "uSize"), w, h)
         GLES20.glUniform1f(GLES20.glGetUniformLocation(shadowProgram, "uMirror"), mirror)
         GLES20.glUniform1f(GLES20.glGetUniformLocation(shadowProgram, "uStrength"), SHADOW_STRENGTH * fade)
+        GLES20.glUniform4f(
+            GLES20.glGetUniformLocation(shadowProgram, "uPaper"),
+            paper.left,
+            paper.top,
+            paper.right,
+            paper.bottom,
+        )
         val shadowPosition = GLES20.glGetAttribLocation(shadowProgram, "aPos")
         val shadowAcross = GLES20.glGetAttribLocation(shadowProgram, "aAcross")
         GLES20.glEnableVertexAttribArray(shadowPosition)
@@ -314,6 +328,13 @@ private class CurlGl(output: SurfaceTexture, onPageCaptured: () -> Unit) {
         GLES20.glUniform1f(GLES20.glGetUniformLocation(pageProgram, "uRadius"), radius)
         GLES20.glUniform1f(GLES20.glGetUniformLocation(pageProgram, "uMirror"), mirror)
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(pageProgram, "uTexMatrix"), 1, false, texMatrix, 0)
+        GLES20.glUniform4f(
+            GLES20.glGetUniformLocation(pageProgram, "uPaper"),
+            paper.left,
+            paper.top,
+            paper.right,
+            paper.bottom,
+        )
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, pageTexture[0])
         GLES20.glUniform1i(GLES20.glGetUniformLocation(pageProgram, "uTexture"), 0)
@@ -459,6 +480,7 @@ uniform mat4 uTexMatrix;
 varying vec2 vTex;
 varying float vCos;
 varying float vLight;
+varying vec2 vView;
 const float PI = 3.14159265;
 
 void main() {
@@ -488,6 +510,7 @@ void main() {
     gl_Position = vec4(x * 2.0 - 1.0, 1.0 - q.y / uSize.y * 2.0, -height / (2.0 * uRadius + 1.0), 1.0);
     float u = mix(aUv.x, 1.0 - aUv.x, uMirror);
     vTex = (uTexMatrix * vec4(u, 1.0 - aUv.y, 0.0, 1.0)).xy;
+    vView = vec2(u, aUv.y);
     vCos = cosine;
     vLight = light;
 }
@@ -501,8 +524,12 @@ uniform samplerExternalOES uTexture;
 varying vec2 vTex;
 varying float vCos;
 varying float vLight;
+varying vec2 vView;
+// The paper within the page, left, top, right, bottom; the background around it neither curls nor shades
+uniform vec4 uPaper;
 
 void main() {
+    if (any(lessThan(vView, uPaper.xy)) || any(greaterThan(vView, uPaper.zw))) discard;
     vec3 color = texture2D(uTexture, vTex).rgb;
     if (vCos < 0.0) {
         color = mix(color, vec3(0.93, 0.92, 0.9), 0.8) * (0.74 + 0.26 * -vCos);
@@ -519,20 +546,26 @@ attribute float aAcross;
 uniform vec2 uSize;
 uniform float uMirror;
 varying float vAcross;
+varying vec2 vView;
 
 void main() {
     float x = mix(aPos.x, uSize.x - aPos.x, uMirror) / uSize.x;
     gl_Position = vec4(x * 2.0 - 1.0, 1.0 - aPos.y / uSize.y * 2.0, 0.0, 1.0);
     vAcross = aAcross;
+    vView = vec2(x, aPos.y / uSize.y);
 }
 """
 
 private const val SHADOW_FRAGMENT_SHADER = """
 precision mediump float;
 uniform float uStrength;
+// The turning page's paper, taken for the one beneath too
+uniform highp vec4 uPaper;
 varying float vAcross;
+varying highp vec2 vView;
 
 void main() {
+    if (any(lessThan(vView, uPaper.xy)) || any(greaterThan(vView, uPaper.zw))) discard;
     float fade = 1.0 - vAcross;
     gl_FragColor = vec4(0.0, 0.0, 0.0, uStrength * fade * fade);
 }

@@ -1,8 +1,14 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Outline
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.annotation.ColorInt
@@ -103,9 +109,35 @@ internal fun View.hideForCurl() {
     clipToOutline = false
 }
 
-private fun View.shade(): ColorDrawable {
-    return foreground as? ColorDrawable ?: ColorDrawable(Color.BLACK).also { foreground = it }
+private fun View.shade(): PaperShade {
+    return foreground as? PaperShade ?: PaperShade(this).also { foreground = it }
 }
+
+/** Shades only the page's image, so the background around it stays as it is rather than turning grey. */
+private class PaperShade(private val page: View) : Drawable() {
+    private val paint = Paint().apply { color = Color.BLACK }
+
+    override fun draw(canvas: Canvas) {
+        canvas.drawRect(page.paperBounds() ?: RectF(bounds), paint)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+        invalidateSelf()
+    }
+
+    override fun getAlpha() = paint.alpha
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        paint.colorFilter = colorFilter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.TRANSLUCENT
+}
+
+/** Where the paper is within the page: its image, which the background around isn't part of. */
+internal fun View.paperBounds(): RectF? = (this as? ReaderPageImageView)?.imageBounds()
 
 private object RoundedPageOutline : ViewOutlineProvider() {
     override fun getOutline(view: View, outline: Outline) {
