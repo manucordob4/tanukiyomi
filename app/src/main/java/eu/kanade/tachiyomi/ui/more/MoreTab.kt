@@ -138,19 +138,46 @@ class MoreViewModel(
             !transitions
     }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-    /** Turns on grayscale, the white theme and a white flash on page change, without page animations. */
+    /**
+     * Turns on grayscale, the white theme and a white flash on page change, without page animations; turned off, puts
+     * back what it replaced.
+     */
     fun setEinkMode(enabled: Boolean) {
+        val previous = readerPreferences.einkPreviousSettings
         if (!enabled) {
-            // Back to the defaults, as what was set before isn't kept
-            listOf(
-                readerPreferences.grayscale,
-                readerPreferences.readerTheme,
-                readerPreferences.flashOnPageChange,
-                readerPreferences.flashColor,
-                readerPreferences.pageTransitionsPager,
-                readerPreferences.pageTransitionsWebtoon,
-            ).forEach { it.delete() }
+            // Puts back what e-ink mode replaced, or the defaults if that was never kept
+            val saved = previous.get().split(';')
+            if (saved.size == 6) {
+                readerPreferences.grayscale.set(saved[0].toBoolean())
+                readerPreferences.readerTheme.set(saved[1].toInt())
+                readerPreferences.flashOnPageChange.set(saved[2].toBoolean())
+                readerPreferences.flashColor.set(ReaderPreferences.FlashColor.valueOf(saved[3]))
+                readerPreferences.pageTransitionsPager.set(saved[4].toBoolean())
+                readerPreferences.pageTransitionsWebtoon.set(saved[5].toBoolean())
+            } else {
+                listOf(
+                    readerPreferences.grayscale,
+                    readerPreferences.readerTheme,
+                    readerPreferences.flashOnPageChange,
+                    readerPreferences.flashColor,
+                    readerPreferences.pageTransitionsPager,
+                    readerPreferences.pageTransitionsWebtoon,
+                ).forEach { it.delete() }
+            }
+            previous.delete()
             return
+        }
+        if (!einkMode.value) {
+            previous.set(
+                listOf(
+                    readerPreferences.grayscale.get(),
+                    readerPreferences.readerTheme.get(),
+                    readerPreferences.flashOnPageChange.get(),
+                    readerPreferences.flashColor.get().name,
+                    readerPreferences.pageTransitionsPager.get(),
+                    readerPreferences.pageTransitionsWebtoon.get(),
+                ).joinToString(";"),
+            )
         }
         readerPreferences.grayscale.set(true)
         readerPreferences.readerTheme.set(ReaderPreferences.ReaderTheme.WHITE.value)

@@ -389,6 +389,10 @@ class ReaderPreferences(
     /** Space in dp kept above and below each page in the paged viewers. */
     val pagerVerticalInset: Preference<Int> = preferenceStore.getInt("pager_vertical_inset", 0)
 
+    /** The settings e-ink mode replaced, to put back when it's turned off; empty while it's off. */
+    val einkPreviousSettings: Preference<String> =
+        preferenceStore.getString(Preference.appStateKey("eink_previous_settings"), "")
+
     val sharpenSavedPages: Preference<Boolean> = preferenceStore.getBoolean("sharpen_saved_pages", false)
     // TNK <--
 
