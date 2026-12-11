@@ -308,4 +308,6 @@
     <string name="pref_cover_software_rendering">Dibujar las portadas por software</string>
     <string name="pref_cover_software_rendering_summary">Arregla portadas que se quedan en blanco en algunos dispositivos, a costa de más memoria</string>
     <string name="label_continue_reading">Seguir leyendo</string>
+    <string name="pref_eink_mode">Modo de tinta electrónica</string>
+    <string name="pref_eink_mode_summary">Lector en escala de grises sobre fondo blanco, con un destello blanco en cada cambio de página y sin animaciones de página</string>
 </resources>

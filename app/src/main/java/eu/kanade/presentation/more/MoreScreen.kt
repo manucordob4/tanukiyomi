@@ -28,6 +28,7 @@ import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Folder
 import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Info
+import mihon.icons.materialsymbols.rounded.Palette
 import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.QueryStats
 import mihon.icons.materialsymbols.rounded.Settings
@@ -54,6 +55,10 @@ fun MoreScreen(
     onDownloadedOnlyChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
+    // TNK -->
+    einkMode: Boolean,
+    onEinkModeChange: (Boolean) -> Unit,
+    // TNK <--
     // SY -->
     showNavUpdates: Boolean,
     showNavHistory: Boolean,
@@ -123,6 +128,16 @@ fun MoreScreen(
                 icon = MaterialSymbols.Rounded.Eyeglasses2,
                 checked = incognitoMode,
                 onCheckedChanged = onIncognitoModeChange,
+            )
+        },
+        { modifier, _, _ ->
+            SwitchPreferenceWidget(
+                modifier = modifier,
+                title = stringResource(TNKMR.strings.pref_eink_mode),
+                subtitle = stringResource(TNKMR.strings.pref_eink_mode_summary),
+                icon = MaterialSymbols.Rounded.Palette,
+                checked = einkMode,
+                onCheckedChanged = onEinkModeChange,
             )
         },
     )

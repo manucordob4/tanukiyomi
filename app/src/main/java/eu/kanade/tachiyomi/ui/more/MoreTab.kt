@@ -22,12 +22,15 @@ import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.ui.browser.BrowserRoute
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.readinglist.ReadingListsRoute
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.BatchAddRoute
@@ -43,12 +46,19 @@ fun MoreTab() {
     val isTabletUi = isTabletUi()
     val viewModel = metroViewModel<MoreViewModel>()
     val downloadQueueState by viewModel.downloadQueueState.collectAsState()
+    // TNK -->
+    val einkMode by viewModel.einkMode.collectAsState()
+    // TNK <--
     MoreScreen(
         downloadQueueStateProvider = { downloadQueueState },
         downloadedOnly = viewModel.downloadedOnly,
         onDownloadedOnlyChange = { viewModel.downloadedOnly = it },
         incognitoMode = viewModel.incognitoMode,
         onIncognitoModeChange = { viewModel.incognitoMode = it },
+        // TNK -->
+        einkMode = einkMode,
+        onEinkModeChange = viewModel::setEinkMode,
+        // TNK <--
         // SY -->
         showNavUpdates = viewModel.showNavUpdates,
         showNavHistory = viewModel.showNavHistory,
@@ -95,6 +105,9 @@ class MoreViewModel(
     // SY -->
     uiPreferences: UiPreferences,
     // SY <--
+    // TNK -->
+    private val readerPreferences: ReaderPreferences,
+    // TNK <--
 ) : ViewModel() {
 
     var downloadedOnly by preferences.downloadedOnly.asState(viewModelScope)
@@ -109,6 +122,43 @@ class MoreViewModel(
     val showNavLibrary by uiPreferences.showNavLibrary.asState(viewModelScope)
     val showNavBrowse by uiPreferences.showNavBrowse.asState(viewModelScope)
     val showNavFiles by uiPreferences.showNavFiles.asState(viewModelScope)
+
+    /** Whether the reader is set up for an e-ink screen, read from the settings [setEinkMode] changes. */
+    val einkMode: StateFlow<Boolean> = combine(
+        readerPreferences.grayscale.changes(),
+        readerPreferences.readerTheme.changes(),
+        readerPreferences.flashOnPageChange.changes(),
+        readerPreferences.flashColor.changes(),
+        readerPreferences.pageTransitionsPager.changes(),
+    ) { grayscale, theme, flash, flashColor, transitions ->
+        grayscale &&
+            theme == ReaderPreferences.ReaderTheme.WHITE.value &&
+            flash &&
+            flashColor == ReaderPreferences.FlashColor.WHITE &&
+            !transitions
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Turns on grayscale, the white theme and a white flash on page change, without page animations. */
+    fun setEinkMode(enabled: Boolean) {
+        if (!enabled) {
+            // Back to the defaults, as what was set before isn't kept
+            listOf(
+                readerPreferences.grayscale,
+                readerPreferences.readerTheme,
+                readerPreferences.flashOnPageChange,
+                readerPreferences.flashColor,
+                readerPreferences.pageTransitionsPager,
+                readerPreferences.pageTransitionsWebtoon,
+            ).forEach { it.delete() }
+            return
+        }
+        readerPreferences.grayscale.set(true)
+        readerPreferences.readerTheme.set(ReaderPreferences.ReaderTheme.WHITE.value)
+        readerPreferences.flashOnPageChange.set(true)
+        readerPreferences.flashColor.set(ReaderPreferences.FlashColor.WHITE)
+        readerPreferences.pageTransitionsPager.set(false)
+        readerPreferences.pageTransitionsWebtoon.set(false)
+    }
     // TNK <--
 
     private var _downloadQueueState: MutableStateFlow<DownloadQueueState> = MutableStateFlow(DownloadQueueState.Stopped)
