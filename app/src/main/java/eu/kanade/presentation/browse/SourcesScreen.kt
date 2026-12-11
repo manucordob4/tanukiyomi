@@ -255,6 +255,8 @@ fun SourceOptionsDialog(
     // SY <--
     // TNK -->
     onClickReadingMode: () -> Unit,
+    onClickSettings: (() -> Unit)?,
+    onClickUninstall: (() -> Unit)?,
     // TNK <--
     onDismiss: () -> Unit,
 ) {
@@ -313,6 +315,24 @@ fun SourceOptionsDialog(
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                 )
+                if (onClickSettings != null) {
+                    Text(
+                        text = stringResource(MR.strings.action_settings),
+                        modifier = Modifier
+                            .clickable(onClick = onClickSettings)
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                    )
+                }
+                if (onClickUninstall != null) {
+                    Text(
+                        text = stringResource(MR.strings.ext_uninstall),
+                        modifier = Modifier
+                            .clickable(onClick = onClickUninstall)
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                    )
+                }
                 // TNK <--
             }
         },

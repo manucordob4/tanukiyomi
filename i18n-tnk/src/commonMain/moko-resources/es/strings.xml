@@ -325,4 +325,5 @@
     <string name="action_jump_to_page">Ir a la página</string>
     <string name="label_source_page">Página</string>
     <string name="download_selection_queued">Obteniendo los capítulos para descargar</string>
+    <string name="uninstall_extension_confirm">¿Desinstalar esta extensión y todas sus fuentes?</string>
 </resources>

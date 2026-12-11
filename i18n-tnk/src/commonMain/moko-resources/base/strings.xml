@@ -325,4 +325,5 @@
     <string name="action_jump_to_page">Jump to page</string>
     <string name="label_source_page">Page</string>
     <string name="download_selection_queued">Fetching chapters to download</string>
+    <string name="uninstall_extension_confirm">Uninstall this extension and all its sources?</string>
 </resources>

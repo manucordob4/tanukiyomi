@@ -25,6 +25,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.browse.SourceUiModel
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
+import eu.kanade.tachiyomi.source.ConfigurableSource
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -67,7 +68,7 @@ class SourcesViewModel(
     @Assisted val smartSearchConfig: SmartSearchConfig?,
     // SY <--
     // TNK -->
-    extensionManager: ExtensionManager,
+    private val extensionManager: ExtensionManager,
     private val readerPreferences: ReaderPreferences,
     // TNK <--
 ) : ViewModel() {
@@ -90,6 +91,7 @@ class SourcesViewModel(
                 .flatMap { extension -> extension.sources.map { it.id to extension } }
                 .toMap()
         }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
     // TNK <--
 
     private val enabledSources = getEnabledSources.subscribe()
@@ -292,6 +294,20 @@ class SourcesViewModel(
     fun sourceReadingMode(source: Source) = readerPreferences.sourceReadingMode(source.id)
 
     val openLatestByDefault get() = sourcePreferences.openLatestByDefault.get()
+
+    fun extensionOf(source: Source): Extension.Loaded? = extensionsBySourceId.value[source.id]
+
+    fun isConfigurable(source: Source, extension: Extension.Loaded) =
+        extension.sources.any { it.id == source.id && it is ConfigurableSource }
+
+    fun askToUninstall(extension: Extension.Loaded) {
+        dialog.update { Dialog.UninstallExtension(extension) }
+    }
+
+    fun uninstall(extension: Extension.Loaded) {
+        extensionManager.uninstallExtension(extension)
+        closeDialog()
+    }
     // TNK <--
 
     fun showSourceDialog(source: Source) {
@@ -321,6 +337,7 @@ class SourcesViewModel(
 
         // TNK -->
         data class SourceReadingMode(val source: Source) : Dialog()
+        data class UninstallExtension(val extension: Extension.Loaded) : Dialog()
         // TNK <--
     }
     // SY <--

@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.browse.source
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,11 +20,13 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import mihon.core.navigation.BrowseSourceRoute
+import mihon.core.navigation.ExtensionDetailsRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.SmartSearchConfig
 import mihon.core.navigation.SmartSearchRoute
 import mihon.core.navigation.SourceFeedRoute
+import mihon.core.navigation.SourcePreferencesRoute
 import mihon.core.navigation.SourcesFilterRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
@@ -129,6 +134,9 @@ fun sourcesTab(
             when (val dialog = state.dialog) {
                 is SourcesViewModel.Dialog.SourceLongClick -> {
                     val source = dialog.source
+                    // TNK -->
+                    val extension = remember(source.id) { viewModel.extensionOf(source) }
+                    // TNK <--
                     SourceOptionsDialog(
                         source = source,
                         onClickPin = {
@@ -148,6 +156,18 @@ fun sourcesTab(
                         }.takeIf { state.dataSaverEnabled },
                         // TNK -->
                         onClickReadingMode = { viewModel.showSourceReadingModeDialog(source) },
+                        onClickSettings = extension?.let {
+                            {
+                                viewModel.closeDialog()
+                                val route = if (viewModel.isConfigurable(source, extension)) {
+                                    SourcePreferencesRoute(source.id)
+                                } else {
+                                    ExtensionDetailsRoute(extension.pkgName)
+                                }
+                                navigator.push(route)
+                            }
+                        },
+                        onClickUninstall = extension?.let { { viewModel.askToUninstall(it) } },
                         // TNK <--
                         onDismiss = viewModel::closeDialog,
                     )
@@ -175,6 +195,21 @@ fun sourcesTab(
                         onDismissRequest = viewModel::closeDialog,
                     )
                 }
+                is SourcesViewModel.Dialog.UninstallExtension -> AlertDialog(
+                    onDismissRequest = viewModel::closeDialog,
+                    title = { Text(text = dialog.extension.name) },
+                    text = { Text(text = stringResource(TNKMR.strings.uninstall_extension_confirm)) },
+                    confirmButton = {
+                        TextButton(onClick = { viewModel.uninstall(dialog.extension) }) {
+                            Text(text = stringResource(MR.strings.ext_uninstall))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = viewModel::closeDialog) {
+                            Text(text = stringResource(MR.strings.action_cancel))
+                        }
+                    },
+                )
                 // TNK <--
                 null -> Unit
             }
