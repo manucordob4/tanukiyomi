@@ -29,6 +29,7 @@ import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.chapter.interactor.GetChapter
+import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.manga.interactor.GetManga
@@ -50,6 +51,9 @@ class DownloadManager(
     private val getCategories: GetCategories,
     private val getManga: GetManga,
     private val getChapter: GetChapter,
+    // TNK -->
+    private val getChaptersByMangaId: GetChaptersByMangaId,
+    // TNK <--
     private val sourceManager: SourceManager,
     private val downloadPreferences: DownloadPreferences,
     private val downloader: Downloader,
@@ -521,7 +525,10 @@ class DownloadManager(
                 .mapNotNull { mangaDir.findFile(it) }
                 .firstOrNull() ?: return@withContext
 
-            var newName = provider.getChapterDirName(newChapter.name, newChapter.scanlator, newChapter.url)
+            var newName = provider.getChapterDirName(
+                newChapter,
+                /* TNK --> */ getChaptersByMangaId.await(manga.id).map { if (it.id == newChapter.id) newChapter else it }, /* TNK <-- */
+            )
             if (oldDownload.isFile && oldDownload.extension == "cbz") {
                 newName += ".cbz"
             }

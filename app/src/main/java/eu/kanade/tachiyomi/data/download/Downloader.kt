@@ -64,6 +64,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.domain.category.interactor.GetCategories
+import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.manga.model.Manga
@@ -101,6 +102,9 @@ class Downloader(
     private val sourcePreferences: SourcePreferences,
     private val cbzCrypto: CbzCrypto,
     // SY <--
+    // TNK -->
+    private val getChaptersByMangaId: GetChaptersByMangaId,
+    // TNK <--
 ) {
     /**
      * Queue where active downloads are kept.
@@ -501,9 +505,8 @@ class Downloader(
         }
 
         val chapterDirname = provider.getChapterDirName(
-            download.chapter.name,
-            download.chapter.scanlator,
-            download.chapter.url,
+            download.chapter,
+            /* TNK --> */ getChaptersByMangaId.await(download.manga.id), /* TNK <-- */
         )
 
         // Being stopped after the download is moved into place but before it's indexed leaves a finished download

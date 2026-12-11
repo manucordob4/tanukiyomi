@@ -5,10 +5,12 @@ import eu.kanade.tachiyomi.util.storage.DiskUtil
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.mockk.mockk
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
 import tachiyomi.core.common.preference.InMemoryPreferenceStore
+import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.library.service.LibraryPreferences
 
 class DownloadProviderTest {
@@ -65,6 +67,26 @@ class DownloadProviderTest {
         provider.getValidChapterDirNames("Chapter 1", scanlator, URL) shouldBe
             provider.getValidChapterDirNames("Chapter 1", null, URL)
     }
+
+    // TNK -->
+    @Test
+    fun `chapters named alike get their hashed names, others keep the plain one`() {
+        val preferences = LibraryPreferences(InMemoryPreferenceStore())
+        val provider = DownloadProvider(mockk(relaxed = true), mockk(relaxed = true), preferences, mockk(relaxed = true), mockk(relaxed = true))
+        val first = Chapter.create().copy(id = 1, name = "Chapter 1", url = "/a")
+        val second = Chapter.create().copy(id = 2, name = "Chapter 1", url = "/b")
+        val other = Chapter.create().copy(id = 3, name = "Chapter 2", url = "/c")
+        val chapters = listOf(first, second, other)
+
+        val firstName = provider.getChapterDirName(first, chapters)
+        val secondName = provider.getChapterDirName(second, chapters)
+
+        firstName shouldBe "Chapter 1_" + md5("/a").take(6)
+        secondName shouldBe "Chapter 1_" + md5("/b").take(6)
+        provider.getValidChapterDirNames(first.name, first.scanlator, first.url) shouldContain firstName
+        provider.getChapterDirName(other, chapters) shouldBe "Chapter 2"
+    }
+    // TNK <--
 
     companion object {
         private const val URL = "/chapter/1"

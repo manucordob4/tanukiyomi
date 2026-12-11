@@ -336,6 +336,20 @@ class DownloadProvider(
             .dirName(disallowNonAsciiFilenames, enableChapterNameHash)
     }
 
+    // TNK -->
+
+    /**
+     * [chapter]'s directory name, with the hash when another of [siblings] would get the same one: without it the
+     * two would share a download. Lookups already accept the hashed name.
+     */
+    fun getChapterDirName(chapter: Chapter, siblings: List<Chapter>): String {
+        val name = getChapterDirName(chapter.name, chapter.scanlator, chapter.url)
+        val shared = siblings.any { it.id != chapter.id && getChapterDirName(it.name, it.scanlator, it.url) == name }
+        if (!shared) return name
+        return getChapterDirName(chapter.name, chapter.scanlator, chapter.url, enableChapterNameHash = true)
+    }
+    // TNK <--
+
     /**
      * Returns list of names that might have been previously used as
      * the directory name for a chapter.
