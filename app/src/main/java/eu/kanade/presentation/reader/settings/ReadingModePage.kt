@@ -194,6 +194,16 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
                 selectedIndex = zoomStart - 1,
                 onSelect = { viewModel.preferences.zoomStart.set(it + 1) },
             )
+
+            val verticalInset by viewModel.preferences.pagerVerticalInset.collectAsState()
+            SliderItem(
+                value = verticalInset,
+                valueRange = 0..64,
+                label = stringResource(TNKMR.strings.pref_pager_vertical_inset),
+                valueString = "$verticalInset dp",
+                onChange = { viewModel.preferences.pagerVerticalInset.set(it) },
+                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            )
             // TNK <--
 
             CheckboxItem(

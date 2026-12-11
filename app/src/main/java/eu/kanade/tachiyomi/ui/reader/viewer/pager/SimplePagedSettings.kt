@@ -27,5 +27,7 @@ data class SimplePagedSettings(
     val doublePageScaleType: ReaderPreferences.ScaleType?,
     /** Null to start spreads where single pages start. */
     val doublePageZoomStart: ReaderPreferences.ZoomStartType?,
+    /** In dp. */
+    val verticalInset: Int,
     // TNK <--
 ) : DualPageSettings

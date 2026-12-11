@@ -311,4 +311,5 @@
     <string name="pref_eink_mode">E-ink mode</string>
     <string name="pref_eink_mode_summary">Grayscale reader on a white background, with a white flash on each page turn and no page animations</string>
     <string name="double_page_same_as_single">Same as single pages</string>
+    <string name="pref_pager_vertical_inset">Space above and below pages</string>
 </resources>

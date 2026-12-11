@@ -196,6 +196,7 @@ class ReaderSettingsViewModel(
         preferences.detectSplitSpreads,
         preferences.doublePageScaleType,
         preferences.doublePageZoomStart,
+        preferences.pagerVerticalInset,
         // TNK <--
     ) {
         SimplePagedSettings(
@@ -221,6 +222,7 @@ class ReaderSettingsViewModel(
             doublePageZoomStart = doublePageZoomStart.get()
                 .takeIf { it != 0 }
                 ?.let(ReaderPreferences.ZoomStartType::fromValue),
+            verticalInset = pagerVerticalInset.get(),
             // TNK <--
         )
     }

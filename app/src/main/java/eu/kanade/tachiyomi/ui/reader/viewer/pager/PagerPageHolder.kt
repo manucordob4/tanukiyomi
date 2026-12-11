@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageErrorView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
@@ -117,6 +118,10 @@ class PagerPageHolder(
 
     init {
         pageColorFilter = viewer.pageColorFilter
+        // TNK -->
+        val verticalInset = viewer.simplePaged.verticalInset.dpToPx
+        setPadding(0, verticalInset, 0, verticalInset)
+        // TNK <--
         // SY -->
         loadJob = scope.launch { loadPageAndProcessStatus(1) }
         extraLoadJob = scope.launch { loadPageAndProcessStatus(2) }

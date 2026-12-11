@@ -385,6 +385,9 @@ class ReaderPreferences(
 
     /** Where two pages shown together and wide pages start zoomed, as a [ZoomStartType] value, or 0 to follow [zoomStart]. */
     val doublePageZoomStart: Preference<Int> = preferenceStore.getInt("double_page_zoom_start", 0)
+
+    /** Space in dp kept above and below each page in the paged viewers. */
+    val pagerVerticalInset: Preference<Int> = preferenceStore.getInt("pager_vertical_inset", 0)
     // TNK <--
 
     val centerMarginType: Preference<Int> = preferenceStore.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)

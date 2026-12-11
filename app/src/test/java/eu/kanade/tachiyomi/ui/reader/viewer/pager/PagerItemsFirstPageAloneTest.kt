@@ -34,6 +34,7 @@ class PagerItemsFirstPageAloneTest {
             detectSplitSpreads = false,
             doublePageScaleType = null,
             doublePageZoomStart = null,
+            verticalInset = 0,
         )
         val config = PagerConfig(settings, ReaderPreferences.ReaderTheme.WHITE)
         config.shiftDoublePage = shift

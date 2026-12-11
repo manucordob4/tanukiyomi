@@ -338,6 +338,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
         val topLeft = view.sourceToViewCoord(0f, 0f) ?: return null
         val bottomRight = view.sourceToViewCoord(view.sWidth.toFloat(), view.sHeight.toFloat()) ?: return null
         val bounds = RectF(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y)
+        // The image view sits inside this view's padding
+        bounds.offset(view.left.toFloat(), view.top.toFloat())
         return bounds.takeIf { it.intersect(0f, 0f, width.toFloat(), height.toFloat()) }
     }
 
