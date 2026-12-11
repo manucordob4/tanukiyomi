@@ -39,7 +39,7 @@ A change to behaviour or UI isn't done when it compiles. Run it on a device or e
 touches, edge cases included. Report what you ran, what you saw and what you couldn't check.
 
 - The formatter is the CI gate: `./gradlew spotlessCheck` (auto-fix with `./gradlew spotlessApply`). Run it before committing.
-- CI on a PR runs `./gradlew spotlessCheck assembleDebug`.
+- CI runs `./gradlew spotlessCheck assembleDebug testDebugUnitTest` on every push to `main` and every pull request.
 - Unit tests: `./gradlew testDebugUnitTest` (all), or a single test:
   `./gradlew :app:testDebugUnitTest --tests "eu.kanade.tachiyomi.data.sync.SyncDeltaTest"`
 - `Test.ps1` at the repo root is a git-tag cleanup script, **not** a test runner.
@@ -83,28 +83,18 @@ along the way. Leave a placeholder for the description; the user writes it in th
 </details>
 ```
 
-## AI disclosure
+## Commit authorship
 
-Attribute every commit by where its ideas came from, not who typed or reviewed it. A change has four elements:
+Every commit carries the maintainer's own git identity (`manucordob4`) as author, whoever wrote it. Don't set an
+agent as author and don't add an AI `Co-authored-by` trailer. Credit other people whose code a commit ports, as
+**Commits** says. Never amend pushed commits.
 
-- **Cause**: what is wrong, or the concrete behavior needed. Restating the request doesn't count.
-- **Approach**: how the change solves it.
-- **Design**: structure and where code lives.
-- **Correctness**: bugs, edge cases or constraints caught before the change was final.
+## Pushing and releases
 
-The user supplied an element only if they gave its content or the reason that decides it, e.g. "put it in the
-cache, not the provider". Requests, approvals, rejections without a reason, and naming or style nits don't count.
-
-| Tier | When | Author | Trailer |
-| --- | --- | --- | --- |
-| 1 | User supplied the cause or the approach | User | none |
-| 2 | Agent supplied both; user supplied another element | Agent | `Co-authored-by: <user> <email>` |
-| 3 | User supplied no element | Agent | none |
-
-- Agent author: `git commit --author="<agent name> <agent noreply email>"`, with your own name and no-reply
-  address. Never use the user's identity as author for tiers 2 and 3.
-- Decide the tier yourself and apply it; don't announce it or ask the user to confirm it. If unsure, use the lower
-  one. Re-check it when amending. Never amend pushed commits.
+- Push only to the `github` remote (`manucordob4/tanukiyomi`), and only when the maintainer asks, each time. Never
+  push to `origin` (Komikku) or the upstream remotes.
+- Tag a release only when the maintainer asks for it. [PUBLISHING.md](PUBLISHING.md) has the steps: version bump,
+  What's new entry, then the `v<versionName>` tag that starts the release workflow.
 
 ## Cherry-picking
 
