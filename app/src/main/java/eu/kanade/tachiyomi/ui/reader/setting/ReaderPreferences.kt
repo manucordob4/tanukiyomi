@@ -379,6 +379,12 @@ class ReaderPreferences(
 
     /** Re-pairs double pages when a spread cut in two would otherwise show split across two screens. */
     val detectSplitSpreads: Preference<Boolean> = preferenceStore.getBoolean("detect_split_spreads", true)
+
+    /** How two pages shown together and wide pages are scaled, as a [ScaleType] value, or 0 to follow [imageScaleType]. */
+    val doublePageScaleType: Preference<Int> = preferenceStore.getInt("double_page_scale_type", 0)
+
+    /** Where two pages shown together and wide pages start zoomed, as a [ZoomStartType] value, or 0 to follow [zoomStart]. */
+    val doublePageZoomStart: Preference<Int> = preferenceStore.getInt("double_page_zoom_start", 0)
     // TNK <--
 
     val centerMarginType: Preference<Int> = preferenceStore.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)

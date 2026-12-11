@@ -85,12 +85,21 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
 
     val imageZoomType: ZoomStartPosition
         get() = paged.page.zoomStart.position(
-            auto = when (this) {
-                is L2RPagerViewer -> ZoomStartPosition.LEFT
-                is R2LPagerViewer -> ZoomStartPosition.RIGHT
-                else -> ZoomStartPosition.CENTER
-            },
+            auto = /* TNK --> */ autoZoomStart /* TNK <-- */,
         )
+
+    // TNK -->
+    private val autoZoomStart: ZoomStartPosition
+        get() = when (this) {
+            is L2RPagerViewer -> ZoomStartPosition.LEFT
+            is R2LPagerViewer -> ZoomStartPosition.RIGHT
+            else -> ZoomStartPosition.CENTER
+        }
+
+    /** Where two pages shown together and wide pages start zoomed. */
+    val spreadZoomType: ZoomStartPosition
+        get() = simplePaged.doublePageZoomStart?.position(autoZoomStart) ?: imageZoomType
+    // TNK <--
 
     private val pagerItems = PagerItems(isReversed = this is R2LPagerViewer, /* SY --> */ config /* SY <-- */)
 

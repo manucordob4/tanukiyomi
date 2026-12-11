@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageErrorView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderProgressIndicator
+import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
 import eu.kanade.tachiyomi.util.view.isVisibleOnScreen
 import eu.kanade.tachiyomi.widget.ViewPagerAdapter
@@ -255,6 +256,7 @@ class PagerPageHolder(
                 readerViewModel.onStripPageDetected()
                 return
             }
+            var isSpread = false
             // TNK <--
             // Splitting, merging and sampling the background decode the image, which is CPU work
             val (source, isAnimated, background, /* TNK --> */ analysisSource /* TNK <-- */) = withContext(
@@ -273,6 +275,10 @@ class PagerPageHolder(
                 }
                 // SY <--
                 val isAnimated = ImageUtil.isAnimatedAndSupported(source)
+                // TNK -->
+                // Two merged pages come out wide too
+                isSpread = viewer.config.doublePages && !isAnimated && ImageUtil.isWideImage(source)
+                // TNK <--
                 val background = if (!isAnimated && viewer.general.automaticBackground) {
                     ImageUtil.chooseBackground(context, source.peek().inputStream())
                 } else {
@@ -294,9 +300,12 @@ class PagerPageHolder(
                     isAnimated,
                     Config(
                         zoomDuration = viewer.general.doubleTapAnimDuration,
-                        minimumScaleType = viewer.paged.page.imageScaleType.value,
+                        minimumScaleType = /* TNK --> */ viewer.simplePaged.doublePageScaleType
+                            ?.takeIf { isSpread }
+                            ?.value
+                            ?: /* TNK <-- */ viewer.paged.page.imageScaleType.value,
                         cropBorders = viewer.paged.page.cropBorders,
-                        zoomStartPosition = viewer.imageZoomType,
+                        zoomStartPosition = /* TNK --> */ if (isSpread) viewer.spreadZoomType else /* TNK <-- */ viewer.imageZoomType,
                         landscapeZoom = viewer.paged.page.landscapeZoom /* TNK --> */ &&
                             !viewer.paged.page.panelNavigation /* TNK <-- */,
                         // TNK -->

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.viewer.DualPageSettings
 
 /**
@@ -22,5 +23,9 @@ data class SimplePagedSettings(
     val firstPageAlone: Boolean,
     val detectSplitSpreads: Boolean,
     val longPressZoom: Boolean,
+    /** Null to scale spreads like single pages. */
+    val doublePageScaleType: ReaderPreferences.ScaleType?,
+    /** Null to start spreads where single pages start. */
+    val doublePageZoomStart: ReaderPreferences.ZoomStartType?,
     // TNK <--
 ) : DualPageSettings

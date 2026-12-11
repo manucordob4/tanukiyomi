@@ -265,6 +265,23 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
                 label = stringResource(TNKMR.strings.pref_detect_split_spreads),
                 pref = viewModel.preferences.detectSplitSpreads,
             )
+
+            val doublePageScaleType by viewModel.preferences.doublePageScaleType.collectAsState()
+            ChoiceItem(
+                labelRes = MR.strings.pref_image_scale_type,
+                // Index 0 follows single pages, and every other index is the scale type's value
+                options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ImageScaleType,
+                selectedIndex = doublePageScaleType,
+                onSelect = { viewModel.preferences.doublePageScaleType.set(it) },
+            )
+
+            val doublePageZoomStart by viewModel.preferences.doublePageZoomStart.collectAsState()
+            ChoiceItem(
+                labelRes = MR.strings.pref_zoom_start,
+                options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ZoomStart,
+                selectedIndex = doublePageZoomStart,
+                onSelect = { viewModel.preferences.doublePageZoomStart.set(it) },
+            )
             // TNK <--
 
             val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
