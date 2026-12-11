@@ -1,29 +1,102 @@
 <div align="center">
 
 <a href="https://github.com/manucordob4/tanukiyomi">
-    <img src="./.github/assets/logo.png" alt="Tanukiyomi logo" title="Tanukiyomi logo" width="80"/>
+    <img src="./.github/assets/logo.png" alt="Tanukiyomi logo" title="Tanukiyomi logo" width="96"/>
 </a>
 
 # Tanukiyomi
 
-### [⬇️ Download Tanukiyomi for Android](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)
+### A free, open source manga reader for Android
 
-[![Download the APK](https://img.shields.io/badge/Download-Tanukiyomi--universal.apk-0877d2?style=for-the-badge&logo=android&logoColor=white)](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)
+Read manga, manhwa, manhua, webtoons and comics on your phone, tablet or e-ink reader.<br/>
+A fork of [Mihon](https://github.com/mihonapp/mihon) and [TachiyomiSY](https://github.com/jobobby04/TachiyomiSY)
+with its own look and the best features of the other forks.
 
-*Android 8.0 or higher.* The button always gets the latest version. [Other APKs and older versions](https://github.com/manucordob4/tanukiyomi/releases)
+[![Download the APK](https://img.shields.io/badge/Download-Tanukiyomi--universal.apk-2F6B12?style=for-the-badge&logo=android&logoColor=white)](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)
 
-### A manga reader that brings the best of the Mihon forks together
-Read manga, webtoons and comics on your Android device, with everything from
-[TachiyomiSY](https://github.com/jobobby04/TachiyomiSY) and [Mihon](https://github.com/mihonapp/mihon) and features
-gathered from other forks.
+[![Latest release](https://img.shields.io/github/v/release/manucordob4/tanukiyomi?label=release&labelColor=16130F&color=2F6B12&style=flat)](https://github.com/manucordob4/tanukiyomi/releases/latest)
+[![GitHub downloads](https://img.shields.io/github/downloads/manucordob4/tanukiyomi/total?label=downloads&labelColor=16130F&color=2F6B12&logo=github&logoColor=FFFFFF&style=flat)](https://github.com/manucordob4/tanukiyomi/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/manucordob4/tanukiyomi/build_check.yml?labelColor=16130F)](https://github.com/manucordob4/tanukiyomi/actions/workflows/build_check.yml)
+[![License: GPL-3.0](https://img.shields.io/github/license/manucordob4/tanukiyomi?labelColor=16130F&color=2F6B12)](/LICENSE)
 
-[![GitHub downloads](https://img.shields.io/github/downloads/manucordob4/tanukiyomi/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://github.com/manucordob4/tanukiyomi/releases)
-[![CI](https://img.shields.io/github/actions/workflow/status/manucordob4/tanukiyomi/build_check.yml?labelColor=27303D)](https://github.com/manucordob4/tanukiyomi/actions/workflows/build_check.yml)
-[![License: GPL-3.0](https://img.shields.io/github/license/manucordob4/tanukiyomi?labelColor=27303D&color=0877d2)](/LICENSE)
+*Android 8.0 or higher · no ads · no account needed · updates itself*
+
+<img src="./.github/assets/screenshots/today.webp" alt="Tanukiyomi's Today screen on a tablet: the manga to continue, the week's reading and the entries in progress" width="100%"/>
+
+<img src="./.github/assets/screenshots/today_portrait.webp" alt="Today screen" width="32%"/>
+<img src="./.github/assets/screenshots/entry_portrait.webp" alt="Manga entry screen with reading progress and MyAnimeList score" width="32%"/>
+<img src="./.github/assets/screenshots/library_portrait.webp" alt="Manga library grid" width="32%"/>
+
+[Download](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk) ·
+[All releases](https://github.com/manucordob4/tanukiyomi/releases) ·
+[Features](#features) ·
+[Report a bug or request a feature](https://github.com/manucordob4/tanukiyomi/issues)
+
+</div>
+
+## Why Tanukiyomi
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Pick up where you left off
+
+`Today` opens with the series you were reading, how much you read this week and the newest chapters of your
+library, on one screen.
+
+</td>
+<td width="50%"><img src="./.github/assets/screenshots/today_dark_portrait.webp" alt="Today screen in the dark theme"/></td>
+</tr>
+<tr>
+<td width="50%"><img src="./.github/assets/screenshots/entry_dark_portrait.webp" alt="Entry screen in the dark theme, themed after the cover"/></td>
+<td width="50%" valign="top">
+
+### Every series at a glance
+
+The entry screen shows how far you are, what comes next, the time you spent reading it and its score, rank and
+readers on MyAnimeList or AniList. It takes its colours from the cover.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### Your reading in numbers
+
+Chapters read, reading time and days with reading, counted from each reading session and kept on your device.
+Finish a completed series and the reader marks the milestone.
+
+</td>
+<td width="50%"><img src="./.github/assets/screenshots/stats_portrait.webp" alt="Reading statistics"/></td>
+</tr>
+</table>
+
+### Made for tablets too
+
+Every screen has a layout for a tablet held sideways: two panes in the entry screen and in settings, and a
+wider Today.
+
+<img src="./.github/assets/screenshots/entry.webp" alt="Entry screen on a tablet in landscape, chapters beside the details" width="49%"/> <img src="./.github/assets/screenshots/settings.webp" alt="Settings in two panes on a tablet" width="49%"/>
+<img src="./.github/assets/screenshots/library.webp" alt="Library on a tablet in landscape" width="49%"/> <img src="./.github/assets/screenshots/stats.webp" alt="Statistics on a tablet in landscape" width="49%"/>
+
+### A reader that stays out of the way
+
+<img src="./.github/assets/screenshots/reader.webp" alt="Manga reader" width="24%"/> <img src="./.github/assets/screenshots/reader_settings.webp" alt="Reader settings" width="24%"/> <img src="./.github/assets/screenshots/reader_card.webp" alt="The card between two chapters" width="49%"/>
+
+Paged, long strip and webtoon viewers, double pages, panel-by-panel reading, automatic background, a one-tap
+e-ink mode and a card between chapters that tells you what comes next.
+
+### And everything you expect
+
+- **Sources through extensions**, as in Mihon, plus the local source for CBZ, ZIP, CBR, RAR and EPUB files.
+- **Trackers:** MyAnimeList, AniList, Kitsu, MangaUpdates, Shikimori, Bangumi, MangaBaka, Hikka, Komga, Kavita and
+  Suwayomi, and a `Local` tracker that needs no account.
+- **Backups and sync** to Google Drive or a WebDAV server.
+- **Files tab** that reads comics straight from a folder, a WebDAV server or an SMB share.
+- **Spanish translation** of everything Tanukiyomi adds.
 
 ## Download
-
-[![Tanukiyomi Stable](https://img.shields.io/github/release/manucordob4/tanukiyomi.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://github.com/manucordob4/tanukiyomi/releases/latest)
 
 1. Tap **[Download Tanukiyomi](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)** on your Android device.
 2. Open the downloaded `Tanukiyomi-universal.apk` and allow installing from your browser if Android asks.
@@ -32,24 +105,26 @@ gathered from other forks.
 *Requires Android 8.0 or higher.* The [releases page](https://github.com/manucordob4/tanukiyomi/releases/latest) also
 has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-universal.apk`.
 
-<img src="./.github/assets/screenshots/library_dark.webp" alt="Library" width="24%"/>
-<img src="./.github/assets/screenshots/entry.webp" alt="Entry screen" width="24%"/>
-<img src="./.github/assets/screenshots/reader.webp" alt="Reader" width="24%"/>
-<img src="./.github/assets/screenshots/reader_settings.webp" alt="Reader settings" width="24%"/>
-
-[Report a bug or request a feature](https://github.com/manucordob4/tanukiyomi/issues)
-
-</div>
-
 ## Features
+
+Every list below unfolds.
 
 <div align="left">
 
 ### Tanukiyomi's own features
 
-<img src="./.github/assets/screenshots/library_sections.webp" alt="Library with folding categories" width="30%" align="right"/>
+<details>
+  <summary><b>Today and reading statistics</b></summary>
 
-<details open>
+- `Today` tab: the entry to resume, the chapters read today and this week, the entries in progress and the newest
+  chapters. History moves to the More tab.
+- Every reading session is recorded, so statistics count chapters, time and days with reading by day.
+- The week's reading on the More tab, and the chapters read as the headline of the statistics screen.
+- A milestone in the reader when you reach the end of a completed series, with what it took to read it.
+
+</details>
+
+<details>
   <summary><b>Library</b></summary>
 
 - Unread count shown as a small dot instead of a number, optionally.
@@ -82,7 +157,7 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>Files and browser</b></summary>
 
 - `Files` tab that reads comics straight from a folder on the device, a WebDAV server or an SMB share, without
@@ -93,7 +168,7 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>Browse, sources and extensions</b></summary>
 
 - Search box and an "18+ only" filter in the sources list.
@@ -128,9 +203,12 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>Entry screen</b></summary>
 
+- Reading progress panel with the chapter to continue, and the time and days spent on the entry.
+- Score, rank and readers from MyAnimeList or AniList, kept for each library entry.
+- Chapters grouped into cards, with a mark on the one you are on.
 - Theme the entry screen after its cover.
 - Panorama and top-aligned covers, and a read button that can be moved to either side.
 - Suggestions from the same source, loaded automatically or only when asked for.
@@ -142,14 +220,15 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 - Offer smart search when migrating a single entry.
 - Buttons to jump back to the top and to the next unread chapter.
 - Tap the title to scroll back to the top.
-- A continue chip above the description, and descriptions that open expanded, optionally.
+- Descriptions that open expanded, optionally.
 - Refresh chapters every time an entry opens, optionally.
 
 </details>
 
-<details open>
+<details>
   <summary><b>Reader</b></summary>
 
+- A card between chapters that names the chapter finished and the next one.
 - Automatic background that matches the colour of the page's edges, gray included, and splits in two when two pages
   with different backgrounds are side by side.
 - Reader settings grouped into folding sections, with dropdowns for long lists of choices.
@@ -183,7 +262,7 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>Updates and History</b></summary>
 
 - New chapters of the same entry and day grouped in Updates.
@@ -203,7 +282,7 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>Downloads and local source</b></summary>
 
 - Optionally compress downloaded pages to JPEG XL without losing quality.
@@ -225,14 +304,14 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>Tracking</b></summary>
 
 - `Local` tracker that needs no account and stores status, score, progress and dates on the device.
 
 </details>
 
-<details open>
+<details>
   <summary><b>Backups</b></summary>
 
 - Upload automatic backups to Google Drive or a WebDAV server, and restore from WebDAV.
@@ -243,9 +322,11 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>Appearance and navigation</b></summary>
 
+- Its own look: one paper panel per screen, heavy rounded titles and a tanuki that greets empty screens.
+- Settings in two panes on tablets, with a search box on top of the list.
 - Themes: Tanukiyomi, Yōkai, Doki, Cloudflare, Cotton Candy, Doom, Matrix, Mocha and Sapphire.
 - Custom theme built from a picked seed color, with palette styles.
 - Floating navigation bar, and Material 3 Expressive styling: lists grouped into rounded cards, pill tabs, wavy
@@ -256,7 +337,7 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 - Blur behind sheets and dialogs.
 - Lists centred at a readable width on tablets and other wide screens.
 - Choose and order the navigation bar tabs.
-- Choose what long-pressing Browse, Updates and History does.
+- Choose what long-pressing Browse, Today and Updates does.
 - Launcher shortcut to the manga last read.
 - Spanish translation of everything Tanukiyomi adds.
 - Choose the app icon, and an animated launch screen icon.
@@ -267,7 +348,7 @@ has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-univ
 
 </details>
 
-<details open>
+<details>
   <summary><b>System</b></summary>
 
 - A guide to Tanukiyomi's features on first launch.
