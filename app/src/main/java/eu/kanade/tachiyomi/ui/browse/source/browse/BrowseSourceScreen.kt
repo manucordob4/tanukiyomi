@@ -59,7 +59,6 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import eu.kanade.tachiyomi.util.system.toast
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.CategoryRoute
@@ -383,27 +382,9 @@ fun BrowseSourceScreen(
             },
             onMangaLongClick = { manga ->
                 // TNK -->
-                if (bulkFavoriteState.selectionMode) {
-                    navigator.push(MangaRoute(manga.id, true))
-                    return@BrowseSourceContent
-                }
-                if (!manga.favorite) {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    bulkFavoriteViewModel.onLongClick(manga, { navigator.push(MangaRoute(it.id, true)) }, canHide = true)
-                    return@BrowseSourceContent
-                }
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                bulkFavoriteViewModel.onLongClick(manga, { navigator.push(MangaRoute(it.id, true)) }, withMenu = true)
                 // TNK <--
-                scope.launch(Dispatchers.IO) {
-                    val duplicates = viewModel.getDuplicateLibraryManga(manga)
-                    when {
-                        manga.favorite -> viewModel.setDialog(BrowseSourceViewModel.Dialog.RemoveManga(manga))
-                        duplicates.isNotEmpty() -> viewModel.setDialog(
-                            BrowseSourceViewModel.Dialog.AddDuplicateManga(manga, duplicates),
-                        )
-                        else -> viewModel.addFavorite(manga)
-                    }
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                }
             },
             // TNK -->
             selection = bulkFavoriteState.selection.keys,

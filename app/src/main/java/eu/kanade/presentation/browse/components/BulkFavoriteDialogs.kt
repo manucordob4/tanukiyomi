@@ -4,13 +4,23 @@
 package eu.kanade.presentation.browse.components
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.manga.DuplicateMangaDialog
@@ -21,12 +31,15 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Block
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
 import mihon.icons.materialsymbols.roundedfilled.CheckBox
 import mihon.icons.materialsymbols.roundedfilled.Favorite
+import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -91,22 +104,64 @@ fun BulkFavoriteDialogs(viewModel: BulkFavoriteViewModel) {
             onConfirm = { viewModel.removeFromLibrary(dialog.manga) },
             mangaToRemove = dialog.manga,
         )
-        is Dialog.AddOrHide -> AlertDialog(
+        is Dialog.Actions -> EntryActionsSheet(
+            manga = dialog.manga,
             onDismissRequest = viewModel::dismissDialog,
-            title = { Text(text = dialog.manga.title) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.toggleLibrary(dialog.manga) }) {
-                    Text(text = stringResource(MR.strings.add_to_library))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.hide(dialog.manga) }) {
-                    Text(text = stringResource(TNKMR.strings.action_hide_series))
-                }
-            },
+            onToggleLibrary = { viewModel.toggleLibrary(dialog.manga) },
+            onSelect = { viewModel.startSelection(dialog.manga) },
+            onHide = { viewModel.hide(dialog.manga) },
         )
         null -> {}
     }
+}
+
+/** Actions on an entry, shown on a long press. */
+@Composable
+private fun EntryActionsSheet(
+    manga: Manga,
+    onDismissRequest: () -> Unit,
+    onToggleLibrary: () -> Unit,
+    onSelect: () -> Unit,
+    onHide: () -> Unit,
+) {
+    AdaptiveSheet(onDismissRequest = onDismissRequest) {
+        Column(modifier = Modifier.padding(vertical = MaterialTheme.padding.small)) {
+            Text(
+                text = manga.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(MaterialTheme.padding.medium),
+            )
+            EntryAction(
+                icon = MaterialSymbols.RoundedFilled.Favorite,
+                text = stringResource(if (manga.favorite) TNKMR.strings.action_remove_from_library else MR.strings.add_to_library),
+                onClick = onToggleLibrary,
+            )
+            EntryAction(
+                icon = MaterialSymbols.Rounded.SelectAll,
+                text = stringResource(TNKMR.strings.action_select_entry),
+                onClick = onSelect,
+            )
+            if (!manga.favorite) {
+                EntryAction(
+                    icon = MaterialSymbols.Rounded.Block,
+                    text = stringResource(TNKMR.strings.action_hide_series),
+                    onClick = onHide,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EntryAction(icon: ImageVector, text: String, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = { Text(text = text) },
+        leadingContent = { Icon(imageVector = icon, contentDescription = null) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+        modifier = Modifier.clickable(onClick = onClick),
+    )
 }
 
 /** Toolbar shown instead of a screen's own while entries are being selected. */

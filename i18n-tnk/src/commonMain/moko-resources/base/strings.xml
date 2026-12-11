@@ -316,4 +316,6 @@
     <string name="pref_randomize_cbz_hash_summary">Adds a hidden random file to each archive, so the same chapter never makes the same file twice</string>
     <string name="pref_sharpen_saved_pages">Sharpen saved pages</string>
     <string name="pref_sharpen_saved_pages_summary">Sharpens pages you save from the reader and stores them as WebP, which takes less space</string>
+    <string name="action_select_entry">Select</string>
+    <string name="action_remove_from_library">Remove from library</string>
 </resources>

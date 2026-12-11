@@ -134,7 +134,7 @@ fun feedTab(viewModel: FeedViewModel): TabContent {
                         onClickDelete = viewModel::openDeleteDialog,
                         // TNK -->
                         onClickManga = { bulkFavoriteViewModel.onClick(it, openManga) },
-                        onLongClickManga = { bulkFavoriteViewModel.onLongClick(it, openManga, canHide = true) },
+                        onLongClickManga = { bulkFavoriteViewModel.onLongClick(it, openManga, withMenu = true) },
                         selection = bulkFavoriteState.selection.keys,
                         // TNK <--
                         onRefresh = viewModel::init,

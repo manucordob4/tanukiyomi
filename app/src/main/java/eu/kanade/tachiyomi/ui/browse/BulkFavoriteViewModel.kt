@@ -99,14 +99,19 @@ class BulkFavoriteViewModel(
 
     /**
      * Long press on an entry: opens it while selecting, adds it to or removes it from the library otherwise.
-     * With [canHide], an entry outside the library offers to hide it instead.
+     * With [withMenu], it shows a menu of actions on the entry instead.
      */
-    fun onLongClick(manga: Manga, openManga: (Manga) -> Unit, canHide: Boolean = false) {
+    fun onLongClick(manga: Manga, openManga: (Manga) -> Unit, withMenu: Boolean = false) {
         when {
             state.value.selectionMode -> openManga(manga)
-            canHide && !manga.favorite -> setDialog(Dialog.AddOrHide(manga))
+            withMenu -> setDialog(Dialog.Actions(manga))
             else -> toggleLibrary(manga)
         }
+    }
+
+    /** Starts selecting with [manga] already picked. */
+    fun startSelection(manga: Manga) {
+        state.update { it.copy(selectionMode = true, selection = mapOf(manga.id to manga), dialog = null) }
     }
 
     fun hide(manga: Manga) {
@@ -268,7 +273,7 @@ class BulkFavoriteViewModel(
 
     sealed interface Dialog {
         data class RemoveManga(val manga: Manga) : Dialog
-        data class AddOrHide(val manga: Manga) : Dialog
+        data class Actions(val manga: Manga) : Dialog
         data class AddDuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
         data class BulkDuplicate(
             val manga: Manga,
