@@ -74,6 +74,7 @@ class PageCurlView(context: Context) : TextureView(context), TextureView.Surface
             stop()
             turningPage = page
             paper = page.paperBounds()
+                ?.takeIf { page.width > 0 && page.height > 0 }
                 ?.let { RectF(it.left / page.width, it.top / page.height, it.right / page.width, it.bottom / page.height) }
                 ?: RectF(0f, 0f, 1f, 1f)
             isInvisible = false

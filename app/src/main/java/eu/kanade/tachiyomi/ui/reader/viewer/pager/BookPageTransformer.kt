@@ -7,7 +7,6 @@ import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -55,7 +54,8 @@ class BookPageTransformer(
         // Far enough that the page swinging towards the reader isn't cut off
         page.cameraDistance = page.width * CAMERA_DISTANCE_FACTOR
         // A transparent page would show the one under it through its margins
-        page.background = page.automaticBackground() ?: ColorDrawable(canvasColor)
+        val automaticBackground = page.automaticBackground()
+        if (automaticBackground != null) page.background = automaticBackground else page.setBackgroundColor(canvasColor)
 
         val shade = page.shade()
         if (isTurning && curl?.curl(page, progress, spineOnLeft) == true) {
