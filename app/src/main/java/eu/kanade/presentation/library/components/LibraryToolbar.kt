@@ -5,16 +5,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.SelectionCount
 import eu.kanade.presentation.components.SelectionModeSwitch
@@ -135,12 +134,9 @@ private fun LibraryRegularToolbar(
                 modifier = Modifier.clickable(enabled = searchEnabled) { onSearchQueryChange("") },
                 // TNK <--
             ) {
-                Text(
-                    text = title.text,
-                    maxLines = 1,
-                    modifier = Modifier.weight(1f, false),
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // TNK -->
+                AppBarTitle(title.text, modifier = Modifier.weight(1f, false), heavy = true)
+                // TNK <--
                 if (title.numberOfManga != null) {
                     Pill(
                         text = "${title.numberOfManga}",

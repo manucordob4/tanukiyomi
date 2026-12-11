@@ -25,6 +25,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -75,6 +76,7 @@ import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.heavy
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
@@ -89,6 +91,10 @@ fun AppBar(
     backgroundColor: Color? = null,
     // Text
     subtitle: String? = null,
+    // TNK -->
+    /** For the title of a top-level tab. */
+    heavyTitle: Boolean = false,
+    // TNK <--
     // Up button
     navigateUp: (() -> Unit)? = null,
     navigationIcon: ImageVector? = null,
@@ -114,7 +120,7 @@ fun AppBar(
                 if (selecting) {
                     SelectionCount(actionModeCounter)
                 } else {
-                    AppBarTitle(title, subtitle = subtitle)
+                    AppBarTitle(title, subtitle = subtitle, heavy = heavyTitle)
                 }
             }
             // TNK <--
@@ -234,11 +240,18 @@ fun AppBarTitle(
     title: String?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    // TNK -->
+    /** For the title of a top-level tab. */
+    heavy: Boolean = false,
+    // TNK <--
 ) {
     Column(modifier = modifier) {
         title?.let {
             Text(
                 text = it,
+                // TNK -->
+                style = if (heavy) MaterialTheme.typography.headlineMedium.heavy() else LocalTextStyle.current,
+                // TNK <--
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

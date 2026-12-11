@@ -199,6 +199,9 @@ private fun UpdatesAppBar(
     AppBar(
         modifier = modifier,
         title = stringResource(MR.strings.label_recent_updates),
+        // TNK -->
+        heavyTitle = true,
+        // TNK <--
         actions = {
             AppBarActions(
                 listOf(

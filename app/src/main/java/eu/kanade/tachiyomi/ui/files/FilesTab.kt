@@ -113,6 +113,7 @@ fun FilesTab() {
         topBar = { scrollBehavior ->
             AppBar(
                 title = state.path.lastOrNull()?.name ?: stringResource(TNKMR.strings.label_files),
+                heavyTitle = state.path.size <= 1,
                 navigateUp = viewModel::up.takeIf { state.path.size > 1 },
                 actions = {
                     val actions = buildList {

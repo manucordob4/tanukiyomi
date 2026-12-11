@@ -53,7 +53,7 @@ fun TabbedScreen(
             // TNK <--
 
             SearchToolbar(
-                titleContent = { AppBarTitle(stringResource(titleRes)) },
+                titleContent = { AppBarTitle(stringResource(titleRes), /* TNK --> */ heavy = true /* TNK <-- */) },
                 searchEnabled = searchEnabled,
                 searchQuery = if (searchEnabled) {
                     /* TNK --> */ if (tabSearch != null) tab.searchQuery else /* TNK <-- */ searchQuery
