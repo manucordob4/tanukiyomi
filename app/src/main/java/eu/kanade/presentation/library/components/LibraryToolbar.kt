@@ -45,6 +45,7 @@ fun LibraryToolbar(
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
     onClickReorder: (() -> Unit)?,
+    onClickSavedSearches: () -> Unit,
     // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
@@ -83,6 +84,7 @@ fun LibraryToolbar(
             incognitoMode = incognitoMode,
             onIncognitoModeChange = onIncognitoModeChange,
             onClickReorder = onClickReorder,
+            onClickSavedSearches = onClickSavedSearches,
             // TNK <--
             // SY -->
             onClickSyncNow = onClickSyncNow,
@@ -114,6 +116,7 @@ private fun LibraryRegularToolbar(
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
     onClickReorder: (() -> Unit)?,
+    onClickSavedSearches: () -> Unit,
     // TNK <--
     // SY -->
     onClickSyncNow: () -> Unit,
@@ -177,6 +180,10 @@ private fun LibraryRegularToolbar(
                         title = stringResource(MR.strings.pref_incognito_mode),
                         onClick = { onIncognitoModeChange(!incognitoMode) },
                         checked = incognitoMode,
+                    ),
+                    AppBar.OverflowAction(
+                        title = stringResource(SYMR.strings.saved_searches),
+                        onClick = onClickSavedSearches,
                     ),
                     // TNK <--
                 )./* SY --> */toMutableList().apply {

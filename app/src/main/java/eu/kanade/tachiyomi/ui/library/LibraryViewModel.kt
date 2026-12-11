@@ -1536,6 +1536,12 @@ class LibraryViewModel(
     fun openBulkTrackDialog() {
         dialog.update { Dialog.BulkTrack(selectedManga.map { it.id }, trackerManager.loggedInTrackers()) }
     }
+
+    val savedSearches = libraryPreferences.savedSearches
+
+    fun openSavedSearchesDialog() {
+        dialog.update { Dialog.SavedSearches }
+    }
     // TNK <--
 
     fun closeDialog() {
@@ -1563,6 +1569,7 @@ class LibraryViewModel(
         data class BulkTrack(val mangaIds: List<Long>, val trackers: List<Tracker>) : Dialog
         data class CategorySort(val category: Category) : Dialog
         data class RenameCategory(val category: Category) : Dialog
+        data object SavedSearches : Dialog
         // TNK <--
     }
 

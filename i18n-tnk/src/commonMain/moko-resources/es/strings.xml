@@ -292,4 +292,6 @@
     <string name="browser_saving">Guardando %1$d de %2$d</string>
     <string name="browser_saved">Guardado en la fuente local</string>
     <string name="browser_save_error">No se pudo guardar: %1$s</string>
+    <string name="saved_searches_empty">Aún no hay búsquedas guardadas. Busca en la biblioteca y guárdala aquí.</string>
+    <string name="action_save_search">Guardar esta búsqueda</string>
 </resources>

@@ -34,6 +34,7 @@ import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.FloatingSearch
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LIBRARY_SETTINGS_SORT_PAGE
+import eu.kanade.presentation.library.LibrarySavedSearchesDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryToolbar
@@ -196,6 +197,7 @@ fun LibraryTab() {
                             it.sort.type == LibrarySort.Type.Manual
                     }
                     ?.let { category -> { navigator.push(LibraryReorderRoute(category.id, category.name)) } },
+                onClickSavedSearches = viewModel::openSavedSearchesDialog,
                 // TNK <--
                 // SY -->
                 onClickSyncNow = {
@@ -454,6 +456,17 @@ fun LibraryTab() {
                 onRename = { viewModel.renameCategory(dialog.category, it) },
                 categories = state.libraryData.categories.map { it.name },
                 category = dialog.category.name,
+            )
+        }
+        LibraryViewModel.Dialog.SavedSearches -> {
+            val savedSearches by viewModel.savedSearches.collectAsState()
+            LibrarySavedSearchesDialog(
+                savedSearches = savedSearches,
+                currentQuery = state.searchQuery,
+                onDismissRequest = onDismissRequest,
+                onLoad = viewModel::search,
+                onSave = { viewModel.savedSearches.set(savedSearches + it) },
+                onDelete = { viewModel.savedSearches.set(savedSearches - it) },
             )
         }
         // TNK <--

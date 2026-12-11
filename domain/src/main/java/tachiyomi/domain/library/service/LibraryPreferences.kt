@@ -323,6 +323,8 @@ class LibraryPreferences(
         "resume_from_furthest_read",
         false,
     )
+
+    val savedSearches: Preference<Set<String>> = preferenceStore.getStringSet("library_saved_searches", emptySet())
     // TNK <--
 
     // endregion
