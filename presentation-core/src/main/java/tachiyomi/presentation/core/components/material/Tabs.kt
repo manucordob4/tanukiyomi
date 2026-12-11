@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TabIndicatorScope
 import androidx.compose.material3.Text
@@ -22,11 +23,18 @@ import tachiyomi.presentation.core.components.Pill
 @Composable
 fun TabText(text: String, badgeCount: Int? = null) {
     val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
+    // TNK -->
+    val tabTextStyle = MaterialTheme.typography.titleSmall
+    // TNK <--
 
     Layout(
         content = {
             Text(
                 text = text,
+                // TNK -->
+                // A long title, such as "Filtro personalizado", shrinks to fit its tab before it is cut off
+                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = tabTextStyle.fontSize),
+                // TNK <--
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
