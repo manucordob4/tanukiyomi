@@ -84,7 +84,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 51 | Random hash in CBZ files | U | small | ✅ 0a9d5a246b |
 | 52 | Fix CBZ name collisions | U | small | ✅ 1d09a36216 (a chapter whose name another of the entry shares is saved under its hashed name; lookups already accept it) |
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
-| 54 | CSTR chapter format | U | long | ⏸ deferred; own format of the fork author (MIT spec); read-only at most |
+| 54 | CSTR chapter format | U | long | ✅ 331cf0f1d5 (read-only: local source, Files tab and shares; a page split into strips reads as one page per strip) |
 | 55 | "Files" tab: local comic browser | U | long | ✅ Files tab: a folder opens as an entry whose comics are its chapters (the local source entry inside its folder); first-page thumbnails and covers |
 | 56 | Read remote comics over WebDAV or SMB | U | long | ✅ Files tab roots: ZIP/CBZ pages fetched by byte range, other formats downloaded whole; passwords in the Keystore; SMB through smbj (+1.3 MB APK) |
 | 57 | Chapter sync to WebDAV or OneDrive | U | long | ⏸ deferred |
