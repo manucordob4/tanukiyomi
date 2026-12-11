@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.4.1" changeDate="December 11, 2026">
+        <changelogtext>[b]Fixes[/b]</changelogtext>
+        <changelogtext>Today's continue panel skips a series you have read to its last chapter</changelogtext>
+        <changelogtext>Long labels in the navigation bar and in tabs are no longer cut off</changelogtext>
+        <changelogtext>The tabs of a sheet keep clear of its rounded corners</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.4.0" changeDate="December 11, 2026">
         <changelogtext>[b]Today[/b]</changelogtext>
         <changelogtext>A Today tab with the entry to resume, the week's reading, the entries in progress and the newest chapters</changelogtext>
