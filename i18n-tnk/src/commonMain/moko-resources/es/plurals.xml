@@ -38,7 +38,7 @@
         <item quantity="other">de %d capítulos</item>
     </plurals>
     <plurals name="manga_chapters_left">
-        <item quantity="one">queda %d</item>
-        <item quantity="other">quedan %d</item>
+        <item quantity="one">Queda %d</item>
+        <item quantity="other">Quedan %d</item>
     </plurals>
 </resources>

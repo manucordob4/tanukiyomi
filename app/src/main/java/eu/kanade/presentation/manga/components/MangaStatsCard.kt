@@ -77,7 +77,7 @@ fun MangaStatsCard(
                 stringResource(TNKMR.strings.manga_stats_time_read),
             ),
             Figure(totals.days.toString(), stringResource(TNKMR.strings.stats_days_read)),
-            totals.firstStartedAt?.let { Figure(relativeDateText(it), stringResource(MR.strings.label_started)) },
+            totals.firstStartedAt?.let { Figure(relativeDateText(it), stringResource(TNKMR.strings.manga_stats_started)) },
         )
     }.orEmpty()
     if (communityFigures.isEmpty() && youFigures.isEmpty()) return

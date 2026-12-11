@@ -78,7 +78,9 @@ fun MangaReadingProgressPanel(
                 val details = listOfNotNull(
                     pluralStringResource(TNKMR.plurals.manga_chapters_left, count = leftCount, leftCount),
                     lastReadAt?.let {
-                        stringResource(TNKMR.strings.manga_last_read, relativeTimeSpanString(it.toEpochMilliseconds()))
+                        // The relative time comes capitalised, and here it sits mid-sentence
+                        val relativeTime = relativeTimeSpanString(it.toEpochMilliseconds()).replaceFirstChar(Char::lowercase)
+                        stringResource(TNKMR.strings.manga_last_read, relativeTime)
                     },
                 )
                 Text(text = details.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)

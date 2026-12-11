@@ -371,6 +371,7 @@
     <string name="manga_stats_members">Lectores</string>
     <string name="manga_stats_you">Tú</string>
     <string name="manga_stats_time_read">Tiempo de lectura</string>
+    <string name="manga_stats_started">Empezaste</string>
     <string name="chapter_you_are_here">Estás aquí</string>
     <string name="series_finished_caption">Hito</string>
     <string name="series_finished_title">¡Serie terminada!</string>
