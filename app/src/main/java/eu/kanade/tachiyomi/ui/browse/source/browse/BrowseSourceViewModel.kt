@@ -285,12 +285,14 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     }
 
     // TNK <--
-    val mangaPagerFlowFlow = state.map { it.source to it.listing }
+    val mangaPagerFlowFlow = state.map {
+        it.source to /* TNK --> */ (it.listing to it.startPage) /* TNK <-- */
+    }
         .filter { (source, _) -> source != null }
         .map { (_, listing) -> listing }
         .distinctUntilChanged()
-        .map { listing ->
-            Pager(PagingConfig(pageSize = 25)) {
+        .map { /* TNK --> */ (listing, startPage) /* TNK <-- */ ->
+            Pager(PagingConfig(pageSize = 25), /* TNK --> */ initialKey = startPage.toLong() /* TNK <-- */) {
                 // TNK -->
                 if (listing is Listing.Snapshot) {
                     return@Pager BrowseSnapshotPagingSource(sourceId, snapshotStore, networkToLocalManga)
@@ -347,8 +349,16 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     }
 
     fun setListing(listing: Listing) {
-        state.update { it.copy(listing = listing, toolbarQuery = null) }
+        state.update { it.copy(listing = listing, toolbarQuery = null, /* TNK --> */ startPage = 1 /* TNK <-- */) }
     }
+
+    // TNK -->
+
+    /** Reloads the current list starting at [page] of the source. */
+    fun jumpToPage(page: Int) {
+        state.update { it.copy(startPage = page) }
+    }
+    // TNK <--
 
     fun setFilters(filters: FilterList) {
         state.update {
@@ -374,6 +384,9 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
                     filters = filters ?: input.filters,
                 ),
                 toolbarQuery = query ?: input.query,
+                // TNK -->
+                startPage = 1,
+                // TNK <--
             )
         }
     }
@@ -417,6 +430,9 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
                 filters = defaultFilters,
                 listing = listing,
                 toolbarQuery = listing.query,
+                // TNK -->
+                startPage = 1,
+                // TNK <--
             )
         }
     }
@@ -590,6 +606,10 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
         // SY -->
         val filterable: Boolean = true,
         // SY <--
+        // TNK -->
+        /** Source page the list starts at, past 1 after jumping to a page. */
+        val startPage: Int = 1,
+        // TNK <--
     ) {
         val isUserQuery get() = listing is Listing.Search && !listing.query.isNullOrEmpty()
     }
@@ -629,6 +649,9 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
                     ),
                     filters = filters,
                     toolbarQuery = search.query,
+                    // TNK -->
+                    startPage = 1,
+                    // TNK <--
                 )
             }
         }

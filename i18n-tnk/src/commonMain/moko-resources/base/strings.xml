@@ -322,4 +322,6 @@
     <string name="pref_open_latest_by_default_summary">Tapping a source shows its latest entries instead of the popular ones</string>
     <string name="pref_hide_last_used_source">Hide the last used source</string>
     <string name="pref_hide_local_source">Hide the local source</string>
+    <string name="action_jump_to_page">Jump to page</string>
+    <string name="label_source_page">Page</string>
 </resources>

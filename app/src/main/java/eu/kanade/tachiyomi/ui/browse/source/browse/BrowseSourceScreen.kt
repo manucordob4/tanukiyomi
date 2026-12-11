@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -17,9 +19,11 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -37,6 +41,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
@@ -59,6 +64,7 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
 import eu.kanade.tachiyomi.util.system.toast
+import exh.source.isEhBasedSource
 import kotlinx.coroutines.launch
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.CategoryRoute
@@ -170,6 +176,9 @@ fun BrowseSourceScreen(
     // Searching from the bottom bar, in reach of the thumb, instead of the top one
     var isFloatingSearchOpen by rememberSaveable { mutableStateOf(false) }
     var showEntryFilter by rememberSaveable { mutableStateOf(false) }
+    var showJumpToPage by rememberSaveable { mutableStateOf(false) }
+    // EH keys its pages by gallery and the local source and snapshots have a single one
+    val canJumpToPage = !source.isEhBasedSource() && source !is LocalSource && state.listing != Listing.Snapshot
     val hasSnapshot by viewModel.hasSnapshot.collectAsState()
     val onSaveSnapshot: () -> Unit = {
         val manga = loadedManga()
@@ -179,6 +188,12 @@ fun BrowseSourceScreen(
                 context.pluralStringResource(TNKMR.plurals.browse_snapshot_saved, manga.size, manga.size),
             )
         }
+    }
+    if (showJumpToPage) {
+        JumpToPageDialog(
+            onDismissRequest = { showJumpToPage = false },
+            onJump = viewModel::jumpToPage,
+        )
     }
     if (showEntryFilter) {
         BrowseEntryFilterDialog(
@@ -223,6 +238,7 @@ fun BrowseSourceScreen(
                         onBulkSelectClick = { bulkFavoriteViewModel.toggleSelectionMode(true) },
                         onEntryFilterClick = { showEntryFilter = true },
                         onSaveSnapshotClick = onSaveSnapshot.takeIf { state.listing != Listing.Snapshot },
+                        onJumpToPageClick = { showJumpToPage = true }.takeIf { canJumpToPage },
                         onFetchDetailsClick = {
                             val count = viewModel.fetchMissingDetails(loadedManga())
                             scope.launch {
@@ -535,3 +551,40 @@ fun BrowseSourceScreen(
 }
 
 data class BrowseSearchEvent(val query: String, val genre: Boolean = false)
+
+// TNK -->
+@Composable
+private fun JumpToPageDialog(onDismissRequest: () -> Unit, onJump: (Int) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val page = text.toIntOrNull()?.takeIf { it >= 1 }
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(text = stringResource(TNKMR.strings.action_jump_to_page)) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { value -> text = value.filter(Char::isDigit) },
+                label = { Text(text = stringResource(TNKMR.strings.label_source_page)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled = page != null,
+                onClick = {
+                    onJump(page!!)
+                    onDismissRequest()
+                },
+            ) {
+                Text(text = stringResource(MR.strings.action_ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+        },
+    )
+}
+// TNK <--

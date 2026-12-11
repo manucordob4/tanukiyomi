@@ -322,4 +322,6 @@
     <string name="pref_open_latest_by_default_summary">Al tocar una fuente se ven sus entradas recientes en lugar de las populares</string>
     <string name="pref_hide_last_used_source">Ocultar la última fuente usada</string>
     <string name="pref_hide_local_source">Ocultar la fuente local</string>
+    <string name="action_jump_to_page">Ir a la página</string>
+    <string name="label_source_page">Página</string>
 </resources>
