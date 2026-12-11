@@ -64,6 +64,9 @@ class DownloadPreferences(
     val compressPagesToJxl: Preference<Boolean> = preferenceStore.getBoolean("download_compress_pages_jxl", false)
 
     val foldersByCategory: Preference<Boolean> = preferenceStore.getBoolean("download_folders_by_category", false)
+
+    /** Adds a random file to each CBZ, so identical chapters don't make identical archives. */
+    val randomizeCbzHash: Preference<Boolean> = preferenceStore.getBoolean("download_randomize_cbz_hash", false)
     // TNK <--
 
     companion object {

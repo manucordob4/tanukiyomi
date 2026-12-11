@@ -312,4 +312,6 @@
     <string name="pref_eink_mode_summary">Lector en escala de grises sobre fondo blanco, con un destello blanco en cada cambio de página y sin animaciones de página</string>
     <string name="double_page_same_as_single">Igual que las páginas sueltas</string>
     <string name="pref_pager_vertical_inset">Espacio arriba y abajo de las páginas</string>
+    <string name="pref_randomize_cbz_hash">Aleatorizar el hash de los CBZ</string>
+    <string name="pref_randomize_cbz_hash_summary">Añade un archivo oculto aleatorio a cada archivo comprimido, así el mismo capítulo nunca genera dos veces el mismo archivo</string>
 </resources>

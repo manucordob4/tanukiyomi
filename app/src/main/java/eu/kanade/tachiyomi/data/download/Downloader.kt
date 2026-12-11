@@ -73,6 +73,7 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import java.io.IOException
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
 
@@ -836,6 +837,11 @@ class Downloader(
                 ?.forEach { file ->
                     writer.write(file)
                 }
+            // TNK -->
+            if (downloadPreferences.randomizeCbzHash.get()) {
+                writer.write(UUID.randomUUID().toString().toByteArray(), CBZ_RANDOM_FILE_NAME)
+            }
+            // TNK <--
         }
         // TNK -->
         // Keeps the pages in tmpDir so a retry doesn't download them again.
@@ -993,6 +999,9 @@ class Downloader(
 
         // TNK -->
         private const val PREFETCHED_PAGE_LISTS = 3
+
+        // Not an image, so readers skip it
+        private const val CBZ_RANDOM_FILE_NAME = ".tanukiyomi-random"
         // TNK <--
     }
 }

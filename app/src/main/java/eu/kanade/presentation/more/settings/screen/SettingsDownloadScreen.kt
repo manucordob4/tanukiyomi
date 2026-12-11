@@ -38,6 +38,9 @@ data object SettingsDownloadScreen : SearchableSettings {
         val allCategories by getCategories.subscribe().collectAsState(initial = emptyList())
 
         val downloadPreferences = remember { context.appGraph.downloadPreferences }
+        // TNK -->
+        val saveChaptersAsCbz by downloadPreferences.saveChaptersAsCBZ.collectAsState()
+        // TNK <--
         return listOf(
             Preference.PreferenceItem.SwitchPreference(
                 preference = downloadPreferences.downloadOnlyOverWifi,
@@ -48,6 +51,12 @@ data object SettingsDownloadScreen : SearchableSettings {
                 title = stringResource(MR.strings.save_chapter_as_cbz),
             ),
             // TNK -->
+            Preference.PreferenceItem.SwitchPreference(
+                preference = downloadPreferences.randomizeCbzHash,
+                title = stringResource(TNKMR.strings.pref_randomize_cbz_hash),
+                subtitle = stringResource(TNKMR.strings.pref_randomize_cbz_hash_summary),
+                visible = saveChaptersAsCbz,
+            ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = downloadPreferences.compressPagesToJxl,
                 title = stringResource(TNKMR.strings.pref_compress_pages_jxl),
