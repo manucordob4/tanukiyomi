@@ -3,6 +3,7 @@ package eu.kanade.presentation.webview
 import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.os.Message
+import android.webkit.CookieManager
 import android.webkit.JsPromptResult
 import android.webkit.JsResult
 import android.webkit.RenderProcessGoneDetail
@@ -34,6 +35,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.kevinnzou.web.AccompanistWebChromeClient
 import com.kevinnzou.web.AccompanistWebViewClient
 import com.kevinnzou.web.LoadingState
@@ -108,6 +111,9 @@ fun WebViewScreenContent(
     DisposableEffect(Unit) {
         onDispose { isActive = false }
     }
+    // TNK -->
+    SaveCookiesOnLeave()
+    // TNK <--
 
     val headersHost = remember { url.toUri().host }
 
@@ -396,3 +402,18 @@ fun WebViewScreenContent(
         }
     }
 }
+
+// TNK -->
+
+/**
+ * Writes the WebView's cookies to disk when the screen closes or the app goes to the background. Android does it
+ * only now and then, so a login made just before the process is killed was lost.
+ */
+@Composable
+fun SaveCookiesOnLeave() {
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CookieManager.getInstance().flush() }
+    DisposableEffect(Unit) {
+        onDispose { CookieManager.getInstance().flush() }
+    }
+}
+// TNK <--

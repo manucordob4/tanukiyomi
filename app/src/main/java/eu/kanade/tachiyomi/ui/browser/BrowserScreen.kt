@@ -57,6 +57,7 @@ import com.kevinnzou.web.rememberWebViewNavigator
 import com.kevinnzou.web.rememberWebViewState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.presentation.webview.SaveCookiesOnLeave
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.serialization.Serializable
@@ -92,6 +93,7 @@ fun BrowserScreen(onNavigateUp: () -> Unit) {
     val webState = rememberWebViewState(url = startUrl)
     val webNavigator = rememberWebViewNavigator()
     var webView by remember { mutableStateOf<WebView?>(null) }
+    SaveCookiesOnLeave()
     val focusManager = LocalFocusManager.current
 
     LaunchedEffect(webState.lastLoadedUrl) {
