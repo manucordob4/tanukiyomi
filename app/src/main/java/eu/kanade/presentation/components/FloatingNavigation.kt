@@ -81,6 +81,7 @@ fun FloatingNavigationLayout(
     compact: Boolean,
     barVisible: Boolean,
     alwaysShowLabel: Boolean,
+    iconsOnly: Boolean,
     items: List<FloatingNavItem>,
     content: @Composable () -> Unit,
 ) {
@@ -103,7 +104,7 @@ fun FloatingNavigationLayout(
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
-            FloatingNavBar(compact = compact, alwaysShowLabel = alwaysShowLabel, items = items)
+            FloatingNavBar(compact = compact, alwaysShowLabel = alwaysShowLabel, iconsOnly = iconsOnly, items = items)
         }
     }
 }
@@ -112,6 +113,7 @@ fun FloatingNavigationLayout(
 private fun FloatingNavBar(
     compact: Boolean,
     alwaysShowLabel: Boolean,
+    iconsOnly: Boolean,
     items: List<FloatingNavItem>,
 ) {
     Surface(
@@ -129,7 +131,12 @@ private fun FloatingNavBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             items.forEach {
-                FloatingNavItemView(it, stacked = alwaysShowLabel, itemWidth = if (compact) 68.dp else 96.dp)
+                FloatingNavItemView(
+                    it,
+                    stacked = alwaysShowLabel,
+                    iconsOnly = iconsOnly,
+                    itemWidth = if (compact) 68.dp else 96.dp,
+                )
             }
         }
     }
@@ -137,7 +144,8 @@ private fun FloatingNavBar(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWidth: Dp) {
+private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, iconsOnly: Boolean, itemWidth: Dp) {
+    val showsTitleBeside = !stacked && item.selected && !iconsOnly
     val haptic = LocalHapticFeedback.current
     val indicatorColor by animateColorAsState(
         targetValue = if (item.selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
@@ -170,7 +178,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWid
     val icon: @Composable () -> Unit = {
         BadgedBox(badge = { item.badge?.invoke() }) {
             // Where the title is written next to it, the icon would only repeat it
-            val iconLabel = if (stacked || item.selected) null else item.title
+            val iconLabel = if (stacked || showsTitleBeside) null else item.title
             Icon(painter = item.icon, contentDescription = iconLabel, tint = contentColor)
         }
     }
@@ -211,7 +219,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWid
         ) {
             icon()
             AnimatedVisibility(
-                visible = item.selected,
+                visible = showsTitleBeside,
                 enter = expandHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(),
                 exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(),
             ) {

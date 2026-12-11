@@ -104,6 +104,9 @@ class UiPreferences(
     val recentsNavLongPress: Preference<RecentsNavLongPress> =
         preferenceStore.getEnum("pref_recents_nav_long_press", RecentsNavLongPress.DOWNLOAD_QUEUE)
 
+    /** Without labels, leaves the title off the selected button too, so every button is just its icon. */
+    val navIconsOnly: Preference<Boolean> = preferenceStore.getBoolean("pref_nav_icons_only", false)
+
     val showNavLibrary: Preference<Boolean> = preferenceStore.getBoolean("pref_show_library_button", true)
 
     val showNavBrowse: Preference<Boolean> = preferenceStore.getBoolean("pref_show_browse_button", true)

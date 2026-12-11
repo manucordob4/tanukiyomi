@@ -278,6 +278,9 @@ data object SettingsAppearanceScreen : SearchableSettings {
 
     @Composable
     fun getNavbarGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
+        // TNK -->
+        val showBottomBarLabels by uiPreferences.bottomBarLabels.collectAsState()
+        // TNK <--
         return Preference.PreferenceGroup(
             stringResource(SYMR.strings.pref_category_navbar),
             preferenceItems = listOf(
@@ -291,6 +294,14 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.navIconsOnly,
+                    title = stringResource(TNKMR.strings.pref_nav_icons_only),
+                    subtitle = stringResource(TNKMR.strings.pref_nav_icons_only_summary),
+                    visible = !showBottomBarLabels,
+                ),
+                // TNK <--
                 // TNK -->
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.browseNavLongPress,

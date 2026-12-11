@@ -171,6 +171,9 @@ fun HomeScreen() {
     val scope = rememberCoroutineScope()
     val uiPreferences = LocalContext.current.appGraph.uiPreferences
     val alwaysShowLabel by remember { uiPreferences.bottomBarLabels.asState(scope) }
+    // TNK -->
+    val iconsOnly by remember { uiPreferences.navIconsOnly.asState(scope) }
+    // TNK <--
     // SY <--
     // TNK -->
     val context = LocalContext.current
@@ -257,6 +260,7 @@ fun HomeScreen() {
         compact = !tabletUi,
         barVisible = bottomNavVisible,
         alwaysShowLabel = /* SY --> */ alwaysShowLabel /* SY <-- */,
+        iconsOnly = iconsOnly,
         items = navItems,
     ) {
         // TNK <--
