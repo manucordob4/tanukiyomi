@@ -298,6 +298,8 @@
     <string name="stats_last_days">Last %1$d days</string>
     <string name="stats_days_read">Days read</string>
     <string name="stats_reading_empty">Nothing read in this period</string>
+    <string name="stats_chapters_read">Chapters read</string>
+    <string name="stats_library_share">%1$d %% of the %2$s chapters in your library</string>
     <string name="delete_local_files">Also delete the files</string>
     <string name="action_display_orphaned_badge">Warning on entries whose source isn\'t installed</string>
     <string name="pref_refresh_chapters_on_open">Refresh chapters when opening an entry</string>

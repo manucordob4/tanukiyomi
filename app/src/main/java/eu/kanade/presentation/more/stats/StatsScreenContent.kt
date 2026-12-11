@@ -15,7 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,8 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.more.stats.components.StatsItem
 import eu.kanade.presentation.more.stats.components.StatsOverviewItem
 import eu.kanade.presentation.more.stats.data.StatsData
@@ -42,11 +47,15 @@ import mihon.icons.materialsymbols.rounded.LocalLibrary
 import mihon.icons.materialsymbols.rounded.Schedule
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.LocalPaperColors
+import tachiyomi.presentation.core.components.PaperPanel
 import tachiyomi.presentation.core.components.SectionCard
+import tachiyomi.presentation.core.components.heavy
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
+import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.DurationUnit
@@ -64,6 +73,11 @@ fun StatsScreenContent(
             contentPadding = paddingValues /* TNK --> */ + readablePadding /* TNK <-- */,
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
         ) {
+            // TNK -->
+            item {
+                ChaptersReadHero(state.chapters)
+            }
+            // TNK <--
             item {
                 OverviewSection(state.overview)
             }
@@ -154,10 +168,6 @@ private fun LazyItemScope.ChapterStats(
                 stringResource(MR.strings.label_total_chapters),
             )
             StatsItem(
-                data.readChapterCount.toString(),
-                stringResource(MR.strings.label_read_chapters),
-            )
-            StatsItem(
                 data.downloadCount.toString(),
                 stringResource(MR.strings.label_downloaded),
             )
@@ -197,6 +207,64 @@ private fun LazyItemScope.TrackerStats(
 }
 
 // TNK -->
+@Composable
+private fun ChaptersReadHero(
+    data: StatsData.Chapters,
+) {
+    val locale = LocalLocale.current.platformLocale
+    val numberFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) }
+    val readFraction = if (data.totalChapterCount > 0) {
+        data.readChapterCount.toFloat() / data.totalChapterCount
+    } else {
+        0f
+    }
+    PaperPanel(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = MaterialTheme.padding.medium),
+    ) {
+        val accent = LocalPaperColors.current.accent
+        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+            Text(
+                text = stringResource(TNKMR.strings.stats_chapters_read).uppercase(locale),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = accent,
+            )
+            Text(
+                text = numberFormat.format(data.readChapterCount),
+                style = MaterialTheme.typography.displayLarge.heavy(),
+                // Shrinks instead of clipping when a large count doesn't fit a phone's width
+                autoSize = TextAutoSize.StepBased(minFontSize = 32.sp, maxFontSize = 128.sp),
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(LocalContentColor.current.copy(alpha = 0.15f)),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(readFraction)
+                        .background(accent),
+                )
+            }
+            Text(
+                text = stringResource(
+                    TNKMR.strings.stats_library_share,
+                    (readFraction * 100).toInt(),
+                    numberFormat.format(data.totalChapterCount),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
 private const val MAX_DAY_ROWS = 30
 
 @Composable
