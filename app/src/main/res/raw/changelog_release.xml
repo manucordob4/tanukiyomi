@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.3.0" changeDate="December 11, 2026">
+        <changelogtext>[b]Files and browser[/b]</changelogtext>
+        <changelogtext>A Files tab that reads comics from a folder, a WebDAV server or an SMB share, CSTR chapters included</changelogtext>
+        <changelogtext>A browser that saves a page's images as a local chapter</changelogtext>
+        <changelogtext>Downloaded chapters sync to your WebDAV backup server</changelogtext>
+        <changelogtext>[b]Reader[/b]</changelogtext>
+        <changelogtext>Space above and below pages, and separate scaling for double pages</changelogtext>
+        <changelogtext>A one-tap e-ink mode in More, and Anime4K upscaling for the WebGPU reader</changelogtext>
+        <changelogtext>[b]Library, History and entries[/b]</changelogtext>
+        <changelogtext>Saved library searches and a warning on entries whose source isn't installed</changelogtext>
+        <changelogtext>A continue reading carousel in History and reading activity by day in statistics</changelogtext>
+        <changelogtext>A continue chip on the entry screen and an option to refresh chapters on open</changelogtext>
+        <changelogtext>[b]Browse and downloads[/b]</changelogtext>
+        <changelogtext>A long-press menu in browse, jumping to a page and downloading whole entries</changelogtext>
+        <changelogtext>Load a source's Latest list down to where you stopped, in the background</changelogtext>
+        <changelogtext>Downloads start sooner, chapters named alike no longer clash, and progress shows as a Live Update</changelogtext>
+        <changelogtext>[b]System[/b]</changelogtext>
+        <changelogtext>Choose the app icon, tap sounds, an icon-only navigation bar and a crash screen for native crashes</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.2.0" changeDate="December 10, 2026">
         <changelogtext>[b]New look[/b]</changelogtext>
         <changelogtext>Material 3 Expressive: floating navigation, rounded cards, pill tabs and expressive motion</changelogtext>
