@@ -793,6 +793,7 @@ class LibraryViewModel(
             libraryPreferences.filterSources.changes(),
             libraryPreferences.filterSourcesInclude.changes(),
             libraryPreferences.filterSourcesExclude.changes(),
+            libraryPreferences.orphanedBadge.changes(),
             // TNK <--
         ) {
             ItemPreferences(
@@ -825,6 +826,7 @@ class LibraryViewModel(
                 filterSources = it[19] as Boolean,
                 filterSourcesInclude = (it[20] as Set<*>).mapTo(mutableSetOf()) { key -> key as String },
                 filterSourcesExclude = (it[21] as Set<*>).mapTo(mutableSetOf()) { key -> key as String },
+                orphanedBadge = it[22] as Boolean,
                 // TNK <--
             )
         }
@@ -895,7 +897,8 @@ class LibraryViewModel(
                         },
                         // TNK -->
                         useLangIcon = preferences.useLangIcon,
-                        source = if (preferences.sourceBadge) {
+                        // The source icon of a source that isn't installed is a warning sign
+                        source = if (preferences.sourceBadge || (preferences.orphanedBadge && source is StubSource)) {
                             DomainSource(
                                 id = source.id,
                                 lang = source.lang,
@@ -1774,6 +1777,7 @@ class LibraryViewModel(
         val filterSources: Boolean,
         val filterSourcesInclude: Set<String>,
         val filterSourcesExclude: Set<String>,
+        val orphanedBadge: Boolean,
         // TNK <--
     )
 

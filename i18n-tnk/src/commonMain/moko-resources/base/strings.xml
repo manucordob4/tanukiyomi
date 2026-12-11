@@ -299,4 +299,5 @@
     <string name="stats_days_read">Days read</string>
     <string name="stats_reading_empty">Nothing read in this period</string>
     <string name="delete_local_files">Also delete the files</string>
+    <string name="action_display_orphaned_badge">Warning on entries whose source isn\'t installed</string>
 </resources>

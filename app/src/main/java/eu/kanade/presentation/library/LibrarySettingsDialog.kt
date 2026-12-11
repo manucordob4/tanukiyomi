@@ -459,6 +459,10 @@ private fun ColumnScope.DisplayPage(
         label = stringResource(TNKMR.strings.action_display_source_badge),
         pref = viewModel.libraryPreferences.sourceBadge,
     )
+    CheckboxItem(
+        label = stringResource(TNKMR.strings.action_display_orphaned_badge),
+        pref = viewModel.libraryPreferences.orphanedBadge,
+    )
     // TNK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_continue_reading_button),

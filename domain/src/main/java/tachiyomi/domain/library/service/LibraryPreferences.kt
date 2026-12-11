@@ -172,6 +172,8 @@ class LibraryPreferences(
     // TNK -->
     val sourceBadge: Preference<Boolean> = preferenceStore.getBoolean("display_source_badge", false)
 
+    val orphanedBadge: Preference<Boolean> = preferenceStore.getBoolean("display_orphaned_source_badge", true)
+
     val useLangIcon: Preference<Boolean> = preferenceStore.getBoolean("display_language_icon", false)
     // TNK <--
 

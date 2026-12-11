@@ -299,4 +299,5 @@
     <string name="stats_days_read">Días con lectura</string>
     <string name="stats_reading_empty">Nada leído en este periodo</string>
     <string name="delete_local_files">Borrar también los archivos</string>
+    <string name="action_display_orphaned_badge">Aviso en entradas cuya fuente no está instalada</string>
 </resources>
