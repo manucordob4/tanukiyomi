@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -21,6 +22,10 @@ fun TwoPanelBox(
     endContent: @Composable BoxScope.() -> Unit,
     modifier: Modifier = Modifier,
     contentWindowInsets: WindowInsets = WindowInsets(0),
+    // TNK -->
+    /** Width of the start panel, at most half the box. Half the box up to 450dp when null. */
+    startWidth: Dp? = null,
+    // TNK <--
 ) {
     val direction = LocalLayoutDirection.current
     val padding = contentWindowInsets.asPaddingValues()
@@ -28,7 +33,7 @@ fun TwoPanelBox(
     val endPadding = padding.calculateEndPadding(direction)
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val width = maxWidth - startPadding - endPadding
-        val firstWidth = (width / 2).coerceAtMost(450.dp)
+        val firstWidth = (width / 2).coerceAtMost(/* TNK --> */ startWidth ?: /* TNK <-- */ 450.dp)
         val secondWidth = width - firstWidth
         Box(
             modifier = Modifier

@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavMetadataKey
 import androidx.navigation3.runtime.contains
@@ -63,6 +64,9 @@ data class TwoPaneSettingsScene<T : Any>(
                 .fillMaxSize()
                 .windowInsetsPadding(insets)
                 .consumeWindowInsets(insets),
+            // TNK -->
+            startWidth = 304.dp,
+            // TNK <--
         )
     }
 
