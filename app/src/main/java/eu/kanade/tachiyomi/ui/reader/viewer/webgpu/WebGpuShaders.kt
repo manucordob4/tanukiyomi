@@ -30,6 +30,11 @@ object WebGpuShaders {
     /** Held while files and the preferences naming them change together. */
     private val lock = Any()
 
+    // TNK -->
+    private const val ANIME4K_ASSET = "anime4k/anime4k_upscale_cnn_x2_s.wgsl"
+    const val ANIME4K_NAME = "Anime4K Upscale CNN x2 (S)"
+    // TNK <--
+
     private fun dir(context: Context) = File(context.filesDir, "webgpu_shaders")
 
     // Param names are WGSL identifiers, so `=` and `;` can't occur in them.
@@ -105,6 +110,26 @@ object WebGpuShaders {
                 require(size <= MAX_BYTES) { "$name is over ${MAX_BYTES shr 20} MB" }
                 buffer.decodeToString(0, size)
             } ?: throw IllegalArgumentException("cannot open $name")
+            // TNK -->
+            add(context, name, source, pref, sampler)
+        }
+
+    /** Adds the built-in [ANIME4K_ASSET] to [pref], as [import] would a file. */
+    suspend fun importAnime4k(context: Context, pref: Preference<List<WebGpuShader>>) =
+        withContext(Dispatchers.IO) {
+            val source = context.assets.open(ANIME4K_ASSET).use { it.readBytes().decodeToString() }
+            add(context, ANIME4K_NAME, source, pref, sampler = false)
+        }
+
+    private suspend fun add(
+        context: Context,
+        name: String,
+        source: String,
+        pref: Preference<List<WebGpuShader>>,
+        sampler: Boolean,
+    ) =
+        withContext(Dispatchers.IO) {
+            // TNK <--
             if (sampler) Sampler(source, name).validate() else ImageFilterWgsl(source, name).validate()
 
             val shader = WebGpuShader("${UUID.randomUUID()}.wgsl", name.replace(Regex("""[\t\r\n]"""), " "))

@@ -52,6 +52,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.launchOrToast
+import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -66,6 +67,7 @@ import sh.calvin.reorderable.ReorderableColumn
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.BaseSliderItem
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
@@ -303,7 +305,7 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
     )
     val fastRenderingOnly by viewModel.preferences.fastRenderingOnly.collectAsState()
     if (!fastRenderingOnly) {
-        ShaderList(MR.strings.pref_image_filters, viewModel.preferences.imageFilters)
+        ShaderList(MR.strings.pref_image_filters, viewModel.preferences.imageFilters, /* TNK --> */ offerAnime4k = true /* TNK <-- */)
         ShaderList(MR.strings.pref_tile_filters, viewModel.preferences.tileFilters)
         SamplerItem(MR.strings.pref_upscaler, Sampler.CATMULL_ROM_FILE, viewModel.preferences.upscaler)
         SamplerItem(MR.strings.pref_downscaler, Sampler.BOX_FILE, viewModel.preferences.downscaler)
@@ -411,7 +413,13 @@ private fun SamplerItem(labelRes: StringResource, defaultName: String, pref: Pre
 }
 
 @Composable
-private fun ShaderList(labelRes: StringResource, pref: Preference<List<WebGpuShader>>) {
+private fun ShaderList(
+    labelRes: StringResource,
+    pref: Preference<List<WebGpuShader>>,
+    // TNK -->
+    offerAnime4k: Boolean = false,
+    // TNK <--
+) {
     val context = LocalContext.current
     val filters by pref.collectAsState()
     val pick = rememberShaderPicker(pref, sampler = false)
@@ -491,6 +499,32 @@ private fun ShaderList(labelRes: StringResource, pref: Preference<List<WebGpuSha
             modifier = Modifier.padding(start = MaterialTheme.padding.small),
         )
     }
+    // TNK -->
+    if (offerAnime4k && filters.none { it.name == WebGpuShaders.ANIME4K_NAME }) {
+        val scope = rememberCoroutineScope()
+        TextButton(
+            onClick = {
+                scope.launch {
+                    try {
+                        WebGpuShaders.importAnime4k(context, pref)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        logcat(LogPriority.WARN, e)
+                        context.toast(e.message ?: e.toString())
+                    }
+                }
+            },
+            modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal - MaterialTheme.padding.small),
+        ) {
+            Icon(imageVector = MaterialSymbols.Rounded.Add, contentDescription = null)
+            Text(
+                text = stringResource(TNKMR.strings.action_add_anime4k),
+                modifier = Modifier.padding(start = MaterialTheme.padding.small),
+            )
+        }
+    }
+    // TNK <--
 }
 
 private const val SLIDER_POSITIONS = 100

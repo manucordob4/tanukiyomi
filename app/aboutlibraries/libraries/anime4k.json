@@ -1,0 +1,11 @@
+{
+  "uniqueId": "bloc97:Anime4K",
+  "developers": [
+    { "name": "bloc97" }
+  ],
+  "artifactVersion": "3.2",
+  "description": "Upscale CNN x2 (S) network, rewritten as a WebGPU shader for the high quality renderer's image filters.",
+  "name": "Anime4K",
+  "website": "https://github.com/bloc97/Anime4K",
+  "licenses": ["MIT"]
+}

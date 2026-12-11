@@ -263,4 +263,5 @@
     <string name="channel_app_updates">Actualizaciones de la app</string>
     <string name="action_expand_category">Desplegar categoría</string>
     <string name="action_collapse_category">Plegar categoría</string>
+    <string name="action_add_anime4k">Añadir Anime4K (escala ×2)</string>
 </resources>

@@ -23,7 +23,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 10 | Better online page prefetch | U | medium | ✅ ee0633445a |
 | 11 | Book page-turn animation (U's derives from closed ScrapeFun code: needs another source or our own) | U | medium | ✅ 0763981ecf, 6da0c72ef7, dfe7accfc5, 95ad0f978b (OpenGL paper curl; lit spine rotation as fallback) |
 | 12 | Page thumbnails while dragging the slider (needs #54) | U | medium | ✅ ac2dae9da3 (only pages already loaded or downloaded) |
-| 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ⏸ deferred; not universal (needs Vulkan); plan: Anime4K as a built-in WebGPU shader |
+| 13 | Image upscaling with bundled models (MIT/BSD models only, GPU) | U | long | ✅ Anime4K Upscale CNN x2 (S) bundled as a WebGPU image filter, added from the high quality renderer's settings (needs that renderer, so Vulkan) |
 
 ## Library
 

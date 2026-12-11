@@ -263,4 +263,5 @@
     <string name="channel_app_updates">App updates</string>
     <string name="action_expand_category">Expand category</string>
     <string name="action_collapse_category">Collapse category</string>
+    <string name="action_add_anime4k">Add Anime4K (2× upscale)</string>
 </resources>
