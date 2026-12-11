@@ -75,15 +75,16 @@ import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
 import eu.kanade.presentation.manga.components.ChapterListJumpButtons
-import eu.kanade.presentation.manga.components.ContinueReadingChip
 import eu.kanade.presentation.manga.components.ExpandableMangaDescription
 import eu.kanade.presentation.manga.components.JumpToChapterDialog
-import eu.kanade.presentation.manga.components.MangaActionRow
+import eu.kanade.presentation.manga.components.MangaActionPills
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.presentation.manga.components.MangaChapterListItem
 import eu.kanade.presentation.manga.components.MangaCoverBackdrop
-import eu.kanade.presentation.manga.components.MangaInfoBox
+import eu.kanade.presentation.manga.components.MangaDetailsHeader
 import eu.kanade.presentation.manga.components.MangaInfoButtons
+import eu.kanade.presentation.manga.components.MangaReadingProgressPanel
+import eu.kanade.presentation.manga.components.MangaStatsCard
 import eu.kanade.presentation.manga.components.MangaToolbar
 import eu.kanade.presentation.manga.components.MissingChapterCountListItem
 import eu.kanade.presentation.manga.components.PagePreviewItems
@@ -448,6 +449,7 @@ private fun MangaScreenSmallImpl(
     val nextUnreadChapter = remember(state.chapters, nextUnreadChapterId) {
         state.chapters.firstOrNull { it.chapter.id == nextUnreadChapterId }?.chapter
     }
+    val readCount = remember(state.chapters) { state.chapters.count { it.chapter.read } }
     // TNK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -618,7 +620,8 @@ private fun MangaScreenSmallImpl(
                             key = MangaScreenItem.INFO_BOX,
                             contentType = MangaScreenItem.INFO_BOX,
                         ) {
-                            MangaInfoBox(
+                            // TNK -->
+                            MangaDetailsHeader(
                                 isTabletUi = false,
                                 appBarPadding = topPadding,
                                 manga = state.manga,
@@ -628,13 +631,15 @@ private fun MangaScreenSmallImpl(
                                 onCoverClick = onCoverClicked,
                                 doSearch = onSearch,
                             )
+                            // TNK <--
                         }
 
                         item(
                             key = MangaScreenItem.ACTION_ROW,
                             contentType = MangaScreenItem.ACTION_ROW,
                         ) {
-                            MangaActionRow(
+                            // TNK -->
+                            MangaActionPills(
                                 favorite = state.manga.favorite,
                                 trackingCount = state.trackingCount,
                                 nextUpdate = nextUpdate,
@@ -645,10 +650,11 @@ private fun MangaScreenSmallImpl(
                                 onTrackingClicked = onTrackingClicked,
                                 onEditIntervalClicked = onEditIntervalClicked,
                                 onEditCategory = onEditCategoryClicked,
-                                // SY -->
                                 onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                                // SY <--
+                                scrollable = true,
+                                modifier = Modifier.padding(top = 16.dp),
                             )
+                            // TNK <--
                         }
 
                         // SY -->
@@ -668,13 +674,28 @@ private fun MangaScreenSmallImpl(
                         // SY <--
 
                         // TNK -->
-                        if (nextUnreadChapter != null) {
-                            item(
-                                key = MangaScreenItem.CONTINUE_READING,
-                                contentType = MangaScreenItem.CONTINUE_READING,
-                            ) {
-                                ContinueReadingChip(chapter = nextUnreadChapter, onClick = onContinueReading)
-                            }
+                        item(
+                            key = MangaScreenItem.CONTINUE_READING,
+                            contentType = MangaScreenItem.CONTINUE_READING,
+                        ) {
+                            MangaReadingProgressPanel(
+                                readCount = readCount,
+                                chapterCount = state.chapters.size,
+                                lastReadAt = state.lastReadAt,
+                                nextChapter = nextUnreadChapter,
+                                onContinueReading = onContinueReading,
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                            )
+                        }
+                        item(
+                            key = MangaScreenItem.STATS,
+                            contentType = MangaScreenItem.STATS,
+                        ) {
+                            MangaStatsCard(
+                                communityStats = state.communityStats,
+                                readingTotals = state.readingTotals,
+                                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
+                            )
                         }
                         // TNK <--
 
@@ -888,6 +909,7 @@ fun MangaScreenLargeImpl(
     val nextUnreadChapter = remember(state.chapters, nextUnreadChapterId) {
         state.chapters.firstOrNull { it.chapter.id == nextUnreadChapterId }?.chapter
     }
+    val readCount = remember(state.chapters) { state.chapters.count { it.chapter.read } }
     // TNK <--
 
     BackHandler(enabled = isAnySelected) {
@@ -1040,7 +1062,8 @@ fun MangaScreenLargeImpl(
                                 .verticalScroll(rememberScrollState())
                                 .padding(bottom = contentPadding.calculateBottomPadding()),
                         ) {
-                            MangaInfoBox(
+                            // TNK -->
+                            MangaDetailsHeader(
                                 isTabletUi = true,
                                 appBarPadding = contentPadding.calculateTopPadding(),
                                 manga = state.manga,
@@ -1049,22 +1072,24 @@ fun MangaScreenLargeImpl(
                                 isStubSource = remember { state.source is StubSource },
                                 onCoverClick = onCoverClicked,
                                 doSearch = onSearch,
+                                actions = {
+                                    MangaActionPills(
+                                        favorite = state.manga.favorite,
+                                        trackingCount = state.trackingCount,
+                                        nextUpdate = nextUpdate,
+                                        isUserIntervalMode = state.manga.fetchInterval < 0,
+                                        onAddToLibraryClicked = onAddToLibraryClicked,
+                                        onWebViewClicked = onWebViewClicked,
+                                        onWebViewLongClicked = onWebViewLongClicked,
+                                        onTrackingClicked = onTrackingClicked,
+                                        onEditIntervalClicked = onEditIntervalClicked,
+                                        onEditCategory = onEditCategoryClicked,
+                                        onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
+                                        scrollable = false,
+                                    )
+                                },
                             )
-                            MangaActionRow(
-                                favorite = state.manga.favorite,
-                                trackingCount = state.trackingCount,
-                                nextUpdate = nextUpdate,
-                                isUserIntervalMode = state.manga.fetchInterval < 0,
-                                onAddToLibraryClicked = onAddToLibraryClicked,
-                                onWebViewClicked = onWebViewClicked,
-                                onWebViewLongClicked = onWebViewLongClicked,
-                                onTrackingClicked = onTrackingClicked,
-                                onEditIntervalClicked = onEditIntervalClicked,
-                                onEditCategory = onEditCategoryClicked,
-                                // SY -->
-                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                                // SY <--
-                            )
+                            // TNK <--
                             // SY -->
                             metadataDescription?.invoke(
                                 state,
@@ -1074,9 +1099,19 @@ fun MangaScreenLargeImpl(
                             }
                             // SY <--
                             // TNK -->
-                            if (nextUnreadChapter != null) {
-                                ContinueReadingChip(chapter = nextUnreadChapter, onClick = onContinueReading)
-                            }
+                            MangaReadingProgressPanel(
+                                readCount = readCount,
+                                chapterCount = state.chapters.size,
+                                lastReadAt = state.lastReadAt,
+                                nextChapter = nextUnreadChapter,
+                                onContinueReading = onContinueReading,
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
+                            )
+                            MangaStatsCard(
+                                communityStats = state.communityStats,
+                                readingTotals = state.readingTotals,
+                                modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp),
+                            )
                             // TNK <--
                             ExpandableMangaDescription(
                                 defaultExpandState = /* TNK --> */ state.isFromSource || expandDescription /* TNK <-- */,

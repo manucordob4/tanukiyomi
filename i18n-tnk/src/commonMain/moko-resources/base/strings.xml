@@ -365,4 +365,11 @@
     <string name="action_see_history">See history</string>
     <string name="action_see_all">See all</string>
     <string name="more_reading_week">%1$d this week · %2$s</string>
+    <string name="manga_last_read">last read %1$s</string>
+    <string name="manga_stats_community">Community · %1$s</string>
+    <string name="manga_stats_rank">Rank</string>
+    <string name="manga_stats_members">Readers</string>
+    <string name="manga_stats_you">You</string>
+    <string name="manga_stats_time_read">Time read</string>
+    <string name="chapter_you_are_here">You are here</string>
 </resources>

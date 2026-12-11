@@ -18,6 +18,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
@@ -181,6 +183,7 @@ fun MangaScreen(
     }
 
     val relatedMangas by viewModel.relatedMangas.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshReadingTotals() }
     val bulkFavoriteViewModel = metroViewModel<BulkFavoriteViewModel>()
     val openRelatedManga = { manga: Manga -> navigator.push(MangaRoute(manga.id, true)) }
 

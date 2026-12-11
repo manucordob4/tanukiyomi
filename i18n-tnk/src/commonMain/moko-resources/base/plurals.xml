@@ -32,4 +32,12 @@
         <item quantity="one">%d day with reading</item>
         <item quantity="other">%d days with reading</item>
     </plurals>
+    <plurals name="manga_progress_of_chapters">
+        <item quantity="one">of %d chapter</item>
+        <item quantity="other">of %d chapters</item>
+    </plurals>
+    <plurals name="manga_chapters_left">
+        <item quantity="one">%d left</item>
+        <item quantity="other">%d left</item>
+    </plurals>
 </resources>

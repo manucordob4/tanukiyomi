@@ -139,6 +139,9 @@ import tachiyomi.domain.chapter.service.VolumeRecognition
 import tachiyomi.domain.chapter.service.calculateChapterGap
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.chapter.service.missingChaptersCount
+import tachiyomi.domain.history.interactor.GetHistory
+import tachiyomi.domain.history.interactor.GetMangaReadingTotals
+import tachiyomi.domain.history.model.MangaReadingTotals
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
@@ -155,8 +158,10 @@ import tachiyomi.domain.manga.model.MergedEntry
 import tachiyomi.domain.manga.model.applyFilter
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.track.interactor.GetMangaCommunityStats
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.interactor.UpsertTrack
+import tachiyomi.domain.track.model.MangaCommunityStats
 import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.MR
 import tachiyomi.source.local.LocalSource
@@ -219,6 +224,9 @@ class MangaViewModel(
     // TNK -->
     private val networkToLocalManga: NetworkToLocalManga,
     private val refreshMangaCommunityStats: RefreshMangaCommunityStats,
+    private val getMangaCommunityStats: GetMangaCommunityStats,
+    private val getMangaReadingTotals: GetMangaReadingTotals,
+    private val getHistory: GetHistory,
     // TNK <--
 ) : ViewModel() {
 
@@ -320,6 +328,15 @@ class MangaViewModel(
      */
     val relatedMangas: StateFlow<RelatedMangas?>
         field = MutableStateFlow<RelatedMangas?>(null)
+
+    private val readingTotals = MutableStateFlow<MangaReadingTotals?>(null)
+    private val lastReadAt = MutableStateFlow<Instant?>(null)
+    private val readingStats = combine(
+        flow { emitAll(getMangaCommunityStats.subscribe(mangaId)) }.onStart { emit(null) },
+        readingTotals,
+        lastReadAt,
+        ::Triple,
+    ).distinctUntilChanged()
     // TNK <--
 
     // SY -->
@@ -505,6 +522,11 @@ class MangaViewModel(
             // SY <--
         )
     }
+        // TNK -->
+        .combine(readingStats) { screenState, (community, totals, lastRead) ->
+            screenState.copy(communityStats = community, readingTotals = totals, lastReadAt = lastRead)
+        }
+        // TNK <--
         // Composition would otherwise build these on first read, on the main thread, for every new state
         .onEach {
             it.processedChapters
@@ -582,6 +604,14 @@ class MangaViewModel(
     }
 
     // TNK -->
+
+    /** Reloads what the reader adds to, so the figures are current when the screen comes back from it. */
+    fun refreshReadingTotals() {
+        viewModelScope.launch(Dispatchers.IO) {
+            readingTotals.value = getMangaReadingTotals.await(mangaId)
+            lastReadAt.value = getHistory.await(mangaId).mapNotNull { it.readAt }.maxOrNull()
+        }
+    }
 
     /** Loads the suggestions held back while "expand suggestions" is off. */
     fun loadRelatedMangas() {
@@ -1752,6 +1782,11 @@ class MangaViewModel(
             val alwaysShowReadingProgress: Boolean,
             val previewsRowCount: Int,
             // SY <--
+            // TNK -->
+            val communityStats: MangaCommunityStats? = null,
+            val readingTotals: MangaReadingTotals? = null,
+            val lastReadAt: Instant? = null,
+            // TNK <--
         ) : State {
             val processedChapters by lazy {
                 chapters.applyFilters(manga).toList()

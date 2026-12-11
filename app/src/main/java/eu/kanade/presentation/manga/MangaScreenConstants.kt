@@ -27,6 +27,7 @@ enum class MangaScreenItem {
 
     // TNK -->
     CONTINUE_READING,
+    STATS,
     RELATED_MANGAS,
 
     // TNK <--
