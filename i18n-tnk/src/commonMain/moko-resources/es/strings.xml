@@ -347,4 +347,5 @@
     <string name="browse_anchor_marked">Marcada %1$s como leída hasta aquí</string>
     <string name="browse_anchor_started">Cargando en segundo plano. La lista sin conexión se va llenando.</string>
     <string name="pref_app_icon_summary">El icono cambia al salir de la app. El lanzador puede quitarlo del escritorio.</string>
+    <string name="feed_sort_empty">Aún no hay búsquedas guardadas en este feed. Añade una desde los filtros de la fuente para ordenarla aquí.</string>
 </resources>

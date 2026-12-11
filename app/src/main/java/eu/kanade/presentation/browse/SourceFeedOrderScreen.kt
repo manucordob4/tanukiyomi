@@ -19,8 +19,8 @@ import eu.kanade.tachiyomi.ui.browse.source.feed.SourceFeedViewModel
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.source.model.FeedSavedSearch
-import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -56,7 +56,7 @@ fun SourceFeedOrderScreen(
             state.items
                 .filterIsInstance<SourceFeedUI.SourceSavedSearch>()
                 .isEmpty() -> EmptyScreen(
-                stringRes = MR.strings.empty_screen,
+                stringRes = /* TNK --> */ TNKMR.strings.feed_sort_empty, /* TNK <-- */
             )
 
             else -> {

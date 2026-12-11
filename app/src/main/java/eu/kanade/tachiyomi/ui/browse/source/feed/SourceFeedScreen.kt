@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.SourceFeedOrderScreen
 import eu.kanade.presentation.browse.SourceFeedScreen
+import eu.kanade.presentation.browse.SourceFeedUI
 import eu.kanade.presentation.browse.components.SavedSearchDeleteDialog
 import eu.kanade.presentation.browse.components.SavedSearchRenameDialog
 import eu.kanade.presentation.browse.components.SavedSearchUpdateDialog
@@ -76,7 +77,11 @@ fun SourceFeedScreen(sourceId: Long) {
                 searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
                 getMangaState = { viewModel.getManga(initialManga = it) },
-                onSortFeedClick = { viewModel.setShowingFeedOrderScreen(true) },
+                onSortFeedClick = { viewModel.setShowingFeedOrderScreen(true) }
+                    // TNK -->
+                    // Latest and Popular stay first, so there's only something to sort with saved searches
+                    .takeIf { state.items.any { it is SourceFeedUI.SourceSavedSearch } },
+                // TNK <--
             )
         }
     }
