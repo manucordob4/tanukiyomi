@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import androidx.annotation.ColorInt
 import androidx.viewpager.widget.ViewPager
+import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
@@ -48,7 +49,7 @@ class BookPageTransformer(
         // Far enough that the page swinging towards the reader isn't cut off
         page.cameraDistance = page.width * CAMERA_DISTANCE_FACTOR
         // A transparent page would show the one under it through its margins
-        page.setBackgroundColor(canvasColor)
+        page.background = page.automaticBackground() ?: ColorDrawable(canvasColor)
 
         val shade = page.shade()
         if (isTurning && curl?.curl(page, progress, spineOnLeft) == true) {
@@ -85,9 +86,12 @@ internal fun View.resetBookTurn() {
     scaleY = 1f
     translationZ = 0f
     clipToOutline = false
-    background = null
+    background = automaticBackground()
     foreground = null
 }
+
+/** The background picked from the page's colours, which a turn must not replace. */
+private fun View.automaticBackground() = (this as? ReaderPageImageView)?.pageBackground
 
 /** Leaves the page flat and out of sight while [PageCurlView] draws it. */
 internal fun View.hideForCurl() {
