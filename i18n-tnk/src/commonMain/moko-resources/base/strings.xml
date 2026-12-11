@@ -350,4 +350,8 @@
     <string name="feed_sort_empty">No saved searches in this feed yet. Add one from the source\'s filters to sort it here.</string>
     <string name="pref_webdav_sync_chapters">Sync downloaded chapters</string>
     <string name="pref_webdav_sync_chapters_summary">Uploads CBZ chapters to the Chapters folder inside the WebDAV folder. Chapters already there are downloaded from it instead of their source.</string>
+    <string name="transition_card_finished">Chapter finished</string>
+    <string name="transition_card_current">Current chapter</string>
+    <string name="transition_card_next">Next</string>
+    <string name="transition_card_previous">Previous</string>
 </resources>
