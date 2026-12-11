@@ -1,0 +1,24 @@
+-- Tanukiyomi-specific file
+
+CREATE TABLE manga_community_stats (
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    tracker_id INTEGER NOT NULL,
+    remote_id INTEGER NOT NULL,
+    -- On a 0-10 scale, whatever scale the tracker uses
+    score REAL,
+    rank INTEGER,
+    members INTEGER,
+    -- Epoch milliseconds
+    fetched_at INTEGER NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+getByMangaId:
+SELECT *
+FROM manga_community_stats
+WHERE manga_id = :mangaId;
+
+upsert:
+INSERT OR REPLACE INTO manga_community_stats (manga_id, tracker_id, remote_id, score, rank, members, fetched_at)
+VALUES (:mangaId, :trackerId, :remoteId, :score, :rank, :members, :fetchedAt);
