@@ -12,9 +12,9 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 1 | Switch to webtoon automatically from the image shape | Y | small | ✅ ec7edbb604 |
-| 2 | One-tap e-ink mode | Y | small | ✅ 52570fd887 |
-| 3 | Fill mode and alignment in double pages | Y | small | ✅ 8dbd9eb75a (separate scale type and zoom start for spreads) |
-| 4 | Vertical page inset in the pager | U | small | ✅ 0a2026e2cb |
+| 2 | One-tap e-ink mode | Y | small | ✅ ce8c154cea |
+| 3 | Fill mode and alignment in double pages | Y | small | ✅ d7dbe16192 (separate scale type and zoom start for spreads) |
+| 4 | Vertical page inset in the pager | U | small | ✅ 6afdb42a77 |
 | 5 | Page animation speed and scroll distance | T | small | ✅ 40b9b5929e |
 | 6 | Webtoon side padding up to 40 % | T | small | ✅ c813a26014 |
 | 7 | Resume at the last page seen, from History | T | small | ✅ f96d6da77a (SY already had it; finished chapters now start over) |
@@ -46,20 +46,20 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 25 | Browse filter: in library / started / details fetched | Y | medium | ✅ 245ffde27a |
-| 26 | Long-press menu in browse | Y | small | ✅ 1c2519a3bf (add/remove, select, hide; also in global search and feeds) |
+| 26 | Long-press menu in browse | Y | small | ✅ 631ef9eae8 (add/remove, select, hide; also in global search and feeds) |
 | 27 | Offline snapshot of a source's list | Y | medium | ✅ 7c342ef506 |
 | 28 | Fetch details of a filtered list in the background | Y | medium | ✅ 1bf6545f21 |
 | 29 | Per-source anchor with a background crawl | Y | long | ✅ 9fb2701800 (mark the newest Latest entry; 5 pages a batch, 2 min apart, into the offline list, trimmed at the anchor) |
 | 30 | Ban-safe pacing with random jitter | Y | small | ✅ 8f800bcbca |
-| 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ✅ d86f8e9f3b |
+| 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ✅ 78b8f56130 |
 | 32 | Floating search in browse | Y | medium | ✅ 9862412002 |
-| 33 | Jump to a page in browse | U | small | ✅ e504f00fd3 (not for E-Hentai, the local source or snapshots) |
-| 34 | Multi-select in browse, then download all | U | small | ✅ b735d8700a |
-| 35 | Global search survives a broken extension | U | small | ✅ 06a563ef5c |
+| 33 | Jump to a page in browse | U | small | ✅ edce8ef9bd (not for E-Hentai, the local source or snapshots) |
+| 34 | Multi-select in browse, then download all | U | small | ✅ 8f9215c899 |
+| 35 | Global search survives a broken extension | U | small | ✅ dc531cffa5 |
 | 36 | Chapter count and latest chapter in global search | T | medium | ✅ 8459e8351a (opt-in) |
 | 37 | Search matches every kind of apostrophe | T | small | ✅ 0e5437b0bb |
-| 38 | Settings and uninstall in a source's long-press menu | T | small | ✅ 6897b235f3 |
-| 39 | Hide the extension update badge | T | small | ✅ 0cebcffd9f (navigation bar only) |
+| 38 | Settings and uninstall in a source's long-press menu | T | small | ✅ 27e6c95afc |
+| 39 | Hide the extension update badge | T | small | ✅ f866247956 (navigation bar only) |
 
 ## Entry screen
 
@@ -76,18 +76,18 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 46 | Prefetch page lists of the next 3 queued chapters | T | small | ✅ 6051bb2163 |
+| 46 | Prefetch page lists of the next 3 queued chapters | T | small | ✅ 311dd2c174 |
 | 47 | More concurrency: update 10, global search 10, pages 30 | T | small | ✅ 0fa572f68f |
-| 48 | Drop the large-queue warnings | T | small | ✅ feaa1b037c |
+| 48 | Drop the large-queue warnings | T | small | ✅ 5ddf8b6dd3 |
 | 49 | Natural sort of downloaded chapter files | T | small | ✅ 661ea09a8f |
 | 50 | Download folders by category | U | medium | ✅ a959a7d971 (new series only; existing ones keep their folder) |
-| 51 | Random hash in CBZ files | U | small | ✅ 0a9d5a246b |
+| 51 | Random hash in CBZ files | U | small | ✅ 7a98e9c79d |
 | 52 | Fix CBZ name collisions | U | small | ✅ 1d09a36216 (a chapter whose name another of the entry shares is saved under its hashed name; lookups already accept it) |
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
 | 54 | CSTR chapter format | U | long | ✅ 331cf0f1d5 (read-only: local source, Files tab and shares; a page split into strips reads as one page per strip) |
 | 55 | "Files" tab: local comic browser | U | long | ✅ Files tab: a folder opens as an entry whose comics are its chapters (the local source entry inside its folder); first-page thumbnails and covers |
 | 56 | Read remote comics over WebDAV or SMB | U | long | ✅ Files tab roots: ZIP/CBZ pages fetched by byte range, other formats downloaded whole; passwords in the Keystore; SMB through smbj (+1.3 MB APK) |
-| 57 | Chapter sync to WebDAV or OneDrive | U | long | ✅ a45738c1c8 (WebDAV only: downloaded CBZ chapters upload to the backup server and download from it when already there; OneDrive dropped, it needs an Azure app registration) |
+| 57 | Chapter sync to WebDAV or OneDrive | U | long | ✅ 3fa8d897ad (WebDAV only: downloaded CBZ chapters upload to the backup server and download from it when already there; OneDrive dropped, it needs an Azure app registration) |
 
 ## Backups
 
@@ -101,16 +101,16 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 60 | Built-in browser that saves pages as a local chapter | Y | long | ✅ Browser on More: saves the page's original images (review grid, series and chapter from the title) as a CBZ in the local source; not screenshots, so canvas-drawn pages are out |
-| 61 | Save WebView cookies when leaving it | Y | small | ✅ e21c9b7942 |
+| 61 | Save WebView cookies when leaving it | Y | small | ✅ 56b7ec9ee0 |
 
 ## Design (Material 3 Expressive)
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 62 | Compact bottom bar, icons only | Y | small | ✅ 2c4367ac41 |
-| 63 | "Tanukiyomi" badge on the app's own settings | T/Y | small | ✅ cc87842ae3 |
+| 62 | Compact bottom bar, icons only | Y | small | ✅ e3c895bacd |
+| 63 | "Tanukiyomi" badge on the app's own settings | T/Y | small | ✅ e8c4684eea |
 | 64 | Expressive motion and haptics | S | small | ✅ d8b8772530 (expressive motion scheme; ticks on switches and navigation taps) |
-| 65 | Tap sounds | S | small | ✅ a9d9541d10 (system click; dialogs and sheets stay silent) |
+| 65 | Tap sounds | S | small | ✅ a6b0571760 (system click; dialogs and sheets stay silent) |
 | 66 | Expressive shapes (squircle) | S | small | ✅ d8b8772530 (rounder theme shapes; covers keep theirs) |
 | 67 | Button groups, split button, slider with ticks | S | medium | ✅ f937abafd7 (button groups in the reader settings; sliders already show ticks) |
 | 68 | Better sliders (from ImageToolbox) | S | medium | ✅ f038f21cd3 (step buttons beside every settings slider) |
@@ -123,8 +123,8 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 75 | Cover to entry screen transition | S | medium/long | ✅ 0e9adc5477 (entry screen zooms out of the tapped cover once loaded; shared cover dropped: the entry screen has no cover while it loads) |
 | 76 | "Continue reading" carousel | S | small/medium | ✅ 50a1e9488e (top of History) |
 | 77 | Variable fonts | S | medium | ✅ c37ecb9113 (Google Sans Flex, +1.8 MB APK) |
-| 78 | Animated launch screen | S | small | ✅ 62fc0922c2 |
-| 79 | Choose the app icon | S | small | ✅ a273b3fd1c (four backgrounds of the same tanuki; home screen shortcuts must be added again once) |
+| 78 | Animated launch screen | S | small | ✅ 20a654ece2 |
+| 79 | Choose the app icon | S | small | ✅ f09993038d (four backgrounds of the same tanuki; home screen shortcuts must be added again once) |
 | 80 | Feature guide on first launch | Y | medium | ✅ f26c05cbe9 |
 
 ## Infrastructure
@@ -134,18 +134,18 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 81 | Better updater: resumable download, SHA check, background check, silent install | S | medium | ✅ 46f6f81df6 (daily check not tested on device: debug builds have no updater) |
 | 82 | Quick Settings tiles: incognito, update library, pause downloads | S | small | ✅ ecce8aa077 |
 | 83 | Configurable widget | S | medium | ✅ 577367192c (home screen widget: updates or continue reading) |
-| 84 | Live Update notifications for downloads and backups | S | small | ✅ 10b24359d0 |
-| 85 | Native crash report | Y | small/medium | ✅ 21d96734de |
+| 84 | Live Update notifications for downloads and backups | S | small | ✅ 93de0a3a42 |
+| 85 | Native crash report | Y | small/medium | ✅ 6d0099fdc2 |
 | 86 | Diagnostic log | Y | medium | ✅ d12f90a249 (adds memory and process exit reasons to the existing dump) |
 | 87 | Clean up orphaned download folders | S | medium | ✅ 28fbe3942c (SY's hidden cleanup, fixed and shown again) |
-| 88 | Sharpen and re-encode saved pages as WebP | S | small | ✅ d74ea4495c |
+| 88 | Sharpen and re-encode saved pages as WebP | S | small | ✅ 1610e2d1e6 |
 
 ## Fixes
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 89 | Fast scroller crash with no visible item | Y | small | ⛔ not needed: our fast scroller already handles it |
-| 90 | Cancel stale decodes in the reader | Y | small | ✅ e0c239bc3d |
+| 90 | Cancel stale decodes in the reader | Y | small | ✅ 8f1080cffd |
 | 91 | Cover as the background of the entry screen, opened from the library | own | medium | ✅ 81a01e1777 |
 
 ## Expressive redesign
