@@ -585,6 +585,13 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_create_folder_per_manga),
                     subtitle = stringResource(MR.strings.pref_create_folder_per_manga_summary),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.sharpenSavedPages,
+                    title = stringResource(TNKMR.strings.pref_sharpen_saved_pages),
+                    subtitle = stringResource(TNKMR.strings.pref_sharpen_saved_pages_summary),
+                ),
+                // TNK <--
             ),
         )
     }

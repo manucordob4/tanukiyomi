@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.data.saver.Image
 import eu.kanade.tachiyomi.data.saver.ImageSaver
 import eu.kanade.tachiyomi.data.saver.Location
+import eu.kanade.tachiyomi.data.saver.sharpenedWebp
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.Page
@@ -133,6 +134,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.isLocal
+import java.io.InputStream
 import java.util.Locale
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -1364,7 +1366,7 @@ class ReaderViewModel(
                 try {
                     val uri = imageSaver.save(
                         image = Image.Page(
-                            inputStream = page.stream!!,
+                            inputStream = page.stream!! /* TNK --> */.sharpenedIfEnabled() /* TNK <-- */,
                             name = filename,
                             location = Location.Pictures.create(relativePath),
                         ),
@@ -1452,13 +1454,21 @@ class ReaderViewModel(
 
         return imageSaver.save(
             image = Image.Page(
-                inputStream = { ImageUtil.mergeBitmaps(imageBitmap, imageBitmap2, isLTR, 0, bg).inputStream() },
+                inputStream = {
+                    ImageUtil.mergeBitmaps(imageBitmap, imageBitmap2, isLTR, 0, bg).inputStream()
+                } /* TNK --> */.sharpenedIfEnabled() /* TNK <-- */,
                 name = filename,
                 location = location,
             ),
         )
     }
     // SY <--
+
+    // TNK -->
+    private fun (() -> InputStream).sharpenedIfEnabled(): () -> InputStream {
+        return if (readerPreferences.sharpenSavedPages.get()) sharpenedWebp(this) else this
+    }
+    // TNK <--
 
     /**
      * Shares the image of the selected page and notifies the UI with the path of the file to share.

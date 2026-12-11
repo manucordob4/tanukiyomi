@@ -388,6 +388,8 @@ class ReaderPreferences(
 
     /** Space in dp kept above and below each page in the paged viewers. */
     val pagerVerticalInset: Preference<Int> = preferenceStore.getInt("pager_vertical_inset", 0)
+
+    val sharpenSavedPages: Preference<Boolean> = preferenceStore.getBoolean("sharpen_saved_pages", false)
     // TNK <--
 
     val centerMarginType: Preference<Int> = preferenceStore.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)

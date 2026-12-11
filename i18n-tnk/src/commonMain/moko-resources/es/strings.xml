@@ -314,4 +314,6 @@
     <string name="pref_pager_vertical_inset">Espacio arriba y abajo de las páginas</string>
     <string name="pref_randomize_cbz_hash">Aleatorizar el hash de los CBZ</string>
     <string name="pref_randomize_cbz_hash_summary">Añade un archivo oculto aleatorio a cada archivo comprimido, así el mismo capítulo nunca genera dos veces el mismo archivo</string>
+    <string name="pref_sharpen_saved_pages">Enfocar las páginas guardadas</string>
+    <string name="pref_sharpen_saved_pages_summary">Enfoca las páginas que guardas desde el lector y las guarda como WebP, que ocupa menos espacio</string>
 </resources>
