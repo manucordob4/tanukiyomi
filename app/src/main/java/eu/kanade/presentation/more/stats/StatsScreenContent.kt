@@ -35,6 +35,7 @@ import eu.kanade.presentation.more.stats.components.StatsItem
 import eu.kanade.presentation.more.stats.components.StatsOverviewItem
 import eu.kanade.presentation.more.stats.data.StatsData
 import eu.kanade.presentation.util.toDurationString
+import kotlinx.datetime.toJavaLocalDate
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CollectionsBookmark
 import mihon.icons.materialsymbols.rounded.LocalLibrary
@@ -46,7 +47,6 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.DurationUnit
@@ -197,12 +197,6 @@ private fun LazyItemScope.TrackerStats(
 }
 
 // TNK -->
-private enum class ReadingPeriod(val days: Long?) {
-    Week(7),
-    Month(30),
-    All(null),
-}
-
 private const val MAX_DAY_ROWS = 30
 
 @Composable
@@ -210,10 +204,15 @@ private fun LazyItemScope.ReadingStats(
     data: StatsData.Reading,
 ) {
     // Saveable, as the item loses plain state when it scrolls out of the list
-    var period by rememberSaveable { mutableStateOf(ReadingPeriod.Week) }
-    val periodDays = remember(period, data.days) {
-        val from = period.days?.let { LocalDate.now().minusDays(it - 1) }
-        data.days.filter { from == null || !it.date.isBefore(from) }
+    var period by rememberSaveable { mutableStateOf(StatsData.ReadingPeriod.Week) }
+    val periodData = data.periods.getValue(period)
+    val periodDays = periodData.days
+    val none = stringResource(MR.strings.none)
+    val context = LocalContext.current
+    val durationString = remember(periodData.duration) {
+        periodData.duration
+            .toDuration(DurationUnit.MILLISECONDS)
+            .toDurationString(context, fallback = none)
     }
     val locale = LocalLocale.current.platformLocale
     val dateFormatter = remember(locale) {
@@ -222,7 +221,7 @@ private fun LazyItemScope.ReadingStats(
 
     SectionCard(TNKMR.strings.label_reading_activity) {
         Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
-            ReadingPeriod.entries.forEach { entry ->
+            StatsData.ReadingPeriod.entries.forEach { entry ->
                 FilterChip(
                     selected = entry == period,
                     onClick = { period = entry },
@@ -239,16 +238,20 @@ private fun LazyItemScope.ReadingStats(
         }
         Row(modifier = Modifier.padding(vertical = MaterialTheme.padding.small)) {
             StatsItem(
-                periodDays.sumOf { it.chapters }.toString(),
+                periodData.chapters.toString(),
                 stringResource(MR.strings.chapters),
             )
             StatsItem(
-                periodDays.flatMapTo(mutableSetOf()) { it.mangaIds }.size.toString(),
+                periodData.manga.toString(),
                 stringResource(MR.strings.label_titles_section),
             )
             StatsItem(
                 periodDays.size.toString(),
                 stringResource(TNKMR.strings.stats_days_read),
+            )
+            StatsItem(
+                durationString,
+                stringResource(MR.strings.label_read_duration),
             )
         }
         if (periodDays.isEmpty()) {
@@ -263,7 +266,7 @@ private fun LazyItemScope.ReadingStats(
         Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)) {
             periodDays.takeLast(MAX_DAY_ROWS).asReversed().forEach { day ->
                 ReadingDayBar(
-                    date = dateFormatter.format(day.date),
+                    date = dateFormatter.format(day.date.toJavaLocalDate()),
                     fraction = day.chapters.toFloat() / maxChapters,
                     chapters = day.chapters,
                 )

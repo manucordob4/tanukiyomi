@@ -1,6 +1,6 @@
 package eu.kanade.presentation.more.stats.data
 
-import java.time.LocalDate
+import tachiyomi.domain.history.model.ReadingDay
 
 sealed interface StatsData {
 
@@ -30,15 +30,24 @@ sealed interface StatsData {
 
     // TNK -->
 
-    /** Chapters by the day they were last read, oldest first. */
+    /** Reading sessions per period, counted exactly from the session log. Durations are in milliseconds. */
     data class Reading(
-        val days: List<Day>,
+        val periods: Map<ReadingPeriod, Period>,
     ) : StatsData {
-        data class Day(
-            val date: LocalDate,
+        data class Period(
+            /** Oldest first, only days with reading. */
+            val days: List<ReadingDay>,
             val chapters: Int,
-            val mangaIds: Set<Long>,
+            val manga: Int,
+            val duration: Long,
         )
+    }
+
+    /** [days] counts today; null covers every session. */
+    enum class ReadingPeriod(val days: Int?) {
+        Week(7),
+        Month(30),
+        All(null),
     }
     // TNK <--
 }

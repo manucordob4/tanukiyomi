@@ -23,8 +23,14 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import tachiyomi.domain.history.interactor.GetHistory
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.history.interactor.GetTotalReadDuration
+import tachiyomi.domain.history.model.toReadingDays
+import tachiyomi.domain.history.repository.ReadingSessionRepository
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences.Companion.MANGA_HAS_UNREAD
@@ -35,7 +41,8 @@ import tachiyomi.domain.manga.interactor.GetReadMangaNotInLibraryView
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
 import tachiyomi.source.local.isLocal
-import java.time.ZoneId
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Inject
 @ViewModelKey
@@ -51,7 +58,7 @@ class StatsViewModel(
     private val getReadMangaNotInLibraryView: GetReadMangaNotInLibraryView,
     // SY <--
     // TNK -->
-    private val getHistory: GetHistory,
+    private val readingSessionRepository: ReadingSessionRepository,
     // TNK <--
 ) : ViewModel() {
 
@@ -129,20 +136,22 @@ class StatsViewModel(
 
     // TNK -->
     private suspend fun getReadingStatData(): StatsData.Reading {
-        val zone = ZoneId.systemDefault()
-        val days = getHistory.awaitReadTimes()
-            .groupBy { (_, readAt) ->
-                java.time.Instant.ofEpochMilli(readAt.toEpochMilliseconds()).atZone(zone).toLocalDate()
-            }
-            .map { (date, reads) ->
-                StatsData.Reading.Day(
-                    date = date,
-                    chapters = reads.size,
-                    mangaIds = reads.mapTo(mutableSetOf()) { (mangaId, _) -> mangaId },
-                )
-            }
-            .sortedBy { it.date }
-        return StatsData.Reading(days)
+        val timeZone = TimeZone.currentSystemDefault()
+        val now = Clock.System.now()
+        val today = now.toLocalDateTime(timeZone).date
+        val sessions = readingSessionRepository.getBetween(Instant.fromEpochMilliseconds(0), now)
+        val periods = StatsData.ReadingPeriod.entries.associateWith { period ->
+            val from = period.days?.let { today.minus(it - 1, DateTimeUnit.DAY).atStartOfDayIn(timeZone) }
+            val periodSessions = if (from == null) sessions else sessions.filter { it.startedAt >= from }
+            // Distinct over the whole period: a chapter read on two days counts once
+            StatsData.Reading.Period(
+                days = periodSessions.toReadingDays(timeZone),
+                chapters = periodSessions.distinctBy { it.chapterId }.size,
+                manga = periodSessions.mapNotNullTo(mutableSetOf()) { it.mangaId }.size,
+                duration = periodSessions.sumOf { it.duration },
+            )
+        }
+        return StatsData.Reading(periods)
     }
     // TNK <--
 
