@@ -12,4 +12,8 @@
         <item quantity="one">Saved %d entry for offline</item>
         <item quantity="other">Saved %d entries for offline</item>
     </plurals>
+    <plurals name="download_selection_confirm">
+        <item quantity="one">Download every chapter of %d series?</item>
+        <item quantity="other">Download every chapter of %d series?</item>
+    </plurals>
 </resources>

@@ -14,6 +14,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.util.removeCovers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +22,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import mihon.core.metro.AppCoroutineScope
+import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
+import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.chapter.interactor.SetMangaDefaultChapterFlags
 import tachiyomi.domain.hiddenmanga.model.HiddenManga
 import tachiyomi.domain.hiddenmanga.repository.HiddenMangaRepository
@@ -57,6 +60,9 @@ class BulkFavoriteViewModel(
     private val updateManga: UpdateManga,
     private val addTracks: AddTracks,
     private val hiddenMangaRepository: HiddenMangaRepository,
+    private val updateMangaFromRemote: UpdateMangaFromRemote,
+    private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val downloadManager: DownloadManager,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -138,6 +144,24 @@ class BulkFavoriteViewModel(
                 }
             }
             chooseCategories(selected)
+        }
+    }
+
+    fun askToDownloadSelection() {
+        setDialog(Dialog.ConfirmDownload(state.value.selection.size))
+    }
+
+    /** Fetches the chapter list of each selected entry and queues all its chapters, outside the screen. */
+    fun downloadSelection() {
+        val selected = state.value.selection.values.toList()
+        finish()
+        appScope.launch {
+            val queued = selected.count { manga ->
+                updateMangaFromRemote(manga, updateDetails = !manga.initialized, updateChapters = true)
+                    .onSuccess { downloadManager.downloadChapters(manga, getChaptersByMangaId.await(manga.id), autoStart = false) }
+                    .isSuccess
+            }
+            if (queued > 0) downloadManager.startDownloads()
         }
     }
 
@@ -274,6 +298,7 @@ class BulkFavoriteViewModel(
     sealed interface Dialog {
         data class RemoveManga(val manga: Manga) : Dialog
         data class Actions(val manga: Manga) : Dialog
+        data class ConfirmDownload(val count: Int) : Dialog
         data class AddDuplicateManga(val manga: Manga, val duplicates: List<MangaWithChapterCount>) : Dialog
         data class BulkDuplicate(
             val manga: Manga,

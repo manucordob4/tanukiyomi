@@ -324,4 +324,5 @@
     <string name="pref_hide_local_source">Hide the local source</string>
     <string name="action_jump_to_page">Jump to page</string>
     <string name="label_source_page">Page</string>
+    <string name="download_selection_queued">Fetching chapters to download</string>
 </resources>

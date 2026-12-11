@@ -7,17 +7,20 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.AdaptiveSheet
@@ -26,12 +29,14 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel
 import eu.kanade.tachiyomi.ui.browse.BulkFavoriteViewModel.Dialog
+import eu.kanade.tachiyomi.util.system.toast
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Block
+import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
 import mihon.icons.materialsymbols.roundedfilled.CheckBox
@@ -40,6 +45,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -50,6 +56,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun BulkFavoriteDialogs(viewModel: BulkFavoriteViewModel) {
     val navigator = LocalNavigator.current
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
 
     BackHandler(enabled = state.selectionMode) {
@@ -103,6 +110,34 @@ fun BulkFavoriteDialogs(viewModel: BulkFavoriteViewModel) {
             onDismissRequest = viewModel::dismissDialog,
             onConfirm = { viewModel.removeFromLibrary(dialog.manga) },
             mangaToRemove = dialog.manga,
+        )
+        is Dialog.ConfirmDownload -> AlertDialog(
+            onDismissRequest = viewModel::dismissDialog,
+            title = { Text(text = stringResource(MR.strings.action_download)) },
+            text = {
+                Text(
+                    text = pluralStringResource(
+                        TNKMR.plurals.download_selection_confirm,
+                        dialog.count,
+                        dialog.count,
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.downloadSelection()
+                        context.toast(TNKMR.strings.download_selection_queued)
+                    },
+                ) {
+                    Text(text = stringResource(MR.strings.action_download))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissDialog) {
+                    Text(text = stringResource(MR.strings.action_cancel))
+                }
+            },
         )
         is Dialog.Actions -> EntryActionsSheet(
             manga = dialog.manga,
@@ -171,6 +206,7 @@ fun BulkSelectionToolbar(
     isRunning: Boolean,
     onClickClearSelection: () -> Unit,
     onClickAddToLibrary: () -> Unit,
+    onClickDownload: () -> Unit,
     onClickSelectAll: () -> Unit,
     onClickInvertSelection: () -> Unit,
 ) {
@@ -193,6 +229,12 @@ fun BulkSelectionToolbar(
                         title = stringResource(MR.strings.add_to_library),
                         icon = MaterialSymbols.RoundedFilled.Favorite,
                         onClick = onClickAddToLibrary,
+                        enabled = selectedCount > 0 && !isRunning,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(MR.strings.action_download),
+                        icon = MaterialSymbols.Rounded.Download,
+                        onClick = onClickDownload,
                         enabled = selectedCount > 0 && !isRunning,
                     ),
                 ),

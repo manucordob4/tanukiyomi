@@ -67,6 +67,7 @@ fun GlobalSearchScreen(
                     isRunning = bulkFavoriteState.isRunning,
                     onClickClearSelection = { bulkFavoriteViewModel.toggleSelectionMode(false) },
                     onClickAddToLibrary = { bulkFavoriteViewModel.addSelectionToLibrary() },
+                    onClickDownload = bulkFavoriteViewModel::askToDownloadSelection,
                     onClickSelectAll = { bulkFavoriteViewModel.selectAll(loadedManga()) },
                     onClickInvertSelection = { bulkFavoriteViewModel.invertSelection(loadedManga()) },
                 )
