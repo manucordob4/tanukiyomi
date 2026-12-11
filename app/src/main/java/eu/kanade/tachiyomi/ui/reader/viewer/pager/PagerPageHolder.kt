@@ -214,6 +214,11 @@ class PagerPageHolder(
      * Called when the page is ready.
      */
     private suspend fun setImage() {
+        // TNK -->
+        // Shown before its pair loads, the first page would jump from alone to paired; the pair's own load shows both
+        val pairedPage = extraPage
+        if (pairedPage != null && pairedPage.status != Page.State.Ready && pairedPage.status !is Page.State.Error) return
+        // TNK <--
         // SY -->
         if (extraPage == null) {
             progressIndicator?.setProgress(0)
