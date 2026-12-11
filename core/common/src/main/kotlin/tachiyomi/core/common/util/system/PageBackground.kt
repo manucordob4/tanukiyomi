@@ -21,6 +21,8 @@ internal object PageBackground {
     // Averaging a small block hides screentone dots, which make single pixels of a grey area look black or white
     private const val BLOCK_RADIUS = 2
 
+    private const val EDGE_INSET = 0.005
+
     /**
      * The colour of most of the given [edges], or null when no single colour covers [MIN_SHARE] of them.
      * Panels that bleed off the edge break up the border, so a strict "every sample matches" check misses grey pages.
@@ -43,7 +45,8 @@ internal object PageBackground {
     }
 
     private fun edgeSamples(width: Int, height: Int, edges: Collection<Edge>): List<Pair<Int, Int>> {
-        val left = (width * 0.0275).toInt()
+        // Close to the edge, since a page's white margin can be thinner than the art's distance from it on a spread
+        val left = ((width * EDGE_INSET).toInt()).coerceAtLeast(BLOCK_RADIUS)
         val right = width - 1 - left
         val top = 5
         val bottom = height - 6

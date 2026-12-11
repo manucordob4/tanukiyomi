@@ -43,4 +43,18 @@ class PageBackgroundTest {
         }
         color shouldBe 0xFF7F7F7F.toInt()
     }
+
+    @Test
+    fun `thin white margin around toned art on two pages is white`() {
+        val color = PageBackground.dominantEdgeColor(1600, 1200, listOf(PageBackground.Edge.LEFT)) { x, y ->
+            if (x < 24) {
+                white
+            } else if ((x + y) % 2 == 0) {
+                black
+            } else {
+                white
+            }
+        }
+        color shouldBe white
+    }
 }
