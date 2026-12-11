@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tanukiyomi-specific file -->
+<resources>
+    <!-- The vector lives in presentation-core so its screens can draw it too -->
+    <drawable name="ic_mihon">@drawable/ic_tanuki</drawable>
+</resources>
