@@ -12,13 +12,22 @@ import eu.kanade.tachiyomi.R
  * Google Sans Flex, a variable font, so each weight is drawn from its weight axis rather than a separate file.
  */
 private val googleSansFlex = FontFamily(
-    listOf(300, 400, 500, 600, 700, 800, 900).map { weight ->
+    listOf(300, 400, 500, 600, 700, 800).map { weight ->
         Font(
             resId = R.font.google_sans_flex,
             weight = FontWeight(weight),
             variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
         )
-    },
+    } +
+        // Black is the weight of screen titles and big figures only, drawn fully rounded to echo the tanuki's badge
+        Font(
+            resId = R.font.google_sans_flex,
+            weight = FontWeight.Black,
+            variationSettings = FontVariation.Settings(
+                FontVariation.weight(FontWeight.Black.weight),
+                FontVariation.Setting("ROND", 100f),
+            ),
+        ),
 )
 
 val AppTypography = Typography().run {
