@@ -30,6 +30,9 @@ dependencies {
     implementation(libs.metro.runtime)
 
     implementation(libs.unifile)
+    // TNK -->
+    implementation(sylibs.smbj)
+    // TNK <--
     implementation(libs.bundles.serialization)
 
     implementation(libs.jsoup)

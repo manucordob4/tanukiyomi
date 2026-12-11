@@ -20,4 +20,5 @@ flexibleAdapter = "eu.davidea:flexible-adapter:5.1.0"
 
 # TNK -->
 jxlCoder = "io.github.awxkee:jxl-coder:2.6.1"
+smbj = "com.hierynomus:smbj:0.15.0"
 # TNK <--

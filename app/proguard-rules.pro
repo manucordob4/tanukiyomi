@@ -319,3 +319,8 @@
     private android.widget.Scroller mScroller;
 }
 # TNK <--
+
+# TNK -->
+# smbj's event bus (mbassador) has an expression filter on the Java EE javax.el, which SMB never uses
+-dontwarn javax.el.**
+# TNK <--

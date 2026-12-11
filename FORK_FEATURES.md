@@ -86,7 +86,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
 | 54 | CSTR chapter format | U | long | ⏸ deferred; own format of the fork author (MIT spec); read-only at most |
 | 55 | "Files" tab: local comic browser | U | long | ✅ Files tab: a folder opens as an entry whose comics are its chapters (the local source entry inside its folder); first-page thumbnails and covers |
-| 56 | Read remote comics over WebDAV or SMB | U | long | 🔄 in progress |
+| 56 | Read remote comics over WebDAV or SMB | U | long | ✅ Files tab roots: ZIP/CBZ pages fetched by byte range, other formats downloaded whole; passwords in the Keystore; SMB through smbj (+1.3 MB APK) |
 | 57 | Chapter sync to WebDAV or OneDrive | U | long | ⏸ deferred |
 
 ## Backups

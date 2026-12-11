@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import org.json.JSONObject
@@ -30,6 +31,7 @@ import kotlin.coroutines.coroutineContext
 @SingleIn(AppScope::class)
 class RemoteComicLibrary(private val context: Context, private val preferences: StoragePreferences) {
     private val webDav = RemoteWebDav()
+    private val smb = RemoteSmb()
     private val secret = KeystoreSecret("files_remote_password")
 
     init {
@@ -80,11 +82,9 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
     /** The comics, page images and folders in [path], folders first. */
     suspend fun list(connection: RemoteComicConnection, path: List<String>): List<RemoteComicEntry> {
         require(path.all(::isRemotePathComponent))
-        val entries = withContext(Dispatchers.IO) {
-            when (connection.protocol) {
-                RemoteComicProtocol.WebDav -> webDav.list(connection, path)
-                RemoteComicProtocol.Smb -> throw UnsupportedOperationException("SMB")
-            }
+        val entries = when (connection.protocol) {
+            RemoteComicProtocol.WebDav -> withContext(Dispatchers.IO) { webDav.list(connection, path) }
+            RemoteComicProtocol.Smb -> runInterruptible(Dispatchers.IO) { smb.list(connection, path) }
         }
         return entries.filter {
             isRemotePathComponent(it.name) && !it.name.startsWith('.') &&
@@ -125,13 +125,13 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
     internal fun openFile(connection: RemoteComicConnection, path: List<String>): InputStream =
         when (connection.protocol) {
             RemoteComicProtocol.WebDav -> webDav.open(connection, path)
-            RemoteComicProtocol.Smb -> throw UnsupportedOperationException("SMB")
+            RemoteComicProtocol.Smb -> smb.open(connection, path)
         }
 
     internal suspend fun openArchive(connection: RemoteComicConnection, path: List<String>): RemoteArchiveSource =
         when (connection.protocol) {
             RemoteComicProtocol.WebDav -> webDav.openArchive(connection, path)
-            RemoteComicProtocol.Smb -> throw UnsupportedOperationException("SMB")
+            RemoteComicProtocol.Smb -> runInterruptible(Dispatchers.IO) { smb.openArchive(connection, path) }
         }
 
     /** Copies the whole file into the cache, for formats that can't be read by ranges. */

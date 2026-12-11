@@ -219,8 +219,7 @@ fun FilesTab() {
     }
 }
 
-/** Shares offered in the Files tab; SMB joins once it can be read. */
-private val offeredShares = listOf(RemoteComicProtocol.WebDav)
+private val offeredShares = RemoteComicProtocol.entries
 
 private fun addressExample(protocol: RemoteComicProtocol) = when (protocol) {
     RemoteComicProtocol.WebDav -> "https://nas.local/dav/comics"
