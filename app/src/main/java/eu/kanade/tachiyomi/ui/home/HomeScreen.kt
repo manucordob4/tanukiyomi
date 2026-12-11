@@ -358,6 +358,11 @@ private fun tabBadge(tab: TopLevelRoute): (@Composable () -> Unit)? {
 
             is TopLevelRoute.Browse -> {
                 graph.sourcePreferences.extensionUpdatesCount.changes()
+                    // TNK -->
+                    .combine(graph.sourcePreferences.hideExtensionUpdatesBadge.changes()) { count, hide ->
+                        if (hide) 0 else count
+                    }
+                    // TNK <--
                     .collectLatest { value = it }
             }
 

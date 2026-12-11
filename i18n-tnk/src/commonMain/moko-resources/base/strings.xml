@@ -326,4 +326,6 @@
     <string name="label_source_page">Page</string>
     <string name="download_selection_queued">Fetching chapters to download</string>
     <string name="uninstall_extension_confirm">Uninstall this extension and all its sources?</string>
+    <string name="pref_hide_extension_updates_badge">Hide the update badge on Browse</string>
+    <string name="pref_hide_extension_updates_badge_summary">The Extensions tab still counts the updates</string>
 </resources>

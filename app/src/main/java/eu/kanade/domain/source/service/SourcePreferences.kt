@@ -93,6 +93,9 @@ class SourcePreferences(
     val notifyObsoleteExtensions: Preference<Boolean> = preferenceStore.getBoolean("notify_obsolete_extensions", false)
 
     val autoUpdateExtensions: Preference<Boolean> = preferenceStore.getBoolean("auto_update_extensions", false)
+
+    /** Leaves the extension update count off the Browse button of the navigation bar. */
+    val hideExtensionUpdatesBadge: Preference<Boolean> = preferenceStore.getBoolean("hide_extension_updates_badge", false)
     // TNK <--
 
     val extensionUpdatesCount: Preference<Int> = preferenceStore.getInt("ext_updates_count", 0)

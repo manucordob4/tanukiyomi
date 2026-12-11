@@ -186,6 +186,11 @@ data object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(TNKMR.strings.pref_auto_update_extensions),
                         subtitle = stringResource(TNKMR.strings.pref_auto_update_extensions_summary),
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.hideExtensionUpdatesBadge,
+                        title = stringResource(TNKMR.strings.pref_hide_extension_updates_badge),
+                        subtitle = stringResource(TNKMR.strings.pref_hide_extension_updates_badge_summary),
+                    ),
                     // TNK <--
                     Preference.PreferenceItem.MultiSelectListPreference(
                         preference = sourcePreferences.enabledContentWarnings,
