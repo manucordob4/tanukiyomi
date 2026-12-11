@@ -332,4 +332,9 @@
     <string name="pref_nav_icons_only_summary">The selected button doesn\'t show its name either</string>
     <string name="pref_tap_sounds">Tap sounds</string>
     <string name="pref_tap_sounds_summary">Clicks on every tap, even with the system\'s touch sounds off. Follows the media volume</string>
+    <string name="pref_app_icon">App icon</string>
+    <string name="app_icon_default">Classic</string>
+    <string name="app_icon_night">Night</string>
+    <string name="app_icon_matcha">Matcha</string>
+    <string name="app_icon_sakura">Sakura</string>
 </resources>

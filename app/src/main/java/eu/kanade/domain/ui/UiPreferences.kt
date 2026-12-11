@@ -5,6 +5,7 @@ import com.materialkolor.PaletteStyle
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.ui.model.AppIcon
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.BrowseNavLongPress
 import eu.kanade.domain.ui.model.NavTab
@@ -108,6 +109,9 @@ class UiPreferences(
     val navIconsOnly: Preference<Boolean> = preferenceStore.getBoolean("pref_nav_icons_only", false)
 
     val tapSounds: Preference<Boolean> = preferenceStore.getBoolean("pref_tap_sounds", false)
+
+    /** Mirrors the enabled launcher alias; app state, as a restore doesn't switch the alias. */
+    val appIcon: Preference<AppIcon> = preferenceStore.getEnum(Preference.appStateKey("app_icon"), AppIcon.DEFAULT)
 
     val showNavLibrary: Preference<Boolean> = preferenceStore.getBoolean("pref_show_library_button", true)
 

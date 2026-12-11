@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalLocale
 import com.materialkolor.PaletteStyle
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.AppIcon
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.BrowseNavLongPress
 import eu.kanade.domain.ui.model.RecentsNavLongPress
@@ -180,6 +181,17 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_app_language),
                     onClick = { navigator.push(AppLanguageRoute) },
                 ),
+                // TNK -->
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.appIcon,
+                    entries = AppIcon.entries.associateWith { stringResource(it.titleRes) },
+                    title = stringResource(TNKMR.strings.pref_app_icon),
+                    onValueChanged = {
+                        it.apply(context)
+                        true
+                    },
+                ),
+                // TNK <--
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.tabletUiMode,
                     entries = TabletUiMode.entries

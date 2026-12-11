@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tanukiyomi-specific file: backgrounds of the alternative launcher icons -->
+<resources>
+    <color name="ic_launcher_night_background">#2B2D27</color>
+    <color name="ic_launcher_matcha_background">#B9D0A2</color>
+    <color name="ic_launcher_sakura_background">#F4C6CF</color>
+</resources>
