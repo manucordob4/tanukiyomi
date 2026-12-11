@@ -115,9 +115,9 @@ not the upstream number, or users who already passed that number never run it.
 
 ### SQLDelight database migrations
 
-Tanukiyomi adds migrations `55.sqm`–`61.sqm` (`Database.Schema.version = 62`) on top of upstream `54.sqm`. That means Tanukiyomi has its own database schema lineage from `v1.0.0` onward:
+Tanukiyomi adds migrations `55.sqm`–`62.sqm` (`Database.Schema.version = 63`) on top of upstream `54.sqm`. That means Tanukiyomi has its own database schema lineage from `v1.0.0` onward:
 
-- When cherry-picking a schema change from Mihon or TachiyomiSY, **renumber the upstream `.sqm` file to the next Tanukiyomi migration (`62.sqm`, etc.)** — never overwrite `55.sqm`–`61.sqm`.
+- When cherry-picking a schema change from Mihon or TachiyomiSY, **renumber the upstream `.sqm` file to the next Tanukiyomi migration (`63.sqm`, etc.)** — never overwrite `55.sqm`–`62.sqm`.
 - Users migrating from future upstream TachiyomiSY/Mihon releases whose DB version reached `55+` cannot upgrade in place and should transfer via backup/restore instead.
 
 ### Native APK size

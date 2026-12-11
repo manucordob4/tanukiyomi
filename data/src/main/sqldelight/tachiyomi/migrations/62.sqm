@@ -1,0 +1,20 @@
+-- Tanukiyomi-specific file
+
+CREATE TABLE IF NOT EXISTS reading_session(
+    id INTEGER NOT NULL PRIMARY KEY,
+    manga_id INTEGER,
+    chapter_id INTEGER NOT NULL,
+    started_at INTEGER NOT NULL,
+    duration INTEGER NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS reading_session_started_at_index ON reading_session(started_at);
+CREATE INDEX IF NOT EXISTS reading_session_manga_id_index ON reading_session(manga_id);
+
+-- The history only keeps the last read of a chapter, so earlier reading is one approximate session on that day
+INSERT INTO reading_session(manga_id, chapter_id, started_at, duration)
+SELECT manga_id, chapter_id, read_at, read_duration
+FROM history
+WHERE read_at IS NOT NULL AND read_at > 0;
