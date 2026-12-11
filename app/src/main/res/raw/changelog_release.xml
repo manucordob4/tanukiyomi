@@ -1,6 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.4.0" changeDate="December 11, 2026">
+        <changelogtext>[b]Today[/b]</changelogtext>
+        <changelogtext>A Today tab with the entry to resume, the week's reading, the entries in progress and the newest chapters</changelogtext>
+        <changelogtext>History moves to the More tab, next to the week's reading</changelogtext>
+        <changelogtext>[b]Entries[/b]</changelogtext>
+        <changelogtext>A reading progress panel with the chapter to continue, and the time and days you spent on the entry</changelogtext>
+        <changelogtext>Score, rank and readers from MyAnimeList or AniList on every library entry</changelogtext>
+        <changelogtext>Chapters grouped into cards, with a mark on the one you are on</changelogtext>
+        <changelogtext>[b]Reader and statistics[/b]</changelogtext>
+        <changelogtext>A card between chapters that names the one you finished and the next one</changelogtext>
+        <changelogtext>A milestone when you reach the end of a completed series</changelogtext>
+        <changelogtext>Statistics count chapters, time and days from each reading session</changelogtext>
+        <changelogtext>[b]Look[/b]</changelogtext>
+        <changelogtext>Paper panels, heavy rounded titles and a tanuki that greets empty screens</changelogtext>
+        <changelogtext>Settings in two panes on tablets, with search on top of the list, and a wider Today for a tablet held sideways</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.3.0" changeDate="December 11, 2026">
         <changelogtext>[b]Files and browser[/b]</changelogtext>
         <changelogtext>A Files tab that reads comics from a folder, a WebDAV server or an SMB share, CSTR chapters included</changelogtext>
