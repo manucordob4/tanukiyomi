@@ -294,4 +294,8 @@
     <string name="browser_save_error">Couldn\'t save: %1$s</string>
     <string name="saved_searches_empty">No saved searches yet. Search the library, then save it here.</string>
     <string name="action_save_search">Save this search</string>
+    <string name="label_reading_activity">Reading activity</string>
+    <string name="stats_last_days">Last %1$d days</string>
+    <string name="stats_days_read">Days read</string>
+    <string name="stats_reading_empty">Nothing read in this period</string>
 </resources>

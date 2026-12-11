@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
+import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.GetTotalReadDuration
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -34,6 +35,7 @@ import tachiyomi.domain.manga.interactor.GetReadMangaNotInLibraryView
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
 import tachiyomi.source.local.isLocal
+import java.time.ZoneId
 
 @Inject
 @ViewModelKey
@@ -48,6 +50,9 @@ class StatsViewModel(
     // SY -->
     private val getReadMangaNotInLibraryView: GetReadMangaNotInLibraryView,
     // SY <--
+    // TNK -->
+    private val getHistory: GetHistory,
+    // TNK <--
 ) : ViewModel() {
 
     val state: StateFlow<StatsScreenState>
@@ -110,6 +115,9 @@ class StatsViewModel(
                     titles = titlesStatData,
                     chapters = chaptersStatData,
                     trackers = trackersStatData,
+                    // TNK -->
+                    reading = getReadingStatData(),
+                    // TNK <--
                 )
             }
             // SY -->
@@ -118,6 +126,25 @@ class StatsViewModel(
             .launchIn(viewModelScope)
         // SY <--
     }
+
+    // TNK -->
+    private suspend fun getReadingStatData(): StatsData.Reading {
+        val zone = ZoneId.systemDefault()
+        val days = getHistory.awaitReadTimes()
+            .groupBy { (_, readAt) ->
+                java.time.Instant.ofEpochMilli(readAt.toEpochMilliseconds()).atZone(zone).toLocalDate()
+            }
+            .map { (date, reads) ->
+                StatsData.Reading.Day(
+                    date = date,
+                    chapters = reads.size,
+                    mangaIds = reads.mapTo(mutableSetOf()) { (mangaId, _) -> mangaId },
+                )
+            }
+            .sortedBy { it.date }
+        return StatsData.Reading(days)
+    }
+    // TNK <--
 
     private fun getGlobalUpdateItemCount(libraryManga: List<LibraryManga>): Int {
         val includedCategories = preferences.updateCategories.get().map { it.toLong() } /* SY --> */.toSet()/* SY <-- */

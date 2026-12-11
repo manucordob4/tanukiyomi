@@ -294,4 +294,8 @@
     <string name="browser_save_error">No se pudo guardar: %1$s</string>
     <string name="saved_searches_empty">Aún no hay búsquedas guardadas. Busca en la biblioteca y guárdala aquí.</string>
     <string name="action_save_search">Guardar esta búsqueda</string>
+    <string name="label_reading_activity">Actividad de lectura</string>
+    <string name="stats_last_days">Últimos %1$d días</string>
+    <string name="stats_days_read">Días con lectura</string>
+    <string name="stats_reading_empty">Nada leído en este periodo</string>
 </resources>

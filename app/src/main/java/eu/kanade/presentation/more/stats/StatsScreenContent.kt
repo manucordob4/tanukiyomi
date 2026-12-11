@@ -1,17 +1,36 @@
 package eu.kanade.presentation.more.stats
 
+import android.text.format.DateFormat
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.stats.components.StatsItem
 import eu.kanade.presentation.more.stats.components.StatsOverviewItem
 import eu.kanade.presentation.more.stats.data.StatsData
@@ -21,11 +40,14 @@ import mihon.icons.materialsymbols.rounded.CollectionsBookmark
 import mihon.icons.materialsymbols.rounded.LocalLibrary
 import mihon.icons.materialsymbols.rounded.Schedule
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.SectionCard
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
@@ -54,6 +76,11 @@ fun StatsScreenContent(
             item {
                 TrackerStats(state.trackers)
             }
+            // TNK -->
+            item {
+                ReadingStats(state.reading)
+            }
+            // TNK <--
         }
         // TNK -->
     }
@@ -168,3 +195,117 @@ private fun LazyItemScope.TrackerStats(
         }
     }
 }
+
+// TNK -->
+private enum class ReadingPeriod(val days: Long?) {
+    Week(7),
+    Month(30),
+    All(null),
+}
+
+private const val MAX_DAY_ROWS = 30
+
+@Composable
+private fun LazyItemScope.ReadingStats(
+    data: StatsData.Reading,
+) {
+    // Saveable, as the item loses plain state when it scrolls out of the list
+    var period by rememberSaveable { mutableStateOf(ReadingPeriod.Week) }
+    val periodDays = remember(period, data.days) {
+        val from = period.days?.let { LocalDate.now().minusDays(it - 1) }
+        data.days.filter { from == null || !it.date.isBefore(from) }
+    }
+    val locale = LocalLocale.current.platformLocale
+    val dateFormatter = remember(locale) {
+        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMM"), locale)
+    }
+
+    SectionCard(TNKMR.strings.label_reading_activity) {
+        Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+            ReadingPeriod.entries.forEach { entry ->
+                FilterChip(
+                    selected = entry == period,
+                    onClick = { period = entry },
+                    label = {
+                        Text(
+                            text = when (entry.days) {
+                                null -> stringResource(MR.strings.all)
+                                else -> stringResource(TNKMR.strings.stats_last_days, entry.days)
+                            },
+                        )
+                    },
+                )
+            }
+        }
+        Row(modifier = Modifier.padding(vertical = MaterialTheme.padding.small)) {
+            StatsItem(
+                periodDays.sumOf { it.chapters }.toString(),
+                stringResource(MR.strings.chapters),
+            )
+            StatsItem(
+                periodDays.flatMapTo(mutableSetOf()) { it.mangaIds }.size.toString(),
+                stringResource(MR.strings.label_titles_section),
+            )
+            StatsItem(
+                periodDays.size.toString(),
+                stringResource(TNKMR.strings.stats_days_read),
+            )
+        }
+        if (periodDays.isEmpty()) {
+            Text(
+                text = stringResource(TNKMR.strings.stats_reading_empty),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@SectionCard
+        }
+        val maxChapters = periodDays.maxOf { it.chapters }
+        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)) {
+            periodDays.takeLast(MAX_DAY_ROWS).asReversed().forEach { day ->
+                ReadingDayBar(
+                    date = dateFormatter.format(day.date),
+                    fraction = day.chapters.toFloat() / maxChapters,
+                    chapters = day.chapters,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReadingDayBar(
+    date: String,
+    fraction: Float,
+    chapters: Int,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = date,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.width(56.dp),
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(12.dp)
+                .clip(MaterialTheme.shapes.small)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(fraction)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
+        Text(
+            text = chapters.toString(),
+            style = MaterialTheme.typography.labelSmall,
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(36.dp),
+        )
+    }
+}
+// TNK <--

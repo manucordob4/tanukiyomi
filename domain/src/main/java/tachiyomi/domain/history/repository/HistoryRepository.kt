@@ -6,6 +6,7 @@ import tachiyomi.domain.history.model.HistoryReadState
 import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.model.PendingHistoryDeletion
+import kotlin.time.Instant
 
 interface HistoryRepository {
 
@@ -59,5 +60,8 @@ interface HistoryRepository {
 
     /** Read state of each chapter in the history, by chapter id. */
     fun getReadStates(): Flow<Map<Long, HistoryReadState>>
+
+    /** Entry id and last read time of each chapter in the history. */
+    suspend fun getReadTimes(): List<Pair<Long, Instant>>
     // TNK <--
 }

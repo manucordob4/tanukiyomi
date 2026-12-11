@@ -19,6 +19,7 @@ import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.model.PendingHistoryDeletion
 import tachiyomi.domain.history.repository.HistoryRepository
+import kotlin.time.Instant
 
 @Inject
 @SingleIn(AppScope::class)
@@ -41,6 +42,13 @@ class HistoryRepositoryImpl(
             }
             .subscribeToList()
             .map { it.toMap() }
+    }
+
+    override suspend fun getReadTimes(): List<Pair<Long, Instant>> {
+        return database.historyQueries
+            .readTimes()
+            .awaitAsList()
+            .mapNotNull { row -> row.read_at?.let { row.manga_id to it } }
     }
     // TNK <--
 

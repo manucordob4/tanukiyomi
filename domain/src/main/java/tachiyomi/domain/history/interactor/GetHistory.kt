@@ -6,6 +6,7 @@ import tachiyomi.domain.history.model.History
 import tachiyomi.domain.history.model.HistoryReadState
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.repository.HistoryRepository
+import kotlin.time.Instant
 
 @Inject
 class GetHistory(
@@ -23,6 +24,10 @@ class GetHistory(
     // TNK -->
     fun subscribeReadStates(): Flow<Map<Long, HistoryReadState>> {
         return repository.getReadStates()
+    }
+
+    suspend fun awaitReadTimes(): List<Pair<Long, Instant>> {
+        return repository.getReadTimes()
     }
     // TNK <--
 }

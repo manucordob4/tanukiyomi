@@ -152,4 +152,9 @@ FROM (
     GROUP BY chapter.manga_id
 ) AS latest
 JOIN chapter ON chapter.id = latest.chapter_id;
+
+readTimes:
+SELECT manga_id, read_at
+FROM history
+WHERE read_at IS NOT NULL AND read_at > 0;
 -- TNK <--
