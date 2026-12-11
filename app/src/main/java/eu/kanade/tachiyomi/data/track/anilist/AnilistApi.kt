@@ -7,6 +7,7 @@ import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.network.okHttpClient
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALUser
+import eu.kanade.tachiyomi.data.track.model.TrackCommunityStats
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.network.dataOrElse
@@ -17,6 +18,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import mihon.graphql.anilist.AniListAddMangaMutation
 import mihon.graphql.anilist.AniListDeleteMangaMutation
+import mihon.graphql.anilist.AniListGetCommunityStatsQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
@@ -210,6 +212,29 @@ class AnilistApi(
         return getMangaDetails(id.toIntOrNull() ?: return null)
     }
     // SY <--
+
+    // TNK -->
+    suspend fun getCommunityStats(remoteId: Long): TrackCommunityStats? {
+        return graphQlClient
+            .query(
+                AniListGetCommunityStatsQuery(manga_id = remoteId.toInt()),
+            )
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get community stats",
+                default = { null },
+            ) {
+                it.Media?.let { media ->
+                    TrackCommunityStats(
+                        score = media.averageScore?.let { percent -> percent / 10.0 },
+                        // AniList ranks per format and period, not overall
+                        rank = null,
+                        members = media.popularity?.toLong(),
+                    )
+                }
+            }
+    }
+    // TNK <--
 
     private fun createFuzzyDate(dateValue: Long): FuzzyDateInput {
         // all absent/null

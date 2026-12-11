@@ -4,6 +4,7 @@ import androidx.annotation.CallSuper
 import androidx.annotation.DrawableRes
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.track.model.TrackCommunityStats
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import kotlinx.coroutines.flow.Flow
@@ -100,4 +101,9 @@ interface Tracker {
 
     suspend fun searchById(id: String): TrackSearch?
     // SY <--
+
+    // TNK -->
+    // Null when the tracker has no community stats or doesn't know the entry
+    suspend fun getCommunityStats(remoteId: Long): TrackCommunityStats? = null
+    // TNK <--
 }

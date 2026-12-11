@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.data.track.BaseTracker
 import eu.kanade.tachiyomi.data.track.DeletableTracker
 import eu.kanade.tachiyomi.data.track.TrackerDependencies
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALOAuth
+import eu.kanade.tachiyomi.data.track.model.TrackCommunityStats
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import kotlinx.serialization.json.Json
@@ -258,6 +259,12 @@ class Anilist(
     override suspend fun searchById(id: String): TrackSearch? {
         return api.searchById(id)
     }
+
+    // TNK -->
+    override suspend fun getCommunityStats(remoteId: Long): TrackCommunityStats? {
+        return api.getCommunityStats(remoteId)
+    }
+    // TNK <--
     // SY <--
 
     fun saveOAuth(alOAuth: ALOAuth?) {

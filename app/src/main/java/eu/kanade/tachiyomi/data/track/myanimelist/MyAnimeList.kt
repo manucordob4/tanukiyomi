@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.BaseTracker
 import eu.kanade.tachiyomi.data.track.DeletableTracker
 import eu.kanade.tachiyomi.data.track.TrackerDependencies
+import eu.kanade.tachiyomi.data.track.model.TrackCommunityStats
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALOAuth
@@ -171,6 +172,12 @@ class MyAnimeList(
     override suspend fun searchById(id: String): TrackSearch {
         return api.getMangaDetails(id.toInt())
     }
+
+    // TNK -->
+    override suspend fun getCommunityStats(remoteId: Long): TrackCommunityStats {
+        return api.getCommunityStats(remoteId)
+    }
+    // TNK <--
     // SY <--
 
     fun getIfAuthExpired(): Boolean {

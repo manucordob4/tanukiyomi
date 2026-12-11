@@ -19,6 +19,11 @@ data class MALManga(
     @SerialName("start_date")
     val startDate: String?,
     val authors: List<MALAuthorNode> = emptyList(),
+    // TNK -->
+    val rank: Long? = null,
+    @SerialName("num_list_users")
+    val numListUsers: Long? = null,
+    // TNK <--
 )
 
 @Serializable

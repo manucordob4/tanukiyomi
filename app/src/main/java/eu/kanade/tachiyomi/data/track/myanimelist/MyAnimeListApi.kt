@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.track.myanimelist
 import android.net.Uri
 import androidx.core.net.toUri
 import eu.kanade.tachiyomi.data.database.models.Track
+import eu.kanade.tachiyomi.data.track.model.TrackCommunityStats
 import eu.kanade.tachiyomi.data.track.model.TrackMangaMetadata
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALListItem
@@ -228,6 +229,30 @@ class MyAnimeListApi(
     }
     // SY <--
 
+    // TNK -->
+    suspend fun getCommunityStats(remoteId: Long): TrackCommunityStats {
+        return withContext(Dispatchers.IO) {
+            val url = "$BASE_API_URL/manga".toUri().buildUpon()
+                .appendPath(remoteId.toString())
+                .appendQueryParameter("fields", SEARCH_FIELDS)
+                .build()
+            with(json) {
+                authClient.newCall(GET(url.toString()))
+                    .awaitSuccess()
+                    .parseAs<MALManga>()
+                    .let {
+                        TrackCommunityStats(
+                            // MAL leaves the mean out until enough users have scored the manga
+                            score = it.mean.takeIf { mean -> mean > 0 },
+                            rank = it.rank,
+                            members = it.numListUsers,
+                        )
+                    }
+            }
+        }
+    }
+    // TNK <--
+
     private suspend fun getListPage(offset: Int): MALSearchResult {
         return withContext(Dispatchers.IO) {
             val urlBuilder = "$BASE_API_URL/users/@me/mangalist".toUri().buildUpon()
@@ -311,7 +336,8 @@ class MyAnimeListApi(
         private const val BASE_API_URL = "https://api.myanimelist.net/v2"
 
         private const val SEARCH_FIELDS =
-            "id,title,synopsis,num_chapters,mean,main_picture,status,media_type,start_date,authors{first_name,last_name}"
+            "id,title,synopsis,num_chapters,mean,main_picture,status,media_type,start_date,authors{first_name,last_name}" +
+                /* TNK --> */ ",rank,num_list_users" /* TNK <-- */
 
         private const val LIST_PAGINATION_AMOUNT = 250
 
