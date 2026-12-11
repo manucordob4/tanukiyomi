@@ -82,7 +82,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 49 | Natural sort of downloaded chapter files | T | small | ✅ 661ea09a8f |
 | 50 | Download folders by category | U | medium | ✅ a959a7d971 (new series only; existing ones keep their folder) |
 | 51 | Random hash in CBZ files | U | small | ✅ 0a9d5a246b |
-| 52 | Fix CBZ name collisions | U | small | ⛔ needs every chapter lookup (cache, provider, rename, delete) to know the chapter's siblings; much bigger than small |
+| 52 | Fix CBZ name collisions | U | small | ✅ 1d09a36216 (a chapter whose name another of the entry shares is saved under its hashed name; lookups already accept it) |
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
 | 54 | CSTR chapter format | U | long | ⏸ deferred; own format of the fork author (MIT spec); read-only at most |
 | 55 | "Files" tab: local comic browser | U | long | ✅ Files tab: a folder opens as an entry whose comics are its chapters (the local source entry inside its folder); first-page thumbnails and covers |
