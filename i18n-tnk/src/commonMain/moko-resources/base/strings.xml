@@ -264,4 +264,11 @@
     <string name="action_expand_category">Expand category</string>
     <string name="action_collapse_category">Collapse category</string>
     <string name="action_add_anime4k">Add Anime4K (2× upscale)</string>
+    <string name="label_files">Files</string>
+    <string name="files_change_folder">Change folder</string>
+    <string name="files_reset_folder">Use the local source folder</string>
+    <string name="files_empty">No comics here</string>
+    <string name="files_open_error">Couldn\'t open %1$s</string>
+    <string name="files_list_error">Couldn\'t read this folder</string>
+    <string name="files_up">Up a folder</string>
 </resources>

@@ -85,8 +85,8 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 52 | Fix CBZ name collisions | U | small | ⬜ |
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
 | 54 | CSTR chapter format | U | long | ⏸ deferred; own format of the fork author (MIT spec); read-only at most |
-| 55 | "Files" tab: local comic browser | U | long | ⏸ deferred |
-| 56 | Read remote comics over WebDAV or SMB | U | long | ⏸ deferred |
+| 55 | "Files" tab: local comic browser | U | long | ✅ Files tab: a folder opens as an entry whose comics are its chapters (the local source entry inside its folder); first-page thumbnails and covers |
+| 56 | Read remote comics over WebDAV or SMB | U | long | 🔄 in progress |
 | 57 | Chapter sync to WebDAV or OneDrive | U | long | ⏸ deferred |
 
 ## Backups

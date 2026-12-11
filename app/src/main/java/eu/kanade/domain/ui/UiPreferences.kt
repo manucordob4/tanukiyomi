@@ -103,6 +103,8 @@ class UiPreferences(
 
     val showNavBrowse: Preference<Boolean> = preferenceStore.getBoolean("pref_show_browse_button", true)
 
+    val showNavFiles: Preference<Boolean> = preferenceStore.getBoolean("pref_show_files_button", true)
+
     val navTabOrder: Preference<List<NavTab>> = preferenceStore.getObjectFromString(
         "pref_nav_tab_order",
         NavTab.entries,
@@ -115,6 +117,7 @@ class UiPreferences(
         NavTab.UPDATES -> showNavUpdates
         NavTab.HISTORY -> showNavHistory
         NavTab.BROWSE -> showNavBrowse
+        NavTab.FILES -> showNavFiles
     }
     // TNK <--
 

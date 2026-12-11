@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.data.cache.PagePreviewCache
 import eu.kanade.tachiyomi.data.coil.BufferedSourceFetcher
 import eu.kanade.tachiyomi.data.coil.CoverRequestInterceptor
 import eu.kanade.tachiyomi.data.coil.ExtensionIconFetcher
+import eu.kanade.tachiyomi.data.coil.FileThumbnailFetcher
 import eu.kanade.tachiyomi.data.coil.ImageDecoder
 import eu.kanade.tachiyomi.data.coil.InstalledExtensionIconKeyer
 import eu.kanade.tachiyomi.data.coil.InstalledSourceIconKeyer
@@ -312,6 +313,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 // SY -->
                 add(PagePreviewFetcher.Factory(callFactoryLazy, pagePreviewCache, sourceManager))
                 // SY <--
+                // TNK -->
+                add(FileThumbnailFetcher.Factory(context))
+                add(FileThumbnailFetcher.Key())
+                // TNK <--
                 // Keyer
                 add(MangaCoverKeyer(coverCache))
                 add(MangaKeyer(coverCache))

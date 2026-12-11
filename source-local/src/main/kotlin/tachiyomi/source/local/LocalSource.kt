@@ -50,6 +50,7 @@ import tachiyomi.source.local.filter.OrderBy
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.io.Archive
 import tachiyomi.source.local.io.Format
+import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.io.MAX_GROUP_DEPTH
 import tachiyomi.source.local.io.findGroupSubfolderChildren
@@ -309,6 +310,14 @@ class LocalSource(
 
     // Manga details related
     private suspend fun getMangaDetails(manga: SManga): SManga = withContext(Dispatchers.IO) {
+        // TNK -->
+        // A book from the Files tab has no folder of metadata; its title comes from where it was opened
+        if (LocalBook.isBook(manga.url)) {
+            LocalBook.coverFile(context, manga.url).takeIf { it.exists() }?.let { manga.thumbnail_url = it.path }
+            manga.initialized = true
+            return@withContext manga
+        }
+        // TNK <--
         coverManager.find(manga.url)?.let {
             manga.thumbnail_url = it.uri.toString()
         }
@@ -480,6 +489,29 @@ class LocalSource(
     // Chapters
     private suspend fun getChapterList(manga: SManga): List<SChapter> = withContext(Dispatchers.IO) {
         // TNK -->
+        // A folder opened from the Files tab: its comics are the chapters, and pages lying in it are one more
+        if (LocalBook.isFileBook(manga.url)) {
+            val folder = fileSystem.resolveBook(manga.url)
+                ?: error(context.stringResource(MR.strings.chapter_not_found))
+            val children = folder.listFiles().orEmpty().filterNot { it.name.orEmpty().startsWith('.') }
+            val comics = children.filter { !it.isDirectory && LocalBook.isComicName(it.name.orEmpty()) }
+            val hasPages = children.any { !it.isDirectory && LocalBook.isImageName(it.name.orEmpty()) }
+            val chapterFiles = comics.sortedWith { first, second ->
+                first.name.orEmpty().compareToCaseInsensitiveNaturalOrder(second.name.orEmpty())
+            } + listOfNotNull(folder.takeIf { hasPages })
+            return@withContext chapterFiles.map { file ->
+                SChapter.create().apply {
+                    url = LocalBook.FILE_PREFIX + file.uri
+                    name = if (file == folder) manga.title else file.nameWithoutExtension.orEmpty()
+                    date_upload = file.lastModified()
+                    chapter_number = ChapterRecognition
+                        .parseChapterNumber(manga.title, name, chapter_number.toDouble())
+                        .toFloat()
+                }
+            }.reversed()
+        }
+        // TNK <--
+        // TNK -->
         val preferFileNames = localSourcePreferFileNames.get()
         // TNK <--
         val chapters = fileSystem.getFilesInMangaDirectory(manga.url)
@@ -545,6 +577,12 @@ class LocalSource(
 
     fun getFormat(chapter: SChapter): Format {
         try {
+            // TNK -->
+            if (LocalBook.isFileBook(chapter.url)) {
+                return fileSystem.resolveBook(chapter.url)?.let(Format.Companion::valueOf)
+                    ?: throw Exception(context.stringResource(MR.strings.chapter_not_found))
+            }
+            // TNK <--
             // TNK -->
             val slash = chapter.url.lastIndexOf('/')
             val chapterFile = if (slash > 0) {

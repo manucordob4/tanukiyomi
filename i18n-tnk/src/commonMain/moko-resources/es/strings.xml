@@ -264,4 +264,11 @@
     <string name="action_expand_category">Desplegar categoría</string>
     <string name="action_collapse_category">Plegar categoría</string>
     <string name="action_add_anime4k">Añadir Anime4K (escala ×2)</string>
+    <string name="label_files">Archivos</string>
+    <string name="files_change_folder">Cambiar carpeta</string>
+    <string name="files_reset_folder">Usar la carpeta de la fuente local</string>
+    <string name="files_empty">Aquí no hay cómics</string>
+    <string name="files_open_error">No se pudo abrir %1$s</string>
+    <string name="files_list_error">No se pudo leer esta carpeta</string>
+    <string name="files_up">Subir una carpeta</string>
 </resources>

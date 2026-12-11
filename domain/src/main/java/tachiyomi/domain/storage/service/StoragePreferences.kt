@@ -18,4 +18,10 @@ class StoragePreferences(
         Preference.appStateKey("storage_dir"),
         folderProvider.path(),
     )
+
+    // TNK -->
+
+    /** The folder the Files tab opens on; empty for the local source folder. */
+    val filesDirectory: Preference<String> = preferenceStore.getString(Preference.appStateKey("files_directory"), "")
+    // TNK <--
 }

@@ -25,6 +25,7 @@ import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Error
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
+import mihon.icons.materialsymbols.rounded.Folder
 import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.QueryStats
@@ -59,6 +60,7 @@ fun MoreScreen(
     // TNK -->
     showNavLibrary: Boolean,
     showNavBrowse: Boolean,
+    showNavFiles: Boolean,
     // TNK <--
     onClickDownloadQueue: () -> Unit,
     onClickCategories: () -> Unit,
@@ -76,6 +78,7 @@ fun MoreScreen(
     onClickReadingLists: () -> Unit,
     onClickLibrary: () -> Unit,
     onClickBrowse: () -> Unit,
+    onClickFiles: () -> Unit,
     // TNK <--
 ) {
     val uriHandler = LocalUriHandler.current
@@ -136,6 +139,11 @@ fun MoreScreen(
         if (!showNavBrowse) {
             add(moreLink(stringResource(MR.strings.browse), MaterialSymbols.Rounded.Explore, onClickBrowse))
         }
+        // TNK -->
+        if (!showNavFiles) {
+            add(moreLink(stringResource(TNKMR.strings.label_files), MaterialSymbols.Rounded.Folder, onClickFiles))
+        }
+        // TNK <--
         add(
             moreLink(
                 stringResource(MR.strings.label_download_queue),

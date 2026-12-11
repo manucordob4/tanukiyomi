@@ -9,6 +9,7 @@ enum class NavTab {
     UPDATES,
     HISTORY,
     BROWSE,
+    FILES,
     ;
 
     companion object {

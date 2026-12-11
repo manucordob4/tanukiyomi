@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +40,7 @@ import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.FeedRefreshEvent
+import eu.kanade.tachiyomi.ui.files.FilesTab
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.library.LibrarySearchEvent
 import eu.kanade.tachiyomi.ui.library.LibraryTab
@@ -62,10 +64,14 @@ import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.predictiveBackPop
 import mihon.core.navigation.rememberNavigator
 import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Folder
+import mihon.icons.materialsymbols.roundedfilled.Folder
 import mihon.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -126,6 +132,21 @@ sealed interface TopLevelRoute : NavKey {
             )
         }
     }
+
+    // TNK -->
+    @Serializable
+    data object Files : TopLevelRoute {
+        @Composable
+        override fun options(isSelected: Boolean): TabOptions {
+            return TabOptions(
+                title = stringResource(TNKMR.strings.label_files),
+                icon = rememberVectorPainter(
+                    if (isSelected) MaterialSymbols.RoundedFilled.Folder else MaterialSymbols.Rounded.Folder,
+                ),
+            )
+        }
+    }
+    // TNK <--
 
     @Serializable
     data object More : TopLevelRoute {
@@ -270,6 +291,12 @@ fun HomeScreen() {
                     BrowseTab()
                 }
 
+                // TNK -->
+                entry<TopLevelRoute.Files> {
+                    FilesTab()
+                }
+                // TNK <--
+
                 entry<TopLevelRoute.More> {
                     MoreTab()
                 }
@@ -394,6 +421,7 @@ private fun NavTab.route(): TopLevelRoute = when (this) {
     NavTab.UPDATES -> TopLevelRoute.Updates
     NavTab.HISTORY -> TopLevelRoute.History
     NavTab.BROWSE -> TopLevelRoute.Browse
+    NavTab.FILES -> TopLevelRoute.Files
 }
 
 /** The tabs shown in the navigation bar, in the user's order; More always shows, last. */

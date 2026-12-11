@@ -68,6 +68,7 @@ private val NavTab.titleRes
         NavTab.UPDATES -> MR.strings.label_recent_updates
         NavTab.HISTORY -> MR.strings.label_recent_manga
         NavTab.BROWSE -> MR.strings.browse
+        NavTab.FILES -> TNKMR.strings.label_files
     }
 
 private fun List<NavTab>.move(from: Int, to: Int): List<NavTab> = toMutableList().apply { add(to, removeAt(from)) }

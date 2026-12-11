@@ -49,6 +49,7 @@ import eu.kanade.tachiyomi.ui.category.genre.SortTagScreen
 import eu.kanade.tachiyomi.ui.category.sources.SourceCategoryScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
+import eu.kanade.tachiyomi.ui.files.FilesTab
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
@@ -304,6 +305,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<TopLevelRoute.Browse> {
         BrowseTab()
+    }
+    entry<TopLevelRoute.Files> {
+        FilesTab()
     }
     // TNK <--
     entry<SourcesRoute> { route ->
