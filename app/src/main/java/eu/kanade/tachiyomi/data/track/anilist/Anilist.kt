@@ -259,13 +259,13 @@ class Anilist(
     override suspend fun searchById(id: String): TrackSearch? {
         return api.searchById(id)
     }
+    // SY <--
 
     // TNK -->
     override suspend fun getCommunityStats(remoteId: Long): TrackCommunityStats? {
         return api.getCommunityStats(remoteId)
     }
     // TNK <--
-    // SY <--
 
     fun saveOAuth(alOAuth: ALOAuth?) {
         trackPreferences.trackToken(this).set(json.encodeToString(alOAuth))

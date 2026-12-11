@@ -172,13 +172,13 @@ class MyAnimeList(
     override suspend fun searchById(id: String): TrackSearch {
         return api.getMangaDetails(id.toInt())
     }
+    // SY <--
 
     // TNK -->
     override suspend fun getCommunityStats(remoteId: Long): TrackCommunityStats {
         return api.getCommunityStats(remoteId)
     }
     // TNK <--
-    // SY <--
 
     fun getIfAuthExpired(): Boolean {
         return trackPreferences.trackAuthExpired(this).get()
