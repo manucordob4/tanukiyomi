@@ -57,6 +57,8 @@ class UiPreferences(
 
     /** On by default, as the tablet layout always opened it expanded. */
     val expandMangaDescription: Preference<Boolean> = preferenceStore.getBoolean("expand_manga_description", true)
+
+    val coverSoftwareRendering: Preference<Boolean> = preferenceStore.getBoolean("cover_software_rendering", false)
     // TNK <--
 
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)

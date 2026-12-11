@@ -230,6 +230,11 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.expandMangaDescription,
                     title = stringResource(TNKMR.strings.pref_expand_manga_description),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.coverSoftwareRendering,
+                    title = stringResource(TNKMR.strings.pref_cover_software_rendering),
+                    subtitle = stringResource(TNKMR.strings.pref_cover_software_rendering_summary),
+                ),
                 // TNK <--
             ),
         )

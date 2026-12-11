@@ -80,6 +80,13 @@ fun MangaCoverDialog(
     onDismissRequest: () -> Unit,
 ) {
     val useNewRenderer = LocalContext.current.appGraph.basePreferences.highQualityRenderer.get()
+    // TNK -->
+    val coverBitmapConfig = if (LocalContext.current.appGraph.uiPreferences.coverSoftwareRendering.get()) {
+        Bitmap.Config.ARGB_8888
+    } else {
+        Bitmap.Config.HARDWARE
+    }
+    // TNK <--
     val view = LocalView.current
 
     Dialog(
@@ -248,7 +255,7 @@ fun MangaCoverDialog(
                                 // Because SSIV needs to thoroughly read the image
                                 val copy = (drawable as? BitmapDrawable)
                                     ?.bitmap
-                                    ?.copy(Bitmap.Config.HARDWARE, false)
+                                    ?.copy(/* TNK --> */ coverBitmapConfig /* TNK <-- */, false)
                                     ?.toDrawable(view.context.resources)
                                     ?: drawable
                                 view.setImage(copy, ReaderPageImageView.Config(zoomDuration = 500))

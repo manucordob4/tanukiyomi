@@ -305,4 +305,6 @@
     <string name="pref_expand_manga_description">Open entry descriptions expanded</string>
     <string name="action_continue_chapter">Continue chapter %1$s</string>
     <string name="action_start_chapter">Start chapter %1$s</string>
+    <string name="pref_cover_software_rendering">Draw covers in software</string>
+    <string name="pref_cover_software_rendering_summary">Fixes covers that stay blank on some devices, at the cost of more memory</string>
 </resources>
