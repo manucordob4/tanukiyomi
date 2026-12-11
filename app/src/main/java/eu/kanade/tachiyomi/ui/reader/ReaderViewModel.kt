@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.data.saver.sharpenedWebp
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
@@ -113,6 +114,7 @@ import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.core.common.Constants
+import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
@@ -125,9 +127,11 @@ import tachiyomi.domain.chapter.repository.ChapterPageOffsetRepository
 import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.history.interactor.AddReadingSession
+import tachiyomi.domain.history.interactor.GetMangaReadingTotals
 import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.history.interactor.UpsertHistory
 import tachiyomi.domain.history.model.HistoryUpdate
+import tachiyomi.domain.history.model.MangaReadingTotals
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.GetMergedMangaById
@@ -164,6 +168,7 @@ class ReaderViewModel(
     private val upsertHistory: UpsertHistory,
     // TNK -->
     private val addReadingSession: AddReadingSession,
+    private val getMangaReadingTotals: GetMangaReadingTotals,
     // TNK <--
     private val updateChapter: UpdateChapter,
     private val setMangaViewerFlags: SetMangaViewerFlags,
@@ -1346,6 +1351,38 @@ class ReaderViewModel(
         mutableState.update { it.copy(dialog = null) }
     }
 
+    // TNK -->
+    private var seriesFinishedCheck: Job? = null
+
+    /**
+     * Called when the viewer reaches the first or the last chapter's edge. Shows the "Series finished" milestone,
+     * once per entry, when the user has just read the last page of a finished entry with nothing left unread.
+     */
+    fun onReachedChapterEdge() {
+        val manga = manga ?: return
+        val state = state.value
+        val chapter = state.viewerChapters?.takeIf { it.nextChapter == null }?.currChapter ?: return
+        val onLastPage = state.currentPage >= state.totalPages - 1
+        if (incognitoMode || !chapter.chapter.read || !onLastPage || seriesFinishedCheck != null) return
+        if (manga.id.toString() in readerPreferences.seriesFinishedShown.get()) return
+
+        seriesFinishedCheck = viewModelScope.launch {
+            // Behind the write that marked the chapter read
+            val chapters = progressWrites.withLock {
+                unfilteredChapterList = null
+                getUnfilteredChapterList()
+            }
+            if (!isSeriesFinished(manga.status, chapters)) return@launch
+
+            readerPreferences.seriesFinishedShown.getAndSet { it + manga.id.toString() }
+            val totals = getMangaReadingTotals.await(manga.id)
+            mutableState.update {
+                it.copy(dialog = Dialog.SeriesFinished(manga.title, chapters.size, totals))
+            }
+        }
+    }
+    // TNK <--
+
     /**
      * Saves the image of the selected page on the pictures directory and notifies the UI of the result.
      * There's also a notification to allow sharing the image somewhere else or deleting it.
@@ -1684,6 +1721,11 @@ class ReaderViewModel(
 
         // TNK -->
         data object PageGrid : Dialog
+        data class SeriesFinished(
+            val mangaTitle: String,
+            val chapterCount: Int,
+            val totals: MangaReadingTotals,
+        ) : Dialog
         // TNK <--
 
         data class PageActions(
@@ -1719,3 +1761,12 @@ class ReaderViewModel(
 }
 
 private val PROGRESS_SAVE_DELAY = 2.seconds
+
+// TNK -->
+
+/** Whether the entry has finished publishing and every one of its [chapters] has been read. */
+internal fun isSeriesFinished(status: Long, chapters: List<Chapter>): Boolean {
+    val finished = status == SManga.COMPLETED.toLong() || status == SManga.PUBLISHING_FINISHED.toLong()
+    return finished && chapters.isNotEmpty() && chapters.all { it.read }
+}
+// TNK <--

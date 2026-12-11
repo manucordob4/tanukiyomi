@@ -394,6 +394,10 @@ class ReaderPreferences(
         preferenceStore.getString(Preference.appStateKey("eink_previous_settings"), "")
 
     val sharpenSavedPages: Preference<Boolean> = preferenceStore.getBoolean("sharpen_saved_pages", false)
+
+    /** Ids of the entries whose "Series finished" milestone has been shown. */
+    val seriesFinishedShown: Preference<Set<String>> =
+        preferenceStore.getStringSet(Preference.appStateKey("series_finished_shown"), emptySet())
     // TNK <--
 
     val centerMarginType: Preference<Int> = preferenceStore.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)

@@ -91,6 +91,7 @@ import eu.kanade.presentation.reader.ReaderPageActionsDialog
 import eu.kanade.presentation.reader.ReaderPageGrid
 import eu.kanade.presentation.reader.ReaderPageIndicator
 import eu.kanade.presentation.reader.ReadingModeSelectDialog
+import eu.kanade.presentation.reader.SeriesFinishedDialog
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
@@ -504,6 +505,17 @@ class ReaderActivity : BaseActivity() {
                             onDismissRequest = onDismissRequest,
                         )
                     }
+                }
+                is ReaderViewModel.Dialog.SeriesFinished -> {
+                    SeriesFinishedDialog(
+                        dialog = dialog,
+                        onDismissRequest = onDismissRequest,
+                        onOpenSeries = {
+                            onDismissRequest()
+                            openMangaScreen()
+                            finish()
+                        },
+                    )
                 }
                 // TNK <--
                 // SY -->
@@ -1570,6 +1582,10 @@ class ReaderActivity : BaseActivity() {
         if (!viewModel.state.value.menuVisible) {
             setMenuVisibility(true)
         }
+        // TNK -->
+        // The viewers show the menu at the edges of the chapters, and only there
+        viewModel.onReachedChapterEdge()
+        // TNK <--
     }
 
     /**
