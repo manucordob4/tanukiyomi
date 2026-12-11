@@ -18,11 +18,13 @@ import androidx.compose.ui.text.style.TextOverflow
 fun ExpressiveAppBar(
     title: String,
     scrollBehavior: TopAppBarScrollBehavior,
+    subtitle: String? = null,
     navigateUp: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     LargeFlexibleTopAppBar(
         title = { Text(text = title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        subtitle = subtitle?.let { { Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         navigationIcon = {
             if (navigateUp != null) {
                 IconButton(onClick = navigateUp) { UpIcon() }

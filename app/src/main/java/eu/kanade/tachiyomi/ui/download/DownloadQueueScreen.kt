@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.ui.download
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.DropdownMenuItem
@@ -24,15 +22,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.components.NestedMenuItem
 import eu.kanade.presentation.download.DownloadQueueList
 import mihon.core.navigation.LocalNavigator
@@ -41,8 +38,8 @@ import mihon.icons.materialsymbols.automirroredrounded.Sort
 import mihon.icons.materialsymbols.roundedfilled.Pause
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.util.ReadableWidth
@@ -57,7 +54,7 @@ fun DownloadQueueScreen() {
         derivedStateOf { downloadList.sumOf { it.downloads.size } }
     }
 
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = TopAppBarDefaults./* TNK --> */ exitUntilCollapsedScrollBehavior /* TNK <-- */(rememberTopAppBarState())
     var fabExpanded by remember { mutableStateOf(true) }
     val nestedScrollConnection = remember {
         // All this lines just for fab state :/
@@ -83,27 +80,15 @@ fun DownloadQueueScreen() {
 
     Scaffold(
         topBar = {
-            AppBar(
-                titleContent = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = stringResource(MR.strings.label_download_queue),
-                            maxLines = 1,
-                            modifier = Modifier.weight(1f, false),
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (downloadCount > 0) {
-                            val pillAlpha = if (isSystemInDarkTheme()) 0.12f else 0.08f
-                            Pill(
-                                text = "$downloadCount",
-                                modifier = Modifier.padding(start = 4.dp),
-                                color = MaterialTheme.colorScheme.onBackground
-                                    .copy(alpha = pillAlpha),
-                                fontSize = 14.sp,
-                            )
-                        }
-                    }
+            // TNK -->
+            ExpressiveAppBar(
+                title = stringResource(MR.strings.label_download_queue),
+                subtitle = if (downloadCount > 0) {
+                    pluralStringResource(MR.plurals.download_queue_summary, downloadCount, downloadCount)
+                } else {
+                    null
                 },
+                // TNK <--
                 navigateUp = navigator::pop,
                 actions = {
                     if (downloadList.isNotEmpty()) {
