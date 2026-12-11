@@ -28,4 +28,8 @@
         <item quantity="one">chapter today</item>
         <item quantity="other">chapters today</item>
     </plurals>
+    <plurals name="more_days_with_reading">
+        <item quantity="one">%d day with reading</item>
+        <item quantity="other">%d days with reading</item>
+    </plurals>
 </resources>

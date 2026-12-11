@@ -1,16 +1,31 @@
 package eu.kanade.presentation.more
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.cardIconColors
@@ -37,11 +52,16 @@ import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.sy.materialsymbols.SYMaterialSymbols
 import mihon.icons.sy.materialsymbols.automirroredrounded.PlaylistAdd
 import mihon.icons.sy.materialsymbols.rounded.History
+import mihon.icons.sy.materialsymbols.rounded.LightMode
 import tachiyomi.core.common.Constants
+import tachiyomi.domain.history.interactor.ReadingWeek
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.LocalPaperColors
+import tachiyomi.presentation.core.components.PaperPanel
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.heavy
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -61,9 +81,10 @@ fun MoreScreen(
     // TNK <--
     // SY -->
     showNavUpdates: Boolean,
-    showNavHistory: Boolean,
     // SY <--
     // TNK -->
+    showNavToday: Boolean,
+    readingWeek: ReadingWeek?,
     showNavLibrary: Boolean,
     showNavBrowse: Boolean,
     showNavFiles: Boolean,
@@ -86,6 +107,7 @@ fun MoreScreen(
     onClickBrowse: () -> Unit,
     onClickFiles: () -> Unit,
     onClickBrowser: () -> Unit,
+    onClickToday: () -> Unit,
     // TNK <--
 ) {
     val uriHandler = LocalUriHandler.current
@@ -142,15 +164,18 @@ fun MoreScreen(
         },
     )
     val shortcuts = buildList {
+        // TNK -->
+        add(moreLink(stringResource(MR.strings.label_recent_manga), SYMaterialSymbols.Rounded.History, onClickHistory))
+        if (!showNavToday) {
+            add(moreLink(stringResource(MR.strings.relative_time_today), SYMaterialSymbols.Rounded.LightMode, onClickToday))
+        }
+        // TNK <--
         if (!showNavLibrary) {
             add(moreLink(stringResource(MR.strings.label_library), MaterialSymbols.Rounded.CollectionsBookmark, onClickLibrary))
         }
         // SY -->
         if (!showNavUpdates) {
             add(moreLink(stringResource(MR.strings.label_recent_updates), MaterialSymbols.Rounded.Verified, onClickUpdates))
-        }
-        if (!showNavHistory) {
-            add(moreLink(stringResource(MR.strings.label_recent_manga), SYMaterialSymbols.Rounded.History, onClickHistory))
         }
         // SY <--
         if (!showNavBrowse) {
@@ -208,6 +233,18 @@ fun MoreScreen(
             // TNK <--
             ScrollbarLazyColumn(contentPadding = contentPadding + readablePadding) {
                 item { LogoHeader(iconPadding = PaddingValues(top = 32.dp, bottom = 24.dp)) }
+                // TNK -->
+                if (readingWeek != null) {
+                    item {
+                        ReadingWeekPanel(
+                            week = readingWeek,
+                            onClickStats = onClickStats,
+                            modifier = Modifier.padding(horizontal = SegmentHorizontalPadding),
+                        )
+                    }
+                    item { Spacer(Modifier.height(GroupGap)) }
+                }
+                // TNK <--
                 groups.forEachIndexed { groupIndex, rows ->
                     if (groupIndex > 0) item { Spacer(Modifier.height(GroupGap)) }
                     itemsIndexed(rows) { index, row ->
@@ -241,4 +278,57 @@ private fun moreLink(title: String, icon: ImageVector, onClick: () -> Unit, subt
     }
 
 private val GroupGap = 16.dp
+
+/** Today's chapters as the big figure, with the week's reading under them. */
+@Composable
+private fun ReadingWeekPanel(week: ReadingWeek, onClickStats: () -> Unit, modifier: Modifier = Modifier) {
+    PaperPanel(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(onClick = onClickStats),
+    ) {
+        val paperColors = LocalPaperColors.current
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                text = week.chaptersToday.toString(),
+                style = MaterialTheme.typography.displayMedium.heavy(),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = pluralStringResource(TNKMR.plurals.today_chapters_today, week.chaptersToday),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(
+                        TNKMR.strings.more_reading_week,
+                        week.chaptersThisWeek,
+                        pluralStringResource(TNKMR.plurals.more_days_with_reading, week.daysWithReading, week.daysWithReading),
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            Button(
+                onClick = onClickStats,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = paperColors.button,
+                    contentColor = paperColors.onButton,
+                ),
+            ) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.QueryStats,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+                Text(
+                    text = stringResource(MR.strings.label_stats),
+                    modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+                )
+            }
+        }
+    }
+}
 // TNK <--

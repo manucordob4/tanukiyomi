@@ -92,8 +92,6 @@ class UiPreferences(
 
     val showNavUpdates: Preference<Boolean> = preferenceStore.getBoolean("pref_show_updates_button", true)
 
-    val showNavHistory: Preference<Boolean> = preferenceStore.getBoolean("pref_show_history_button", true)
-
     // TNK -->
 
     /** From Komikku: off, suggestions load only when asked for, sparing the source those searches. */

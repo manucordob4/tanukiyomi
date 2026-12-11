@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metro.AppScope
@@ -39,6 +40,8 @@ import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.StatsRoute
 import mihon.presentation.core.util.isTabletUi
+import tachiyomi.domain.history.interactor.GetReadingWeek
+import tachiyomi.domain.history.interactor.ReadingWeek
 
 @Composable
 fun MoreTab() {
@@ -48,6 +51,7 @@ fun MoreTab() {
     val downloadQueueState by viewModel.downloadQueueState.collectAsState()
     // TNK -->
     val einkMode by viewModel.einkMode.collectAsState()
+    val readingWeek by viewModel.readingWeek.collectAsState()
     // TNK <--
     MoreScreen(
         downloadQueueStateProvider = { downloadQueueState },
@@ -61,9 +65,10 @@ fun MoreTab() {
         // TNK <--
         // SY -->
         showNavUpdates = viewModel.showNavUpdates,
-        showNavHistory = viewModel.showNavHistory,
         // SY <--
         // TNK -->
+        showNavToday = viewModel.showNavToday,
+        readingWeek = readingWeek,
         showNavLibrary = viewModel.showNavLibrary,
         showNavBrowse = viewModel.showNavBrowse,
         showNavFiles = viewModel.showNavFiles,
@@ -87,9 +92,18 @@ fun MoreTab() {
         onClickLibrary = { navigator.push(TopLevelRoute.Library) },
         onClickBrowse = { navigator.push(TopLevelRoute.Browse) },
         onClickFiles = { navigator.push(TopLevelRoute.Files) },
+        onClickToday = { navigator.push(TopLevelRoute.Today) },
         onClickBrowser = { navigator.push(BrowserRoute) },
         // TNK <--
     )
+
+    // TNK -->
+    // Back from the reader, or on a new day
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshReadingWeek()
+        onPauseOrDispose {}
+    }
+    // TNK <--
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.More.reselectEventKey) {
         navigator.openSettings(twoPane = isTabletUi)
@@ -107,6 +121,7 @@ class MoreViewModel(
     // SY <--
     // TNK -->
     private val readerPreferences: ReaderPreferences,
+    private val getReadingWeek: GetReadingWeek,
     // TNK <--
 ) : ViewModel() {
 
@@ -115,13 +130,22 @@ class MoreViewModel(
 
     // SY -->
     val showNavUpdates by uiPreferences.showNavUpdates.asState(viewModelScope)
-    val showNavHistory by uiPreferences.showNavHistory.asState(viewModelScope)
 
     // SY <--
     // TNK -->
     val showNavLibrary by uiPreferences.showNavLibrary.asState(viewModelScope)
     val showNavBrowse by uiPreferences.showNavBrowse.asState(viewModelScope)
     val showNavFiles by uiPreferences.showNavFiles.asState(viewModelScope)
+    val showNavToday by uiPreferences.showNavToday.asState(viewModelScope)
+
+    private val _readingWeek = MutableStateFlow<ReadingWeek?>(null)
+    val readingWeek: StateFlow<ReadingWeek?> = _readingWeek.asStateFlow()
+
+    fun refreshReadingWeek() {
+        viewModelScope.launch {
+            _readingWeek.value = getReadingWeek.await()
+        }
+    }
 
     /** Whether the reader is set up for an e-ink screen, read from the settings [setEinkMode] changes. */
     val einkMode: StateFlow<Boolean> = combine(

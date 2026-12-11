@@ -364,4 +364,5 @@
     <string name="today_welcome">Nothing read yet. Find something in Browse and it will wait for you here.</string>
     <string name="action_see_history">See history</string>
     <string name="action_see_all">See all</string>
+    <string name="more_reading_week">%1$d this week · %2$s</string>
 </resources>
