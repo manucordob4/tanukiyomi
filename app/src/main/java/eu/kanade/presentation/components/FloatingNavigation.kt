@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -157,8 +158,10 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, iconsOn
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
+    // A full pill would round off the ends of a label that fills the item's width
+    val clickShape = if (stacked) RoundedCornerShape(12.dp) else CircleShape
     val clickModifier = Modifier
-        .clip(CircleShape)
+        .clip(clickShape)
         .combinedClickable(
             role = Role.Tab,
             onClick = {
@@ -206,7 +209,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, iconsOn
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = 2.dp, start = 2.dp, end = 2.dp),
             )
         }
     } else {
