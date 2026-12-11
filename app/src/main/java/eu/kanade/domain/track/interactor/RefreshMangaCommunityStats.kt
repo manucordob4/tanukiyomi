@@ -5,6 +5,8 @@ import eu.kanade.domain.source.interactor.GetIncognitoState
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.model.Manga
@@ -12,6 +14,7 @@ import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.model.MangaCommunityStats
 import tachiyomi.domain.track.repository.MangaCommunityStatsRepository
 import tachiyomi.domain.track.service.singleExactTitleMatch
+import tachiyomi.source.local.isLocal
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -26,6 +29,9 @@ class RefreshMangaCommunityStats(
     private val trackerManager: TrackerManager,
     private val getIncognitoState: GetIncognitoState,
 ) {
+
+    // Adding many manga at once would otherwise search the tracker for all of them at the same time
+    private val titleSearch = Mutex()
 
     private fun loggedInStatsTrackers(): List<Tracker> {
         return listOf(trackerManager.myAnimeList, trackerManager.aniList).filter { it.isLoggedIn }
@@ -62,15 +68,19 @@ class RefreshMangaCommunityStats(
     suspend fun awaitForNewLibraryManga(manga: Manga) {
         // An unasked search would send the title of what is being read to the tracker
         if (getIncognitoState.await(manga.source)) return
+        // A local title is a folder name, which says nothing a tracker could match
+        if (manga.isLocal()) return
 
         val statsTrackers = loggedInStatsTrackers()
         val isTracked = getTracks.await(manga.id).any { track -> statsTrackers.any { it.id == track.trackerId } }
         if (isTracked) return awaitIfStale(manga.id)
 
         val tracker = statsTrackers.firstOrNull() ?: return
-        logFailure(manga.id) {
-            val match = tracker.search(manga.title).singleExactTitleMatch(manga.title) { it.title }
-            if (match != null) store(manga.id, tracker, match.remote_id)
+        titleSearch.withLock {
+            logFailure(manga.id) {
+                val match = tracker.search(manga.title).singleExactTitleMatch(manga.title) { it.title }
+                if (match != null) store(manga.id, tracker, match.remote_id)
+            }
         }
     }
 
