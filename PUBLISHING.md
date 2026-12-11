@@ -83,8 +83,9 @@ With the GitHub CLI you can do the same from a terminal, for example
 - writes `google-services.json` and `client_secrets.json` from the secrets, when set;
 - runs `assembleRelease` and signs the APKs with `apksigner`;
 - creates a GitHub Release named `Tanukiyomi v1.0.0` with `Tanukiyomi-universal.apk`, `Tanukiyomi-arm64-v8a.apk`,
-  `Tanukiyomi-armeabi-v7a.apk`, `Tanukiyomi-x86.apk` and `Tanukiyomi-x86_64.apk`, and a changelog listing the
-  commit titles since the previous `v*` tag. The first release has no previous tag and just says it's the first one.
+  `Tanukiyomi-armeabi-v7a.apk`, `Tanukiyomi-x86.apk` and `Tanukiyomi-x86_64.apk`, and a changelog made of
+  the version's What's new entry, with a link to the commits since the previous `v*` tag. The app shows that text
+  when it offers the update.
 
 A tag with a `-`, such as `v1.1.0-beta1`, becomes a pre-release.
 

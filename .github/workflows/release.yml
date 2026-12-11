@@ -97,12 +97,23 @@ jobs:
             echo "If you're unsure which APK to download, take \`Tanukiyomi-universal.apk\`."
             echo
             echo "## Changes"
-            echo
+            # The app shows this text when it offers the update, so it lists What's new, not the commits
+            python3 - "${GITHUB_REF_NAME#v}" <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          versions = ET.parse("app/src/main/res/raw/changelog_release.xml").getroot()
+          entry = next(v for v in versions if v.get("versionName") == sys.argv[1])
+          for line in entry:
+              text = line.text.strip()
+              if text.startswith("[b]"):
+                  print("\n### " + text.removeprefix("[b]").removesuffix("[/b]") + "\n")
+              else:
+                  print("- " + text)
+          PY
             if [ -n "$previous_tag" ]; then
-              git log --no-merges --pretty='- %s (%h)' "$previous_tag..$GITHUB_REF_NAME"
-            else
-              # The history before the first tag is mostly Mihon and TachiyomiSY
-              echo "- First Tanukiyomi release."
+              echo
+              echo "[Every commit since $previous_tag](https://github.com/$GITHUB_REPOSITORY/compare/$previous_tag...$GITHUB_REF_NAME)"
             fi
           } > "$RUNNER_TEMP/CHANGELOG.md"
 
