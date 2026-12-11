@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.backup
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import com.hippo.unifile.UniFile
 import dev.icerock.moko.resources.StringResource
@@ -40,6 +41,11 @@ class BackupNotifier(
         setAutoCancel(false)
         setOngoing(true)
         setOnlyAlertOnce(true)
+        // TNK -->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            setRequestPromotedOngoing(true)
+        }
+        // TNK <--
     }
 
     private val completeNotificationBuilder = context.notificationBuilder(
@@ -141,6 +147,11 @@ class BackupNotifier(
 
             setProgress(maxAmount, progress, false)
             setOnlyAlertOnce(true)
+            // TNK -->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                setShortCriticalText("$progress/$maxAmount")
+            }
+            // TNK <--
 
             clearActions()
             addAction(

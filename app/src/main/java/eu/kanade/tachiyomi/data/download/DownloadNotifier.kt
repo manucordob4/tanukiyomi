@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.download
 import android.app.PendingIntent
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.os.Build
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import dev.zacsweers.metro.Inject
@@ -37,6 +38,11 @@ class DownloadNotifier(
             setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
             setAutoCancel(false)
             setOnlyAlertOnce(true)
+            // TNK -->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                setRequestPromotedOngoing(true)
+            }
+            // TNK <--
         }
     }
 
@@ -123,6 +129,11 @@ class DownloadNotifier(
 
             setProgress(download.pages!!.size, download.downloadedImages, false)
             setOngoing(true)
+            // TNK -->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                setShortCriticalText("${download.downloadedImages}/${download.pages!!.size}")
+            }
+            // TNK <--
 
             show(Notifications.ID_DOWNLOAD_CHAPTER_PROGRESS)
         }
