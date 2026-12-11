@@ -24,4 +24,8 @@
         <item quantity="one">Reached the anchor: %d new entry</item>
         <item quantity="other">Reached the anchor: %d new entries</item>
     </plurals>
+    <plurals name="today_chapters_today">
+        <item quantity="one">chapter today</item>
+        <item quantity="other">chapters today</item>
+    </plurals>
 </resources>

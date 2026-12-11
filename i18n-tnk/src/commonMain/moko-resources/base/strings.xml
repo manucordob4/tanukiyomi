@@ -356,4 +356,12 @@
     <string name="transition_card_current">Current chapter</string>
     <string name="transition_card_next">Next</string>
     <string name="transition_card_previous">Previous</string>
+    <string name="today_in_progress">In progress</string>
+    <string name="today_new_chapters">New chapters</string>
+    <string name="today_chapters_this_week">this week</string>
+    <string name="today_days_with_reading">days with reading</string>
+    <string name="today_chapter_page">Chapter %1$s · page %2$d</string>
+    <string name="today_welcome">Nothing read yet. Find something in Browse and it will wait for you here.</string>
+    <string name="action_see_history">See history</string>
+    <string name="action_see_all">See all</string>
 </resources>

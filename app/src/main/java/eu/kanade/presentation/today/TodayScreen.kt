@@ -1,0 +1,381 @@
+package eu.kanade.presentation.today
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.TanukiBadge
+import eu.kanade.presentation.components.TanukiBubble
+import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.presentation.util.formatChapterNumber
+import eu.kanade.tachiyomi.ui.today.TodayViewModel
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Search
+import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import mihon.presentation.core.util.isTabletUi
+import tachiyomi.domain.history.interactor.ReadingWeek
+import tachiyomi.domain.history.model.HistoryWithRelations
+import tachiyomi.domain.updates.model.UpdatesWithRelations
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.LocalPaperColors
+import tachiyomi.presentation.core.components.PaperPanel
+import tachiyomi.presentation.core.components.heavy
+import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.plus
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+/**
+ * Tanukiyomi-specific file
+ * What to read next: the entry to resume, the week's reading, the entries in progress and the newest chapters.
+ */
+@Composable
+fun TodayScreen(
+    state: TodayViewModel.State,
+    snackbarHostState: SnackbarHostState,
+    onClickSearch: () -> Unit,
+    onClickResume: (HistoryWithRelations) -> Unit,
+    onClickManga: (mangaId: Long) -> Unit,
+    onClickHistory: () -> Unit,
+    onClickChapter: (UpdatesWithRelations) -> Unit,
+    onClickAllUpdates: () -> Unit,
+    onClickBrowse: () -> Unit,
+) {
+    val tabletUi = isTabletUi()
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+    ) { contentPadding ->
+        if (!state.loaded) {
+            LoadingScreen(Modifier.padding(contentPadding))
+            return@Scaffold
+        }
+        LazyColumn(
+            contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            item(key = "header") { TodayHeader(onClickSearch) }
+            val continueReading = state.continueReading
+            if (continueReading == null) {
+                item(key = "welcome") { Welcome(onClickBrowse) }
+            } else {
+                item(key = "continue-reading") { ContinueReadingPanel(continueReading, onClickResume) }
+                state.readingWeek?.let { week ->
+                    item(key = "week") { WeekCard(week) }
+                }
+            }
+            if (state.inProgress.isNotEmpty()) {
+                item(key = "in-progress") {
+                    InProgressRow(state.inProgress, onClickManga, onClickHistory)
+                }
+            }
+            if (state.newChapters.isNotEmpty()) {
+                item(key = "new-chapters-header") {
+                    SectionHeader(
+                        title = stringResource(TNKMR.strings.today_new_chapters),
+                        action = stringResource(TNKMR.strings.action_see_all),
+                        onClickAction = onClickAllUpdates,
+                    )
+                }
+                // Two rows side by side on a tablet, as there is room for them
+                val rows = state.newChapters.take(if (tabletUi) 6 else 3).chunked(if (tabletUi) 2 else 1)
+                items(rows, key = { row -> "new-chapter-${row.first().chapterId}" }) { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        row.forEach { update ->
+                            NewChapterRow(update, onClickChapter, Modifier.weight(1f))
+                        }
+                        if (row.size == 1 && tabletUi) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TodayHeader(onClickSearch: () -> Unit) {
+    val locale = LocalLocale.current.platformLocale
+    val date = remember(locale) {
+        val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
+        LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale)).uppercase(locale)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TanukiBadge(size = 56.dp)
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 12.dp),
+        ) {
+            Text(
+                text = date,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = stringResource(MR.strings.relative_time_today),
+                style = MaterialTheme.typography.headlineLarge.heavy(),
+            )
+        }
+        IconButton(onClick = onClickSearch) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Search,
+                contentDescription = stringResource(MR.strings.action_global_search),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContinueReadingPanel(item: HistoryWithRelations, onClickResume: (HistoryWithRelations) -> Unit) {
+    PaperPanel(modifier = Modifier.fillMaxWidth()) {
+        val paperColors = LocalPaperColors.current
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            MangaCover.Book(
+                data = item.coverData,
+                contentDescription = item.title,
+                modifier = Modifier.width(104.dp),
+                shape = MaterialTheme.shapes.medium,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(TNKMR.strings.label_continue_reading).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = paperColors.accent,
+                )
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.headlineSmall.heavy(),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                progressText(item)?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodyMedium)
+                }
+                Button(
+                    onClick = { onClickResume(item) },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = paperColors.button,
+                        contentColor = paperColors.onButton,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = MaterialSymbols.RoundedFilled.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(ButtonDefaults.IconSize),
+                    )
+                    Text(
+                        text = stringResource(TNKMR.strings.label_continue_reading),
+                        modifier = Modifier.padding(start = ButtonDefaults.IconSpacing),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Only what the app stores: the chapter and, while it is unfinished, the page reached. */
+@Composable
+private fun progressText(item: HistoryWithRelations): String? {
+    // Sources report an unknown chapter number as -1
+    if (item.chapterNumber < 0) return null
+    val chapter = formatChapterNumber(item.chapterNumber)
+    return if (item.chapterRead || item.lastPageRead <= 0) {
+        stringResource(MR.strings.display_mode_chapter, chapter)
+    } else {
+        // The stored page is an index
+        stringResource(TNKMR.strings.today_chapter_page, chapter, item.lastPageRead + 1)
+    }
+}
+
+@Composable
+private fun WeekCard(week: ReadingWeek) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(20.dp),
+        horizontalArrangement = Arrangement.spacedBy(28.dp),
+    ) {
+        Figure(
+            value = week.chaptersToday.toString(),
+            caption = pluralStringResource(TNKMR.plurals.today_chapters_today, week.chaptersToday),
+            highlighted = true,
+        )
+        Figure(value = week.chaptersThisWeek.toString(), caption = stringResource(TNKMR.strings.today_chapters_this_week))
+        Figure(
+            value = week.daysWithReading.toString(),
+            suffix = "/7",
+            caption = stringResource(TNKMR.strings.today_days_with_reading),
+        )
+    }
+}
+
+@Composable
+private fun Figure(value: String, caption: String, suffix: String? = null, highlighted: Boolean = false) {
+    Column {
+        Row {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.displaySmall.heavy(),
+                color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.alignByBaseline(),
+            )
+            if (suffix != null) {
+                Text(
+                    text = suffix,
+                    style = MaterialTheme.typography.titleMedium.heavy(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
+        }
+        Text(
+            text = caption,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String, action: String, onClickAction: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onClickAction) { Text(action) }
+    }
+}
+
+@Composable
+private fun InProgressRow(
+    items: List<HistoryWithRelations>,
+    onClickManga: (mangaId: Long) -> Unit,
+    onClickHistory: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeader(
+            title = stringResource(TNKMR.strings.today_in_progress),
+            action = stringResource(TNKMR.strings.action_see_history),
+            onClickAction = onClickHistory,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(items, key = { it.mangaId }) { item ->
+                Column(
+                    modifier = Modifier
+                        .width(InProgressCoverWidth)
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable { onClickManga(item.mangaId) },
+                ) {
+                    MangaCover.Book(
+                        data = item.coverData,
+                        contentDescription = item.title,
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                    )
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                    if (item.chapterNumber >= 0) {
+                        Text(
+                            text = stringResource(MR.strings.display_mode_chapter, formatChapterNumber(item.chapterNumber)),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewChapterRow(
+    update: UpdatesWithRelations,
+    onClickChapter: (UpdatesWithRelations) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable { onClickChapter(update) }
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        MangaCover.Square(
+            data = update.coverData,
+            contentDescription = update.mangaTitle,
+            modifier = Modifier.size(48.dp),
+            shape = MaterialTheme.shapes.small,
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = update.mangaTitle,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = update.chapterName,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Welcome(onClickBrowse: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        TanukiBubble(text = stringResource(TNKMR.strings.today_welcome))
+        Button(onClick = onClickBrowse, modifier = Modifier.align(Alignment.End)) {
+            Text(stringResource(MR.strings.browse))
+        }
+    }
+}
+
+private val InProgressCoverWidth = 112.dp
