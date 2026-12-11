@@ -5,10 +5,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -75,6 +79,8 @@ fun TodayScreen(
     onClickBrowse: () -> Unit,
 ) {
     val tabletUi = isTabletUi()
+    // A tablet held sideways has room for the week beside the entry to resume
+    val wide = LocalConfiguration.current.screenWidthDp >= 1000
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { contentPadding ->
@@ -92,9 +98,24 @@ fun TodayScreen(
             if (continueReading == null) {
                 item(key = "welcome") { Welcome(onClickBrowse) }
             } else {
-                item(key = "continue-reading") { ContinueReadingPanel(continueReading, onClickResume) }
-                state.readingWeek?.let { week ->
-                    item(key = "week") { WeekCard(week) }
+                val week = state.readingWeek
+                if (wide && week != null) {
+                    item(key = "continue-reading") {
+                        Row(
+                            modifier = Modifier.height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            ContinueReadingPanel(continueReading, onClickResume, onClickManga, Modifier.weight(3f))
+                            WeekCard(week, Modifier.weight(2f).fillMaxHeight())
+                        }
+                    }
+                } else {
+                    item(key = "continue-reading") {
+                        ContinueReadingPanel(continueReading, onClickResume, onClickManga, Modifier.fillMaxWidth())
+                    }
+                    if (week != null) {
+                        item(key = "week") { WeekCard(week, Modifier.fillMaxWidth()) }
+                    }
                 }
             }
             if (state.inProgress.isNotEmpty()) {
@@ -111,13 +132,20 @@ fun TodayScreen(
                     )
                 }
                 // Two rows side by side on a tablet, as there is room for them
-                val rows = state.newChapters.take(if (tabletUi) 6 else 3).chunked(if (tabletUi) 2 else 1)
+                val columns = if (wide) {
+                    3
+                } else if (tabletUi) {
+                    2
+                } else {
+                    1
+                }
+                val rows = state.newChapters.take(if (tabletUi) 6 else 3).chunked(columns)
                 items(rows, key = { row -> "new-chapter-${row.first().chapterId}" }) { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         row.forEach { update ->
                             NewChapterRow(update, onClickChapter, Modifier.weight(1f))
                         }
-                        if (row.size == 1 && tabletUi) Spacer(Modifier.weight(1f))
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
@@ -157,8 +185,17 @@ private fun TodayHeader(showTanuki: Boolean, onClickSearch: () -> Unit) {
 }
 
 @Composable
-private fun ContinueReadingPanel(item: HistoryWithRelations, onClickResume: (HistoryWithRelations) -> Unit) {
-    PaperPanel(modifier = Modifier.fillMaxWidth()) {
+private fun ContinueReadingPanel(
+    item: HistoryWithRelations,
+    onClickResume: (HistoryWithRelations) -> Unit,
+    onClickManga: (mangaId: Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PaperPanel(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .clickable { onClickManga(item.mangaId) },
+    ) {
         val paperColors = LocalPaperColors.current
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             MangaCover.Book(
@@ -219,14 +256,14 @@ private fun progressText(item: HistoryWithRelations): String? {
 }
 
 @Composable
-private fun WeekCard(week: ReadingWeek) {
+private fun WeekCard(week: ReadingWeek, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .clip(RoundedCornerShape(24.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(20.dp),
         horizontalArrangement = Arrangement.spacedBy(28.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Figure(
             value = week.chaptersToday.toString(),
