@@ -89,7 +89,7 @@
     <string name="action_filter_unfinished_chapter">Capítulo sin terminar</string>
     <string name="action_open_random_manga_library">Abrir una serie al azar de la biblioteca</string>
     <string name="pref_browse_nav_long_press">Mantener pulsado Explorar</string>
-    <string name="pref_recents_nav_long_press">Mantener pulsado Actualizaciones e Historial</string>
+    <string name="pref_recents_nav_long_press">Mantener pulsado Hoy y Actualizaciones</string>
     <string name="theme_yokai">Yōkai</string>
     <string name="theme_doki">Doki</string>
     <string name="pref_expand_related_mangas">Cargar sugerencias automáticamente</string>
@@ -298,6 +298,8 @@
     <string name="stats_last_days">Últimos %1$d días</string>
     <string name="stats_days_read">Días con lectura</string>
     <string name="stats_reading_empty">Nada leído en este periodo</string>
+    <string name="stats_chapters_read">Capítulos leídos</string>
+    <string name="stats_library_share">%1$d %% de los %2$s capítulos de tu biblioteca</string>
     <string name="delete_local_files">Borrar también los archivos</string>
     <string name="action_display_orphaned_badge">Aviso en entradas cuya fuente no está instalada</string>
     <string name="pref_refresh_chapters_on_open">Actualizar capítulos al abrir una entrada</string>
@@ -350,4 +352,24 @@
     <string name="feed_sort_empty">Aún no hay búsquedas guardadas en este feed. Añade una desde los filtros de la fuente para ordenarla aquí.</string>
     <string name="pref_webdav_sync_chapters">Sincronizar capítulos descargados</string>
     <string name="pref_webdav_sync_chapters_summary">Sube los capítulos CBZ a la carpeta Chapters dentro de la carpeta WebDAV. Los capítulos que ya están ahí se descargan de ella en lugar de su fuente.</string>
+    <string name="transition_card_finished">Capítulo terminado</string>
+    <string name="transition_card_current">Capítulo actual</string>
+    <string name="transition_card_next">Siguiente</string>
+    <string name="transition_card_previous">Anterior</string>
+    <string name="today_in_progress">En curso</string>
+    <string name="today_new_chapters">Capítulos nuevos</string>
+    <string name="today_chapters_this_week">esta semana</string>
+    <string name="today_days_with_reading">días con lectura</string>
+    <string name="today_chapter_page">Capítulo %1$s · página %2$d</string>
+    <string name="today_welcome">Aún no has leído nada. Busca algo en Explorar y te esperará aquí.</string>
+    <string name="action_see_history">Ver historial</string>
+    <string name="action_see_all">Ver todo</string>
+    <string name="more_reading_week">%1$d esta semana · %2$s</string>
+    <string name="manga_last_read">última lectura %1$s</string>
+    <string name="manga_stats_community">Comunidad · %1$s</string>
+    <string name="manga_stats_rank">Puesto</string>
+    <string name="manga_stats_members">Lectores</string>
+    <string name="manga_stats_you">Tú</string>
+    <string name="manga_stats_time_read">Tiempo de lectura</string>
+    <string name="chapter_you_are_here">Estás aquí</string>
 </resources>

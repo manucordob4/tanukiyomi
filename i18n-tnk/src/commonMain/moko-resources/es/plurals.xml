@@ -25,4 +25,20 @@
         <item quantity="one">Llegó al ancla: %d serie nueva</item>
         <item quantity="other">Llegó al ancla: %d series nuevas</item>
     </plurals>
+    <plurals name="today_chapters_today">
+        <item quantity="one">capítulo hoy</item>
+        <item quantity="other">capítulos hoy</item>
+    </plurals>
+    <plurals name="more_days_with_reading">
+        <item quantity="one">%d día con lectura</item>
+        <item quantity="other">%d días con lectura</item>
+    </plurals>
+    <plurals name="manga_progress_of_chapters">
+        <item quantity="one">de %d capítulo</item>
+        <item quantity="other">de %d capítulos</item>
+    </plurals>
+    <plurals name="manga_chapters_left">
+        <item quantity="one">queda %d</item>
+        <item quantity="other">quedan %d</item>
+    </plurals>
 </resources>
