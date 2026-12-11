@@ -129,6 +129,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.source.local.LocalSource
+import tachiyomi.source.local.io.LocalBook
+import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.isLocal
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
@@ -175,6 +177,7 @@ class LibraryViewModel(
     private val hideFilteredChapters: HideFilteredChapters,
     private val mangaPositionRepository: MangaPositionRepository,
     private val renameCategory: RenameCategory,
+    private val localSourceFileSystem: LocalSourceFileSystem,
     // TNK <--
 ) : ViewModel() {
 
@@ -1204,6 +1207,9 @@ class LibraryViewModel(
                             downloadManager.deleteManga(manga, source)
                         }
                     }
+                    // TNK -->
+                    if (manga.isLocal()) deleteLocalFiles(manga)
+                    // TNK <--
                 }
             }
         }
@@ -1216,6 +1222,15 @@ class LibraryViewModel(
         appScope.launch {
             updateManga.awaitAll(mangas.map { manga -> MangaUpdate(manga.id) { favoriteAt = manga.favoriteAt } })
         }
+    }
+
+    private fun deleteLocalFiles(manga: Manga) {
+        // A Files tab book is a file of the user's outside the local source folder
+        if (LocalBook.isBook(manga.url)) return
+        val mangaDirectory = localSourceFileSystem.getMangaDirectory(manga.url) ?: return
+        // A blank URL resolves to the local source folder itself
+        if (mangaDirectory.uri == localSourceFileSystem.getBaseDirectory()?.uri) return
+        mangaDirectory.delete()
     }
 
     fun dropKeptCovers(mangas: List<Manga>) {

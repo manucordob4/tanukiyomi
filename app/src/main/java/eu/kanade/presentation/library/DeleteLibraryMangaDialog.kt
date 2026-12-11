@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -28,6 +29,11 @@ fun DeleteLibraryMangaDialog(
                 if (!containsLocalManga) {
                     add(CheckboxState.State.None(MR.strings.downloaded_chapters))
                 }
+                // TNK -->
+                if (containsLocalManga) {
+                    add(CheckboxState.State.None(TNKMR.strings.delete_local_files))
+                }
+                // TNK <--
             },
         )
     }
@@ -61,11 +67,20 @@ fun DeleteLibraryMangaDialog(
                     LabeledCheckbox(
                         label = stringResource(state.value),
                         checked = state.isChecked,
+                        // TNK -->
+                        // Entries whose files are gone can't stay in the library
+                        enabled = !(containsLocalManga && state == list[0] && list[1].isChecked),
+                        // TNK <--
                         onCheckedChange = {
                             val index = list.indexOf(state)
                             if (index != -1) {
                                 val mutableList = list.toMutableList()
                                 mutableList[index] = state.next() as CheckboxState.State<StringResource>
+                                // TNK -->
+                                if (containsLocalManga && index == 1 && mutableList[1].isChecked) {
+                                    mutableList[0] = CheckboxState.State.Checked(mutableList[0].value)
+                                }
+                                // TNK <--
                                 list = mutableList.toList()
                             }
                         },
