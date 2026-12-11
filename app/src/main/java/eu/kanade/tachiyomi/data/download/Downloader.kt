@@ -30,6 +30,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -326,6 +327,9 @@ class Downloader(
         owner: Job,
     ) = launch(Dispatchers.IO) {
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
+        // TNK -->
+        val pageListJobs = mutableMapOf<Download, Job>()
+        // TNK <--
         while (true) {
             // A canceled job can mark a chapter as downloading after it's been reset, so that counts as waiting too
             val download = queueState
@@ -338,6 +342,11 @@ class Downloader(
                 }
                 .filterNotNull()
                 .first()
+            // TNK -->
+            // Joined so a page list still being fetched can't replace the one the chapter downloads with
+            pageListJobs.remove(download)?.cancelAndJoin()
+            prefetchPageLists(source, download, downloadJobs, pageListJobs)
+            // TNK <--
             val pagesStarted = CompletableDeferred<Unit>()
             val job = launchDownloadJob(download, slots, pagesStarted, owner)
             downloadJobs[download] = job
@@ -349,6 +358,43 @@ class Downloader(
             pagesStarted.await()
         }
     }
+
+    // TNK -->
+
+    /**
+     * Fetches the page lists of the next chapters of [source] queued after [current], so each starts on its pages
+     * right away instead of waiting for its page list once the one before is done.
+     */
+    private fun CoroutineScope.prefetchPageLists(
+        source: HttpSource,
+        current: Download,
+        downloadJobs: Map<Download, Job>,
+        pageListJobs: MutableMap<Download, Job>,
+    ) {
+        pageListJobs.values.removeAll { !it.isActive }
+        val queue = queueState.value
+        queue.asSequence()
+            .drop(queue.indexOf(current) + 1)
+            .filter { it.source == source && it.status == Download.State.QUEUE && it !in downloadJobs }
+            .take(PREFETCHED_PAGE_LISTS)
+            .filter { it.pages == null && it !in pageListJobs }
+            .forEach { download ->
+                pageListJobs[download] = launch {
+                    val pages = try {
+                        source.getPageList(download.chapter.toSChapter())
+                    } catch (e: Exception) {
+                        if (e is CancellationException) throw e
+                        // The chapter fetches it again when it starts, and reports the error then
+                        return@launch
+                    }
+                    if (pages.isNotEmpty() && download.pages == null) {
+                        // Don't trust index from source
+                        download.pages = pages.mapIndexed { index, page -> Page(index, page.url, page.imageUrl, page.uri) }
+                    }
+                }
+            }
+    }
+    // TNK <--
 
     private fun CoroutineScope.launchDownloadJob(
         download: Download,
@@ -969,6 +1015,10 @@ class Downloader(
         const val WARNING_NOTIF_TIMEOUT_MS = 30_000L
         const val CHAPTERS_PER_SOURCE_QUEUE_WARNING_THRESHOLD = 15
         private const val DOWNLOADS_QUEUED_WARNING_THRESHOLD = 30
+
+        // TNK -->
+        private const val PREFETCHED_PAGE_LISTS = 3
+        // TNK <--
     }
 }
 
