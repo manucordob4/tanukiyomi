@@ -1,6 +1,8 @@
 package eu.kanade.presentation.manga
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -124,6 +126,7 @@ import exh.ui.metadata.adapters.NineHentaiDescription
 import exh.ui.metadata.adapters.PururinDescription
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
+import mihon.core.navigation.EntryScreenTransition.rememberEntryZoom
 import mihon.core.navigation.EntryScreenTransition.zoomFromTap
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
@@ -219,9 +222,15 @@ fun MangaScreen(
             context.copyToClipboard(it, it)
         }
     }
+    // TNK -->
+    val entryZoom = rememberEntryZoom()
+    // TNK <--
 
     if (!isTabletUi) {
         MangaScreenSmallImpl(
+            // TNK -->
+            entryZoom = entryZoom,
+            // TNK <--
             state = state,
             snackbarHostState = snackbarHostState,
             nextUpdate = nextUpdate,
@@ -276,6 +285,9 @@ fun MangaScreen(
         )
     } else {
         MangaScreenLargeImpl(
+            // TNK -->
+            entryZoom = entryZoom,
+            // TNK <--
             state = state,
             snackbarHostState = snackbarHostState,
             chapterSwipeStartAction = chapterSwipeStartAction,
@@ -333,6 +345,9 @@ fun MangaScreen(
 
 @Composable
 private fun MangaScreenSmallImpl(
+    // TNK -->
+    entryZoom: Animatable<Float, AnimationVector1D>,
+    // TNK <--
     state: MangaViewModel.State.Success,
     snackbarHostState: SnackbarHostState,
     nextUpdate: Instant?,
@@ -434,7 +449,7 @@ private fun MangaScreenSmallImpl(
     }
 
     // TNK -->
-    Box(modifier = Modifier.fillMaxSize().zoomFromTap().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier = Modifier.fillMaxSize().zoomFromTap(entryZoom).background(MaterialTheme.colorScheme.background)) {
         MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
         // TNK <--
         Scaffold(
@@ -753,6 +768,9 @@ private fun MangaScreenSmallImpl(
 
 @Composable
 fun MangaScreenLargeImpl(
+    // TNK -->
+    entryZoom: Animatable<Float, AnimationVector1D>,
+    // TNK <--
     state: MangaViewModel.State.Success,
     snackbarHostState: SnackbarHostState,
     nextUpdate: Instant?,
@@ -856,7 +874,7 @@ fun MangaScreenLargeImpl(
     }
 
     // TNK -->
-    Box(modifier = Modifier.fillMaxSize().zoomFromTap().background(MaterialTheme.colorScheme.background)) {
+    Box(modifier = Modifier.fillMaxSize().zoomFromTap(entryZoom).background(MaterialTheme.colorScheme.background)) {
         MangaCoverBackdrop(manga = state.manga, modifier = Modifier.matchParentSize())
         // TNK <--
         Scaffold(

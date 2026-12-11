@@ -3,6 +3,7 @@ package mihon.core.navigation
 import android.view.MotionEvent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -61,9 +62,12 @@ object EntryScreenTransition {
                 (scaleOut(growSpring, targetScale = 0.3f, transformOrigin = openedFrom) + fadeOut(tween(220)))
         }
 
-    /** Zooms the loaded entry screen out of the tap that opened it, once per visit. */
+    /**
+     * The progress of the zoom, played once per visit. It's kept above the entry screen's layouts, so switching
+     * between them on a resize doesn't replay it.
+     */
     @Composable
-    fun Modifier.zoomFromTap(): Modifier {
+    fun rememberEntryZoom(): Animatable<Float, AnimationVector1D> {
         var played by rememberSaveable { mutableStateOf(false) }
         val progress = remember { Animatable(if (played) 1f else 0f) }
         LaunchedEffect(Unit) {
@@ -73,6 +77,11 @@ object EntryScreenTransition {
             repeat(2) { withFrameNanos {} }
             progress.animateTo(1f, growSpring)
         }
+        return progress
+    }
+
+    /** Zooms the loaded entry screen out of the tap that opened it, as far as [progress] has gone. */
+    fun Modifier.zoomFromTap(progress: Animatable<Float, AnimationVector1D>): Modifier {
         // The screen behind stays a while and the zoom starts small, so touches must not fall through to it
         return pointerInput(Unit) {}.graphicsLayer {
             val value = progress.value
