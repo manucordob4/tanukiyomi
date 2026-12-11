@@ -90,6 +90,19 @@ data object SettingsBrowseScreen : SearchableSettings {
                         title = stringResource(TNKMR.strings.pref_expand_related_mangas),
                         subtitle = stringResource(TNKMR.strings.pref_expand_related_mangas_summary),
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.openLatestByDefault,
+                        title = stringResource(TNKMR.strings.pref_open_latest_by_default),
+                        subtitle = stringResource(TNKMR.strings.pref_open_latest_by_default_summary),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.hideLastUsedSource,
+                        title = stringResource(TNKMR.strings.pref_hide_last_used_source),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.hideLocalSource,
+                        title = stringResource(TNKMR.strings.pref_hide_local_source),
+                    ),
                     // TNK <--
                     Preference.PreferenceItem.SwitchPreference(
                         preference = sourcePreferences.allowLocalSourceHiddenFolders,

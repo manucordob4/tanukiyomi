@@ -318,4 +318,8 @@
     <string name="pref_sharpen_saved_pages_summary">Sharpens pages you save from the reader and stores them as WebP, which takes less space</string>
     <string name="action_select_entry">Select</string>
     <string name="action_remove_from_library">Remove from library</string>
+    <string name="pref_open_latest_by_default">Open sources on Latest</string>
+    <string name="pref_open_latest_by_default_summary">Tapping a source shows its latest entries instead of the popular ones</string>
+    <string name="pref_hide_last_used_source">Hide the last used source</string>
+    <string name="pref_hide_local_source">Hide the local source</string>
 </resources>

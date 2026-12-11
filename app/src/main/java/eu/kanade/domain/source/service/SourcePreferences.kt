@@ -198,5 +198,12 @@ class SourcePreferences(
     )
 
     val relatedMangas: Preference<Boolean> = preferenceStore.getBoolean("related_mangas", true)
+
+    val hideLastUsedSource: Preference<Boolean> = preferenceStore.getBoolean("sources_hide_last_used", false)
+
+    val hideLocalSource: Preference<Boolean> = preferenceStore.getBoolean("sources_hide_local", false)
+
+    /** Opens a source on its latest entries rather than its popular ones, when it has them. */
+    val openLatestByDefault: Preference<Boolean> = preferenceStore.getBoolean("sources_open_latest", false)
     // TNK <--
 }

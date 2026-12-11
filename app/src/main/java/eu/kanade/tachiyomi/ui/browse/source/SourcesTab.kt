@@ -100,7 +100,13 @@ fun sourcesTab(
             SourcesScreen(
                 state = state,
                 contentPadding = contentPadding,
-                onClickItem = { source, listing ->
+                onClickItem = { source, /* TNK --> */ tappedListing /* TNK <-- */ ->
+                    // TNK -->
+                    val openLatest = tappedListing == Listing.Popular &&
+                        source.supportsLatest &&
+                        viewModel.openLatestByDefault
+                    val listing = if (openLatest) Listing.Latest else tappedListing
+                    // TNK <--
                     // SY -->
                     val route = when {
                         smartSearchConfig != null -> SmartSearchRoute(source.id, smartSearchConfig)

@@ -47,6 +47,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.source.model.Pin
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.model.SourceCategory
+import tachiyomi.source.local.isLocal
 import kotlin.time.Duration.Companion.seconds
 
 @AssistedInject
@@ -100,6 +101,11 @@ class SourcesViewModel(
                 val shownForNsfw = !nsfw || extension?.contentWarning != ContentWarning.SAFE
                 shownForNsfw && it.matches(query, extension)
             }
+        }
+        .combine(
+            combine(sourcePreferences.hideLastUsedSource.changes(), sourcePreferences.hideLocalSource.changes(), ::Pair),
+        ) { sources, (hideLastUsed, hideLocal) ->
+            sources.filterNot { (hideLastUsed && it.isUsedLast) || (hideLocal && it.isLocal()) }
         }
         // TNK <--
         .catch {
@@ -284,6 +290,8 @@ class SourcesViewModel(
     }
 
     fun sourceReadingMode(source: Source) = readerPreferences.sourceReadingMode(source.id)
+
+    val openLatestByDefault get() = sourcePreferences.openLatestByDefault.get()
     // TNK <--
 
     fun showSourceDialog(source: Source) {
