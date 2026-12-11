@@ -102,6 +102,18 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     private var stripRequest: Disposable? = null
 
+    // TNK -->
+    private var animatedRequest: Disposable? = null
+
+    /** Stops decodes still running for the previous image, which would otherwise replace this one when they end. */
+    private fun cancelImageRequests() {
+        stripRequest?.dispose()
+        stripRequest = null
+        animatedRequest?.dispose()
+        animatedRequest = null
+    }
+    // TNK <--
+
     private var config: Config? = null
 
     var onImageLoaded: (() -> Unit)? = null
@@ -290,6 +302,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     fun setImage(drawable: Drawable, config: Config) {
         this.config = config
+        // TNK -->
+        cancelImageRequests()
+        // TNK <--
         if (drawable is Animatable) {
             prepareAnimatedImageView()
             setAnimatedImage(drawable, config)
@@ -301,6 +316,9 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     fun setImage(source: BufferedSource, isAnimated: Boolean, config: Config) {
         this.config = config
+        // TNK -->
+        cancelImageRequests()
+        // TNK <--
         if (isAnimated) {
             prepareAnimatedImageView()
             setAnimatedImage(source, config)
@@ -317,6 +335,8 @@ open class ReaderPageImageView @JvmOverloads constructor(
         // TNK -->
         cancelLandscapeZoom()
         panelMask?.region = null
+        animatedRequest?.dispose()
+        animatedRequest = null
         // TNK <--
         stripRequest?.dispose()
         stripRequest = null
@@ -682,7 +702,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
             )
             .crossfade(false)
             .build()
-        context.imageLoader.enqueue(request)
+        /* TNK --> */ animatedRequest = /* TNK <-- */ context.imageLoader.enqueue(request)
     }
 
     private fun Int.getSystemScaledDuration(): Int {
