@@ -1,32 +1,42 @@
 package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.navigation3.runtime.NavKey
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.cardIconColors
@@ -54,6 +64,7 @@ import mihon.icons.sy.brands.SYBrands
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.heavy
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -81,27 +92,23 @@ data object SettingsMainScreen : NavKey {
         val navigator = LocalNavigator.current
         val twoPane = isTabletUi()
         val containerColor = if (twoPane) getPalerSurface() else MaterialTheme.colorScheme.surface
-        val topBarState = rememberTopAppBarState()
+        // TNK -->
+        // Turning the tablet UI on while the list is open, e.g. by unfolding, would leave the list on its own
+        if (twoPane && navigator.current == SettingsMainScreen) {
+            LaunchedEffect(Unit) { navigator.push(SettingsAppearanceScreen) }
+        }
+        // TNK <--
 
         Scaffold(
-            topBarScrollBehavior = TopAppBarDefaults./* TNK --> */ exitUntilCollapsedScrollBehavior /* TNK <-- */(topBarState),
             topBar = { scrollBehavior ->
-                /* TNK --> */ ExpressiveAppBar /* TNK <-- */(
-                    title = stringResource(MR.strings.label_settings),
+                // TNK -->
+                AppBar(
+                    title = null,
+                    backgroundColor = containerColor,
+                    // TNK <--
                     navigateUp = {
                         navigator.popTo { it == SettingsMainScreen }
                         navigator.pop()
-                    },
-                    actions = {
-                        AppBarActions(
-                            listOf(
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.action_search),
-                                    icon = MaterialSymbols.Rounded.Search,
-                                    onClick = { navigator.navigate(SettingsSearchRoute, twoPane) },
-                                ),
-                            ),
-                        )
                     },
                     scrollBehavior = scrollBehavior,
                 )
@@ -118,11 +125,10 @@ data object SettingsMainScreen : NavKey {
                         .takeIf { it > -1 } // Don't trigger if route for right side hasn't been added yet
                         ?.also {
                             LaunchedEffect(Unit) {
-                                state.animateScrollToItem(it)
-                                if (it > 0) {
-                                    // Lift scroll
-                                    topBarState.contentOffset = topBarState.heightOffsetLimit
-                                }
+                                // TNK -->
+                                // The first row keeps the header above it in view
+                                if (it > 0) state.animateScrollToItem(it + HeaderItems)
+                                // TNK <--
                             }
                         }
                 } else {
@@ -133,13 +139,25 @@ data object SettingsMainScreen : NavKey {
                     state = state,
                     contentPadding = contentPadding,
                 ) {
+                    // TNK -->
+                    item(key = "header") {
+                        Header(onClickSearch = { navigator.navigate(SettingsSearchRoute, twoPane) })
+                    }
+                    // TNK <--
                     itemsIndexed(
                         items = items,
                         key = { _, item -> item.hashCode() },
                     ) { index, item ->
                         val selected = indexSelected == index
                         // TNK -->
-                        var modifier: Modifier = Modifier.preferenceSegment(index, items.size)
+                        var modifier: Modifier = if (twoPane) {
+                            Modifier
+                                .padding(horizontal = HeaderHorizontalPadding)
+                                .clip(CircleShape)
+                                .semantics { this.selected = selected }
+                        } else {
+                            Modifier.preferenceSegment(index, items.size)
+                        }
                         // TNK <--
                         var contentColor = LocalContentColor.current
                         if (twoPane) {
@@ -164,11 +182,11 @@ data object SettingsMainScreen : NavKey {
                             TextPreferenceWidget(
                                 modifier = modifier,
                                 title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
+                                subtitle = /* TNK --> */ if (twoPane) null else /* TNK <-- */ item.formatSubtitle(),
                                 icon = item.icon,
                                 // TNK -->
-                                iconTint = iconColor,
-                                iconContainerColor = iconContainer,
+                                iconTint = if (twoPane) contentColor else iconColor,
+                                iconContainerColor = iconContainer.takeUnless { twoPane },
                                 // TNK <--
                                 onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
                             )
@@ -178,6 +196,52 @@ data object SettingsMainScreen : NavKey {
             },
         )
     }
+
+    // TNK -->
+    @Composable
+    private fun Header(onClickSearch: () -> Unit) {
+        Column(
+            modifier = Modifier.padding(
+                start = HeaderHorizontalPadding,
+                end = HeaderHorizontalPadding,
+                bottom = 12.dp,
+            ),
+        ) {
+            Text(
+                text = stringResource(MR.strings.label_settings),
+                modifier = Modifier
+                    .padding(horizontal = 8.dp)
+                    .semantics { heading() },
+                style = MaterialTheme.typography.headlineLarge.heavy(),
+            )
+            Row(
+                modifier = Modifier
+                    .padding(top = 12.dp)
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .clickable(role = Role.Button, onClick = onClickSearch)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                val searchColor = MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(imageVector = MaterialSymbols.Rounded.Search, contentDescription = null, tint = searchColor)
+                Text(
+                    text = stringResource(MR.strings.action_search_settings),
+                    color = searchColor,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+
+    private const val HeaderItems = 1
+    private val HeaderHorizontalPadding = 12.dp
+    // TNK <--
 
     private fun Navigator.navigate(screen: NavKey, twoPane: Boolean) {
         if (twoPane) popTo { it == SettingsMainScreen }
