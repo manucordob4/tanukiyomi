@@ -40,6 +40,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 
@@ -145,6 +146,9 @@ private fun LazyGridScope.categoryHeader(
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "foldArrow",
         )
+        val foldLabel = stringResource(
+            if (isCollapsed) TNKMR.strings.action_expand_category else TNKMR.strings.action_collapse_category,
+        )
         // Headers below a folding category slide up and down with it
         Box(Modifier.animateItem()) {
             Row(
@@ -152,7 +156,9 @@ private fun LazyGridScope.categoryHeader(
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface)
                     .combinedClickable(
+                        onClickLabel = foldLabel,
                         onClick = onToggleCollapsed,
+                        onLongClickLabel = if (hasMenu) stringResource(MR.strings.action_menu) else null,
                         onLongClick = if (hasMenu) {
                             {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -196,7 +202,7 @@ private fun LazyGridScope.categoryHeader(
                     IconButton(onClick = onToggleCollapsed) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.KeyboardArrowUp,
-                            contentDescription = null,
+                            contentDescription = foldLabel,
                             modifier = Modifier.rotate(arrowRotation),
                         )
                     }

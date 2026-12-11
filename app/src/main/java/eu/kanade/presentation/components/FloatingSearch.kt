@@ -26,6 +26,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -46,7 +49,8 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 fun FloatingSearch(
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
-    onLongClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+    onLongClickLabel: String?,
     modifier: Modifier = Modifier,
     onSearch: () -> Unit = {},
 ) {
@@ -67,7 +71,9 @@ fun FloatingSearch(
                 modifier = Modifier
                     .size(56.dp)
                     .combinedClickable(
+                        role = Role.Button,
                         onClick = { onSearchQueryChange("") },
+                        onLongClickLabel = onLongClickLabel,
                         onLongClick = onLongClick,
                     ),
                 contentAlignment = Alignment.Center,
@@ -80,6 +86,7 @@ fun FloatingSearch(
             return@Surface
         }
 
+        val searchLabel = stringResource(MR.strings.action_search)
         val focusRequester = remember { FocusRequester() }
         val focusManager = LocalFocusManager.current
         // Only an empty field takes focus, so coming back to a search doesn't pop the keyboard up again
@@ -108,7 +115,9 @@ fun FloatingSearch(
                     onValueChange = onSearchQueryChange,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .focusRequester(focusRequester),
+                        .focusRequester(focusRequester)
+                        // The hint is hidden once there's text, so the field keeps its own label
+                        .semantics { contentDescription = searchLabel },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),

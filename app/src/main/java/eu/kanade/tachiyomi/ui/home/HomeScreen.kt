@@ -201,6 +201,17 @@ fun HomeScreen() {
             }
             else -> null
         }
+        val onLongClickLabel = when (it) {
+            TopLevelRoute.Browse -> when (browseNavLongPress) {
+                BrowseNavLongPress.EXTENSIONS -> stringResource(MR.strings.label_extensions)
+                BrowseNavLongPress.GLOBAL_SEARCH -> stringResource(MR.strings.action_global_search)
+            }
+            TopLevelRoute.Updates, TopLevelRoute.History -> when (recentsNavLongPress) {
+                RecentsNavLongPress.DOWNLOAD_QUEUE -> stringResource(MR.strings.label_download_queue)
+                RecentsNavLongPress.RESUME_READING -> stringResource(MR.strings.action_resume)
+            }
+            else -> null
+        }
         val selected = tabNavigator.current == it
         val options = it.options(selected)
         FloatingNavItem(
@@ -217,6 +228,7 @@ fun HomeScreen() {
                 }
             },
             onLongClick = onLongClick,
+            onLongClickLabel = onLongClickLabel,
         )
     }
 

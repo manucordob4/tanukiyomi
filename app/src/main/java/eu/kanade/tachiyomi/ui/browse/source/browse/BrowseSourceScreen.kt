@@ -249,7 +249,8 @@ fun BrowseSourceScreen(
                         if (query == null) isFloatingSearchOpen = false
                         viewModel.setToolbarQuery(query)
                     },
-                    onLongClick = {},
+                    onLongClick = null,
+                    onLongClickLabel = null,
                     onSearch = { viewModel.search(state.toolbarQuery) },
                     modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
                 )

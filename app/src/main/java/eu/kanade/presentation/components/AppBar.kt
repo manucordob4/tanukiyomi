@@ -59,6 +59,9 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -214,7 +217,8 @@ fun SelectionCount(count: Int, modifier: Modifier = Modifier) {
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     AnimatedContent(
         targetState = count,
-        modifier = modifier,
+        // Spoken as it changes, since the count is the only sign a long press or a tap selected something
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
         transitionSpec = {
             val direction = if (targetState > initialState) 1 else -1
             (slideInVertically(spatial) { it * direction } + fadeIn(effects)) togetherWith

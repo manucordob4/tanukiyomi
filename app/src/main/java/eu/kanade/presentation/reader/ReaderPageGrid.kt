@@ -30,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
@@ -51,6 +53,7 @@ import mihon.icons.materialsymbols.rounded.Refresh
 import okio.buffer
 import okio.source
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -103,7 +106,8 @@ private fun PageThumbnail(
     Column(
         modifier = Modifier
             .clip(MaterialTheme.shapes.small)
-            .clickable(onClick = onClick),
+            .clickable(onClickLabel = stringResource(SYMR.strings.page_preview_page_go_to), onClick = onClick)
+            .semantics { selected = current },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

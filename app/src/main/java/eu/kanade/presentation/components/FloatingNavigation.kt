@@ -73,6 +73,7 @@ data class FloatingNavItem(
     val badge: (@Composable () -> Unit)?,
     val onClick: () -> Unit,
     val onLongClick: (() -> Unit)?,
+    val onLongClickLabel: String?,
 )
 
 @Composable
@@ -156,6 +157,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWid
                 haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                 item.onClick()
             },
+            onLongClickLabel = item.onLongClickLabel,
             onLongClick = item.onLongClick?.let { longClick ->
                 {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -167,7 +169,9 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, itemWid
 
     val icon: @Composable () -> Unit = {
         BadgedBox(badge = { item.badge?.invoke() }) {
-            Icon(painter = item.icon, contentDescription = item.title, tint = contentColor)
+            // Where the title is written next to it, the icon would only repeat it
+            val iconLabel = if (stacked || item.selected) null else item.title
+            Icon(painter = item.icon, contentDescription = iconLabel, tint = contentColor)
         }
     }
 

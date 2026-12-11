@@ -261,4 +261,6 @@
     <string name="google_drive_delete_backup_confirm">¿Borrar esta copia de Google Drive?</string>
     <string name="app_update_available">Hay una actualización de Tanukiyomi</string>
     <string name="channel_app_updates">Actualizaciones de la app</string>
+    <string name="action_expand_category">Desplegar categoría</string>
+    <string name="action_collapse_category">Plegar categoría</string>
 </resources>

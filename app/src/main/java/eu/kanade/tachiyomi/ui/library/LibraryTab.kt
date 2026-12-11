@@ -297,6 +297,7 @@ fun LibraryTab() {
                     searchQuery = state.searchQuery,
                     onSearchQueryChange = viewModel::search,
                     onLongClick = viewModel::showSettingsDialog,
+                    onLongClickLabel = stringResource(MR.strings.action_display),
                     modifier = Modifier.padding(start = 32.dp),
                 )
             }
