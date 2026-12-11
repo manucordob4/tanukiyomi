@@ -49,7 +49,7 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 26 | Long-press menu in browse | Y | small | ✅ 1c2519a3bf (add/remove, select, hide; also in global search and feeds) |
 | 27 | Offline snapshot of a source's list | Y | medium | ✅ 7c342ef506 |
 | 28 | Fetch details of a filtered list in the background | Y | medium | ✅ 1bf6545f21 |
-| 29 | Per-source anchor with a background crawl | Y | long | ⏸ deferred |
+| 29 | Per-source anchor with a background crawl | Y | long | ✅ 9fb2701800 (mark the newest Latest entry; 5 pages a batch, 2 min apart, into the offline list, trimmed at the anchor) |
 | 30 | Ban-safe pacing with random jitter | Y | small | ✅ 8f800bcbca |
 | 31 | Hide "recently used" and local source; open Latest by default | Y+T | small | ✅ d86f8e9f3b |
 | 32 | Floating search in browse | Y | medium | ✅ 9862412002 |
