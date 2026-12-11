@@ -366,6 +366,9 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
     override fun onStop(owner: LifecycleOwner) {
         SecureActivityDelegate.onApplicationStopped(this)
+        // TNK -->
+        uiPreferences.appIcon.get().apply(this)
+        // TNK <--
     }
 
     override fun getPackageName(): String {

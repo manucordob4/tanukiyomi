@@ -193,10 +193,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.appIcon,
                     entries = AppIcon.entries.associateWith { stringResource(it.titleRes) },
                     title = stringResource(TNKMR.strings.pref_app_icon),
-                    onValueChanged = {
-                        it.apply(context)
-                        true
-                    },
+                    subtitle = "%s\n" + stringResource(TNKMR.strings.pref_app_icon_summary),
                 ),
                 // TNK <--
                 Preference.PreferenceItem.ListPreference(

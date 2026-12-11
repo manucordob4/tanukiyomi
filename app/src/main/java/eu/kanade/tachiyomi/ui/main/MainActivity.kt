@@ -59,6 +59,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.ResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
+import dev.zacsweers.metro.HasMemberInjections
 import dev.zacsweers.metro.Inject
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.base.BasePreferences
@@ -157,7 +158,10 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
-class MainActivity : BaseActivity() {
+// TNK -->
+@HasMemberInjections
+// TNK <--
+/* TNK --> */ open /* TNK <-- */ class MainActivity : BaseActivity() {
 
     private val graph: AppGraph by lazy { metroGraph() }
 

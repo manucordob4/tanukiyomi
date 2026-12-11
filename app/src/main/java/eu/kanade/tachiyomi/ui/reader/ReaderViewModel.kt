@@ -51,7 +51,7 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.source.online.MetadataSource
 import eu.kanade.tachiyomi.source.online.all.MergedSource
-import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.MainActivityHost
 import eu.kanade.tachiyomi.ui.reader.chapter.ReaderChapterItem
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
@@ -1032,7 +1032,7 @@ class ReaderViewModel(
             ShortcutManagerCompat.removeAllDynamicShortcuts(context)
             return
         }
-        val intent = Intent(context, MainActivity::class.java)
+        val intent = Intent(context, /* TNK --> */ MainActivityHost /* TNK <-- */::class.java)
             .setAction(Constants.SHORTCUT_MANGA)
             .putExtra(Constants.MANGA_EXTRA, manga.id)
             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)

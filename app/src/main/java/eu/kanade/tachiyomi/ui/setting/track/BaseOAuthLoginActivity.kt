@@ -7,7 +7,7 @@ import dev.zacsweers.metro.HasMemberInjections
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
-import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.MainActivityHost
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import mihon.app.di.appGraph
 import tachiyomi.presentation.core.screens.LoadingScreen
@@ -38,7 +38,7 @@ abstract class BaseOAuthLoginActivity : BaseActivity() {
     internal fun returnToSettings() {
         finish()
 
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val intent = Intent(this, /* TNK --> */ MainActivityHost /* TNK <-- */::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         }
         startActivity(intent)

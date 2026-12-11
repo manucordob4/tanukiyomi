@@ -11,7 +11,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkerParameters
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.Notifications
-import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.MainActivityHost
 import eu.kanade.tachiyomi.util.system.notify
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
@@ -47,7 +47,7 @@ class AppUpdateCheckWorker(context: Context, params: WorkerParameters) : Corouti
             val openApp = PendingIntent.getActivity(
                 applicationContext,
                 0,
-                Intent(applicationContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                Intent(applicationContext, /* TNK --> */ MainActivityHost /* TNK <-- */::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             applicationContext.notify(Notifications.ID_APP_UPDATE, Notifications.CHANNEL_APP_UPDATE) {

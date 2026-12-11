@@ -103,7 +103,7 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
-import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.MainActivityHost
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel.SetAsCoverResult.AddToLibraryFirst
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel.SetAsCoverResult.Error
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel.SetAsCoverResult.Success
@@ -1373,7 +1373,7 @@ class ReaderActivity : BaseActivity() {
     private fun openMangaScreen() {
         viewModel.manga?.id?.let { id ->
             startActivity(
-                Intent(this, MainActivity::class.java).apply {
+                Intent(this, /* TNK --> */ MainActivityHost /* TNK <-- */::class.java).apply {
                     action = Constants.SHORTCUT_MANGA
                     putExtra(Constants.MANGA_EXTRA, id)
                     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)

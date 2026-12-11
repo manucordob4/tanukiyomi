@@ -69,7 +69,7 @@
         android:theme="@style/Theme.Tachiyomi">
 
         <activity
-            android:name=".ui.main.MainActivity"
+            android:name=".ui.main.MainActivityHost"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/Theme.Tachiyomi.SplashScreen"
@@ -128,12 +128,12 @@
 
         <!-- TNK: one enabled at a time, chosen in Settings > Appearance -->
         <activity-alias
-            android:name=".ui.main.IconDefault"
+            android:name=".ui.main.MainActivity"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/ic_launcher_round"
-            android:targetActivity=".ui.main.MainActivity">
+            android:targetActivity=".ui.main.MainActivityHost">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -151,7 +151,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_night"
             android:roundIcon="@mipmap/ic_launcher_night"
-            android:targetActivity=".ui.main.MainActivity">
+            android:targetActivity=".ui.main.MainActivityHost">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -169,7 +169,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_matcha"
             android:roundIcon="@mipmap/ic_launcher_matcha"
-            android:targetActivity=".ui.main.MainActivity">
+            android:targetActivity=".ui.main.MainActivityHost">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -187,7 +187,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sakura"
             android:roundIcon="@mipmap/ic_launcher_sakura"
-            android:targetActivity=".ui.main.MainActivity">
+            android:targetActivity=".ui.main.MainActivityHost">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

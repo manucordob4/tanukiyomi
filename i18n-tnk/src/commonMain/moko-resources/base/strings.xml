@@ -346,4 +346,5 @@
     <string name="action_load_to_anchor">Load down to the anchor</string>
     <string name="browse_anchor_marked">Marked %1$s as read up to</string>
     <string name="browse_anchor_started">Loading in the background. The offline list fills up as it goes.</string>
+    <string name="pref_app_icon_summary">The icon changes once you leave the app. Your launcher may remove it from the home screen.</string>
 </resources>

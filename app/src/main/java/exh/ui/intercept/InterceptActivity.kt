@@ -23,7 +23,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.source.online.UrlImportableSource
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
-import eu.kanade.tachiyomi.ui.main.MainActivity
+import eu.kanade.tachiyomi.ui.main.MainActivityHost
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import exh.GalleryAddEvent
@@ -144,7 +144,7 @@ class InterceptActivity : BaseActivity() {
                             if (it.chapter != null) {
                                 ReaderActivity.newIntent(this, it.manga.id, it.chapter.id)
                             } else {
-                                Intent(this, MainActivity::class.java)
+                                Intent(this, /* TNK --> */ MainActivityHost /* TNK <-- */::class.java)
                                     .setAction(Constants.SHORTCUT_MANGA)
                                     .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                     .putExtra(Constants.MANGA_EXTRA, it.mangaId)
