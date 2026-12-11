@@ -75,6 +75,9 @@ import eu.kanade.presentation.more.settings.screen.about.WhatsNewDialog
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
 import eu.kanade.presentation.more.settings.screen.openSettings
 import eu.kanade.tachiyomi.BuildConfig
+import eu.kanade.tachiyomi.crash.CrashActivity
+import eu.kanade.tachiyomi.crash.GlobalExceptionHandler
+import eu.kanade.tachiyomi.crash.NativeCrashReport
 import eu.kanade.tachiyomi.data.AppJobProgress
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
@@ -245,6 +248,13 @@ class MainActivity : BaseActivity() {
 
         if (isLaunch) {
             addAnalytics()
+            // TNK -->
+            NativeCrashReport.takeUnreported(this)?.let { report ->
+                GlobalExceptionHandler.launchActivity(applicationContext, CrashActivity::class.java, report)
+                finish()
+                return
+            }
+            // TNK <--
         }
         lifecycleScope.launch {
             // SY -->

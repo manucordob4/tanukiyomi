@@ -35,21 +35,22 @@ class GlobalExceptionHandler private constructor(
         defaultHandler.uncaughtException(thread, exception)
     }
 
-    private fun launchActivity(
-        applicationContext: Context,
-        activity: Class<*>,
-        exception: Throwable,
-    ) {
-        val intent = Intent(applicationContext, activity).apply {
-            putExtra(INTENT_EXTRA, Json.encodeToString(ThrowableSerializer, exception))
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        }
-        applicationContext.startActivity(intent)
-    }
-
     companion object {
         private const val INTENT_EXTRA = "Throwable"
+
+        // TNK: shared with the native crash report
+        fun launchActivity(
+            applicationContext: Context,
+            activity: Class<*>,
+            exception: Throwable,
+        ) {
+            val intent = Intent(applicationContext, activity).apply {
+                putExtra(INTENT_EXTRA, Json.encodeToString(ThrowableSerializer, exception))
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            }
+            applicationContext.startActivity(intent)
+        }
 
         fun initialize(
             applicationContext: Context,
