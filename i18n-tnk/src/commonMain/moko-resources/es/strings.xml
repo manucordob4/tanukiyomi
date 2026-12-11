@@ -372,4 +372,9 @@
     <string name="manga_stats_you">Tú</string>
     <string name="manga_stats_time_read">Tiempo de lectura</string>
     <string name="chapter_you_are_here">Estás aquí</string>
+    <string name="series_finished_caption">Hito</string>
+    <string name="series_finished_title">¡Serie terminada!</string>
+    <string name="series_finished_message">Has llegado al final de %1$s.</string>
+    <string name="series_finished_stamp">Fin</string>
+    <string name="series_finished_open">Abrir la serie</string>
 </resources>
