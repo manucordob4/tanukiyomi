@@ -25,9 +25,10 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -791,6 +793,7 @@ private fun MangaScreenSmallImpl(
                             collapsedVolumes = collapsedVolumes,
                             onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
                             onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                            currentChapterId = nextUnreadChapterId,
                             // TNK <--
                             onChapterSelected = onChapterSelected,
                             onChapterSwipe = onChapterSwipe,
@@ -1197,6 +1200,7 @@ fun MangaScreenLargeImpl(
                                     collapsedVolumes = collapsedVolumes,
                                     onVolumeClicked = { collapsedVolumes = if (it in collapsedVolumes) collapsedVolumes - it else collapsedVolumes + it },
                                     onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
+                                    currentChapterId = nextUnreadChapterId,
                                     // TNK <--
                                     onChapterSelected = onChapterSelected,
                                     onChapterSwipe = onChapterSwipe,
@@ -1310,14 +1314,16 @@ private fun LazyListScope.sharedChapterItems(
     collapsedVolumes: Set<String>,
     onVolumeClicked: (String) -> Unit,
     onMultiMarkAsReadClicked: (List<Chapter>, markAsRead: Boolean) -> Unit,
+    /** The chapter reading resumes at, marked as where the user is once it's partly read. */
+    currentChapterId: Long?,
     // TNK <--
     downloadProgressProvider: (chapterId: Long) -> Int,
     onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
 ) {
-    items(
+    /* TNK --> */ itemsIndexed /* TNK <-- */(
         items = chapters,
-        key = { item ->
+        key = { /* TNK --> */ _, /* TNK <-- */ item ->
             when (item) {
                 is ChapterList.MissingCount -> "missing-count-${item.id}"
                 is ChapterList.Item -> "chapter-${item.id}"
@@ -1326,13 +1332,28 @@ private fun LazyListScope.sharedChapterItems(
                 // TNK <--
             }
         },
-        contentType = { MangaScreenItem.CHAPTER },
-    ) { item ->
+        contentType = { /* TNK --> */ _, _ ->
+            /* TNK <-- */ MangaScreenItem.CHAPTER
+        },
+    ) { /* TNK --> */ index, /* TNK <-- */ item ->
         val haptic = LocalHapticFeedback.current
 
         // TNK -->
+        // Chapters between headers and gaps form one group of cards
+        val isFirstInGroup = chapters.getOrNull(index - 1) !is ChapterList.Item
+        val isLastInGroup = chapters.getOrNull(index + 1) !is ChapterList.Item
         // Chapters move into place as filters, sorting and folded volumes change the list
-        Box(Modifier.animateItem()) {
+        Box(
+            Modifier
+                .animateItem()
+                .then(
+                    if (item is ChapterList.Item) {
+                        Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (isLastInGroup) 0.dp else 3.dp)
+                    } else {
+                        Modifier
+                    },
+                ),
+        ) {
             // TNK <--
             when (item) {
                 is ChapterList.MissingCount -> {
@@ -1427,6 +1448,10 @@ private fun LazyListScope.sharedChapterItems(
                         onChapterSwipe = {
                             onChapterSwipe(item, it)
                         },
+                        // TNK -->
+                        cardShape = chapterCardShape(isFirstInGroup = isFirstInGroup, isLastInGroup = isLastInGroup),
+                        isCurrent = item.id == currentChapterId && !item.chapter.read && item.chapter.lastPageRead > 0,
+                        // TNK <--
                     )
                 }
             }
@@ -1435,6 +1460,14 @@ private fun LazyListScope.sharedChapterItems(
         // TNK <--
     }
 }
+
+// TNK -->
+private fun chapterCardShape(isFirstInGroup: Boolean, isLastInGroup: Boolean): Shape {
+    val top = if (isFirstInGroup) 20.dp else 6.dp
+    val bottom = if (isLastInGroup) 20.dp else 6.dp
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+// TNK <--
 
 private fun onChapterItemClick(
     chapterItem: ChapterList.Item,

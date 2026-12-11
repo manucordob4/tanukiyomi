@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,8 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -41,6 +44,7 @@ import mihon.icons.materialsymbols.roundedfilled.Bookmark
 import mihon.icons.materialsymbols.roundedfilled.Circle
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.i18n.stringResource
@@ -68,6 +72,12 @@ fun MangaChapterListItem(
     onDownloadClick: ((ChapterDownloadAction) -> Unit)?,
     onChapterSwipe: (LibraryPreferences.ChapterSwipeAction) -> Unit,
     modifier: Modifier = Modifier,
+    // TNK -->
+    /** Draws the row as a card of this shape, for lists that group rows into cards. */
+    cardShape: Shape? = null,
+    /** Marks the chapter the user is on, at the end of the row. */
+    isCurrent: Boolean = false,
+    // TNK <--
 ) {
     val start = getSwipeAction(
         action = chapterSwipeStartAction,
@@ -87,7 +97,7 @@ fun MangaChapterListItem(
     )
 
     SwipeableActionsBox(
-        modifier = Modifier.clipToBounds(),
+        modifier = /* TNK --> */ if (cardShape != null) Modifier.clip(cardShape) else /* TNK <-- */ Modifier.clipToBounds(),
         startActions = listOfNotNull(start),
         endActions = listOfNotNull(end),
         swipeThreshold = swipeActionThreshold,
@@ -96,9 +106,16 @@ fun MangaChapterListItem(
         Row(
             modifier = modifier
                 // TNK -->
-                // Inset so the selection and ripple read as a rounded card; the inner padding shrinks to match
-                .padding(horizontal = 4.dp)
-                .clip(MaterialTheme.shapes.large)
+                .then(
+                    if (cardShape != null) {
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                    } else {
+                        // Inset so the selection and ripple read as a rounded card; the inner padding shrinks to match
+                        Modifier
+                            .padding(horizontal = 4.dp)
+                            .clip(MaterialTheme.shapes.large)
+                    },
+                )
                 // TNK <--
                 .selectedBackground(selected)
                 .combinedClickable(
@@ -140,6 +157,9 @@ fun MangaChapterListItem(
                         style = /* TNK --> */ if (read) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleSmall /* TNK <-- */,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        // TNK -->
+                        fontWeight = if (cardShape != null && !read) FontWeight.Bold else null,
+                        // TNK <--
                         onTextLayout = { textHeight = it.size.height },
                         color = LocalContentColor.current.copy(alpha = if (read) DISABLED_ALPHA else 1f),
                     )
@@ -195,6 +215,20 @@ fun MangaChapterListItem(
                 }
             }
 
+            // TNK -->
+            if (isCurrent) {
+                Text(
+                    text = stringResource(TNKMR.strings.chapter_you_are_here),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .padding(start = 8.dp),
+                )
+            }
+            // TNK <--
             ChapterDownloadIndicator(
                 enabled = downloadIndicatorEnabled,
                 modifier = Modifier.padding(start = 4.dp),
