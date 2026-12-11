@@ -559,7 +559,8 @@ class MangaViewModel(
             }
             // SY <--
             val needRefreshInfo = !manga.initialized
-            val needRefreshChapter = loadedState.chapters.isEmpty()
+            val needRefreshChapter = loadedState.chapters.isEmpty() /* TNK --> */ ||
+                libraryPreferences.refreshChaptersOnOpen.get() /* TNK <-- */
 
             // Fetch info-chapters when needed
             if (needRefreshInfo || needRefreshChapter) {

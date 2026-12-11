@@ -300,4 +300,6 @@
     <string name="stats_reading_empty">Nothing read in this period</string>
     <string name="delete_local_files">Also delete the files</string>
     <string name="action_display_orphaned_badge">Warning on entries whose source isn\'t installed</string>
+    <string name="pref_refresh_chapters_on_open">Refresh chapters when opening an entry</string>
+    <string name="pref_refresh_chapters_on_open_summary">Checks the source for new chapters every time an entry\'s page opens</string>
 </resources>

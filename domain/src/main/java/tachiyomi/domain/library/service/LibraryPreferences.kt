@@ -326,6 +326,8 @@ class LibraryPreferences(
         false,
     )
 
+    val refreshChaptersOnOpen: Preference<Boolean> = preferenceStore.getBoolean("refresh_chapters_on_open", false)
+
     val savedSearches: Preference<Set<String>> = preferenceStore.getStringSet("library_saved_searches", emptySet())
     // TNK <--
 
