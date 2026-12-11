@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.data.coil.MangaCoverKeyer
 import eu.kanade.tachiyomi.data.coil.MangaKeyer
 import eu.kanade.tachiyomi.data.coil.PagePreviewFetcher
 import eu.kanade.tachiyomi.data.coil.PagePreviewKeyer
+import eu.kanade.tachiyomi.data.coil.RemoteThumbnailFetcher
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.data.sync.PendingTombstones
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
@@ -95,6 +96,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.widget.WidgetManager
+import tachiyomi.source.local.io.RemoteComicLibrary
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.InjektScope
 import java.security.Security
@@ -133,6 +135,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @Inject private lateinit var networkHelper: Lazy<NetworkHelper>
 
     @Inject private lateinit var sourceManager: Lazy<SourceManager>
+
+    // TNK -->
+    @Inject private lateinit var remoteComicLibrary: Lazy<RemoteComicLibrary>
+    // TNK <--
 
     @Inject private lateinit var widgetManager: WidgetManager
 
@@ -316,6 +322,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
                 // TNK -->
                 add(FileThumbnailFetcher.Factory(context))
                 add(FileThumbnailFetcher.Key())
+                add(RemoteThumbnailFetcher.Factory(remoteComicLibrary))
+                add(RemoteThumbnailFetcher.Key())
                 // TNK <--
                 // Keyer
                 add(MangaCoverKeyer(coverCache))

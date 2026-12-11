@@ -53,6 +53,8 @@ import tachiyomi.source.local.io.Format
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import tachiyomi.source.local.io.MAX_GROUP_DEPTH
+import tachiyomi.source.local.io.RemoteComicBook
+import tachiyomi.source.local.io.RemoteComicLibrary
 import tachiyomi.source.local.io.findGroupSubfolderChildren
 import tachiyomi.source.local.metadata.fillMetadata
 import java.io.InputStream
@@ -86,6 +88,7 @@ class LocalSource(
     // SY <--
     // TNK -->
     private val localSourcePreferFileNames: LocalSourcePreferFileNames,
+    private val remoteComics: RemoteComicLibrary,
     // TNK <--
     private val json: Json,
     private val xml: XML,
@@ -510,6 +513,30 @@ class LocalSource(
                 }
             }.reversed()
         }
+        if (LocalBook.isRemoteBook(manga.url)) {
+            val folder = remoteComics.resolve(manga.url)
+                ?: error(context.stringResource(MR.strings.chapter_not_found))
+            val children = folder.entries()
+            val comics = children.filter { !it.directory && LocalBook.isComicName(it.name) }
+            val hasPages = children.any { it.image }
+            val chapters = comics.map { entry ->
+                SChapter.create().apply {
+                    url = folder.child(entry).url()
+                    name = entry.name.substringBeforeLast('.')
+                    date_upload = entry.modified
+                }
+            } + listOfNotNull(
+                SChapter.create().takeIf { hasPages }?.apply {
+                    url = folder.url()
+                    name = manga.title
+                },
+            )
+            return@withContext chapters.onEach {
+                it.chapter_number = ChapterRecognition
+                    .parseChapterNumber(manga.title, it.name, it.chapter_number.toDouble())
+                    .toFloat()
+            }.reversed()
+        }
         // TNK <--
         // TNK -->
         val preferFileNames = localSourcePreferFileNames.get()
@@ -574,6 +601,15 @@ class LocalSource(
 
     // Unused stuff
     override suspend fun getPageList(chapter: SChapter): List<Page> = throw UnsupportedOperationException("Unused")
+
+    // TNK -->
+
+    /** The share file or folder of a chapter opened from the Files tab; null for one on this device. */
+    fun getRemoteBook(chapter: SChapter): RemoteComicBook? {
+        if (!LocalBook.isRemoteBook(chapter.url)) return null
+        return remoteComics.resolve(chapter.url) ?: throw Exception(context.stringResource(MR.strings.chapter_not_found))
+    }
+    // TNK <--
 
     fun getFormat(chapter: SChapter): Format {
         try {

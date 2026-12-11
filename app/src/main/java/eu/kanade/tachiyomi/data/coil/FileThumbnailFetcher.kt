@@ -20,6 +20,8 @@ import okio.Buffer
 import okio.source
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.LocalBrowserFiles
+import tachiyomi.source.local.io.RangeZip
+import tachiyomi.source.local.io.RemoteComicLibrary
 import java.io.IOException
 import java.io.InputStream
 
@@ -83,3 +85,53 @@ suspend fun FileThumbnail.firstPage(context: Context): InputStream = withContext
 
 private fun Context.open(uri: Uri): InputStream =
     contentResolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
+
+/** A comic on a share, by its [RemoteComicLibrary.bookUrl]. */
+data class RemoteThumbnail(val url: String, val name: String, val directory: Boolean)
+
+/** Reads this comic's first page over the network, fetching only that page of a ZIP. */
+suspend fun RemoteThumbnail.firstPage(library: RemoteComicLibrary): InputStream = withContext(Dispatchers.IO) {
+    val book = library.resolve(url) ?: throw IOException("No connection for $name")
+    when {
+        directory -> {
+            val first = book.entries().firstOrNull { it.image } ?: throw IOException("No pages in $name")
+            book.open(first.name)
+        }
+        LocalBook.isImageName(name) -> book.open()
+        name.substringAfterLast('.').lowercase() in setOf("cbz", "zip") -> book.openArchive().use { source ->
+            val zip = RangeZip(source::read, source.size)
+            val first = zip.entries
+                .filter { LocalBook.isImageName(it.name) }
+                .minWithOrNull { first, second -> first.name.compareToCaseInsensitiveNaturalOrder(second.name) }
+                ?: throw IOException("No pages in $name")
+            zip.bytes(first).inputStream()
+        }
+        else -> throw IOException("No thumbnail for $name")
+    }
+}
+
+class RemoteThumbnailFetcher(
+    private val library: Lazy<RemoteComicLibrary>,
+    private val data: RemoteThumbnail,
+    private val options: Options,
+) : Fetcher {
+
+    override suspend fun fetch(): FetchResult {
+        val bytes = Buffer()
+        data.firstPage(library.value).use { bytes.writeAll(it.source()) }
+        return SourceFetchResult(
+            source = ImageSource(source = bytes, fileSystem = options.fileSystem),
+            mimeType = null,
+            dataSource = DataSource.NETWORK,
+        )
+    }
+
+    class Factory(private val library: Lazy<RemoteComicLibrary>) : Fetcher.Factory<RemoteThumbnail> {
+        override fun create(data: RemoteThumbnail, options: Options, imageLoader: ImageLoader): Fetcher =
+            RemoteThumbnailFetcher(library, data, options)
+    }
+
+    class Key : Keyer<RemoteThumbnail> {
+        override fun key(data: RemoteThumbnail, options: Options): String = data.url
+    }
+}

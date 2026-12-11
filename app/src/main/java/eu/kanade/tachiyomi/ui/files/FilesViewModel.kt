@@ -10,6 +10,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.tachiyomi.data.coil.FileThumbnail
+import eu.kanade.tachiyomi.data.coil.RemoteThumbnail
 import eu.kanade.tachiyomi.data.coil.firstPage
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CancellationException
@@ -33,12 +34,16 @@ import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.LocalBrowserFiles
+import tachiyomi.source.local.io.RemoteComicConnection
+import tachiyomi.source.local.io.RemoteComicLibrary
+import tachiyomi.source.local.io.RemoteComicProtocol
 import java.io.File
+import java.io.InputStream
 
 /**
  * Tanukiyomi-specific file
- * Browses a folder of comics. A comic opens as a chapter of its folder, so the next one follows in the reader;
- * inside the local source folder that folder is the local entry it already is.
+ * Browses a folder of comics on this device or on a share. A comic opens as a chapter of its folder, so the
+ * next one follows in the reader; inside the local source folder that folder is the local entry it already is.
  */
 @Inject
 @ViewModelKey
@@ -47,6 +52,7 @@ class FilesViewModel(
     private val context: Context,
     private val storageManager: StorageManager,
     private val storagePreferences: StoragePreferences,
+    private val remoteComics: RemoteComicLibrary,
     private val networkToLocalManga: NetworkToLocalManga,
     private val updateMangaFromRemote: UpdateMangaFromRemote,
     private val getChaptersByMangaId: GetChaptersByMangaId,
@@ -62,31 +68,42 @@ class FilesViewModel(
     private var listing: Job? = null
 
     init {
-        openRoot()
+        openRoot(Root.Device)
     }
 
     /** [uri] is a folder the user picked; null goes back to the local source folder. */
-    fun setRoot(uri: Uri?) {
+    fun setDeviceFolder(uri: Uri?) {
         storagePreferences.filesDirectory.set(uri?.toString().orEmpty())
-        openRoot()
+        openRoot(Root.Device)
     }
 
-    private fun openRoot() {
-        val picked = storagePreferences.filesDirectory.get()
-        val root = if (picked.isEmpty()) {
-            storageManager.getLocalSourceDirectory()?.let { Folder(it.name.orEmpty(), it.uri) }
-        } else {
-            val uri = Uri.parse(picked)
-            Folder(uri.lastPathSegment?.substringAfterLast(':')?.substringAfterLast('/').orEmpty(), uri)
+    fun openRoot(root: Root) {
+        val folder = when (root) {
+            Root.Device -> {
+                val picked = storagePreferences.filesDirectory.get()
+                if (picked.isEmpty()) {
+                    storageManager.getLocalSourceDirectory()?.let { Folder(it.name.orEmpty(), it.uri) }
+                } else {
+                    val uri = Uri.parse(picked)
+                    Folder(uri.lastPathSegment?.substringAfterLast(':')?.substringAfterLast('/').orEmpty(), uri)
+                }
+            }
+            is Root.Share -> remoteComics.connection(root.protocol)?.let { Folder(it.address.substringAfterLast('/'), null) }
         }
         mutableState.update {
-            State(path = listOfNotNull(root), localSourceRoot = picked.isEmpty(), loading = root != null)
+            State(
+                root = root,
+                path = listOfNotNull(folder),
+                localSourceRoot = root == Root.Device && storagePreferences.filesDirectory.get().isEmpty(),
+                loading = folder != null,
+                shares = RemoteComicProtocol.entries.filter { protocol -> remoteComics.connection(protocol) != null },
+            )
         }
         load()
     }
 
-    fun enter(entry: LocalBrowserFiles.Entry) {
-        mutableState.update { it.copy(path = it.path + Folder(entry.name, entry.uri)) }
+    fun enter(item: Item) {
+        mutableState.update { it.copy(path = it.path + Folder(item.name, item.uri)) }
         load()
     }
 
@@ -99,30 +116,86 @@ class FilesViewModel(
     fun refresh() = load()
 
     private fun load() {
-        val folder = state.value.path.lastOrNull() ?: return
+        val current = state.value
+        val folder = current.path.lastOrNull() ?: return
         listing?.cancel()
         mutableState.update { it.copy(loading = true, error = false) }
         listing = viewModelScope.launch {
-            val entries = try {
-                files.list(folder.uri)
+            val items = try {
+                when (val root = current.root) {
+                    Root.Device -> files.list(folder.uri!!).map { entry ->
+                        Item(
+                            name = entry.name,
+                            directory = entry.directory,
+                            image = entry.image,
+                            thumbnail = FileThumbnail(entry.uri, entry.name, entry.directory),
+                            uri = entry.uri,
+                        )
+                    }
+                    is Root.Share -> {
+                        val connection = remoteComics.connection(root.protocol) ?: error("No ${root.protocol.label}")
+                        val path = current.remotePath
+                        remoteComics.list(connection, path).map { entry ->
+                            val url = remoteComics.bookUrl(connection, path + entry.name, entry.directory)
+                            Item(
+                                name = entry.name,
+                                directory = entry.directory,
+                                image = entry.image,
+                                thumbnail = RemoteThumbnail(url, entry.name, entry.directory),
+                                uri = null,
+                            )
+                        }
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                logcat(LogPriority.WARN, e) { "Couldn't list ${folder.uri}" }
+                logcat(LogPriority.WARN, e) { "Couldn't list ${folder.name}" }
                 null
             }
-            mutableState.update { it.copy(entries = entries.orEmpty(), loading = false, error = entries == null) }
+            mutableState.update { it.copy(items = items.orEmpty(), loading = false, error = items == null) }
         }
     }
 
-    /** Opens [entry], a comic or a page of the current folder, in the reader. */
-    fun open(entry: LocalBrowserFiles.Entry) {
+    /** Tests the connection by listing its folder, then saves it and opens it. */
+    fun connect(protocol: RemoteComicProtocol, address: String, username: String, password: String, domain: String) {
+        val connection = RemoteComicConnection.create(protocol, address, username, password, domain)
+        if (connection == null) {
+            viewModelScope.launch { eventChannel.send(Event.InvalidAddress) }
+            return
+        }
+        mutableState.update { it.copy(connecting = true) }
+        viewModelScope.launch {
+            try {
+                remoteComics.list(connection, emptyList())
+                remoteComics.save(connection)
+                openRoot(Root.Share(protocol))
+                eventChannel.send(Event.Connected)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.WARN, e) { "Couldn't connect to ${protocol.label}" }
+                eventChannel.send(Event.ConnectionError(e.message ?: e.javaClass.simpleName))
+            } finally {
+                mutableState.update { it.copy(connecting = false) }
+            }
+        }
+    }
+
+    fun disconnect(protocol: RemoteComicProtocol) {
+        remoteComics.remove(protocol)
+        openRoot(Root.Device)
+    }
+
+    fun connection(protocol: RemoteComicProtocol): RemoteComicConnection? = remoteComics.connection(protocol)
+
+    /** Opens [item], a comic or a page of the current folder, in the reader. */
+    fun open(item: Item) {
         val current = state.value
         if (current.opening) return
-        val folder = current.path.last()
-        val target = target(current, folder, entry)
+        val target = target(current, item) ?: return
         // The reader sorts a folder's pages the same way the listing does
-        val page = current.entries.filter { it.image }.indexOf(entry).takeIf { entry.image && it >= 0 }
+        val page = current.items.filter { it.image }.indexOf(item).takeIf { item.image && it >= 0 }
         mutableState.update { it.copy(opening = true) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -131,16 +204,10 @@ class FilesViewModel(
                     title = target.title
                 }
                 val manga = networkToLocalManga(sManga.toDomainManga(LocalSource.ID))
-                val cover = LocalBook.coverFile(context, manga.url)
-                val newCover = LocalBook.isFileBook(manga.url) && !cover.exists()
-                if (newCover) {
-                    val comic = if (entry.image) {
-                        FileThumbnail(folder.uri, folder.name, directory = true)
-                    } else {
-                        FileThumbnail(entry.uri, entry.name, directory = false)
-                    }
-                    saveCover(cover, comic)
-                }
+                val coverFile = LocalBook.coverFile(context, manga.url)
+                val firstPage = target.cover
+                val newCover = firstPage != null && !coverFile.exists()
+                if (newCover) saveCover(coverFile, firstPage)
                 updateMangaFromRemote(
                     manga,
                     updateDetails = !manga.initialized || newCover,
@@ -154,8 +221,8 @@ class FilesViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                logcat(LogPriority.ERROR, e) { "Couldn't open ${entry.name}" }
-                eventChannel.send(Event.OpenError(entry.name))
+                logcat(LogPriority.ERROR, e) { "Couldn't open ${item.name}" }
+                eventChannel.send(Event.OpenError(item.name))
             } finally {
                 mutableState.update { it.copy(opening = false) }
             }
@@ -163,56 +230,86 @@ class FilesViewModel(
     }
 
     /** A folder outside the local source folder gets the first page it was opened on as its cover. */
-    private suspend fun saveCover(file: File, comic: FileThumbnail) {
+    private suspend fun saveCover(file: File, firstPage: suspend () -> InputStream) {
         try {
             file.parentFile?.mkdirs()
-            comic.firstPage(context).use { input -> file.outputStream().use { input.copyTo(it) } }
+            firstPage().use { input -> file.outputStream().use { input.copyTo(it) } }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             file.delete()
-            logcat(LogPriority.WARN, e) { "No cover for ${comic.name}" }
+            logcat(LogPriority.WARN, e) { "No cover for $file" }
         }
     }
 
-    private fun target(state: State, folder: Folder, entry: LocalBrowserFiles.Entry): Target {
+    private fun target(state: State, item: Item): Target? {
+        val folder = state.path.last()
         val names = state.path.drop(1).map { it.name }
+        val chapterName = if (item.image) folder.name else item.name.substringBeforeLast('.')
+        val root = state.root
+        if (root is Root.Share) {
+            val connection = remoteComics.connection(root.protocol) ?: return null
+            val mangaUrl = remoteComics.bookUrl(connection, names, directory = true)
+            val chapterUrl = if (item.image) mangaUrl else remoteComics.bookUrl(connection, names + item.name, false)
+            val cover = if (item.image) RemoteThumbnail(mangaUrl, folder.name, true) else item.thumbnail as RemoteThumbnail
+            return Target(mangaUrl, folder.name, chapterUrl, chapterName) { cover.firstPage(remoteComics) }
+        }
         if (state.localSourceRoot) {
             // The local source reads a series folder's archives and page folders as its chapters
-            if (!entry.image && names.isNotEmpty()) {
+            if (!item.image && names.isNotEmpty()) {
                 val series = names.joinToString("/")
-                return Target(series, names.last(), "$series/${entry.name}", entry.name.nameWithoutExtension())
+                return Target(series, names.last(), "$series/${item.name}", chapterName, cover = null)
             }
-            if (entry.image && names.size >= 2) {
+            if (item.image && names.size >= 2) {
                 val series = names.dropLast(1).joinToString("/")
-                return Target(series, names[names.size - 2], names.joinToString("/"), folder.name)
+                return Target(series, names[names.size - 2], names.joinToString("/"), chapterName, cover = null)
             }
         }
         val mangaUrl = LocalBook.FILE_PREFIX + folder.uri
-        return if (entry.image) {
-            Target(mangaUrl, folder.name, mangaUrl, folder.name)
-        } else {
-            Target(mangaUrl, folder.name, LocalBook.FILE_PREFIX + entry.uri, entry.name.nameWithoutExtension())
-        }
+        val chapterUrl = if (item.image) mangaUrl else LocalBook.FILE_PREFIX + item.uri
+        val cover = if (item.image) FileThumbnail(folder.uri!!, folder.name, true) else item.thumbnail as FileThumbnail
+        return Target(mangaUrl, folder.name, chapterUrl, chapterName) { cover.firstPage(context) }
     }
 
-    private fun String.nameWithoutExtension() = substringBeforeLast('.')
+    private class Target(
+        val mangaUrl: String,
+        val title: String,
+        val chapterUrl: String,
+        val chapterName: String,
+        /** Null inside the local source folder, which finds its own cover. */
+        val cover: (suspend () -> InputStream)?,
+    )
 
-    private data class Target(val mangaUrl: String, val title: String, val chapterUrl: String, val chapterName: String)
+    sealed interface Root {
+        data object Device : Root
+        data class Share(val protocol: RemoteComicProtocol) : Root
+    }
 
-    data class Folder(val name: String, val uri: Uri)
+    /** [uri] is set on this device; a share's folders are named by the path. */
+    data class Folder(val name: String, val uri: Uri?)
+
+    /** [thumbnail] is the image model of its first page. */
+    data class Item(val name: String, val directory: Boolean, val image: Boolean, val thumbnail: Any, val uri: Uri?)
 
     data class State(
+        val root: Root = Root.Device,
         val path: List<Folder> = emptyList(),
         val localSourceRoot: Boolean = true,
-        val entries: List<LocalBrowserFiles.Entry> = emptyList(),
+        val items: List<Item> = emptyList(),
         val loading: Boolean = true,
         val error: Boolean = false,
         val opening: Boolean = false,
-    )
+        val connecting: Boolean = false,
+        val shares: List<RemoteComicProtocol> = emptyList(),
+    ) {
+        val remotePath: List<String> get() = path.drop(1).map { it.name }
+    }
 
     sealed interface Event {
         data class Read(val mangaId: Long, val chapterId: Long, val page: Int?) : Event
         data class OpenError(val name: String) : Event
+        data object InvalidAddress : Event
+        data object Connected : Event
+        data class ConnectionError(val message: String) : Event
     }
 }

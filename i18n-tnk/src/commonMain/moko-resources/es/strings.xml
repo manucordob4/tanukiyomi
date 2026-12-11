@@ -271,4 +271,14 @@
     <string name="files_open_error">No se pudo abrir %1$s</string>
     <string name="files_list_error">No se pudo leer esta carpeta</string>
     <string name="files_up">Subir una carpeta</string>
+    <string name="files_device">Este dispositivo</string>
+    <string name="files_connect">Conectar a %1$s</string>
+    <string name="files_address">Dirección</string>
+    <string name="files_username">Usuario</string>
+    <string name="files_password">Contraseña</string>
+    <string name="files_domain">Dominio (opcional)</string>
+    <string name="files_edit_connection">Editar conexión</string>
+    <string name="files_remove_connection">Quitar conexión</string>
+    <string name="files_connection_error">No se pudo conectar: %1$s</string>
+    <string name="files_invalid_address">Escribe una dirección como %1$s</string>
 </resources>

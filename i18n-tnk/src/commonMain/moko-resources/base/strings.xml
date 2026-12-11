@@ -271,4 +271,14 @@
     <string name="files_open_error">Couldn\'t open %1$s</string>
     <string name="files_list_error">Couldn\'t read this folder</string>
     <string name="files_up">Up a folder</string>
+    <string name="files_device">This device</string>
+    <string name="files_connect">Connect to %1$s</string>
+    <string name="files_address">Address</string>
+    <string name="files_username">Username</string>
+    <string name="files_password">Password</string>
+    <string name="files_domain">Domain (optional)</string>
+    <string name="files_edit_connection">Edit connection</string>
+    <string name="files_remove_connection">Remove connection</string>
+    <string name="files_connection_error">Couldn\'t connect: %1$s</string>
+    <string name="files_invalid_address">Enter an address such as %1$s</string>
 </resources>

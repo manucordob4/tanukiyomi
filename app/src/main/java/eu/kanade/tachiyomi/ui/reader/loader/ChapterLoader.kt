@@ -150,13 +150,15 @@ class ChapterLoader(
                         { isBeingRead(chapter) },
                         sourcePreferences,
                     )
-                    source is LocalSource -> source.getFormat(chapter.chapter.toSChapter()).let { format ->
-                        when (format) {
-                            is Format.Directory -> DirectoryPageLoader(format.file)
-                            is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context, cbzCrypto::getDecryptedPasswordCbz), context, readerPrefs)
-                            is Format.Epub -> EpubPageLoader(format.file.epubReader(context, cbzCrypto::getDecryptedPasswordCbz))
+                    source is LocalSource -> /* TNK --> */ source.getRemoteBook(chapter.chapter.toSChapter())
+                        ?.let { RemoteComicPageLoader(it, context, readerPrefs) }
+                        ?: /* TNK <-- */ source.getFormat(chapter.chapter.toSChapter()).let { format ->
+                            when (format) {
+                                is Format.Directory -> DirectoryPageLoader(format.file)
+                                is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context, cbzCrypto::getDecryptedPasswordCbz), context, readerPrefs)
+                                is Format.Epub -> EpubPageLoader(format.file.epubReader(context, cbzCrypto::getDecryptedPasswordCbz))
+                            }
                         }
-                    }
                     else -> error(context.stringResource(MR.strings.loader_not_implemented_error))
                 }
             }
@@ -173,13 +175,15 @@ class ChapterLoader(
                 cbzCrypto,
                 // SY <--
             )
-            source is LocalSource -> source.getFormat(chapter.chapter.toSChapter()).let { format ->
-                when (format) {
-                    is Format.Directory -> DirectoryPageLoader(format.file)
-                    is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context, /* SY --> */cbzCrypto::getDecryptedPasswordCbz/* SY <-- */), /* SY --> */context, readerPrefs/* SY <-- */)
-                    is Format.Epub -> EpubPageLoader(format.file.epubReader(context, /* SY --> */cbzCrypto::getDecryptedPasswordCbz/* SY <-- */))
+            source is LocalSource -> /* TNK --> */ source.getRemoteBook(chapter.chapter.toSChapter())
+                ?.let { RemoteComicPageLoader(it, context, readerPrefs) }
+                ?: /* TNK <-- */ source.getFormat(chapter.chapter.toSChapter()).let { format ->
+                    when (format) {
+                        is Format.Directory -> DirectoryPageLoader(format.file)
+                        is Format.Archive -> ArchivePageLoader(format.file.archiveReader(context, /* SY --> */cbzCrypto::getDecryptedPasswordCbz/* SY <-- */), /* SY --> */context, readerPrefs/* SY <-- */)
+                        is Format.Epub -> EpubPageLoader(format.file.epubReader(context, /* SY --> */cbzCrypto::getDecryptedPasswordCbz/* SY <-- */))
+                    }
                 }
-            }
             source is HttpSource -> HttpPageLoader(
                 chapter,
                 source,
