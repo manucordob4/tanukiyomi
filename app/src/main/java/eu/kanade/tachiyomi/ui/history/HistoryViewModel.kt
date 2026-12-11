@@ -142,6 +142,18 @@ class HistoryViewModel(
         .stateIn(viewModelScope + subscriberGate, subscriberGate.whileSubscribed(5.seconds), State())
 
     // TNK -->
+
+    /** Entries recently read that still have chapters to read, newest first. */
+    val continueReading: StateFlow<List<HistoryWithRelations>> = combine(
+        getHistory.subscribe(""),
+        getHistory.subscribeReadStates(),
+    ) { items, readStates ->
+        items.filter { readStates[it.chapterId]?.entryFinished == false }.take(CONTINUE_READING_COUNT)
+    }
+        .catch { error -> logcat(LogPriority.ERROR, error) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope + subscriberGate, subscriberGate.whileSubscribed(5.seconds), emptyList())
+
     private fun Flow<List<HistoryWithRelations>>.applyFilters(): Flow<List<HistoryWithRelations>> {
         val unfiltered = this
         return filters.flatMapLatest { (unfinishedEntry, unfinishedChapter) ->
@@ -379,6 +391,12 @@ class HistoryViewModel(
         val selectionMode: Boolean get() = selected.isNotEmpty()
         // TNK <--
     }
+
+    // TNK -->
+    private companion object {
+        const val CONTINUE_READING_COUNT = 10
+    }
+    // TNK <--
 
     sealed interface Dialog {
         data object DeleteAll : Dialog

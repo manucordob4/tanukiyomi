@@ -36,6 +36,9 @@ fun HistoryTab() {
 
     val viewModel = metroViewModel<HistoryViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // TNK -->
+    val continueReading by viewModel.continueReading.collectAsStateWithLifecycle()
+    // TNK <--
 
     HistoryScreen(
         state = state,
@@ -50,6 +53,7 @@ fun HistoryTab() {
         onSelectAll = viewModel::selectAll,
         onInvertSelection = viewModel::invertSelection,
         onClearSelection = viewModel::clearSelection,
+        continueReading = continueReading,
         // TNK <--
     )
 

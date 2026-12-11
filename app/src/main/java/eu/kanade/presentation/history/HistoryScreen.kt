@@ -23,6 +23,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.presentation.history.components.ContinueReadingCarousel
 import eu.kanade.presentation.history.components.HistoryItem
 import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.preferenceSegment
@@ -65,6 +66,7 @@ fun HistoryScreen(
     onSelectAll: () -> Unit,
     onInvertSelection: () -> Unit,
     onClearSelection: () -> Unit,
+    continueReading: List<HistoryWithRelations>,
     // TNK <--
 ) {
     // TNK -->
@@ -148,6 +150,7 @@ fun HistoryScreen(
                     // TNK -->
                     selected = state.selected,
                     onToggleSelection = { history -> onToggleSelection(history.id) },
+                    continueReading = continueReading.takeIf { state.searchQuery == null && !state.selectionMode }.orEmpty(),
                     // TNK <--
                 )
             }
@@ -166,6 +169,7 @@ private fun HistoryScreenContent(
     // TNK -->
     selected: Set<Long>,
     onToggleSelection: (HistoryWithRelations) -> Unit,
+    continueReading: List<HistoryWithRelations>,
     // TNK <--
 ) {
     val context = LocalContext.current
@@ -186,6 +190,17 @@ private fun HistoryScreenContent(
         FastScrollLazyColumn(
             contentPadding = contentPadding /* TNK --> */ + readablePadding /* TNK <-- */,
         ) {
+            // TNK -->
+            if (continueReading.isNotEmpty()) {
+                item(key = "continue-reading", contentType = "continue-reading") {
+                    ContinueReadingCarousel(
+                        items = continueReading,
+                        onClickResume = onClickResume,
+                        onLongClick = onClickCover,
+                    )
+                }
+            }
+            // TNK <--
             items(
                 items = history,
                 key = { it.key },
@@ -309,6 +324,7 @@ internal fun HistoryScreenPreviews(
             onSelectAll = {},
             onInvertSelection = {},
             onClearSelection = {},
+            continueReading = emptyList(),
             // TNK <--
         )
     }
