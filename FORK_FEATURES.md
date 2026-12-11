@@ -12,9 +12,9 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 1 | Switch to webtoon automatically from the image shape | Y | small | ✅ ec7edbb604 |
-| 2 | One-tap e-ink mode | Y | small | ⬜ |
-| 3 | Fill mode and alignment in double pages | Y | small | ⬜ |
-| 4 | Vertical page inset in the pager | U | small | ⬜ |
+| 2 | One-tap e-ink mode | Y | small | ✅ 52570fd887 |
+| 3 | Fill mode and alignment in double pages | Y | small | ✅ 8dbd9eb75a (separate scale type and zoom start for spreads) |
+| 4 | Vertical page inset in the pager | U | small | ✅ 0a2026e2cb |
 | 5 | Page animation speed and scroll distance | T | small | ✅ 40b9b5929e |
 | 6 | Webtoon side padding up to 40 % | T | small | ✅ c813a26014 |
 | 7 | Resume at the last page seen, from History | T | small | ✅ f96d6da77a (SY already had it; finished chapters now start over) |
@@ -76,13 +76,13 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
-| 46 | Prefetch page lists of the next 3 queued chapters | T | small | ⬜ |
+| 46 | Prefetch page lists of the next 3 queued chapters | T | small | ✅ 6051bb2163 |
 | 47 | More concurrency: update 10, global search 10, pages 30 | T | small | ✅ 0fa572f68f |
-| 48 | Drop the large-queue warnings | T | small | ⬜ |
+| 48 | Drop the large-queue warnings | T | small | ✅ feaa1b037c |
 | 49 | Natural sort of downloaded chapter files | T | small | ✅ 661ea09a8f |
 | 50 | Download folders by category | U | medium | ✅ a959a7d971 (new series only; existing ones keep their folder) |
-| 51 | Random hash in CBZ files | U | small | ⬜ |
-| 52 | Fix CBZ name collisions | U | small | ⬜ |
+| 51 | Random hash in CBZ files | U | small | ✅ 0a9d5a246b |
+| 52 | Fix CBZ name collisions | U | small | ⛔ needs every chapter lookup (cache, provider, rename, delete) to know the chapter's siblings; much bigger than small |
 | 53 | Queue keeps failures, retry per item, pause all | U | medium | ✅ d5b1c8b837 (failures and pause all already existed; adds retry per item) |
 | 54 | CSTR chapter format | U | long | ⏸ deferred; own format of the fork author (MIT spec); read-only at most |
 | 55 | "Files" tab: local comic browser | U | long | ✅ Files tab: a folder opens as an entry whose comics are its chapters (the local source entry inside its folder); first-page thumbnails and covers |
@@ -138,14 +138,14 @@ Status: ✅ done (commit) · 🔄 in progress · 🔍 researching · ⬜ pending
 | 85 | Native crash report | Y | small/medium | ⬜ |
 | 86 | Diagnostic log | Y | medium | ✅ d12f90a249 (adds memory and process exit reasons to the existing dump) |
 | 87 | Clean up orphaned download folders | S | medium | ✅ 28fbe3942c (SY's hidden cleanup, fixed and shown again) |
-| 88 | Sharpen and re-encode saved pages as WebP | S | small | ⬜ |
+| 88 | Sharpen and re-encode saved pages as WebP | S | small | ✅ d74ea4495c |
 
 ## Fixes
 
 | # | Feature | Src | Size | Status |
 |---|---|---|---|---|
 | 89 | Fast scroller crash with no visible item | Y | small | ⛔ not needed: our fast scroller already handles it |
-| 90 | Cancel stale decodes in the reader | Y | small | ⬜ |
+| 90 | Cancel stale decodes in the reader | Y | small | ✅ e0c239bc3d |
 | 91 | Cover as the background of the entry screen, opened from the library | own | medium | ✅ 81a01e1777 |
 
 ## Expressive redesign
