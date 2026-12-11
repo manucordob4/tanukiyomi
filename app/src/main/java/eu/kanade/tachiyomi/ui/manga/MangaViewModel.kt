@@ -39,6 +39,7 @@ import eu.kanade.domain.manga.model.downloadedFilter
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddTracks
+import eu.kanade.domain.track.interactor.RefreshMangaCommunityStats
 import eu.kanade.domain.track.interactor.RefreshTracks
 import eu.kanade.domain.track.interactor.TrackChapter
 import eu.kanade.domain.track.model.AutoTrackState
@@ -217,6 +218,7 @@ class MangaViewModel(
     private val coverCache: CoverCache,
     // TNK -->
     private val networkToLocalManga: NetworkToLocalManga,
+    private val refreshMangaCommunityStats: RefreshMangaCommunityStats,
     // TNK <--
 ) : ViewModel() {
 
@@ -1373,6 +1375,9 @@ class MangaViewModel(
                     }
                 }
             }
+        // TNK -->
+        refreshMangaCommunityStats.awaitIfStale(mangaId)
+        // TNK <--
     }
 
     /**

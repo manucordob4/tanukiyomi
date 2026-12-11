@@ -8,9 +8,12 @@ import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.Source
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import mihon.core.metro.AppCoroutineScope
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.history.interactor.GetHistory
@@ -25,6 +28,10 @@ class AddTracks(
     private val getChaptersByMangaId: GetChaptersByMangaId,
     private val trackerManager: TrackerManager,
     private val getHistory: GetHistory,
+    // TNK -->
+    private val refreshMangaCommunityStats: RefreshMangaCommunityStats,
+    @AppCoroutineScope private val appScope: CoroutineScope,
+    // TNK <--
 ) {
 
     // TODO: update all trackers based on common data
@@ -69,9 +76,17 @@ class AddTracks(
         }
 
         syncChapterProgressWithTrack.await(mangaId, track, tracker)
+
+        // TNK -->
+        refreshMangaCommunityStats.await(mangaId)
+        // TNK <--
     }
 
     suspend fun bindEnhancedTrackers(manga: Manga, source: Source) = withContext(Dispatchers.IO) {
+        // TNK -->
+        // Every way of adding a manga to the library calls this, and none of them should wait for the stats
+        appScope.launch { refreshMangaCommunityStats.awaitForNewLibraryManga(manga) }
+        // TNK <--
         trackerManager.loggedInTrackers()
             .filterIsInstance<EnhancedTracker>()
             .filter { it.accept(source) }
