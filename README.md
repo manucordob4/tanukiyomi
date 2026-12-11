@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/manucordob4/tanukiyomi">
-    <img src="./.github/assets/logo.png" alt="Tanukiyomi logo" title="Tanukiyomi logo" width="96"/>
+    <img src="./.github/assets/logo.svg" alt="Tanukiyomi logo" title="Tanukiyomi logo" width="96"/>
 </a>
 
 # Tanukiyomi
