@@ -48,5 +48,10 @@ class BackupPreferences(
         "",
     )
     val webDavFolder: Preference<String> = preferenceStore.getString("backup_webdav_folder", "Tanukiyomi")
+
+    val syncChaptersToWebDav: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("backup_webdav_sync_chapters"),
+        false,
+    )
     // TNK <--
 }

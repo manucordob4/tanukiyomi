@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.data.cache.PagePreviewCache
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadWorker
+import eu.kanade.tachiyomi.data.download.WebDavChapterSyncWorker
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
@@ -104,6 +105,7 @@ interface AppGraph : ViewModelGraph {
 
     // TNK -->
     fun inject(browseAnchorCrawlWorker: BrowseAnchorCrawlWorker)
+    fun inject(webDavChapterSyncWorker: WebDavChapterSyncWorker)
 
     // TNK <--
     fun inject(notificationReceiver: NotificationReceiver)

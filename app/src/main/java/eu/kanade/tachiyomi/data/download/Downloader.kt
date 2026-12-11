@@ -104,6 +104,7 @@ class Downloader(
     // SY <--
     // TNK -->
     private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val webDavChapterSync: WebDavChapterSync,
     // TNK <--
 ) {
     /**
@@ -518,6 +519,14 @@ class Downloader(
             return
         }
 
+        // TNK -->
+        if (webDavChapterSync.isEnabled && downloadFromWebDav(download, mangaDir, chapterDirname)) {
+            cache.addChapter(chapterDirname, mangaDir, download.manga)
+            download.status = Download.State.DOWNLOADED
+            return
+        }
+        // TNK <--
+
         val tmpDir = mangaDir.createDirectory(chapterDirname + TMP_DIR_SUFFIX)!!
 
         try {
@@ -597,6 +606,9 @@ class Downloader(
             DiskUtil.createNoMediaFile(tmpDir, context)
 
             download.status = Download.State.DOWNLOADED
+            // TNK -->
+            if (webDavChapterSync.isEnabled) WebDavChapterSyncWorker.enqueue(context, download.manga.id)
+            // TNK <--
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             // If the page list threw, it will resume here
@@ -605,6 +617,21 @@ class Downloader(
             notifier.onError(error.message, download.chapter.name, download.manga.title, download.manga.id)
         }
     }
+
+    // TNK -->
+
+    /** A chapter the WebDAV folder can't give falls back to its source. */
+    private suspend fun downloadFromWebDav(download: Download, mangaDir: UniFile, chapterDirname: String): Boolean {
+        return try {
+            download.status = Download.State.DOWNLOADING
+            webDavChapterSync.download(download.manga, download.source, mangaDir, chapterDirname)
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            logcat(LogPriority.WARN, e) { "Couldn't download ${download.chapter.name} from WebDAV" }
+            false
+        }
+    }
+    // TNK <--
 
     /**
      * Gets the image from the filesystem if it exists or downloads it otherwise.

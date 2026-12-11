@@ -57,6 +57,7 @@ import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
+import eu.kanade.tachiyomi.data.download.WebDavChapterSyncWorker
 import eu.kanade.tachiyomi.data.export.LibraryExporter
 import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
@@ -397,6 +398,18 @@ data object SettingsDataScreen : SearchableSettings {
                                 context.toast(e.message)
                             }
                         }
+                    },
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
+                    preference = backupPreferences.syncChaptersToWebDav,
+                    title = stringResource(TNKMR.strings.pref_webdav_sync_chapters),
+                    subtitle = stringResource(TNKMR.strings.pref_webdav_sync_chapters_summary),
+                    visible = webDavUrl.isNotBlank(),
+                    onValueChanged = { enabled ->
+                        // Uploads what was downloaded before the switch, on top of each new download
+                        if (enabled) WebDavChapterSyncWorker.enqueue(context)
+                        true
                     },
                 ),
                 Preference.PreferenceItem.CustomPreference(

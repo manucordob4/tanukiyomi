@@ -348,4 +348,6 @@
     <string name="browse_anchor_started">Cargando en segundo plano. La lista sin conexión se va llenando.</string>
     <string name="pref_app_icon_summary">El icono cambia al salir de la app. El lanzador puede quitarlo del escritorio.</string>
     <string name="feed_sort_empty">Aún no hay búsquedas guardadas en este feed. Añade una desde los filtros de la fuente para ordenarla aquí.</string>
+    <string name="pref_webdav_sync_chapters">Sincronizar capítulos descargados</string>
+    <string name="pref_webdav_sync_chapters_summary">Sube los capítulos CBZ a la carpeta Chapters dentro de la carpeta WebDAV. Los capítulos que ya están ahí se descargan de ella en lugar de su fuente.</string>
 </resources>

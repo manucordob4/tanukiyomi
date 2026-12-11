@@ -63,16 +63,7 @@ class WebDavBackupClient(
         val existing = listFiles(folder) ?: createFolder(server, folderName)
         val name = file.name ?: throw IOException("Backup file has no name")
 
-        val body = object : RequestBody() {
-            override fun contentType() = BACKUP_MEDIA_TYPE
-            override fun contentLength() = file.length()
-
-            // Opens the file on each write so the body can be sent again after a redirect.
-            override fun writeTo(sink: BufferedSink) {
-                file.openInputStream().source().use { sink.writeAll(it) }
-            }
-        }
-        execute(request(fileUrl(folder, name)).put(body).build()).use { it.requireSuccess() }
+        execute(request(fileUrl(folder, name)).put(uniFileBody(file)).build()).use { it.requireSuccess() }
 
         backupsToDelete(existing + name, backupPreferences.numberOfAutoBackups.get()).forEach { oldName ->
             execute(request(fileUrl(folder, oldName)).delete().build()).use {
@@ -112,7 +103,7 @@ class WebDavBackupClient(
     }
 
     /** Null when the folder doesn't exist. */
-    private fun listFiles(folder: HttpUrl): List<String>? {
+    internal fun listFiles(folder: HttpUrl): List<String>? {
         return execute(propfind(folder, depth = 1)).use { response ->
             if (response.code == 404) return null
             response.requireSuccess()
@@ -130,7 +121,7 @@ class WebDavBackupClient(
         return source.readUtf8()
     }
 
-    private fun createFolder(server: HttpUrl, folder: String): List<String> {
+    internal fun createFolder(server: HttpUrl, folder: String): List<String> {
         val segments = folder.split('/').filter { it.isNotBlank() }
         for (depth in 1..segments.size) {
             val url = folderUrl(server, segments.take(depth).joinToString("/"))
@@ -142,12 +133,12 @@ class WebDavBackupClient(
         return emptyList()
     }
 
-    private fun serverUrl(): HttpUrl {
+    internal fun serverUrl(): HttpUrl {
         return backupPreferences.webDavUrl.get().trim().toHttpUrlOrNull()
             ?: throw WebDavException(context.stringResource(TNKMR.strings.webdav_error_invalid_url))
     }
 
-    private fun request(url: HttpUrl): Request.Builder {
+    internal fun request(url: HttpUrl): Request.Builder {
         val username = backupPreferences.webDavUsername.get().trim()
         return Request.Builder().url(url).apply {
             if (username.isNotEmpty()) {
@@ -163,7 +154,7 @@ class WebDavBackupClient(
             .build()
     }
 
-    private fun execute(request: Request): Response {
+    internal fun execute(request: Request): Response {
         var current = request
         repeat(MAX_REDIRECTS) {
             val response = client.newCall(current).execute()
@@ -180,7 +171,7 @@ class WebDavBackupClient(
         throw IOException("Too many redirects")
     }
 
-    private fun Response.requireSuccess() {
+    internal fun Response.requireSuccess() {
         if (isSuccessful) return
         val message = when (code) {
             401, 403 -> context.stringResource(TNKMR.strings.webdav_error_unauthorized)
@@ -214,6 +205,16 @@ internal fun folderUrl(server: HttpUrl, folder: String): HttpUrl {
 }
 
 internal fun fileUrl(folder: HttpUrl, name: String): HttpUrl = folder.newBuilder().addPathSegment(name).build()
+
+internal fun uniFileBody(file: UniFile) = object : RequestBody() {
+    override fun contentType() = BACKUP_MEDIA_TYPE
+    override fun contentLength() = file.length()
+
+    // Opens the file on each write so the body can be sent again after a redirect.
+    override fun writeTo(sink: BufferedSink) {
+        file.openInputStream().source().use { sink.writeAll(it) }
+    }
+}
 
 /** Names of the files, not folders, in a PROPFIND multistatus response. */
 internal fun parsePropfindFileNames(xml: String, requestUrl: HttpUrl): List<String> {
