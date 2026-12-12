@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.5.0" changeDate="December 12, 2026">
+        <changelogtext>[b]Automatic background[/b]</changelogtext>
+        <changelogtext>Three styles: the colour of the page's edges, the edges extended past the page, or an ambient blur of the page</changelogtext>
+        <changelogtext>Sides that change colour from top to bottom get a gradient, scanned greys turn into clean white or black, and white is softened in dark mode</changelogtext>
+        <changelogtext>Pages show their background at once and fade it in, a chapter keeps one colour, and transitions, the system bars and the long strip follow the page</changelogtext>
+        <changelogtext>[b]Reader fixes[/b]</changelogtext>
+        <changelogtext>No more white flash at the end of a chapter with the book page turn</changelogtext>
+        <changelogtext>Spreads cut in two no longer send double pages backwards or skip a page, and fewer pages are mistaken for spreads</changelogtext>
+        <changelogtext>Sources that call every scanlator "Unknown" no longer show it under each chapter</changelogtext>
+        <changelogtext>[b]Look[/b]</changelogtext>
+        <changelogtext>Single-choice settings are dropdowns, round floating buttons, and entry actions in tidy rows on tablets</changelogtext>
+        <changelogtext>Settings sheets keep their height between tabs, info cards fill their row and Migrate is centred like the other tabs</changelogtext>
+        <changelogtext>Today names the chapter its button opens, and Extensions shows its whole permission warning</changelogtext>
+        <changelogtext>Everything from Mihon and TachiyomiSY is now in Spanish</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.4.1" changeDate="December 11, 2026">
         <changelogtext>[b]Fixes[/b]</changelogtext>
         <changelogtext>Today's continue panel skips a series you have read to its last chapter</changelogtext>
