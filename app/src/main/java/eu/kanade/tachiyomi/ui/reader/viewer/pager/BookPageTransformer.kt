@@ -10,7 +10,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewOutlineProvider
-import androidx.annotation.ColorInt
 import androidx.viewpager.widget.ViewPager
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import kotlin.math.PI
@@ -34,7 +33,8 @@ import kotlin.math.sin
  */
 class BookPageTransformer(
     private val spineOnLeft: Boolean,
-    @ColorInt private val canvasColor: Int,
+    /** The reader's background, read on each frame so a theme change applies at once. */
+    private val canvasColor: () -> Int,
     private val curl: PageCurlView?,
 ) : ViewPager.PageTransformer {
 
@@ -55,7 +55,7 @@ class BookPageTransformer(
         page.cameraDistance = page.width * CAMERA_DISTANCE_FACTOR
         // A transparent page would show the one under it through its margins
         val automaticBackground = page.automaticBackground()
-        if (automaticBackground != null) page.background = automaticBackground else page.setBackgroundColor(canvasColor)
+        if (automaticBackground != null) page.background = automaticBackground else page.setBackgroundColor(canvasColor())
 
         val shade = page.shade()
         if (isTurning && curl?.curl(page, progress, spineOnLeft) == true) {

@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.collectChanges
 import eu.kanade.tachiyomi.ui.reader.viewer.mouseWheelInput
 import eu.kanade.tachiyomi.ui.reader.viewer.position
+import eu.kanade.tachiyomi.util.system.readerBackgroundColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -255,7 +256,12 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                     // Pages before the shown one turn over a left spine, so they're drawn on top
                     val spineOnLeft = this !is R2LPagerViewer
                     val transformer = if (bookTurn) {
-                        BookPageTransformer(spineOnLeft, config.pageCanvasColor, pageCurl)
+                        BookPageTransformer(
+                            spineOnLeft,
+                            // The colour a page without its own background shows at rest, like a chapter transition
+                            { activity.baseContext.readerBackgroundColor(general.theme) },
+                            pageCurl,
+                        )
                     } else {
                         null
                     }
