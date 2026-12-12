@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -170,6 +171,7 @@ fun BrowserScreen(onNavigateUp: () -> Unit) {
                 },
             )
             ExtendedFloatingActionButton(
+                shape = CircleShape,
                 text = { Text(stringResource(TNKMR.strings.browser_save_chapter)) },
                 icon = { Icon(MaterialSymbols.Rounded.Save, contentDescription = null) },
                 onClick = {

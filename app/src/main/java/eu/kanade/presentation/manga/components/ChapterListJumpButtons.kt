@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
@@ -50,7 +51,10 @@ fun ChapterListJumpButtons(
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         AnimatedVisibility(visible = isScrolledDown, enter = fadeIn(), exit = fadeOut()) {
-            SmallFloatingActionButton(onClick = { scope.launch { listState.animateScrollToItem(0) } }) {
+            SmallFloatingActionButton(
+                onClick = { scope.launch { listState.animateScrollToItem(0) } },
+                shape = CircleShape,
+            ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.ArrowUpward,
                     contentDescription = stringResource(MR.strings.action_move_to_top),
@@ -59,6 +63,7 @@ fun ChapterListJumpButtons(
         }
         AnimatedVisibility(visible = isNextUnreadOffScreen, enter = fadeIn(), exit = fadeOut()) {
             SmallFloatingActionButton(
+                shape = CircleShape,
                 onClick = {
                     // A third of the way down, clear of the top bar the list draws under
                     val offset = -listState.layoutInfo.viewportSize.height / 3

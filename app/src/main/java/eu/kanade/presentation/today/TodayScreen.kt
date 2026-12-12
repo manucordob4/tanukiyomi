@@ -202,7 +202,6 @@ private fun ContinueReadingPanel(
                 data = item.coverData,
                 contentDescription = item.title,
                 modifier = Modifier.width(104.dp),
-                shape = MaterialTheme.shapes.medium,
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -341,7 +340,6 @@ private fun InProgressRow(
                         data = item.coverData,
                         contentDescription = item.title,
                         modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
                     )
                     Text(
                         text = item.title,
@@ -383,7 +381,6 @@ private fun NewChapterRow(
             data = update.coverData,
             contentDescription = update.mangaTitle,
             modifier = Modifier.size(48.dp),
-            shape = MaterialTheme.shapes.small,
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
