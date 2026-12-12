@@ -92,7 +92,6 @@
     <string name="services">Servicios de seguimiento</string>
     <string name="pref_clear_chapter_cache">Limpiar la caché de capítulos</string>
     <string name="used_cache">Usado: %1$s</string>
-    <string name="cache_deleted">Se vació la caché. Se han borrado %1$d archivos</string>
     <string name="cache_delete_error">Se produjo un error al limpiar</string>
     <string name="pref_clear_cookies">Borrar cookies</string>
     <string name="cookies_cleared">Cookies borradas</string>
