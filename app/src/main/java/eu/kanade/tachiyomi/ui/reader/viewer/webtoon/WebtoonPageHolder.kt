@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.webtoon
 
+import android.graphics.drawable.Drawable
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -73,6 +74,13 @@ class WebtoonPageHolder(
      */
     private var loadJob: Job? = null
 
+    // TNK -->
+
+    /** Automatic background of this page, painted across its whole row by the viewer. */
+    var automaticBackground: Drawable? = null
+        private set
+    // TNK <--
+
     init {
         refreshLayoutParams()
 
@@ -112,6 +120,9 @@ class WebtoonPageHolder(
 
         removeErrorLayout()
         frame.recycle()
+        // TNK -->
+        automaticBackground = null
+        // TNK <--
         progressIndicator.setProgress(0)
         progressContainer.isVisible = true
     }
@@ -185,10 +196,17 @@ class WebtoonPageHolder(
         try {
             val buffer = withContext(Dispatchers.IO) { streamFn().use { Buffer().readFrom(it) } }
             // Splitting and merging decode the image, which is CPU work
-            val (source, isAnimated) = withContext(Dispatchers.Default) {
+            val (source, isAnimated, /* TNK --> */ background /* TNK <-- */) = withContext(Dispatchers.Default) {
                 val source = viewer.simpleLongStrip.page.processStripImage(buffer)
                 val isAnimated = ImageUtil.isAnimatedAndSupported(source)
-                Pair(source, isAnimated)
+                // TNK -->
+                val background = if (!isAnimated && viewer.general.automaticBackground) {
+                    ImageUtil.chooseBackground(context, source.peek().inputStream())
+                } else {
+                    null
+                }
+                Triple(source, isAnimated, background)
+                // TNK <--
             }
             withContext(Dispatchers.Main) {
                 frame.setImage(
@@ -205,6 +223,10 @@ class WebtoonPageHolder(
                     ),
                 )
                 removeErrorLayout()
+                // TNK -->
+                automaticBackground = background
+                viewer.recycler.invalidate()
+                // TNK <--
             }
         } catch (e: Throwable) {
             logcat(LogPriority.ERROR, e)
