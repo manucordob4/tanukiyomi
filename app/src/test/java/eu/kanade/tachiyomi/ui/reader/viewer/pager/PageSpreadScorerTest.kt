@@ -32,6 +32,17 @@ class PageSpreadScorerTest {
     }
 
     @Test
+    fun `rejects halves that only line up at the edge of the offset search`() {
+        val (left, right) = split(createTexturedImage(seed = 5))
+        // 240 rows search up to 9 rows either way, so this alignment sits on the edge of the search
+        val shiftedRight = transform(right, verticalOffset = 9, colorShift = 0)
+
+        val result = PageSpreadScorer.score(left, shiftedRight, isR2L = false)
+
+        assertFalse(result.isSpread, result.toString())
+    }
+
+    @Test
     fun `recognizes the opposite seam in R2L`() {
         val (left, right) = split(createTexturedImage(seed = 11))
 

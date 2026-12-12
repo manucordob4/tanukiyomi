@@ -1,4 +1,4 @@
-// From https://github.com/HaoweiLi97/mihon_img_upscale
+// Adapted from https://github.com/HaoweiLi97/mihon_img_upscale
 // Copyright HaoweiLi97, Apache-2.0
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
@@ -97,7 +97,8 @@ internal object PageSpreadScorer {
             )
             val result = Result(
                 confidence = confidence,
-                isSpread = isSpread(
+                // Halves of one image line up within the search; texture that only lines up at its very edge is chance
+                isSpread = abs(offset) < maxOffset && isSpread(
                     confidence = confidence,
                     matchingBlocks = matchingBlocks,
                     informativeBlocks = informativeBlocks,
