@@ -1,13 +1,16 @@
 package eu.kanade.tachiyomi.ui.reader.viewer
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.drawable.Animatable
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.TransitionDrawable
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -135,8 +138,21 @@ open class ReaderPageImageView @JvmOverloads constructor(
     @CallSuper
     open fun onImageLoaded() {
         onImageLoaded?.invoke()
-        background = pageBackground
+        background = /* TNK --> */ pageBackground?.let(::fadedInBackground) /* TNK <-- */
     }
+
+    // TNK -->
+
+    /** [target], faded in over what the page showed until now unless that already is it. */
+    private fun fadedInBackground(target: Drawable): Drawable {
+        val current = background
+        if (current === target) return target
+        return TransitionDrawable(arrayOf(current ?: ColorDrawable(Color.TRANSPARENT), target)).apply {
+            isCrossFadeEnabled = true
+            startTransition(BACKGROUND_FADE_MILLIS)
+        }
+    }
+    // TNK <--
 
     @CallSuper
     open fun onImageLoadError(error: Throwable?) {
@@ -734,3 +750,7 @@ open class ReaderPageImageView @JvmOverloads constructor(
 }
 
 private const val MAX_ZOOM_SCALE = 5F
+
+// TNK -->
+private const val BACKGROUND_FADE_MILLIS = 200
+// TNK <--

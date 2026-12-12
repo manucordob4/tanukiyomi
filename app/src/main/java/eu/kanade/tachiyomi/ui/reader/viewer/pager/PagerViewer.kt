@@ -42,6 +42,11 @@ import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
 import kotlin.math.min
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import kotlinx.coroutines.flow.MutableStateFlow
+import tachiyomi.core.common.util.system.representativeColor
 
 /**
  * Implementation of a [Viewer] to display pages with a [ViewPager].
@@ -266,7 +271,10 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                         BookPageTransformer(
                             spineOnLeft,
                             // The colour a page without its own background shows at rest, like a chapter transition
-                            { activity.baseContext.readerBackgroundColor(general.theme) },
+                            {
+                                pageBackgroundColor.value?.takeIf { general.automaticBackground }
+                                    ?: activity.baseContext.readerBackgroundColor(general.theme)
+                            },
                             pageCurl,
                         )
                     } else {
@@ -354,6 +362,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         // Queues the panel cursor of the page the pager leaves to reset
         val previous = tracker.currentPage
         val page = adapter.items.getOrNull(position)
+        // The colour around a chapter transition stays the page's before it
+        (page as? ReaderPage)?.let(::cachedBackground)?.let { pageBackgroundColor.value = it.representativeColor() }
         if (page != null && page != previous) {
             (previous as? ReaderPage)?.let { pendingPanelReset = it }
             // Without a page transition the pager never leaves idle, so reset straight away
@@ -541,7 +551,68 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      * Resets the adapter in order to recreate all the views. Used when a image configuration is
      * changed.
      */
+    // TNK -->
+
+    /** Automatic backgrounds already worked out, so a page coming back into view shows its own at once. */
+    private val pageBackgrounds = object : LinkedHashMap<ReaderPage, Drawable>(0, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ReaderPage, Drawable>?) =
+            size > MAX_CACHED_BACKGROUNDS
+    }
+
+    /** The solid backgrounds of each chapter's pages so far, to keep a chapter on one colour. */
+    private val chapterColors = mutableMapOf<Long, MutableList<Int>>()
+
+    /** The colour standing for the shown page's automatic background, painted behind the pages and system bars. */
+    val pageBackgroundColor = MutableStateFlow<Int?>(null)
+
+    fun cachedBackground(page: ReaderPage): Drawable? = synchronized(pageBackgrounds) { pageBackgrounds[page] }
+
+    /**
+     * [background], unless it is a grey close to the colour most of [page]'s chapter has, such as a scan's grey
+     * border on a chapter of white pages; then that colour, so the background doesn't change for nothing.
+     */
+    fun stabilizedBackground(page: ReaderPage, background: Drawable): Drawable {
+        val color = (background as? ColorDrawable)?.color ?: return background
+        val chapterId = page.chapter.chapter.id ?: return background
+        val usual = synchronized(chapterColors) {
+            val seen = chapterColors.getOrPut(chapterId) { mutableListOf() }
+            val usual = seen.groupingBy { it }.eachCount().maxByOrNull { it.value }
+                ?.takeIf { it.value >= MIN_PAGES_FOR_USUAL_COLOR && it.value * 10 >= seen.size * 6 }
+                ?.key
+            seen += color
+            usual
+        }
+        return if (usual != null && usual != color && color.isGreyNear(usual)) ColorDrawable(usual) else background
+    }
+
+    /** Keeps [background] for [page] and, when it's the page on screen, shows its colour around it. */
+    fun onPageBackground(page: ReaderPage, background: Drawable) {
+        synchronized(pageBackgrounds) { pageBackgrounds[page] = background }
+        if (adapter.items.getOrNull(pager.currentItem) == page) {
+            pageBackgroundColor.value = background.representativeColor()
+        }
+    }
+
+    private fun Int.isGreyNear(other: Int): Boolean {
+        fun Int.luminance() = (0.299f * Color.red(this) + 0.587f * Color.green(this) + 0.114f * Color.blue(this)) / 255f
+        fun Int.saturation(): Float {
+            val high = maxOf(Color.red(this), Color.green(this), Color.blue(this))
+            val low = minOf(Color.red(this), Color.green(this), Color.blue(this))
+            return if (high == 0) 0f else (high - low) / high.toFloat()
+        }
+        return saturation() < MAX_GREY_SATURATION &&
+            other.saturation() < MAX_GREY_SATURATION &&
+            kotlin.math.abs(luminance() - other.luminance()) < MAX_GREY_LUMINANCE_GAP
+    }
+    // TNK <--
+
     private fun refreshAdapter() {
+        // TNK -->
+        // A changed style or theme makes the backgrounds worked out so far stale
+        synchronized(pageBackgrounds) { pageBackgrounds.clear() }
+        synchronized(chapterColors) { chapterColors.clear() }
+        pageBackgroundColor.value = null
+        // TNK <--
         val currentItem = pager.currentItem
         adapter.refresh()
         pager.adapter = adapter
@@ -583,3 +654,10 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
 private class DisallowInterceptBarrier(context: Context) : FrameLayout(context) {
     override fun requestDisallowInterceptTouchEvent(disallowIntercept: Boolean) = Unit
 }
+
+// TNK -->
+private const val MAX_CACHED_BACKGROUNDS = 64
+private const val MIN_PAGES_FOR_USUAL_COLOR = 3
+private const val MAX_GREY_SATURATION = 0.15f
+private const val MAX_GREY_LUMINANCE_GAP = 0.35f
+// TNK <--

@@ -120,6 +120,13 @@ class PagerPageHolder(
         // TNK -->
         val verticalInset = viewer.simplePaged.verticalInset.dpToPx
         setPadding(0, verticalInset, 0, verticalInset)
+        // A page seen before shows its background straight away, not after its image loads again
+        if (viewer.general.automaticBackground) {
+            viewer.cachedBackground(page)?.let {
+                pageBackground = it
+                background = it
+            }
+        }
         // TNK <--
         // SY -->
         loadJob = scope.launch { loadPageAndProcessStatus(1) }
@@ -289,7 +296,7 @@ class PagerPageHolder(
                         source.peek().inputStream(),
                         /* TNK --> */ viewer.general.backgroundStyle,
                         viewer.general.dimPaperAtNight, /* TNK <-- */
-                    )
+                    )/* TNK --> */.let { viewer.stabilizedBackground(page, it) } /* TNK <-- */
                 } else {
                     null
                 }
@@ -325,6 +332,9 @@ class PagerPageHolder(
                 )
                 if (!isAnimated) {
                     pageBackground = background
+                    // TNK -->
+                    background?.let { viewer.onPageBackground(page, it) }
+                    // TNK <--
                 }
                 removeErrorLayout()
             }

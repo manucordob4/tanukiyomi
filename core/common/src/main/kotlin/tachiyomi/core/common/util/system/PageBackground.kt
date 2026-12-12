@@ -113,6 +113,36 @@ internal object PageBackground {
     private fun rgb(red: Int, green: Int, blue: Int) = (0xFF shl 24) or (red shl 16) or (green shl 8) or blue
 }
 
+/** One colour standing for this background, for what surrounds the page, or null when it has none. */
+fun Drawable.representativeColor(): Int? = when (this) {
+    is ColorDrawable -> color
+    is GradientDrawable -> colors?.firstOrNull()
+    is SplitDrawable -> left.representativeColor()
+    is ExtendedEdgesDrawable -> averageColor
+    is AmbientDrawable -> averageColor
+    else -> null
+}
+
+private fun averageOf(vararg bitmaps: Bitmap, scale: Float = 1f): Int {
+    var red = 0L
+    var green = 0L
+    var blue = 0L
+    var count = 0
+    bitmaps.forEach { bitmap ->
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        pixels.forEach {
+            red += (it shr 16) and 0xFF
+            green += (it shr 8) and 0xFF
+            blue += it and 0xFF
+        }
+        count += pixels.size
+    }
+    if (count == 0) return BLACK
+    fun channel(sum: Long) = ((sum / count) * scale).toInt().coerceIn(0, 255)
+    return (0xFF shl 24) or (channel(red) shl 16) or (channel(green) shl 8) or channel(blue)
+}
+
 /** Builds the background of [style] other than [AutomaticBackgroundStyle.SOLID] from [image]. */
 internal fun imageBackground(image: Bitmap, style: AutomaticBackgroundStyle): Drawable = when (style) {
     AutomaticBackgroundStyle.EXTENDED_EDGES -> ExtendedEdgesDrawable(image)
@@ -176,6 +206,7 @@ internal class ExtendedEdgesDrawable(image: Bitmap) : Drawable() {
     private val top = image.edgeStrip(0, insetY, image.width, 1)
     private val bottom = image.edgeStrip(0, image.height - 1 - insetY, image.width, 1)
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+    val averageColor = averageOf(left, right, top, bottom)
 
     override fun draw(canvas: Canvas) {
         val area = bounds
@@ -220,6 +251,7 @@ internal class AmbientDrawable(image: Bitmap) : Drawable() {
     private val small = image.scale(BLUR_WIDTH, max(1, BLUR_WIDTH * image.height / image.width))
         .let { scaled -> scaled.copy(Bitmap.Config.ARGB_8888, false).also { if (it !== scaled) scaled.recycle() } }
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = LightingColorFilter(DARKEN, 0) }
+    val averageColor = averageOf(small, scale = (DARKEN and 0xFF) / 255f)
 
     override fun draw(canvas: Canvas) {
         val area = bounds

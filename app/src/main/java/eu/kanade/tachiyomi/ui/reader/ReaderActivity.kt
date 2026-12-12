@@ -18,6 +18,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -312,7 +314,20 @@ class ReaderActivity : BaseActivity() {
                 }
             val navigation = settingsViewModel.navigation.collectAsState().value
 
-            val backgroundColor = remember(general.theme) { Color(baseContext.readerBackgroundColor(general.theme)) }
+            val themeBackgroundColor = remember(general.theme) { Color(baseContext.readerBackgroundColor(general.theme)) }
+            // TNK -->
+            // The automatic background follows the shown page around it, its transitions and the system bars
+            val shownViewer by viewerFlow.collectAsState()
+            val pageColorFlow = remember(shownViewer) {
+                (shownViewer as? PagerViewer)?.pageBackgroundColor ?: MutableStateFlow(null)
+            }
+            val pageColor by pageColorFlow.collectAsState()
+            val backgroundColor by animateColorAsState(
+                targetValue = pageColor?.takeIf { general.automaticBackground }?.let(::Color) ?: themeBackgroundColor,
+                animationSpec = tween(BACKGROUND_FADE_MILLIS),
+                label = "readerBackground",
+            )
+            // TNK <--
             val colorOverlayBlendMode = remember(colorOverlayMode) {
                 ReaderPreferences.ColorFilterMode.getOrNull(colorOverlayMode)?.second
             }
@@ -1719,4 +1734,8 @@ private const val NANOS_PER_SECOND = 1_000_000_000f
 
 // TNK -->
 private const val PAGE_THUMBNAIL_PIXELS = 360
+// TNK <--
+
+// TNK -->
+private const val BACKGROUND_FADE_MILLIS = 250
 // TNK <--
