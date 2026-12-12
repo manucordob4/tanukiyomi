@@ -1,7 +1,10 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
 import android.widget.FrameLayout
@@ -35,18 +38,15 @@ import eu.kanade.tachiyomi.util.system.readerBackgroundColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
-import kotlin.math.min
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
-import android.graphics.drawable.Drawable
-import kotlinx.coroutines.flow.MutableStateFlow
 import tachiyomi.core.common.util.system.representativeColor
+import kotlin.math.min
 
 /**
  * Implementation of a [Viewer] to display pages with a [ViewPager].
@@ -547,10 +547,6 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     }
     // TNK <--
 
-    /**
-     * Resets the adapter in order to recreate all the views. Used when a image configuration is
-     * changed.
-     */
     // TNK -->
 
     /** Automatic backgrounds already worked out, so a page coming back into view shows its own at once. */
@@ -606,6 +602,10 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     }
     // TNK <--
 
+    /**
+     * Resets the adapter in order to recreate all the views. Used when a image configuration is
+     * changed.
+     */
     private fun refreshAdapter() {
         // TNK -->
         // A changed style or theme makes the backgrounds worked out so far stale
