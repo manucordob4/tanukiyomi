@@ -362,7 +362,7 @@ object ImageUtil {
             // TNK -->
             when (style) {
                 AutomaticBackgroundStyle.SOLID -> chooseBackground(context, image).finished(context, dimPaper)
-                else -> imageBackground(image, style)
+                else -> imageBackground(context, image, style, dimPaper)
             }
             // TNK <--
         } finally {

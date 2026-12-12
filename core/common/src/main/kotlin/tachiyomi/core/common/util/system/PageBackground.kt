@@ -6,10 +6,12 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LightingColorFilter
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -123,6 +125,12 @@ fun Drawable.representativeColor(): Int? = when (this) {
     else -> null
 }
 
+/** Each channel of this colour scaled by the same channel of [filter], as a [LightingColorFilter] multiplies them. */
+private fun Int.multipliedBy(filter: Int): Int {
+    fun channel(shift: Int) = ((this shr shift) and 0xFF) * ((filter shr shift) and 0xFF) / 255
+    return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+}
+
 private fun averageOf(vararg bitmaps: Bitmap, scale: Float = 1f): Int {
     var red = 0L
     var green = 0L
@@ -144,19 +152,21 @@ private fun averageOf(vararg bitmaps: Bitmap, scale: Float = 1f): Int {
 }
 
 /** Builds the background of [style] other than [AutomaticBackgroundStyle.SOLID] from [image]. */
-internal fun imageBackground(image: Bitmap, style: AutomaticBackgroundStyle): Drawable = when (style) {
-    AutomaticBackgroundStyle.EXTENDED_EDGES -> ExtendedEdgesDrawable(image)
-    else -> AmbientDrawable(image)
-}
+internal fun imageBackground(context: Context, image: Bitmap, style: AutomaticBackgroundStyle, dimPaper: Boolean): Drawable =
+    when (style) {
+        AutomaticBackgroundStyle.EXTENDED_EDGES -> ExtendedEdgesDrawable(image, dimPaper && context.isNight())
+        else -> AmbientDrawable(image)
+    }
+
+private fun Context.isNight() =
+    resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
 /**
  * Cleans up the colours of a solid background: the near white and near black of scanned paper become white and
  * black, and with [dimPaper] at night white turns to a softer paper tone so the margins don't glare.
  */
 internal fun Drawable.finished(context: Context, dimPaper: Boolean): Drawable {
-    val isNight = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-        Configuration.UI_MODE_NIGHT_YES
-    val dim = dimPaper && isNight
+    val dim = dimPaper && context.isNight()
     fun finish(color: Int): Int {
         val cleaned = color.cleaned()
         return if (dim && cleaned == WHITE) DIMMED_PAPER else cleaned
@@ -197,7 +207,7 @@ private const val MAX_INK_BLACK = 0.1f
  * The outermost column on each side, or row at the top and bottom, stretched over the space beside the page. Which
  * pair shows depends on whether the page leaves room at its sides or above and below.
  */
-internal class ExtendedEdgesDrawable(image: Bitmap) : Drawable() {
+internal class ExtendedEdgesDrawable(image: Bitmap, dimmed: Boolean) : Drawable() {
     private val imageRatio = image.width / image.height.toFloat()
     private val insetX = (image.width * EDGE_INSET).toInt().coerceIn(0, image.width - 1)
     private val insetY = (image.height * EDGE_INSET).toInt().coerceIn(0, image.height - 1)
@@ -205,24 +215,65 @@ internal class ExtendedEdgesDrawable(image: Bitmap) : Drawable() {
     private val right = image.edgeStrip(image.width - 1 - insetX, 0, 1, image.height)
     private val top = image.edgeStrip(0, insetY, image.width, 1)
     private val bottom = image.edgeStrip(0, image.height - 1 - insetY, image.width, 1)
-    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
-    val averageColor = averageOf(left, right, top, bottom)
+
+    // Dimmed, white turns into the same paper tone as a dimmed solid background
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+        if (dimmed) colorFilter = LightingColorFilter(DIMMED_PAPER, 0)
+    }
+
+    // The strips that show: a portrait page leaves room at its sides on most screens, a wide one above and below
+    val averageColor = (if (imageRatio < 1f) averageOf(left, right) else averageOf(top, bottom))
+        .let { if (dimmed) it.multipliedBy(DIMMED_PAPER) else it }
+    private val fadePaint = Paint()
 
     override fun draw(canvas: Canvas) {
         val area = bounds
         if (area.isEmpty) return
         val roomAtSides = area.width() / area.height().toFloat() > imageRatio
+        val areaLeft = area.left.toFloat()
+        val areaTop = area.top.toFloat()
+        val areaRight = area.right.toFloat()
+        val areaBottom = area.bottom.toFloat()
+        val centerX = area.exactCenterX()
+        val centerY = area.exactCenterY()
         if (roomAtSides) {
-            canvas.drawBitmap(left, null, RectF(area.left.toFloat(), area.top.toFloat(), area.exactCenterX(), area.bottom.toFloat()), paint)
-            canvas.drawBitmap(right, null, RectF(area.exactCenterX(), area.top.toFloat(), area.right.toFloat(), area.bottom.toFloat()), paint)
+            drawFading(canvas, left, RectF(areaLeft, areaTop, centerX, areaBottom), areaLeft, centerY, centerX, centerY)
+            drawFading(canvas, right, RectF(centerX, areaTop, areaRight, areaBottom), areaRight, centerY, centerX, centerY)
         } else {
-            canvas.drawBitmap(top, null, RectF(area.left.toFloat(), area.top.toFloat(), area.right.toFloat(), area.exactCenterY()), paint)
-            canvas.drawBitmap(bottom, null, RectF(area.left.toFloat(), area.exactCenterY(), area.right.toFloat(), area.bottom.toFloat()), paint)
+            drawFading(canvas, top, RectF(areaLeft, areaTop, areaRight, centerY), centerX, areaTop, centerX, centerY)
+            drawFading(canvas, bottom, RectF(areaLeft, centerY, areaRight, areaBottom), centerX, areaBottom, centerX, centerY)
         }
+    }
+
+    /**
+     * Draws [strip] over [area], fading into the average colour towards the screen's edge at ([edgeX], [edgeY]), so
+     * the art carries on next to the page and calms down away from it.
+     */
+    private fun drawFading(
+        canvas: Canvas,
+        strip: Bitmap,
+        area: RectF,
+        edgeX: Float,
+        edgeY: Float,
+        pageX: Float,
+        pageY: Float,
+    ) {
+        canvas.drawBitmap(strip, null, area, paint)
+        fadePaint.shader = LinearGradient(
+            edgeX,
+            edgeY,
+            pageX,
+            pageY,
+            averageColor,
+            averageColor and 0x00FFFFFF,
+            Shader.TileMode.CLAMP,
+        )
+        canvas.drawRect(area, fadePaint)
     }
 
     override fun setAlpha(alpha: Int) {
         paint.alpha = alpha
+        fadePaint.alpha = alpha
     }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
@@ -235,7 +286,9 @@ internal class ExtendedEdgesDrawable(image: Bitmap) : Drawable() {
     private companion object {
         // Clear of the thin border scans and crops can leave
         const val EDGE_INSET = 0.01f
-        const val STRIP_LENGTH = 256
+
+        // Short, so stretching it smooths the art's fine lines into soft bands
+        const val STRIP_LENGTH = 48
     }
 
     private fun Bitmap.edgeStrip(x: Int, y: Int, width: Int, height: Int): Bitmap {
