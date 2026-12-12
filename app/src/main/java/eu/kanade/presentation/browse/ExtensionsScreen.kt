@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,12 +27,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -160,18 +163,33 @@ private fun ExtensionContent(
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
 
     // TNK -->
+    val showPermissionWarning = !installGranted && state.installer?.requiresSystemPermission == true
+    val listState = rememberLazyListState()
+    // The warning comes in once the permission is checked, above the item the list keeps in place, so it would
+    // start scrolled out of sight
+    LaunchedEffect(showPermissionWarning) {
+        if (showPermissionWarning && listState.firstVisibleItemIndex <= 1) listState.scrollToItem(0)
+    }
     ReadableWidth { readablePadding ->
         // TNK <--
         FastScrollLazyColumn(
             contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readablePadding /* TNK <-- */,
+            // TNK -->
+            state = listState,
+            // TNK <--
         ) {
-            if (!installGranted && state.installer?.requiresSystemPermission == true) {
+            if (/* TNK --> */ showPermissionWarning /* TNK <-- */) {
                 item(key = "extension-permissions-warning") {
                     WarningBanner(
                         textRes = MR.strings.ext_permission_install_apps_warning,
-                        modifier = Modifier.clickable {
-                            context.launchRequestPackageInstallsPermission()
-                        },
+                        modifier = Modifier
+                            // TNK -->
+                            // Rounded like the cards under it, as it doesn't reach the screen's edges
+                            .clip(MaterialTheme.shapes.medium)
+                            // TNK <--
+                            .clickable {
+                                context.launchRequestPackageInstallsPermission()
+                            },
                     )
                 }
             }
