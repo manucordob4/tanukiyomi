@@ -41,6 +41,12 @@ class PagerItems(
     /** Page used to start the shifted pages */
     var pageToShift: ReaderPage? = null
 
+    // TNK -->
+
+    /** Pages shown alone so the spread after each one pairs up, leaving every pair before it as it was. */
+    val pagesToIsolate = mutableSetOf<ReaderPage>()
+    // TNK <--
+
     /** Variables used to check if config of the pages have changed */
     private var shifted = config.shiftDoublePage
     private var doubledUp = config.doublePages
@@ -236,6 +242,7 @@ class PagerItems(
                 items.firstOrNull()?.takeIf { config.firstPageAlone && !it.fullPage }?.let {
                     it.shiftedPage = !it.shiftedPage
                 }
+                items.forEach { if (it in pagesToIsolate && it?.fullPage == false) it.shiftedPage = true }
                 // TNK <--
 
                 // Step 4: Add blanks for chunking

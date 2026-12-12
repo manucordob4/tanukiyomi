@@ -385,7 +385,13 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                 PageSpreadDetector.isSpread(second, next, isR2L) && !PageSpreadDetector.isSpread(first, second, isR2L)
             }
             val stillShown = pagerItems.joinedItems.getOrNull(pager.currentItem)?.first == first
-            if (misPaired && stillShown && spreadPairedChapterIds.add(chapterId)) activity.shiftDoublePages()
+            val chapters = activity.viewModel.state.value.viewerChapters
+            if (misPaired && stillShown && chapters != null && spreadPairedChapterIds.add(chapterId)) {
+                // Rather than shifting every pair, the shown first page stands alone: nothing is skipped or shown
+                // twice, the spread comes next and other chapters keep their pairs
+                pagerItems.pagesToIsolate += first
+                setChaptersInternal(chapters)
+            }
         }
     }
     // TNK <--
