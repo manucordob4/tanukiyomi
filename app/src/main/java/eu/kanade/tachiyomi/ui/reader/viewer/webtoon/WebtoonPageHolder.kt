@@ -201,7 +201,12 @@ class WebtoonPageHolder(
                 val isAnimated = ImageUtil.isAnimatedAndSupported(source)
                 // TNK -->
                 val background = if (!isAnimated && viewer.general.automaticBackground) {
-                    ImageUtil.chooseBackground(context, source.peek().inputStream())
+                    ImageUtil.chooseBackground(
+                        context,
+                        source.peek().inputStream(),
+                        viewer.general.backgroundStyle,
+                        viewer.general.dimPaperAtNight,
+                    )
                 } else {
                     null
                 }
