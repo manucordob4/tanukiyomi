@@ -1,15 +1,39 @@
 package tachiyomi.core.common.util.system
 
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.ColorFilter
+import android.graphics.LightingColorFilter
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import androidx.core.graphics.scale
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * Tanukiyomi-specific file
+ *
+ * How the automatic background fills the space around a page.
  */
+enum class AutomaticBackgroundStyle {
+    /** The colour of the page's edges, split per side and graded top to bottom when they differ. */
+    SOLID,
+
+    /** The page's outermost pixels stretched outwards, so art that bleeds off the page carries on past it. */
+    EXTENDED_EDGES,
+
+    /** A blurred, darkened copy of the page behind it. */
+    AMBIENT,
+}
+
 internal object PageBackground {
 
     enum class Edge { TOP, BOTTOM, LEFT, RIGHT }
@@ -89,10 +113,149 @@ internal object PageBackground {
     private fun rgb(red: Int, green: Int, blue: Int) = (0xFF shl 24) or (red shl 16) or (green shl 8) or blue
 }
 
+/** Builds the background of [style] other than [AutomaticBackgroundStyle.SOLID] from [image]. */
+internal fun imageBackground(image: Bitmap, style: AutomaticBackgroundStyle): Drawable = when (style) {
+    AutomaticBackgroundStyle.EXTENDED_EDGES -> ExtendedEdgesDrawable(image)
+    else -> AmbientDrawable(image)
+}
+
+/**
+ * Cleans up the colours of a solid background: the near white and near black of scanned paper become white and
+ * black, and with [dimPaper] at night white turns to a softer paper tone so the margins don't glare.
+ */
+internal fun Drawable.finished(context: Context, dimPaper: Boolean): Drawable {
+    val isNight = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+        Configuration.UI_MODE_NIGHT_YES
+    val dim = dimPaper && isNight
+    fun finish(color: Int): Int {
+        val cleaned = color.cleaned()
+        return if (dim && cleaned == WHITE) DIMMED_PAPER else cleaned
+    }
+    return when (this) {
+        is ColorDrawable -> ColorDrawable(finish(color))
+        is GradientDrawable -> colors?.let { GradientDrawable(orientation, it.map(::finish).toIntArray()) } ?: this
+        is SplitDrawable -> SplitDrawable(left.finished(context, dimPaper), right.finished(context, dimPaper))
+        else -> this
+    }
+}
+
+/** Grey with hardly any colour that is nearly white or black, as scanned paper and ink often are, made pure. */
+internal fun Int.cleaned(): Int {
+    val red = (this shr 16) and 0xFF
+    val green = (this shr 8) and 0xFF
+    val blue = this and 0xFF
+    val high = max(red, max(green, blue))
+    val low = min(red, min(green, blue))
+    val saturation = if (high == 0) 0f else (high - low) / high.toFloat()
+    if (saturation > MAX_PAPER_SATURATION) return this
+    val luminance = (0.299f * red + 0.587f * green + 0.114f * blue) / 255f
+    return when {
+        luminance >= MIN_PAPER_WHITE -> WHITE
+        luminance <= MAX_INK_BLACK -> BLACK
+        else -> this
+    }
+}
+
+private const val WHITE = 0xFFFFFFFF.toInt()
+private const val BLACK = 0xFF000000.toInt()
+private const val DIMMED_PAPER = 0xFFD9D5CC.toInt()
+private const val MAX_PAPER_SATURATION = 0.1f
+private const val MIN_PAPER_WHITE = 0.86f
+private const val MAX_INK_BLACK = 0.1f
+
+/**
+ * The outermost column on each side, or row at the top and bottom, stretched over the space beside the page. Which
+ * pair shows depends on whether the page leaves room at its sides or above and below.
+ */
+internal class ExtendedEdgesDrawable(image: Bitmap) : Drawable() {
+    private val imageRatio = image.width / image.height.toFloat()
+    private val insetX = (image.width * EDGE_INSET).toInt().coerceIn(0, image.width - 1)
+    private val insetY = (image.height * EDGE_INSET).toInt().coerceIn(0, image.height - 1)
+    private val left = image.edgeStrip(insetX, 0, 1, image.height)
+    private val right = image.edgeStrip(image.width - 1 - insetX, 0, 1, image.height)
+    private val top = image.edgeStrip(0, insetY, image.width, 1)
+    private val bottom = image.edgeStrip(0, image.height - 1 - insetY, image.width, 1)
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+
+    override fun draw(canvas: Canvas) {
+        val area = bounds
+        if (area.isEmpty) return
+        val roomAtSides = area.width() / area.height().toFloat() > imageRatio
+        if (roomAtSides) {
+            canvas.drawBitmap(left, null, RectF(area.left.toFloat(), area.top.toFloat(), area.exactCenterX(), area.bottom.toFloat()), paint)
+            canvas.drawBitmap(right, null, RectF(area.exactCenterX(), area.top.toFloat(), area.right.toFloat(), area.bottom.toFloat()), paint)
+        } else {
+            canvas.drawBitmap(top, null, RectF(area.left.toFloat(), area.top.toFloat(), area.right.toFloat(), area.exactCenterY()), paint)
+            canvas.drawBitmap(bottom, null, RectF(area.left.toFloat(), area.exactCenterY(), area.right.toFloat(), area.bottom.toFloat()), paint)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        paint.colorFilter = colorFilter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.OPAQUE
+
+    private companion object {
+        // Clear of the thin border scans and crops can leave
+        const val EDGE_INSET = 0.01f
+        const val STRIP_LENGTH = 256
+    }
+
+    private fun Bitmap.edgeStrip(x: Int, y: Int, width: Int, height: Int): Bitmap {
+        val strip = Bitmap.createBitmap(this, x, y, width, height)
+        val scaled = if (width == 1) strip.scale(1, STRIP_LENGTH) else strip.scale(STRIP_LENGTH, 1)
+        if (scaled !== strip) strip.recycle()
+        return scaled.copy(Bitmap.Config.ARGB_8888, false).also { if (it !== scaled) scaled.recycle() }
+    }
+}
+
+/** A tiny copy of the page, drawn large with filtering so it comes out blurred, and darkened behind the page. */
+internal class AmbientDrawable(image: Bitmap) : Drawable() {
+    private val small = image.scale(BLUR_WIDTH, max(1, BLUR_WIDTH * image.height / image.width))
+        .let { scaled -> scaled.copy(Bitmap.Config.ARGB_8888, false).also { if (it !== scaled) scaled.recycle() } }
+    private val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = LightingColorFilter(DARKEN, 0) }
+
+    override fun draw(canvas: Canvas) {
+        val area = bounds
+        if (area.isEmpty) return
+        // Centre-cropped, so it fills the screen whichever way the page leaves room
+        val scale = max(area.width() / small.width.toFloat(), area.height() / small.height.toFloat())
+        val width = small.width * scale
+        val height = small.height * scale
+        val left = area.exactCenterX() - width / 2
+        val top = area.exactCenterY() - height / 2
+        canvas.drawBitmap(small, null, RectF(left, top, left + width, top + height), paint)
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        paint.colorFilter = colorFilter ?: LightingColorFilter(DARKEN, 0)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity() = PixelFormat.OPAQUE
+
+    private companion object {
+        const val BLUR_WIDTH = 12
+
+        // About half brightness, so the page stands out from its own blur
+        const val DARKEN = 0xFF7A7A7A.toInt()
+    }
+}
+
 /**
  * Draws [left] behind the left half and [right] behind the right half, for two pages shown side by side.
  */
-internal class SplitDrawable(private val left: Drawable, private val right: Drawable) : Drawable() {
+internal class SplitDrawable(val left: Drawable, val right: Drawable) : Drawable() {
 
     override fun onBoundsChange(bounds: Rect) {
         val middle = bounds.centerX()

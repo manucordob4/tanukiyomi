@@ -217,7 +217,14 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             // SY -->
             config.applyTheme(new.theme)
             // SY <--
-            if (old != null && old.theme != new.theme) {
+            if (
+                old != null &&
+                (
+                    old.theme != new.theme /* TNK --> */ ||
+                        old.backgroundStyle != new.backgroundStyle ||
+                        old.dimPaperAtNight != new.dimPaperAtNight /* TNK <-- */
+                    )
+            ) {
                 refreshAdapter()
                 // SY -->
                 activity.reloadChapters(config.doublePages)

@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
+import tachiyomi.core.common.util.system.AutomaticBackgroundStyle
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
@@ -111,6 +112,9 @@ data object SettingsReaderScreen : SearchableSettings {
     @Composable
     private fun getDisplayGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
         val fullscreen by readerPreferences.fullscreen.collectAsState()
+        // TNK -->
+        val readerTheme by readerPreferences.readerTheme.collectAsState()
+        // TNK <--
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_display),
             preferenceItems = listOf(
@@ -130,6 +134,26 @@ data object SettingsReaderScreen : SearchableSettings {
                     ),
                     title = stringResource(MR.strings.pref_reader_theme),
                 ),
+                // TNK -->
+                Preference.PreferenceItem.ListPreference(
+                    preference = readerPreferences.automaticBackgroundStyle,
+                    entries = mapOf(
+                        AutomaticBackgroundStyle.SOLID to stringResource(TNKMR.strings.background_style_solid),
+                        AutomaticBackgroundStyle.EXTENDED_EDGES to
+                            stringResource(TNKMR.strings.background_style_extended_edges),
+                        AutomaticBackgroundStyle.AMBIENT to stringResource(TNKMR.strings.background_style_ambient),
+                    ),
+                    title = stringResource(TNKMR.strings.pref_automatic_background_style),
+                    visible = readerTheme == ReaderPreferences.ReaderTheme.AUTOMATIC.value,
+                    tanukiyomi = true,
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = readerPreferences.dimPaperAtNight,
+                    title = stringResource(TNKMR.strings.pref_dim_paper_at_night),
+                    visible = readerTheme == ReaderPreferences.ReaderTheme.AUTOMATIC.value,
+                    tanukiyomi = true,
+                ),
+                // TNK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.fullscreen,
                     title = stringResource(MR.strings.pref_fullscreen),

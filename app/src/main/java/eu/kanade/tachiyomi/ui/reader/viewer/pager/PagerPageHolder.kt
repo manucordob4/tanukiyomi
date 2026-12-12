@@ -284,7 +284,12 @@ class PagerPageHolder(
                 isSpread = viewer.config.doublePages && !isAnimated && ImageUtil.isWideImage(source)
                 // TNK <--
                 val background = if (!isAnimated && viewer.general.automaticBackground) {
-                    ImageUtil.chooseBackground(context, source.peek().inputStream())
+                    ImageUtil.chooseBackground(
+                        context,
+                        source.peek().inputStream(),
+                        /* TNK --> */ viewer.general.backgroundStyle,
+                        viewer.general.dimPaperAtNight, /* TNK <-- */
+                    )
                 } else {
                     null
                 }

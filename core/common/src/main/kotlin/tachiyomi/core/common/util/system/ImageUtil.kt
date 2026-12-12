@@ -334,7 +334,14 @@ object ImageUtil {
     /**
      * Algorithm for determining what background to accompany a comic/manga page
      */
-    fun chooseBackground(context: Context, imageStream: InputStream): Drawable {
+    fun chooseBackground(
+        context: Context,
+        imageStream: InputStream,
+        // TNK -->
+        style: AutomaticBackgroundStyle = AutomaticBackgroundStyle.SOLID,
+        dimPaper: Boolean = false,
+        // TNK <--
+    ): Drawable {
         val image = try {
             ImageDecoder.open(imageStream).use { it.decodeNext() to it.isHdr }.let { (res, hdr) ->
                 res.use {
@@ -352,7 +359,12 @@ object ImageUtil {
 
         if (image == null) return Color.WHITE.toDrawable()
         return try {
-            chooseBackground(context, image)
+            // TNK -->
+            when (style) {
+                AutomaticBackgroundStyle.SOLID -> chooseBackground(context, image).finished(context, dimPaper)
+                else -> imageBackground(image, style)
+            }
+            // TNK <--
         } finally {
             image.recycle()
         }
@@ -375,8 +387,10 @@ object ImageUtil {
             if (isTwoPages || leftEdgeColor != null || rightEdgeColor != null) {
                 val halfWidth = image.width / 2
                 val leftBackground = leftEdgeColor?.toDrawable()
+                    ?: image.edgeGradient(PageBackground.Edge.LEFT)
                     ?: sideBackground(context, image, 0, halfWidth, isTwoPages)
                 val rightBackground = rightEdgeColor?.toDrawable()
+                    ?: image.edgeGradient(PageBackground.Edge.RIGHT)
                     ?: sideBackground(context, image, halfWidth, image.width - halfWidth, isTwoPages)
                 val sidesMatch = leftBackground is ColorDrawable &&
                     rightBackground is ColorDrawable &&
@@ -613,6 +627,19 @@ object ImageUtil {
 
     private fun Bitmap.dominantEdgeColor(vararg edges: PageBackground.Edge): Int? =
         PageBackground.dominantEdgeColor(width, height, edges.asList()) { x, y -> this[x, y] }
+
+    /**
+     * A top to bottom gradient along [edge] when its upper and lower halves each have one colour but not the same,
+     * like a black panel bleeding off the top of a white page.
+     */
+    private fun Bitmap.edgeGradient(edge: PageBackground.Edge): Drawable? {
+        val half = height / 2
+        val top = PageBackground.dominantEdgeColor(width, half, listOf(edge)) { x, y -> this[x, y] } ?: return null
+        val bottom = PageBackground.dominantEdgeColor(width, height - half, listOf(edge)) { x, y -> this[x, y + half] }
+            ?: return null
+        if (top.isCloseTo(bottom)) return null
+        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom))
+    }
     // TNK <--
 
     private fun @receiver:ColorInt Int.isDark(): Boolean =

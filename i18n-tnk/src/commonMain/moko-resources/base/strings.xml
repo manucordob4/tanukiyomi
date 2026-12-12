@@ -378,4 +378,9 @@
     <string name="series_finished_message">You reached the end of %1$s.</string>
     <string name="series_finished_stamp">End</string>
     <string name="series_finished_open">Open series</string>
+    <string name="pref_automatic_background_style">Automatic background style</string>
+    <string name="background_style_solid">Edge colour</string>
+    <string name="background_style_extended_edges">Extended edges</string>
+    <string name="background_style_ambient">Ambient</string>
+    <string name="pref_dim_paper_at_night">Soften white in dark mode</string>
 </resources>

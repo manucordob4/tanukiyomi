@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
+import tachiyomi.core.common.util.system.AutomaticBackgroundStyle
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
@@ -36,6 +37,14 @@ private val flashColors = listOf(
     MR.strings.pref_flash_style_white_black to ReaderPreferences.FlashColor.WHITE_BLACK,
 )
 
+// TNK -->
+private val backgroundStyles = listOf(
+    TNKMR.strings.background_style_solid to AutomaticBackgroundStyle.SOLID,
+    TNKMR.strings.background_style_extended_edges to AutomaticBackgroundStyle.EXTENDED_EDGES,
+    TNKMR.strings.background_style_ambient to AutomaticBackgroundStyle.AMBIENT,
+)
+// TNK <--
+
 @Composable
 internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
     val readerTheme by viewModel.preferences.readerTheme.collectAsState()
@@ -58,6 +67,19 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
         selectedIndex = themes.indexOfFirst { (_, value) -> value == readerTheme },
         onSelect = { viewModel.preferences.readerTheme.set(themes[it].second) },
     )
+    if (readerTheme == ReaderPreferences.ReaderTheme.AUTOMATIC.value) {
+        val backgroundStyle by viewModel.preferences.automaticBackgroundStyle.collectAsState()
+        ChoiceItem(
+            labelRes = TNKMR.strings.pref_automatic_background_style,
+            options = backgroundStyles.map { (labelRes, _) -> labelRes },
+            selectedIndex = backgroundStyles.indexOfFirst { (_, style) -> style == backgroundStyle },
+            onSelect = { viewModel.preferences.automaticBackgroundStyle.set(backgroundStyles[it].second) },
+        )
+        CheckboxItem(
+            label = stringResource(TNKMR.strings.pref_dim_paper_at_night),
+            pref = viewModel.preferences.dimPaperAtNight,
+        )
+    }
     // TNK <--
 
     CheckboxItem(

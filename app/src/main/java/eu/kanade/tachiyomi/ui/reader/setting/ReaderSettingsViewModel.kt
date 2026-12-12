@@ -89,6 +89,10 @@ class ReaderSettingsViewModel(
         preferences.readWithVolumeKeysInverted,
         preferences.alwaysShowChapterTransition,
         preferences.showNavigationOverlayOnStart,
+        // TNK -->
+        preferences.automaticBackgroundStyle,
+        preferences.dimPaperAtNight,
+        // TNK <--
     ) {
         GeneralSettings(
             theme = ReaderPreferences.ReaderTheme.fromValue(readerTheme.get()),
@@ -103,6 +107,10 @@ class ReaderSettingsViewModel(
             volumeKeysInverted = readWithVolumeKeysInverted.get(),
             alwaysShowChapterTransition = alwaysShowChapterTransition.get(),
             navigationOverlayOnStart = showNavigationOverlayOnStart.get(),
+            // TNK -->
+            backgroundStyle = automaticBackgroundStyle.get(),
+            dimPaperAtNight = dimPaperAtNight.get(),
+            // TNK <--
         )
     }
 

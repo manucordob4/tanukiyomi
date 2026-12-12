@@ -13,6 +13,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.preference.getEnumSet
+import tachiyomi.core.common.util.system.AutomaticBackgroundStyle
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
@@ -392,6 +393,13 @@ class ReaderPreferences(
     /** The settings e-ink mode replaced, to put back when it's turned off; empty while it's off. */
     val einkPreviousSettings: Preference<String> =
         preferenceStore.getString(Preference.appStateKey("eink_previous_settings"), "")
+
+    /** How the automatic background fills the space around a page. */
+    val automaticBackgroundStyle: Preference<AutomaticBackgroundStyle> =
+        preferenceStore.getEnum("pref_automatic_background_style", AutomaticBackgroundStyle.SOLID)
+
+    /** Whether the automatic background turns white into a softer paper tone in dark mode. */
+    val dimPaperAtNight: Preference<Boolean> = preferenceStore.getBoolean("pref_dim_paper_at_night", true)
 
     val sharpenSavedPages: Preference<Boolean> = preferenceStore.getBoolean("sharpen_saved_pages", false)
 
