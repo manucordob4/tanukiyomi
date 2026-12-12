@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +23,10 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 internal fun InfoWidget(text: String) {
     Column(
         modifier = Modifier
+            // TNK -->
+            // Fills the row so its card is as wide as the other settings' cards
+            .fillMaxWidth()
+            // TNK <--
             .padding(
                 horizontal = PrefsHorizontalPadding,
                 vertical = MaterialTheme.padding.medium,
