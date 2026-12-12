@@ -1076,22 +1076,22 @@ fun MangaScreenLargeImpl(
                                 isStubSource = remember { state.source is StubSource },
                                 onCoverClick = onCoverClicked,
                                 doSearch = onSearch,
-                                actions = {
-                                    MangaActionPills(
-                                        favorite = state.manga.favorite,
-                                        trackingCount = state.trackingCount,
-                                        nextUpdate = nextUpdate,
-                                        isUserIntervalMode = state.manga.fetchInterval < 0,
-                                        onAddToLibraryClicked = onAddToLibraryClicked,
-                                        onWebViewClicked = onWebViewClicked,
-                                        onWebViewLongClicked = onWebViewLongClicked,
-                                        onTrackingClicked = onTrackingClicked,
-                                        onEditIntervalClicked = onEditIntervalClicked,
-                                        onEditCategory = onEditCategoryClicked,
-                                        onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                                        scrollable = false,
-                                    )
-                                },
+                            )
+                            MangaActionPills(
+                                favorite = state.manga.favorite,
+                                trackingCount = state.trackingCount,
+                                nextUpdate = nextUpdate,
+                                isUserIntervalMode = state.manga.fetchInterval < 0,
+                                onAddToLibraryClicked = onAddToLibraryClicked,
+                                onWebViewClicked = onWebViewClicked,
+                                onWebViewLongClicked = onWebViewLongClicked,
+                                onTrackingClicked = onTrackingClicked,
+                                onEditIntervalClicked = onEditIntervalClicked,
+                                onEditCategory = onEditCategoryClicked,
+                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
+                                scrollable = false,
+                                // Under the header rather than beside the cover, so the pills get the pane's width
+                                modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp),
                             )
                             // TNK <--
                             // SY -->

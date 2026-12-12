@@ -64,7 +64,6 @@ fun MangaDetailsHeader(
     onCoverClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    actions: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val uiPreferences = remember { context.appGraph.uiPreferences }
@@ -80,7 +79,7 @@ fun MangaDetailsHeader(
                 .fillMaxWidth()
                 .padding(start = 16.dp, top = appBarPadding + 16.dp, end = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = if (topAlignCover || actions != null) Alignment.Top else Alignment.CenterVertically,
+            verticalAlignment = if (topAlignCover || isTabletUi) Alignment.Top else Alignment.CenterVertically,
         ) {
             cover(
                 modifier = if (cover == MangaCover.Panorama) {
@@ -110,9 +109,6 @@ fun MangaDetailsHeader(
                 )
                 Title(title = manga.title, maxFontSize = if (isTabletUi) 44.sp else 30.sp, doSearch = doSearch)
                 Authors(author = manga.author, artist = manga.artist, doSearch = doSearch)
-                if (actions != null) {
-                    Column(modifier = Modifier.padding(top = 6.dp)) { actions() }
-                }
             }
         }
     }

@@ -65,8 +65,9 @@ fun MangaActionPills(
     val nextUpdateDays = remember(nextUpdate) {
         nextUpdate?.let { Clock.System.now().daysUntil(it, TimeZone.currentSystemDefault()).coerceAtLeast(0) }
     }
-    val pills = @Composable {
+    val pills = @Composable { pillModifier: Modifier ->
         ActionPill(
+            modifier = pillModifier,
             text = stringResource(if (favorite) MR.strings.in_library else MR.strings.add_to_library),
             icon = if (favorite) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
             filled = favorite,
@@ -74,6 +75,7 @@ fun MangaActionPills(
             onLongClick = onEditCategory,
         )
         ActionPill(
+            modifier = pillModifier,
             text = if (trackingCount == 0) {
                 stringResource(MR.strings.manga_tracking_tab)
             } else {
@@ -85,6 +87,7 @@ fun MangaActionPills(
         )
         if (onWebViewClicked != null) {
             ActionPill(
+                modifier = pillModifier,
                 text = stringResource(MR.strings.action_web_view),
                 icon = MaterialSymbols.Rounded.Public,
                 onClick = onWebViewClicked,
@@ -92,6 +95,7 @@ fun MangaActionPills(
             )
         }
         ActionPill(
+            modifier = pillModifier,
             text = when (nextUpdateDays) {
                 null -> stringResource(MR.strings.not_applicable)
                 0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
@@ -103,6 +107,7 @@ fun MangaActionPills(
         )
         if (onMergeClicked != null) {
             ActionPill(
+                modifier = pillModifier,
                 text = stringResource(SYMR.strings.merge),
                 icon = SYMaterialSymbols.AutoMirroredRounded.CallMerge,
                 onClick = onMergeClicked,
@@ -116,14 +121,21 @@ fun MangaActionPills(
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
             horizontalArrangement = spacing,
-        ) { pills() }
+        ) { pills(Modifier) }
     } else {
-        FlowRow(modifier = modifier, horizontalArrangement = spacing, verticalArrangement = spacing) { pills() }
+        // Rows of two pills of the same width, so the last one isn't left alone on a short row
+        FlowRow(
+            modifier = modifier,
+            horizontalArrangement = spacing,
+            verticalArrangement = spacing,
+            maxItemsInEachRow = 2,
+        ) { pills(Modifier.weight(1f)) }
     }
 }
 
 @Composable
 private fun ActionPill(
+    modifier: Modifier,
     text: String,
     icon: ImageVector,
     onClick: () -> Unit,
@@ -138,7 +150,7 @@ private fun ActionPill(
         else -> colors.onSurface
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .heightIn(min = 40.dp)
             .clip(CircleShape)
             .then(
@@ -150,7 +162,7 @@ private fun ActionPill(
             )
             .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(imageVector = icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(18.dp))
