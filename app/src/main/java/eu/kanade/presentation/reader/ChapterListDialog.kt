@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.chapter.model.shownScanlator
 import tachiyomi.domain.chapter.service.indexOfChapterNumber
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.source.local.isLocal
@@ -140,7 +141,7 @@ fun ChapterListDialog(
                                 // SY <--
                             },
                         readProgress = null,
-                        scanlator = chapterItem.chapter.scanlator,
+                        scanlator = chapterItem.chapter./* TNK --> */shownScanlator/* TNK <-- */,
                         sourceName = null,
                         read = chapterItem.chapter.read,
                         bookmark = chapterItem.chapter.bookmark,

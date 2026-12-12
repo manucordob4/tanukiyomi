@@ -64,3 +64,10 @@ data class Chapter(
         )
     }
 }
+
+// TNK -->
+
+/** The scanlator to show, leaving out the "Unknown" some sources fill in when they don't know it. */
+val Chapter.shownScanlator: String?
+    get() = scanlator?.takeUnless { it.isBlank() || it.equals("Unknown", ignoreCase = true) }
+// TNK <--

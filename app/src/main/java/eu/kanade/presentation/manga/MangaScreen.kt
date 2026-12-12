@@ -136,6 +136,7 @@ import mihon.core.navigation.EntryScreenTransition.zoomFromTap
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.chapter.model.shownScanlator
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.StubSource
@@ -1409,8 +1410,8 @@ private fun LazyListScope.sharedChapterItems(
                                     it + 1,
                                 )
                             },
-                        scanlator = item.chapter.scanlator.takeIf {
-                            !it.isNullOrBlank() /* SY --> */ && item.showScanlator /* SY <-- */
+                        scanlator = item.chapter./* TNK --> */shownScanlator/* TNK <-- */.takeIf {
+                            /* SY --> */ item.showScanlator /* SY <-- */
                         },
                         // SY -->
                         sourceName = item.sourceName,

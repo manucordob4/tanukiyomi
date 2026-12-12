@@ -32,6 +32,7 @@ import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import mihon.icons.materialsymbols.roundedfilled.Warning
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.chapter.model.shownScanlator
 import tachiyomi.domain.chapter.service.calculateChapterGap
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
@@ -137,7 +138,7 @@ private fun ChapterBlock(
             style = nameStyle.heavy(),
         )
 
-        chapter.scanlator?.takeIf { it.isNotEmpty() }?.let {
+        chapter.shownScanlator?.let {
             Text(
                 text = it,
                 modifier = Modifier.secondaryItemAlpha(),
