@@ -115,4 +115,29 @@
         <item quantity="many">No se han podido actualizar %1$d elementos</item>
         <item quantity="other">No se han podido actualizar %1$d elementos</item>
     </plurals>
+    <plurals name="auto_scroll_interval">
+        <item quantity="one">%1$d segundo por pantalla</item>
+        <item quantity="many">%1$d segundos por pantalla</item>
+        <item quantity="other">%1$d segundos por pantalla</item>
+    </plurals>
+    <plurals name="auto_flip_interval">
+        <item quantity="one">%1$d segundo por página</item>
+        <item quantity="many">%1$d segundos por página</item>
+        <item quantity="other">%1$d segundos por página</item>
+    </plurals>
+    <plurals name="cache_deleted">
+        <item quantity="one">Se vació la caché. Se ha borrado %1$d archivo</item>
+        <item quantity="many">Se vació la caché. Se han borrado %1$d archivos</item>
+        <item quantity="other">Se vació la caché. Se han borrado %1$d archivos</item>
+    </plurals>
+    <plurals name="notification_chapters_single_and_more">
+        <item quantity="one">Capítulo %1$s y %2$d más</item>
+        <item quantity="many">Capítulo %1$s y %2$d más</item>
+        <item quantity="other">Capítulo %1$s y %2$d más</item>
+    </plurals>
+    <plurals name="clear_database_source_item_count">
+        <item quantity="one">%1$d elemento fuera de la biblioteca en la base de datos</item>
+        <item quantity="many">%1$d elementos fuera de la biblioteca en la base de datos</item>
+        <item quantity="other">%1$d elementos fuera de la biblioteca en la base de datos</item>
+    </plurals>
 </resources>
