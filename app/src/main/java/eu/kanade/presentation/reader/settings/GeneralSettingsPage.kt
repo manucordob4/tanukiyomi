@@ -17,7 +17,6 @@ import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.CollapsibleBox
-import tachiyomi.presentation.core.components.SettingsButtonGroup
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -53,9 +52,9 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
     val flashColor by flashColorPref.collectAsState()
 
     // TNK -->
-    SettingsButtonGroup(
+    ChoiceItem(
         labelRes = MR.strings.pref_reader_theme,
-        options = themes.map { (labelRes, _) -> stringResource(labelRes) },
+        options = themes.map { (labelRes, _) -> labelRes },
         selectedIndex = themes.indexOfFirst { (_, value) -> value == readerTheme },
         onSelect = { viewModel.preferences.readerTheme.set(themes[it].second) },
     )

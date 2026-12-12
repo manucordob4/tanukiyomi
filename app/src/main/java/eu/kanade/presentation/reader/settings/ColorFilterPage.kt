@@ -17,7 +17,7 @@ import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.CheckboxItem
-import tachiyomi.presentation.core.components.SettingsChipRow
+import tachiyomi.presentation.core.components.SettingsDropdown
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -105,15 +105,12 @@ internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
         )
 
         val colorFilterMode by viewModel.preferences.colorFilterMode.collectAsState()
-        SettingsChipRow(MR.strings.pref_color_filter_mode) {
-            ColorFilterMode.mapIndexed { index, it ->
-                FilterChip(
-                    selected = colorFilterMode == index,
-                    onClick = { viewModel.preferences.colorFilterMode.set(index) },
-                    label = { Text(stringResource(it.first)) },
-                )
-            }
-        }
+        SettingsDropdown(
+            label = stringResource(MR.strings.pref_color_filter_mode),
+            options = ColorFilterMode.map { stringResource(it.first) },
+            selectedIndex = colorFilterMode,
+            onSelect = viewModel.preferences.colorFilterMode::set,
+        )
     }
 
     CheckboxItem(

@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -33,7 +32,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -300,41 +300,78 @@ fun BaseSliderItem(
 
 // TNK -->
 
-/** A row of connected buttons to pick one of [options], each given by its label. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** A dropdown to pick one of [options], [selected] being the current one, each labelled by [optionLabel]. */
 @Composable
-fun SettingsButtonGroup(
-    labelRes: StringResource,
+fun <T> SettingsDropdown(
+    label: String,
+    options: List<T>,
+    selected: T,
+    optionLabel: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    SettingsDropdown(
+        label = label,
+        options = options.map { optionLabel(it) },
+        selectedIndex = options.indexOf(selected),
+        onSelect = { onSelect(options[it]) },
+    )
+}
+
+/**
+ * A dropdown to pick one of [options], each given by its label: a filled, rounded field like the sheet's cards
+ * rather than [SelectItem]'s outlined text field.
+ */
+@Composable
+fun SettingsDropdown(
+    label: String,
     options: List<String>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
 ) {
-    Column {
-        HeadingItem(labelRes)
-        Row(
-            modifier = Modifier.padding(
-                start = SettingsItemsPaddings.Horizontal,
-                end = SettingsItemsPaddings.Horizontal,
-                bottom = SettingsItemsPaddings.Vertical,
-            ).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    var expanded by remember { mutableStateOf(false) }
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+    ) {
+        TextField(
+            modifier = Modifier
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                .fillMaxWidth()
+                .padding(
+                    horizontal = SettingsItemsPaddings.Horizontal,
+                    vertical = SettingsItemsPaddings.Vertical,
+                ),
+            label = { Text(text = label) },
+            value = options.getOrNull(selectedIndex).orEmpty(),
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = MaterialTheme.shapes.large,
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = containerColor,
+                unfocusedContainerColor = containerColor,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+            ),
+        )
+
+        ExposedDropdownMenu(
+            modifier = Modifier.exposedDropdownSize(),
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
         ) {
             options.forEachIndexed { index, option ->
-                ToggleButton(
-                    checked = index == selectedIndex,
-                    onCheckedChange = { onSelect(index) },
-                    shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelect(index)
+                        expanded = false
                     },
-                    // Picks one of the options, so it's read as one rather than as a check box
-                    modifier = Modifier
-                        .weight(1f)
-                        .semantics { role = Role.RadioButton },
-                ) {
-                    Text(text = option, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
+                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                )
             }
         }
     }

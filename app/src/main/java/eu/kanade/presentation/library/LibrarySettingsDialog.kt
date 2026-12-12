@@ -70,7 +70,7 @@ import tachiyomi.presentation.core.components.BaseSortItem
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.IconItem
-import tachiyomi.presentation.core.components.SettingsChipRow
+import tachiyomi.presentation.core.components.SettingsDropdown
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.components.SortItem
@@ -367,15 +367,12 @@ private fun ColumnScope.DisplayPage(
     viewModel: LibrarySettingsViewModel,
 ) {
     val displayMode by viewModel.libraryPreferences.displayMode.collectAsState()
-    SettingsChipRow(MR.strings.action_display_mode) {
-        displayModes.map { (titleRes, mode) ->
-            FilterChip(
-                selected = displayMode == mode,
-                onClick = { viewModel.setDisplayMode(mode) },
-                label = { Text(stringResource(titleRes)) },
-            )
-        }
-    }
+    SettingsDropdown(
+        label = stringResource(MR.strings.action_display_mode),
+        options = displayModes.map { (titleRes, _) -> stringResource(titleRes) },
+        selectedIndex = displayModes.indexOfFirst { (_, mode) -> mode == displayMode },
+        onSelect = { viewModel.setDisplayMode(displayModes[it].second) },
+    )
 
     if (displayMode != LibraryDisplayMode.List) {
         val configuration = LocalConfiguration.current

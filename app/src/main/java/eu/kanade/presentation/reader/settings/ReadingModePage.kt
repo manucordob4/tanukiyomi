@@ -37,8 +37,8 @@ import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.CollapsibleBox
 import tachiyomi.presentation.core.components.HeadingItem
-import tachiyomi.presentation.core.components.SettingsButtonGroup
 import tachiyomi.presentation.core.components.SettingsChipRow
+import tachiyomi.presentation.core.components.SettingsDropdown
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -93,9 +93,9 @@ private fun ColumnScope.PagerViewerSettings(viewModel: ReaderSettingsViewModel) 
     // SY -->
     val pageLayout by viewModel.preferences.pageLayout.collectAsState()
     // TNK -->
-    SettingsButtonGroup(
+    ChoiceItem(
         labelRes = SYMR.strings.page_layout,
-        options = ReaderPreferences.PageLayouts.map { stringResource(it) },
+        options = ReaderPreferences.PageLayouts,
         selectedIndex = pageLayout,
         onSelect = { viewModel.preferences.pageLayout.set(it) },
     )
@@ -496,9 +496,7 @@ internal fun TapZonesItems(
 
 // TNK -->
 
-/**
- * A dropdown for a setting with more options than fit in a row of chips.
- */
+/** [SettingsDropdown] for options given as string resources. */
 @Composable
 internal fun ChoiceItem(
     labelRes: StringResource,
@@ -506,53 +504,11 @@ internal fun ChoiceItem(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
-
-    // A filled, rounded field like the sheet's chips and cards, rather than SelectItem's outlined text field
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = it },
-    ) {
-        TextField(
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
-                .padding(
-                    horizontal = SettingsItemsPaddings.Horizontal,
-                    vertical = SettingsItemsPaddings.Vertical,
-                ),
-            label = { Text(text = stringResource(labelRes)) },
-            value = options.getOrNull(selectedIndex)?.let { stringResource(it) }.orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            shape = MaterialTheme.shapes.large,
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = containerColor,
-                unfocusedContainerColor = containerColor,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
-        )
-
-        ExposedDropdownMenu(
-            modifier = Modifier.exposedDropdownSize(),
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
-            options.forEachIndexed { index, option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option)) },
-                    onClick = {
-                        onSelect(index)
-                        expanded = false
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                )
-            }
-        }
-    }
+    SettingsDropdown(
+        label = stringResource(labelRes),
+        options = options.map { stringResource(it) },
+        selectedIndex = selectedIndex,
+        onSelect = onSelect,
+    )
 }
 // TNK <--
