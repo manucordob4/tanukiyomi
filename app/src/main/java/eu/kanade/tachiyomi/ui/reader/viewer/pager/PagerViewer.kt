@@ -559,7 +559,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     private val chapterColors = mutableMapOf<Long, MutableList<Int>>()
 
     /** The colour standing for the shown page's automatic background, painted behind the pages and system bars. */
-    val pageBackgroundColor = MutableStateFlow<Int?>(null)
+    override val pageBackgroundColor = MutableStateFlow<Int?>(null)
 
     fun cachedBackground(page: ReaderPage): Drawable? = synchronized(pageBackgrounds) { pageBackgrounds[page] }
 

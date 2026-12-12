@@ -231,6 +231,7 @@ class WebtoonPageHolder(
                 // TNK -->
                 automaticBackground = background
                 viewer.recycler.invalidate()
+                viewer.refreshPageBackgroundColor()
                 // TNK <--
             }
         } catch (e: Throwable) {

@@ -319,7 +319,7 @@ class ReaderActivity : BaseActivity() {
             // The automatic background follows the shown page around it, its transitions and the system bars
             val shownViewer by viewerFlow.collectAsState()
             val pageColorFlow = remember(shownViewer) {
-                (shownViewer as? PagerViewer)?.pageBackgroundColor ?: MutableStateFlow(null)
+                shownViewer?.pageBackgroundColor ?: MutableStateFlow(null)
             }
             val pageColor by pageColorFlow.collectAsState()
             val backgroundColor by animateColorAsState(

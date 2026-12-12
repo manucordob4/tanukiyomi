@@ -16,12 +16,21 @@ import androidx.compose.ui.node.requireView
 import androidx.compose.ui.unit.IntSize
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.pow
 
 /**
  * Interface for implementing a viewer.
  */
 interface Viewer {
+
+    // TNK -->
+    /**
+     * The colour standing for the shown page's automatic background, which the reader paints around the pages, or
+     * null for the theme's background.
+     */
+    val pageBackgroundColor: StateFlow<Int?>? get() = null
+    // TNK <--
 
     /**
      * Draws this viewer.

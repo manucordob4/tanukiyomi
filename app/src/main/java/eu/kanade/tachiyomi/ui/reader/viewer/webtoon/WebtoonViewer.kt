@@ -33,8 +33,10 @@ import eu.kanade.tachiyomi.ui.reader.viewer.collectChanges
 import eu.kanade.tachiyomi.ui.reader.viewer.mouseWheelInput
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.core.common.util.system.representativeColor
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.max
@@ -140,7 +142,9 @@ class WebtoonViewer(
                     parent.children.forEach { child ->
                         val holder = parent.getChildViewHolder(child) as? WebtoonPageHolder
                         val background = holder?.automaticBackground ?: return@forEach
-                        background.setBounds(0, child.top, parent.width, child.bottom)
+                        // Through the gap left under a page outside continuous mode too
+                        val gap = (child.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
+                        background.setBounds(0, child.top, parent.width, child.bottom + gap)
                         background.draw(c)
                     }
                 }
@@ -159,6 +163,9 @@ class WebtoonViewer(
 
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                     onScrolled()
+                    // TNK -->
+                    refreshPageBackgroundColor()
+                    // TNK <--
                     tracker.onScrolledBy(
                         dy = dy.toFloat(),
                         firstVisible = layoutManager.findFirstVisibleItemPosition(),
@@ -456,6 +463,22 @@ class WebtoonViewer(
             min(position + 3, adapter.itemCount - 1),
         )
     }
+
+    // TNK -->
+
+    override val pageBackgroundColor = MutableStateFlow<Int?>(null)
+
+    /**
+     * Shows the colour of the page across the middle of the screen around the strip, where a strip narrowed on a
+     * wide screen leaves room the pages' rows don't reach.
+     */
+    fun refreshPageBackgroundColor() {
+        val middle = recycler.findChildViewUnder(recycler.width / 2f, recycler.height / 2f) ?: return
+        val holder = recycler.getChildViewHolder(middle) as? WebtoonPageHolder ?: return
+        val color = holder.automaticBackground?.representativeColor() ?: return
+        pageBackgroundColor.value = color
+    }
+    // TNK <--
 }
 
 // Double the cache size to reduce rebinds/recycles incurred by the extra layout space on scroll direction changes
