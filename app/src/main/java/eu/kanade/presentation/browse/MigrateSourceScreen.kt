@@ -44,6 +44,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
@@ -99,74 +100,80 @@ private fun MigrateSourceList(
     onClickAll: (Source) -> Unit,
     // SY <--
 ) {
-    ScrollbarLazyColumn(
-        contentPadding = contentPadding + topSmallPaddingValues,
-    ) {
-        stickyHeader(key = STICKY_HEADER_KEY_PREFIX) {
-            Row(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(start = MaterialTheme.padding.medium),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = stringResource(MR.strings.migration_selection_prompt),
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.header,
-                )
+    // TNK -->
+    ReadableWidth { readablePadding ->
+        // TNK <--
+        ScrollbarLazyColumn(
+            contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readablePadding /* TNK <-- */,
+        ) {
+            stickyHeader(key = STICKY_HEADER_KEY_PREFIX) {
+                Row(
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(start = MaterialTheme.padding.medium),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(MR.strings.migration_selection_prompt),
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.header,
+                    )
 
-                IconButton(onClick = onToggleSortingMode) {
-                    when (sortingMode) {
-                        SetMigrateSorting.Mode.ALPHABETICAL -> Icon(
-                            MaterialSymbols.Rounded.SortByAlpha,
-                            contentDescription = stringResource(MR.strings.action_sort_alpha),
-                        )
-                        SetMigrateSorting.Mode.TOTAL -> Icon(
-                            MaterialSymbols.Rounded.Numbers,
-                            contentDescription = stringResource(MR.strings.action_sort_count),
-                        )
+                    IconButton(onClick = onToggleSortingMode) {
+                        when (sortingMode) {
+                            SetMigrateSorting.Mode.ALPHABETICAL -> Icon(
+                                MaterialSymbols.Rounded.SortByAlpha,
+                                contentDescription = stringResource(MR.strings.action_sort_alpha),
+                            )
+                            SetMigrateSorting.Mode.TOTAL -> Icon(
+                                MaterialSymbols.Rounded.Numbers,
+                                contentDescription = stringResource(MR.strings.action_sort_count),
+                            )
+                        }
                     }
-                }
-                IconButton(onClick = onToggleSortingDirection) {
-                    when (sortingDirection) {
-                        SetMigrateSorting.Direction.ASCENDING -> Icon(
-                            MaterialSymbols.Rounded.ArrowUpward,
-                            contentDescription = stringResource(MR.strings.action_asc),
-                        )
-                        SetMigrateSorting.Direction.DESCENDING -> Icon(
-                            MaterialSymbols.Rounded.ArrowDownward,
-                            contentDescription = stringResource(MR.strings.action_desc),
-                        )
+                    IconButton(onClick = onToggleSortingDirection) {
+                        when (sortingDirection) {
+                            SetMigrateSorting.Direction.ASCENDING -> Icon(
+                                MaterialSymbols.Rounded.ArrowUpward,
+                                contentDescription = stringResource(MR.strings.action_asc),
+                            )
+                            SetMigrateSorting.Direction.DESCENDING -> Icon(
+                                MaterialSymbols.Rounded.ArrowDownward,
+                                contentDescription = stringResource(MR.strings.action_desc),
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        // TNK -->
-        val segments = segmentsOf(list) { false }
-        // TNK <--
-        items(
-            items = list,
-            key = { (source, _) -> "migrate-${source.id}" },
-        ) { /* TNK --> */ item /* TNK <-- */ ->
             // TNK -->
-            val (source, count) = item
+            val segments = segmentsOf(list) { false }
             // TNK <--
-            MigrateSourceItem(
-                modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(
-                    segments[item]?.first ?: 0,
-                    segments[item]?.second ?: 1,
-                )/* TNK <-- */,
-                source = source,
-                count = count,
-                onClickItem = { onClickItem(source) },
-                onLongClickItem = { onLongClickItem(source) },
-                // SY -->
-                onClickAll = { onClickAll(source) },
-                // SY <--
-            )
+            items(
+                items = list,
+                key = { (source, _) -> "migrate-${source.id}" },
+            ) { /* TNK --> */ item /* TNK <-- */ ->
+                // TNK -->
+                val (source, count) = item
+                // TNK <--
+                MigrateSourceItem(
+                    modifier = Modifier.animateItem()/* TNK --> */.preferenceSegment(
+                        segments[item]?.first ?: 0,
+                        segments[item]?.second ?: 1,
+                    )/* TNK <-- */,
+                    source = source,
+                    count = count,
+                    onClickItem = { onClickItem(source) },
+                    onLongClickItem = { onLongClickItem(source) },
+                    // SY -->
+                    onClickAll = { onClickAll(source) },
+                    // SY <--
+                )
+            }
         }
+        // TNK -->
     }
+    // TNK <--
 }
 
 @Composable
