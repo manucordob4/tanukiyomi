@@ -71,6 +71,7 @@ class TodayViewModel(
             ?: recent.firstOrNull()
         State(
             continueReading = continueReading,
+            continueChapter = continueReading?.let { nextChapter(it) },
             inProgress = recent.filter { it != continueReading }.take(IN_PROGRESS_COUNT),
             newChapters = newChapters,
             readingWeek = week,
@@ -104,6 +105,8 @@ class TodayViewModel(
     @Immutable
     data class State(
         val continueReading: HistoryWithRelations? = null,
+        /** The chapter [continueReading] resumes, the next one once its own is read. */
+        val continueChapter: Chapter? = null,
         val inProgress: List<HistoryWithRelations> = emptyList(),
         val newChapters: List<UpdatesWithRelations> = emptyList(),
         val readingWeek: ReadingWeek? = null,

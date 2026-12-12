@@ -46,6 +46,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import mihon.presentation.core.util.isTabletUi
+import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.history.interactor.ReadingWeek
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.updates.model.UpdatesWithRelations
@@ -105,13 +106,13 @@ fun TodayScreen(
                             modifier = Modifier.height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            ContinueReadingPanel(continueReading, onClickResume, onClickManga, Modifier.weight(3f))
+                            ContinueReadingPanel(continueReading, state.continueChapter, onClickResume, onClickManga, Modifier.weight(3f))
                             WeekCard(week, Modifier.weight(2f).fillMaxHeight())
                         }
                     }
                 } else {
                     item(key = "continue-reading") {
-                        ContinueReadingPanel(continueReading, onClickResume, onClickManga, Modifier.fillMaxWidth())
+                        ContinueReadingPanel(continueReading, state.continueChapter, onClickResume, onClickManga, Modifier.fillMaxWidth())
                     }
                     if (week != null) {
                         item(key = "week") { WeekCard(week, Modifier.fillMaxWidth()) }
@@ -187,6 +188,7 @@ private fun TodayHeader(showTanuki: Boolean, onClickSearch: () -> Unit) {
 @Composable
 private fun ContinueReadingPanel(
     item: HistoryWithRelations,
+    resumedChapter: Chapter?,
     onClickResume: (HistoryWithRelations) -> Unit,
     onClickManga: (mangaId: Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -215,7 +217,14 @@ private fun ContinueReadingPanel(
                     maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
-                progressText(item)?.let {
+                // Names the chapter the button opens, the next one once the last one read is finished
+                val progress = if (resumedChapter != null && resumedChapter.id != item.chapterId) {
+                    resumedChapter.chapterNumber.takeIf { it >= 0 }
+                        ?.let { stringResource(MR.strings.display_mode_chapter, formatChapterNumber(it)) }
+                } else {
+                    progressText(item)
+                }
+                progress?.let {
                     Text(text = it, style = MaterialTheme.typography.bodyMedium)
                 }
                 Button(
