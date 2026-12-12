@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.webtoon
 
+import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -11,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.asAndroidColorFilter
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
+import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isGone
@@ -130,6 +132,21 @@ class WebtoonViewer(
         recycler.itemAnimator = null
         recycler.layoutManager = layoutManager
         recycler.adapter = adapter
+        // TNK -->
+        // Drawn under the rows so it also fills the side padding outside each page view
+        recycler.addItemDecoration(
+            object : RecyclerView.ItemDecoration() {
+                override fun onDraw(c: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+                    parent.children.forEach { child ->
+                        val holder = parent.getChildViewHolder(child) as? WebtoonPageHolder
+                        val background = holder?.automaticBackground ?: return@forEach
+                        background.setBounds(0, child.top, parent.width, child.bottom)
+                        background.draw(c)
+                    }
+                }
+            },
+        )
+        // TNK <--
         recycler.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
                 // TNK -->
