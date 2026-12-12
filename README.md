@@ -229,8 +229,9 @@ Every list below unfolds.
   <summary><b>Reader</b></summary>
 
 - A card between chapters that names the chapter finished and the next one.
-- Automatic background that matches the colour of the page's edges, gray included, and splits in two when two pages
-  with different backgrounds are side by side.
+- Automatic background in three styles: the colour of the page's edges (split per side, graded top to bottom,
+  softened at night), the edges extended past the page, or an ambient blur. It shows at once, fades between pages
+  and follows the page around chapter transitions, the system bars and the long strip.
 - Reader settings grouped into folding sections, with dropdowns for long lists of choices.
 - A separate reading mode for tablets and other large screens.
 - Panel-by-panel reading in the paged viewer, optionally hiding everything around the current panel.
