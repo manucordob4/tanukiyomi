@@ -257,7 +257,7 @@
 
         <activity
             android:name=".ui.widget.WidgetConfigActivity"
-            android:exported="false"
+            android:exported="true"
             android:excludeFromRecents="true"
             android:theme="@style/Theme.Tachiyomi">
             <intent-filter>
