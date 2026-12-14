@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.6.0" changeDate="December 14, 2026">
+        <changelogtext>[b]Privacy[/b]</changelogtext>
+        <changelogtext>Firebase is gone: no analytics or crash reports are sent, and every build is free software under the GPL</changelogtext>
+        <changelogtext>Native crash reports keep only libraries and symbols, and incognito turned on while reading stops saving history at once</changelogtext>
+        <changelogtext>The browser stays on web pages, saves only real images and sends other sites less of where you came from</changelogtext>
+        <changelogtext>[b]Reader fixes[/b]</changelogtext>
+        <changelogtext>No more crashes on double pages with a page shown alone or on very short pages</changelogtext>
+        <changelogtext>Spreads are found once their pages load, JPEG XL ones too, and a page turn is never cut off</changelogtext>
+        <changelogtext>Long strips use far less memory for their background, which no longer spills onto the next page</changelogtext>
+        <changelogtext>Sharpened pages too big for WebP are saved as they are instead of empty</changelogtext>
+        <changelogtext>[b]Files, sync and updates[/b]</changelogtext>
+        <changelogtext>SMB shares keep their session on a missing file, close old ones and load thumbnails faster</changelogtext>
+        <changelogtext>WebDAV transfers stop when cancelled, follow redirects and keep syncing other entries when one fails</changelogtext>
+        <changelogtext>App updates download privately, resume safely and ask to install by notification in the background</changelogtext>
+        <changelogtext>[b]Everywhere else[/b]</changelogtext>
+        <changelogtext>Widgets open the app whichever icon you chose, and history widgets refresh on their own</changelogtext>
+        <changelogtext>The navigation bar fits all its tabs on narrow phones, and Quick Settings tiles respect the app lock</changelogtext>
+        <changelogtext>Today loads faster and changes day at midnight, and the licences screen shows the GPL notice</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.5.0" changeDate="December 12, 2026">
         <changelogtext>[b]Automatic background[/b]</changelogtext>
         <changelogtext>Three styles: the colour of the page's edges, the edges extended past the page, or an ambient blur of the page</changelogtext>
