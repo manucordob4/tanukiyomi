@@ -30,49 +30,67 @@ fun sharpenedWebp(data: () -> InputStream): () -> InputStream {
 
 private fun encodeSharpenedWebp(source: Buffer): ByteArray? {
     if (ImageUtil.isAnimatedAndSupported(source)) return null
-    val bitmap = try {
-        ImageDecoder.open(source.peek().inputStream()).use { it.decodeToBitmap() }
+    val pixels: IntArray
+    val width: Int
+    val height: Int
+    try {
+        ImageDecoder.open(source.peek().inputStream()).use { decoder ->
+            if (maxOf(decoder.width, decoder.height) > MAX_WEBP_SIDE) return null
+            val bitmap = decoder.decodeToBitmap()
+            width = bitmap.width
+            height = bitmap.height
+            pixels = IntArray(width * height)
+            bitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+            bitmap.recycle()
+        }
     } catch (e: Exception) {
         logcat("SharpenedWebp", LogPriority.ERROR) { "Couldn't decode the page to sharpen it: ${e.asLog()}" }
         return null
     }
-    val sharpened = bitmap.sharpened()
-    bitmap.recycle()
+    sharpen(pixels, width, height)
+    val sharpened = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         Bitmap.CompressFormat.WEBP_LOSSY
     } else {
         @Suppress("DEPRECATION")
         Bitmap.CompressFormat.WEBP
     }
-    return ByteArrayOutputStream().use { output ->
-        sharpened.compress(format, WEBP_QUALITY, output)
+    return try {
+        ByteArrayOutputStream().use { output ->
+            // The original is saved instead of an empty file when encoding fails
+            if (sharpened.compress(format, WEBP_QUALITY, output)) output.toByteArray() else null
+        }
+    } finally {
         sharpened.recycle()
-        output.toByteArray()
     }
 }
 
-/** A 3×3 unsharp mask: each pixel moves away from the average of its four neighbours. */
-private fun Bitmap.sharpened(): Bitmap {
-    val w = width
-    val h = height
-    val pixels = IntArray(w * h)
-    getPixels(pixels, 0, w, 0, 0, w, h)
-    val out = pixels.copyOf()
+/**
+ * A 3×3 unsharp mask in place: each pixel moves away from the average of its four neighbours. Only the rows above and
+ * at the pixel are copied, so the page is held once rather than twice.
+ */
+internal fun sharpen(pixels: IntArray, w: Int, h: Int) {
+    if (w < 3 || h < 3) return
+    var above = pixels.copyOfRange(0, w)
+    var row = IntArray(w)
     for (y in 1 until h - 1) {
+        val start = y * w
+        pixels.copyInto(row, 0, start, start + w)
         for (x in 1 until w - 1) {
-            val index = y * w + x
-            val center = pixels[index]
-            val up = pixels[index - w]
-            val down = pixels[index + w]
-            val left = pixels[index - 1]
-            val right = pixels[index + 1]
-            out[index] = (center and ALPHA_MASK) or
+            val center = row[x]
+            val up = above[x]
+            val down = pixels[start + w + x]
+            val left = row[x - 1]
+            val right = row[x + 1]
+            pixels[start + x] = (center and ALPHA_MASK) or
                 (sharpenChannel(center, up, down, left, right, 16) shl 16) or
                 (sharpenChannel(center, up, down, left, right, 8) shl 8) or
                 sharpenChannel(center, up, down, left, right, 0)
         }
+        val swap = above
+        above = row
+        row = swap
     }
-    return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888)
 }
 
 @Suppress("NOTHING_TO_INLINE")
@@ -90,3 +108,6 @@ private inline fun sharpenChannel(center: Int, up: Int, down: Int, left: Int, ri
 private const val ALPHA_MASK = 0xFF000000.toInt()
 private const val SHARPEN_AMOUNT = 0.3f
 private const val WEBP_QUALITY = 90
+
+// WebP stores each side in 14 bits
+private const val MAX_WEBP_SIDE = 16383
