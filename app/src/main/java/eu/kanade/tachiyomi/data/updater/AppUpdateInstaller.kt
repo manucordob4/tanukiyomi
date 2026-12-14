@@ -12,11 +12,13 @@ import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.network.GET
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.ProgressListener
+import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.network.newCachelessCallWithProgress
 import eu.kanade.tachiyomi.util.lang.Hash.md5
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.startActivityOrToast
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Headers
 import java.io.File
@@ -59,7 +61,7 @@ class AppUpdateInstaller(
             }
         }
         val headers = if (offset > 0) Headers.headersOf("Range", "bytes=$offset-") else Headers.headersOf()
-        network.client.newCachelessCallWithProgress(GET(link, headers), listener).execute().use { response ->
+        network.client.newCachelessCallWithProgress(GET(link, headers), listener).await().use { response ->
             // A server that ignores the range sends the whole file again
             val append = when (response.code) {
                 206 -> true
@@ -70,7 +72,17 @@ class AppUpdateInstaller(
                     throw IOException("HTTP ${response.code}")
                 }
             }
-            java.io.FileOutputStream(part, append).use { response.body.byteStream().copyTo(it) }
+            java.io.FileOutputStream(part, append).use { output ->
+                response.body.byteStream().use { input ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        ensureActive()
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                    }
+                }
+            }
         }
         if (!part.renameTo(apk)) throw IOException("Can't move the downloaded update into place")
         apk
