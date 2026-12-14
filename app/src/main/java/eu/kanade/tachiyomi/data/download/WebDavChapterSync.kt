@@ -10,9 +10,12 @@ import eu.kanade.tachiyomi.data.backup.create.folderUrl
 import eu.kanade.tachiyomi.data.backup.create.uniFileBody
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
 import okhttp3.HttpUrl
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.manga.model.Manga
 import java.io.IOException
@@ -51,19 +54,30 @@ class WebDavChapterSync(
     // Uploading under a temporary name first keeps a cut upload from looking like a finished chapter.
     private suspend fun uploadFile(file: UniFile, folder: HttpUrl, name: String) = with(webDav) {
         val partial = fileUrl(folder, "$name$PARTIAL_SUFFIX")
-        execute(request(partial).put(uniFileBody(file)).build()).use { it.requireSuccess() }
         val move = request(partial)
             .header("Destination", fileUrl(folder, name).toString())
             .header("Overwrite", "F")
             .method("MOVE", null)
             .build()
-        execute(move).use { response ->
-            // 412: the chapter appeared meanwhile, so it's kept and the partial copy goes
-            if (response.code == 412) {
-                execute(request(partial).delete().build()).close()
-            } else {
-                response.requireSuccess()
+        var moved = false
+        try {
+            execute(request(partial).put(uniFileBody(file)).build()).use { it.requireSuccess() }
+            execute(move).use { response ->
+                // 412: the chapter appeared meanwhile, so it's kept and the partial copy goes
+                if (response.code != 412) response.requireSuccess()
+                moved = response.isSuccessful
             }
+        } finally {
+            if (!moved) withContext(NonCancellable) { deletePartial(partial) }
+        }
+    }
+
+    // Best effort: a partial copy left behind is overwritten by the next upload of the chapter.
+    private suspend fun deletePartial(partial: HttpUrl) = with(webDav) {
+        try {
+            execute(request(partial).delete().build()).close()
+        } catch (e: IOException) {
+            logcat(LogPriority.WARN, e)
         }
     }
 
