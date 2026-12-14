@@ -57,12 +57,18 @@ class TodayViewModel(
     private val history = getHistory.subscribe("", limit = (CONTINUE_CANDIDATES + IN_PROGRESS_COUNT).toLong())
         // Reading a chapter changes history, and the week's figures with it
         .onEach { refreshReadingWeek() }
-        .catch { logcat(LogPriority.ERROR, it) }
+        .catch {
+            logcat(LogPriority.ERROR, it)
+            emit(emptyList())
+        }
 
     private val newChapters = getUpdates
         .subscribe(read = false, after = Clock.System.now().minus(3, DateTimeUnit.MONTH, TimeZone.currentSystemDefault()))
         .map { it.take(NEW_CHAPTERS_COUNT) }
-        .catch { logcat(LogPriority.ERROR, it) }
+        .catch {
+            logcat(LogPriority.ERROR, it)
+            emit(emptyList())
+        }
 
     val state: StateFlow<State> = combine(history, newChapters, readingWeek) { history, newChapters, week ->
         val recent = history.distinctBy { it.mangaId }
