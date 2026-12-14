@@ -394,6 +394,7 @@ class ReaderViewModel(
             .map(::ReaderChapter)
     }
 
+    /* TNK --> */ @Volatile /* TNK <-- */
     private var incognitoMode: Boolean = false
     private val downloadAheadAmount = downloadPreferences.autoDownloadWhileReading.get()
 
@@ -451,6 +452,12 @@ class ReaderViewModel(
                 val manga = getManga.await(mangaId) ?: error("Requested manga of id $mangaId not found")
                 val source = sourceManager.getOrStub(manga.source)
                 incognitoMode = getIncognitoState.await(manga.source)
+                // TNK -->
+                // Incognito turned on from the quick settings tile while reading stops saving history at once
+                getIncognitoState.subscribe(manga.source)
+                    .onEach { incognitoMode = it }
+                    .launchIn(viewModelScope)
+                // TNK <--
                 // SY -->
                 val metadataSource = source.getMainSource<MetadataSource<*, *>>()
                 val metadata = metadataSource?.let { manga.memo.syMetadata()?.raiseMetadata(it.metaClass) }
