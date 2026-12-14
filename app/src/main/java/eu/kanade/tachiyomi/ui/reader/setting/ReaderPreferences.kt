@@ -9,6 +9,8 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuShader
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuShaders
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -393,6 +395,22 @@ class ReaderPreferences(
     /** The settings e-ink mode replaced, to put back when it's turned off; empty while it's off. */
     val einkPreviousSettings: Preference<String> =
         preferenceStore.getString(Preference.appStateKey("eink_previous_settings"), "")
+
+    /** Whether the reader is set up for an e-ink screen, as e-ink mode in More leaves it. */
+    val einkMode: Flow<Boolean>
+        get() = combine(
+            grayscale.changes(),
+            readerTheme.changes(),
+            flashOnPageChange.changes(),
+            flashColor.changes(),
+            pageTransitionsPager.changes(),
+        ) { grayscale, theme, flash, flashColor, transitions ->
+            grayscale &&
+                theme == ReaderTheme.WHITE.value &&
+                flash &&
+                flashColor == FlashColor.WHITE &&
+                !transitions
+        }
 
     /** How the automatic background fills the space around a page. */
     val automaticBackgroundStyle: Preference<AutomaticBackgroundStyle> =

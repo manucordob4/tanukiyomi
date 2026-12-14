@@ -148,19 +148,8 @@ class MoreViewModel(
     }
 
     /** Whether the reader is set up for an e-ink screen, read from the settings [setEinkMode] changes. */
-    val einkMode: StateFlow<Boolean> = combine(
-        readerPreferences.grayscale.changes(),
-        readerPreferences.readerTheme.changes(),
-        readerPreferences.flashOnPageChange.changes(),
-        readerPreferences.flashColor.changes(),
-        readerPreferences.pageTransitionsPager.changes(),
-    ) { grayscale, theme, flash, flashColor, transitions ->
-        grayscale &&
-            theme == ReaderPreferences.ReaderTheme.WHITE.value &&
-            flash &&
-            flashColor == ReaderPreferences.FlashColor.WHITE &&
-            !transitions
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val einkMode: StateFlow<Boolean> = readerPreferences.einkMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /**
      * Turns on grayscale, the white theme and a white flash on page change, without page animations; turned off, puts

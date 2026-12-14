@@ -89,6 +89,7 @@ import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
@@ -107,12 +108,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
@@ -182,6 +185,8 @@ import kotlin.time.TimeSource
 
     // TNK -->
     @Inject private lateinit var appJobProgress: AppJobProgress
+
+    @Inject private lateinit var readerPreferences: ReaderPreferences
     // TNK <--
 
     private val isAppMigrating = MutableStateFlow(Migrator.isRunning)
@@ -248,7 +253,8 @@ import kotlin.time.TimeSource
 
         super.onCreate(savedInstanceState)
         // TNK -->
-        window.blurBehindDialogs()
+        val einkMode = readerPreferences.einkMode.stateIn(lifecycleScope, SharingStarted.Eagerly, false)
+        window.blurBehindDialogs { einkMode.value }
         // TNK <--
 
         if (isLaunch) {

@@ -21,18 +21,22 @@ private const val DIALOG_BLUR_RADIUS_DP = 16
 
 /**
  * Blurs the content of this window while one of the app's dialogs is open over it. Done in the app rather than with
- * the window blur flags, which many devices don't support. Does nothing below Android 12.
+ * the window blur flags, which many devices don't support. Does nothing below Android 12, nor while [isEinkMode],
+ * where a blur only smears the screen.
  */
-fun Window.blurBehindDialogs() {
+fun Window.blurBehindDialogs(isEinkMode: () -> Boolean) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
     val content = decorView.findViewById<View>(android.R.id.content)
     val radius = DIALOG_BLUR_RADIUS_DP * decorView.resources.displayMetrics.density
     val blur = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
     decorView.viewTreeObserver.addOnWindowFocusChangeListener { hasFocus ->
-        // Menus and other popups are panels, so only a dialog is an application window besides this one
-        val isDialogOpen = !hasFocus && WindowInspector.getGlobalWindowViews().any { view ->
-            val type = (view.layoutParams as? WindowManager.LayoutParams)?.type
-            view !== decorView && type == WindowManager.LayoutParams.TYPE_APPLICATION
+        // Menus and other popups are panels, so only a dialog is an application window besides this one. The token
+        // limits it to this activity's dialogs: other activities and apps can take the focus too.
+        val isDialogOpen = !hasFocus && !isEinkMode() && WindowInspector.getGlobalWindowViews().any { view ->
+            val params = view.layoutParams as? WindowManager.LayoutParams
+            view !== decorView &&
+                params?.type == WindowManager.LayoutParams.TYPE_APPLICATION &&
+                params.token === attributes.token
         }
         content.setRenderEffect(if (isDialogOpen) blur else null)
     }
