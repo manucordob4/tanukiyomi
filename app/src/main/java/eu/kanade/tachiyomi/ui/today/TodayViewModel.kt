@@ -67,11 +67,13 @@ class TodayViewModel(
     val state: StateFlow<State> = combine(history, newChapters, readingWeek) { history, newChapters, week ->
         val recent = history.distinctBy { it.mangaId }
         // A series read to its last chapter has nothing to continue, so the panel offers the next one that has
-        val continueReading = recent.take(CONTINUE_CANDIDATES).firstOrNull { nextChapter(it) != null }
-            ?: recent.firstOrNull()
+        val resumable = recent.take(CONTINUE_CANDIDATES).firstNotNullOfOrNull { item ->
+            nextChapter(item)?.let { chapter -> item to chapter }
+        }
+        val continueReading = resumable?.first ?: recent.firstOrNull()
         State(
             continueReading = continueReading,
-            continueChapter = continueReading?.let { nextChapter(it) },
+            continueChapter = resumable?.second,
             inProgress = recent.filter { it != continueReading }.take(IN_PROGRESS_COUNT),
             newChapters = newChapters,
             readingWeek = week,
