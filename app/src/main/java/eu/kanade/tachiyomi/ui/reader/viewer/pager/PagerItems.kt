@@ -97,6 +97,10 @@ class PagerItems(
 
         val adjacentChapterIds = setOfNotNull(chapters.prevChapter?.chapter?.id, chapters.nextChapter?.chapter?.id)
         preprocessed = preprocessed.filter { it.chapter.chapter.id in adjacentChapterIds }
+        // TNK -->
+        val loadedChapterIds = adjacentChapterIds + chapters.currChapter.chapter.id
+        pagesToIsolate.retainAll { it.chapter.chapter.id in loadedChapterIds }
+        // TNK <--
 
         // SY -->
         // Pairs are made from items in reading order and reversed after, and the pairing finds where to go instead
@@ -254,7 +258,6 @@ class PagerItems(
                         // Add a 'blank' page after each full page. It will be used when chunked to solo a page
                         items.add(itemIndex + 1, null)
                         if (
-                            currentItem.fullPage &&
                             itemIndex > 0 &&
                             items[itemIndex - 1] != null &&
                             (itemIndex - 1) % 2 == 0
@@ -262,8 +265,8 @@ class PagerItems(
                             // If a page is a full page, check if the previous page needs to be isolated
                             // we should check if it's an even or odd page, since even pages need shifting
                             // For example if Page 1 is full, Page 0 needs to be isolated
-                            // No need to take account shifted pages, because null additions should
-                            // always have an odd index in the list
+                            // TNK: shifted pages too, as isolated pages and the first page alone can land them on an
+                            // odd index, which would pair a blank first
                             items[itemIndex - 1]?.isolatedPage = true
                             items.add(itemIndex, null)
                             itemIndex++
