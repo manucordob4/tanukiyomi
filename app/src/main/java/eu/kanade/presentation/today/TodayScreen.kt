@@ -294,19 +294,31 @@ private fun WeekCard(week: ReadingWeek, modifier: Modifier = Modifier) {
             value = week.chaptersToday.toString(),
             caption = pluralStringResource(TNKMR.plurals.today_chapters_today, week.chaptersToday),
             highlighted = true,
+            modifier = Modifier.weight(1f),
         )
-        Figure(value = week.chaptersThisWeek.toString(), caption = stringResource(TNKMR.strings.today_chapters_this_week))
+        Figure(
+            value = week.chaptersThisWeek.toString(),
+            caption = stringResource(TNKMR.strings.today_chapters_this_week),
+            modifier = Modifier.weight(1f),
+        )
         Figure(
             value = week.daysWithReading.toString(),
             suffix = "/7",
             caption = stringResource(TNKMR.strings.today_days_with_reading),
+            modifier = Modifier.weight(1f),
         )
     }
 }
 
 @Composable
-private fun Figure(value: String, caption: String, suffix: String? = null, highlighted: Boolean = false) {
-    Column {
+private fun Figure(
+    value: String,
+    caption: String,
+    modifier: Modifier = Modifier,
+    suffix: String? = null,
+    highlighted: Boolean = false,
+) {
+    Column(modifier = modifier) {
         Row {
             Text(
                 text = value,
@@ -327,6 +339,8 @@ private fun Figure(value: String, caption: String, suffix: String? = null, highl
             text = caption,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
