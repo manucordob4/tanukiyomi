@@ -103,6 +103,7 @@ import exh.source.EH_SOURCE_ID
 import exh.source.EXH_SOURCE_ID
 import exh.source.ExhPreferences
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -113,6 +114,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.app.di.appGraph
@@ -251,10 +253,11 @@ import kotlin.time.TimeSource
 
         if (isLaunch) {
             // TNK -->
-            NativeCrashReport.takeUnreported(this)?.let { report ->
+            lifecycleScope.launch {
+                val report = withContext(Dispatchers.IO) { NativeCrashReport.takeUnreported(this@MainActivity) }
+                    ?: return@launch
                 GlobalExceptionHandler.launchActivity(applicationContext, CrashActivity::class.java, report)
                 finish()
-                return
             }
             // TNK <--
         }
