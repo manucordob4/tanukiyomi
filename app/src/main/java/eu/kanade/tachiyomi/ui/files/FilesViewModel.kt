@@ -246,6 +246,8 @@ class FilesViewModel(
             file.parentFile?.mkdirs()
             firstPage().use { input -> file.outputStream().use { input.copyTo(it) } }
         } catch (e: CancellationException) {
+            // A cover cut short would be kept, as one is only saved when there's none
+            file.delete()
             throw e
         } catch (e: Exception) {
             file.delete()

@@ -14,9 +14,6 @@ class RemoteRangeUnsupportedException : IOException("WebDAV server did not retur
 interface RemoteArchiveSource : Closeable {
     val size: Long
 
-    /** A version for reusing cached data after this handle has closed, when available. */
-    val cacheVersion: String? get() = null
-
     /** Fills up to [length] bytes of [data] from [dataOffset], returning zero at EOF. A premature EOF is an error. */
     fun read(offset: Long, data: ByteArray, dataOffset: Int, length: Int): Int
 }

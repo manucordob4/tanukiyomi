@@ -58,11 +58,16 @@ internal class RemoteWebDav(clientBuilder: OkHttpClient.Builder = OkHttpClient.B
             for (attempt in 1..RANGE_MAX_RETRIES) {
                 if (response.code !in RETRYABLE_RANGE_CODES || chain.call().isCanceled()) break
                 response.close()
-                try {
-                    Thread.sleep(RANGE_RETRY_INTERVAL_MS)
-                } catch (error: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    throw InterruptedIOException("WebDAV byte range retry interrupted").apply { initCause(error) }
+                // Waits in steps, so a call canceled meanwhile stops waiting
+                val retryAt = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(RANGE_RETRY_INTERVAL_MS)
+                while (System.nanoTime() < retryAt) {
+                    if (chain.call().isCanceled()) throw IOException("WebDAV byte range request canceled")
+                    try {
+                        Thread.sleep(RANGE_RETRY_STEP_MS)
+                    } catch (error: InterruptedException) {
+                        Thread.currentThread().interrupt()
+                        throw InterruptedIOException("WebDAV byte range retry interrupted").apply { initCause(error) }
+                    }
                 }
                 if (chain.call().isCanceled()) throw IOException("WebDAV byte range request canceled")
                 response = chain.proceed(request)
@@ -119,7 +124,6 @@ internal class RemoteWebDav(clientBuilder: OkHttpClient.Builder = OkHttpClient.B
         private val validator: ArchiveValidator?,
         private val prefix: ByteArray,
     ) : RemoteArchiveSource {
-        override val cacheVersion: String? = validator?.ifRange
         private val lock = Any()
         private val calls = mutableSetOf<Call>()
         private var closed = false
@@ -284,6 +288,7 @@ internal class RemoteWebDav(clientBuilder: OkHttpClient.Builder = OkHttpClient.B
     companion object {
         private const val RANGE_MAX_RETRIES = 5
         private const val RANGE_RETRY_INTERVAL_MS = 2_000L
+        private const val RANGE_RETRY_STEP_MS = 100L
         private val RETRYABLE_RANGE_CODES = setOf(500, 502, 503, 504)
         private const val DAV = "DAV:"
         private const val MAX_LIST_BYTES = 8 * 1024 * 1024

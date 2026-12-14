@@ -9,7 +9,6 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runInterruptible
@@ -22,7 +21,6 @@ import tachiyomi.domain.storage.service.StoragePreferences
 import java.io.File
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.coroutines.coroutineContext
 
 /**
  * Tanukiyomi-specific file
@@ -168,17 +166,11 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
             val dir = File(context.cacheDir, DOWNLOADS).apply { mkdirs() }
             val file = File.createTempFile("archive-", ".${path.last().substringAfterLast('.')}", dir)
             try {
-                openFile(connection, path).use { input ->
-                    file.outputStream().use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            coroutineContext.ensureActive()
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            output.write(buffer, 0, read)
-                        }
-                    }
+                val input = when (connection.protocol) {
+                    RemoteComicProtocol.WebDav -> webDav.download(connection, path)
+                    RemoteComicProtocol.Smb -> runInterruptible { smb.open(connection, path) }
                 }
+                input.use { runInterruptible { file.outputStream().use(it::copyTo) } }
                 file
             } catch (e: Throwable) {
                 file.delete()
