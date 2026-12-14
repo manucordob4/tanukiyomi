@@ -37,7 +37,8 @@ class AppUpdateCheckWorker(context: Context, params: WorkerParameters) : Corouti
             throw e
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e)
-            return Result.retry()
+            // After a few tries the next daily run checks again
+            return if (runAttemptCount < MAX_RETRIES) Result.retry() else Result.failure()
         }
         val isNew = result is GetApplicationRelease.Result.NewUpdate &&
             result.release.version != graph.basePreferences.skippedAppUpdate.get()
@@ -63,6 +64,7 @@ class AppUpdateCheckWorker(context: Context, params: WorkerParameters) : Corouti
 
     companion object {
         private const val TAG = "AppUpdateCheck"
+        private const val MAX_RETRIES = 3
 
         fun setupTask(context: Context) {
             val request = PeriodicWorkRequestBuilder<AppUpdateCheckWorker>(1, TimeUnit.DAYS)
