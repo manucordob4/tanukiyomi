@@ -3,7 +3,9 @@ package tachiyomi.presentation.widget
 import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.state.getAppWidgetState
 import androidx.glance.appwidget.updateAll
+import androidx.glance.state.PreferencesGlanceStateDefinition
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import kotlinx.coroutines.CoroutineScope
@@ -14,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -22,12 +25,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.updates.interactor.GetUpdates
 
 @Inject
 class WidgetManager(
     private val getUpdates: GetUpdates,
     private val securityPreferences: SecurityPreferences,
+    // TNK -->
+    private val getHistory: GetHistory,
+    // TNK <--
 ) {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -37,6 +44,9 @@ class WidgetManager(
             val manager = GlanceAppWidgetManager(context)
             val placed = widgets.filter { manager.getGlanceIds(it.javaClass).isNotEmpty() }
             placedWidgets.update { it + placed.map { widget -> widget.javaClass } }
+            // TNK -->
+            refreshHistoryShown(context)
+            // TNK <--
         }
 
         // Only watch updates while a widget is on the home screen
@@ -51,7 +61,16 @@ class WidgetManager(
                             after = BaseUpdatesGridGlanceWidget.DateLimit,
                         ),
                         securityPreferences.useAuthenticator.changes(),
-                        transform = { a, b -> a to b },
+                        // TNK -->
+                        historyShown.flatMapLatest { shown ->
+                            if (shown) {
+                                getHistory.subscribe("").map { history -> history.map { it.mangaId }.distinct() }
+                            } else {
+                                flowOf(emptyList())
+                            }
+                        },
+                        // TNK <--
+                        transform = { a, b, /* TNK --> */ c /* TNK <-- */ -> Triple(a, b, /* TNK --> */ c /* TNK <-- */) },
                     )
                 } else {
                     emptyFlow()
@@ -59,6 +78,9 @@ class WidgetManager(
             }
             .distinctUntilChanged { old, new ->
                 old.second == new.second &&
+                    // TNK -->
+                    old.third == new.third &&
+                    // TNK <--
                     old.first.map { it.chapterId }.toSet() == new.first.map { it.chapterId }.toSet()
             }
             .onEach {
@@ -85,5 +107,20 @@ class WidgetManager(
         internal fun onWidgetDisabled(widget: GlanceAppWidget) {
             placedWidgets.update { it - widget.javaClass }
         }
+
+        // TNK -->
+        // shortcut: stays true after the last history widget is removed while others remain, until the next app start
+        private val historyShown = MutableStateFlow(false)
+
+        internal suspend fun refreshHistoryShown(context: Context) {
+            val manager = GlanceAppWidgetManager(context)
+            historyShown.value = widgets.any { widget ->
+                manager.getGlanceIds(widget.javaClass).any { glanceId ->
+                    val state = getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId)
+                    WidgetContent.fromStored(state[WidgetContent.key]) == WidgetContent.History
+                }
+            }
+        }
+        // TNK <--
     }
 }

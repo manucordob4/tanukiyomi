@@ -30,6 +30,7 @@ enum class WidgetContent {
             val glanceId = GlanceAppWidgetManager(context).getGlanceIdBy(appWidgetId)
             updateAppWidgetState(context, glanceId) { it[key] = content.name }
             UpdatesGridGlanceWidget().update(context, glanceId)
+            WidgetManager.refreshHistoryShown(context)
         }
     }
 }
