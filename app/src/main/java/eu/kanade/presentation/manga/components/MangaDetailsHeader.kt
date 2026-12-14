@@ -128,7 +128,7 @@ private fun StatusAndSource(
     )
     ProvideTextStyle(captionStyle) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = statusText(status).uppercase(), maxLines = 1)
+            Text(text = statusText(status).uppercase(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(text = " · ", maxLines = 1)
             if (isStubSource) {
                 Icon(
@@ -142,7 +142,9 @@ private fun StatusAndSource(
             }
             Text(
                 text = sourceName.uppercase(),
-                modifier = Modifier.clickableNoIndication { doSearch(source.query(), false) },
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .clickableNoIndication { doSearch(source.query(), false) },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
