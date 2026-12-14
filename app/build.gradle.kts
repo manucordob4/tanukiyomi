@@ -330,7 +330,13 @@ dependencies {
     implementation(sylibs.xlog)
 
     // RatingBar (SY)
-    implementation(sylibs.composeRatingbar)
+    implementation(sylibs.composeRatingbar) {
+        // TNK -->
+        // Its POM puts tooling (with an exported PreviewActivity) and the Compose compiler in the runtime classpath
+        exclude(group = "androidx.compose.ui", module = "ui-tooling")
+        exclude(group = "androidx.compose.compiler", module = "compiler")
+        // TNK <--
+    }
 
     // Google drive
     implementation(sylibs.google.api.services.drive)
