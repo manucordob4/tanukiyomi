@@ -224,56 +224,66 @@ internal class ExtendedEdgesDrawable(image: Bitmap, dimmed: Boolean) : Drawable(
     // The strips that show: a portrait page leaves room at its sides on most screens, a wide one above and below
     val averageColor = (if (imageRatio < 1f) averageOf(left, right) else averageOf(top, bottom))
         .let { if (dimmed) it.multipliedBy(DIMMED_PAPER) else it }
-    private val fadePaint = Paint()
 
-    override fun draw(canvas: Canvas) {
-        val area = bounds
-        if (area.isEmpty) return
-        val roomAtSides = area.width() / area.height().toFloat() > imageRatio
-        val areaLeft = area.left.toFloat()
-        val areaTop = area.top.toFloat()
-        val areaRight = area.right.toFloat()
-        val areaBottom = area.bottom.toFloat()
-        val centerX = area.exactCenterX()
-        val centerY = area.exactCenterY()
+    // Worked out once per size, as draw runs every frame
+    private var firstStrip = left
+    private var secondStrip = right
+    private val firstArea = RectF()
+    private val secondArea = RectF()
+    private val firstFade = Paint()
+    private val secondFade = Paint()
+
+    override fun onBoundsChange(bounds: Rect) {
+        if (bounds.isEmpty) return
+        val roomAtSides = bounds.width() / bounds.height().toFloat() > imageRatio
+        val areaLeft = bounds.left.toFloat()
+        val areaTop = bounds.top.toFloat()
+        val areaRight = bounds.right.toFloat()
+        val areaBottom = bounds.bottom.toFloat()
+        val centerX = bounds.exactCenterX()
+        val centerY = bounds.exactCenterY()
         if (roomAtSides) {
-            drawFading(canvas, left, RectF(areaLeft, areaTop, centerX, areaBottom), areaLeft, centerY, centerX, centerY)
-            drawFading(canvas, right, RectF(centerX, areaTop, areaRight, areaBottom), areaRight, centerY, centerX, centerY)
+            firstStrip = left
+            secondStrip = right
+            firstArea.set(areaLeft, areaTop, centerX, areaBottom)
+            secondArea.set(centerX, areaTop, areaRight, areaBottom)
+            firstFade.shader = fade(areaLeft, centerY, centerX, centerY)
+            secondFade.shader = fade(areaRight, centerY, centerX, centerY)
         } else {
-            drawFading(canvas, top, RectF(areaLeft, areaTop, areaRight, centerY), centerX, areaTop, centerX, centerY)
-            drawFading(canvas, bottom, RectF(areaLeft, centerY, areaRight, areaBottom), centerX, areaBottom, centerX, centerY)
+            firstStrip = top
+            secondStrip = bottom
+            firstArea.set(areaLeft, areaTop, areaRight, centerY)
+            secondArea.set(areaLeft, centerY, areaRight, areaBottom)
+            firstFade.shader = fade(centerX, areaTop, centerX, centerY)
+            secondFade.shader = fade(centerX, areaBottom, centerX, centerY)
         }
     }
 
-    /**
-     * Draws [strip] over [area], fading into the average colour towards the screen's edge at ([edgeX], [edgeY]), so
-     * the art carries on next to the page and calms down away from it.
-     */
-    private fun drawFading(
-        canvas: Canvas,
-        strip: Bitmap,
-        area: RectF,
-        edgeX: Float,
-        edgeY: Float,
-        pageX: Float,
-        pageY: Float,
-    ) {
-        canvas.drawBitmap(strip, null, area, paint)
-        fadePaint.shader = LinearGradient(
-            edgeX,
-            edgeY,
-            pageX,
-            pageY,
-            averageColor,
-            averageColor and 0x00FFFFFF,
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRect(area, fadePaint)
+    override fun draw(canvas: Canvas) {
+        if (bounds.isEmpty) return
+        // The art is drawn over each area, fading into the average colour towards the screen's edge, so it carries on
+        // next to the page and calms down away from it
+        canvas.drawBitmap(firstStrip, null, firstArea, paint)
+        canvas.drawRect(firstArea, firstFade)
+        canvas.drawBitmap(secondStrip, null, secondArea, paint)
+        canvas.drawRect(secondArea, secondFade)
     }
+
+    /** From the average colour at the screen's edge ([edgeX], [edgeY]) to clear at the page ([pageX], [pageY]). */
+    private fun fade(edgeX: Float, edgeY: Float, pageX: Float, pageY: Float) = LinearGradient(
+        edgeX,
+        edgeY,
+        pageX,
+        pageY,
+        averageColor,
+        averageColor and 0x00FFFFFF,
+        Shader.TileMode.CLAMP,
+    )
 
     override fun setAlpha(alpha: Int) {
         paint.alpha = alpha
-        fadePaint.alpha = alpha
+        firstFade.alpha = alpha
+        secondFade.alpha = alpha
     }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
@@ -305,17 +315,25 @@ internal class AmbientDrawable(image: Bitmap) : Drawable() {
         .let { scaled -> scaled.copy(Bitmap.Config.ARGB_8888, false).also { if (it !== scaled) scaled.recycle() } }
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG).apply { colorFilter = LightingColorFilter(DARKEN, 0) }
     val averageColor = averageOf(small, scale = (DARKEN and 0xFF) / 255f)
+    private val destination = RectF()
 
-    override fun draw(canvas: Canvas) {
-        val area = bounds
-        if (area.isEmpty) return
+    override fun onBoundsChange(bounds: Rect) {
         // Centre-cropped, so it fills the screen whichever way the page leaves room
-        val scale = max(area.width() / small.width.toFloat(), area.height() / small.height.toFloat())
+        val scale = max(bounds.width() / small.width.toFloat(), bounds.height() / small.height.toFloat())
         val width = small.width * scale
         val height = small.height * scale
-        val left = area.exactCenterX() - width / 2
-        val top = area.exactCenterY() - height / 2
-        canvas.drawBitmap(small, null, RectF(left, top, left + width, top + height), paint)
+        val left = bounds.exactCenterX() - width / 2
+        val top = bounds.exactCenterY() - height / 2
+        destination.set(left, top, left + width, top + height)
+    }
+
+    override fun draw(canvas: Canvas) {
+        if (bounds.isEmpty) return
+        // The crop overflows the bounds, and webtoon items lie next to each other
+        val saved = canvas.save()
+        canvas.clipRect(bounds)
+        canvas.drawBitmap(small, null, destination, paint)
+        canvas.restoreToCount(saved)
     }
 
     override fun setAlpha(alpha: Int) {
