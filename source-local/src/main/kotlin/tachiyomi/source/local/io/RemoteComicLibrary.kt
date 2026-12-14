@@ -81,7 +81,7 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
         if (saved.isEmpty()) return null
         return try {
             val data = JSONObject(saved)
-            val password = data.optString("password").takeIf { it.isNotEmpty() }?.let(secret::decrypt).orEmpty()
+            val password = data.optString("password").takeIf { it.isNotEmpty() }?.let(::decryptPassword).orEmpty()
             RemoteComicConnection.create(
                 protocol,
                 data.getString("address"),
@@ -93,6 +93,14 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
             logcat(LogPriority.WARN, e) { "Couldn't read the saved ${protocol.label} connection" }
             null
         }
+    }
+
+    /** A password the Keystore lost, as with a restored backup, is asked for again rather than losing the share. */
+    private fun decryptPassword(stored: String): String = try {
+        secret.decrypt(stored)
+    } catch (e: Exception) {
+        logcat(LogPriority.WARN) { "Couldn't decrypt a share password: ${e.javaClass.simpleName}" }
+        ""
     }
 
     /** The comics, page images and folders in [path], folders first. */

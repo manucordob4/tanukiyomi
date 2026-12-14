@@ -71,6 +71,7 @@ import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
@@ -362,7 +363,10 @@ data object SettingsDataScreen : SearchableSettings {
                     if (uploadToWebDav || webDavUrl.isNotBlank()) {
                         val passwordStore = remember { context.appGraph.webDavPasswordStore }
                         val storedPassword by backupPreferences.webDavPassword.collectAsState()
-                        val password = remember(storedPassword) { passwordStore.get() }
+                        // The Keystore is a service of its own, so it's called off the main thread
+                        val password by produceState("", storedPassword) {
+                            value = withContext(Dispatchers.IO) { passwordStore.get() }
+                        }
                         EditTextPreferenceWidget(
                             title = stringResource(TNKMR.strings.pref_webdav_password),
                             subtitle = if (password.isEmpty()) null else "••••••••",
@@ -371,7 +375,7 @@ data object SettingsDataScreen : SearchableSettings {
                             secure = true,
                             allowBlank = true,
                             onConfirm = {
-                                passwordStore.set(it)
+                                scope.launch(Dispatchers.IO) { passwordStore.set(it) }
                                 true
                             },
                         )

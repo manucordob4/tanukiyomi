@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -260,7 +261,8 @@ private fun ConnectionDialog(
 ) {
     var address by rememberSaveable { mutableStateOf(saved?.address.orEmpty()) }
     var username by rememberSaveable { mutableStateOf(saved?.username.orEmpty()) }
-    var password by rememberSaveable { mutableStateOf(saved?.password.orEmpty()) }
+    // Not saved with the activity's state, which can be written to disk
+    var password by remember { mutableStateOf(saved?.password.orEmpty()) }
     var domain by rememberSaveable { mutableStateOf(saved?.domain.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
