@@ -63,9 +63,14 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
             .toString()
         readConnections[connection.protocol] = data to connection
         preference(connection.protocol).set(data)
+        if (connection.protocol == RemoteComicProtocol.Smb) smb.closeShares()
     }
 
-    fun remove(protocol: RemoteComicProtocol) = preference(protocol).delete()
+    /** Signing out of an SMB share talks to the server, so this isn't for the main thread. */
+    fun remove(protocol: RemoteComicProtocol) {
+        preference(protocol).delete()
+        if (protocol == RemoteComicProtocol.Smb) smb.closeShares()
+    }
 
     private fun read(protocol: RemoteComicProtocol, saved: String): RemoteComicConnection? {
         readConnections[protocol]?.let { (value, connection) -> if (value == saved) return connection }
@@ -139,10 +144,14 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
             RemoteComicProtocol.Smb -> smb.open(connection, path)
         }
 
-    internal suspend fun openArchive(connection: RemoteComicConnection, path: List<String>): RemoteArchiveSource =
+    internal suspend fun openArchive(
+        connection: RemoteComicConnection,
+        path: List<String>,
+        keepOpen: Boolean,
+    ): RemoteArchiveSource =
         when (connection.protocol) {
             RemoteComicProtocol.WebDav -> webDav.openArchive(connection, path)
-            RemoteComicProtocol.Smb -> runInterruptible(Dispatchers.IO) { smb.openArchive(connection, path) }
+            RemoteComicProtocol.Smb -> runInterruptible(Dispatchers.IO) { smb.openArchive(connection, path, keepOpen) }
         }
 
     /** Copies the whole file into the cache, for formats that can't be read by ranges. */
@@ -198,7 +207,8 @@ class RemoteComicBook internal constructor(
     /** Opens [name] in this folder, or this file itself when [name] is null. */
     fun open(name: String? = null): InputStream = library.openFile(connection, if (name == null) path else path + name)
 
-    suspend fun openArchive(): RemoteArchiveSource = library.openArchive(connection, path)
+    /** [keepOpen] is for a reader that keeps the archive open between reads, rather than one quick read. */
+    suspend fun openArchive(keepOpen: Boolean = true): RemoteArchiveSource = library.openArchive(connection, path, keepOpen)
 
     suspend fun download(): File = library.download(connection, path)
 }

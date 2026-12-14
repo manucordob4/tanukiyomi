@@ -194,8 +194,10 @@ class FilesViewModel(
     }
 
     fun disconnect(protocol: RemoteComicProtocol) {
-        remoteComics.remove(protocol)
-        openRoot(Root.Device)
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { remoteComics.remove(protocol) }
+            openRoot(Root.Device)
+        }
     }
 
     /** Opens [item], a comic or a page of the current folder, in the reader. */

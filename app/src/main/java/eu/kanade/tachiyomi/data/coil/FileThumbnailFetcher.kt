@@ -104,7 +104,7 @@ suspend fun RemoteThumbnail.firstPage(library: RemoteComicLibrary): InputStream 
             book.open(first.name)
         }
         LocalBook.isImageName(name) -> book.open()
-        name.substringAfterLast('.').lowercase() in setOf("cbz", "zip") -> book.openArchive().use { source ->
+        name.substringAfterLast('.').lowercase() in setOf("cbz", "zip") -> book.openArchive(keepOpen = false).use { source ->
             val zip = RangeZip(source::read, source.size)
             val first = zip.entries
                 .filter { LocalBook.isImageName(it.name) }
@@ -112,7 +112,7 @@ suspend fun RemoteThumbnail.firstPage(library: RemoteComicLibrary): InputStream 
                 ?: throw IOException("No pages in $name")
             zip.bytes(first).inputStream()
         }
-        CstrArchive.isCstrName(name) -> book.openArchive().use { source ->
+        CstrArchive.isCstrName(name) -> book.openArchive(keepOpen = false).use { source ->
             CstrArchive(source::read, source.size).cover().inputStream()
         }
         else -> throw IOException("No thumbnail for $name")
