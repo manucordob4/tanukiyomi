@@ -122,7 +122,8 @@ internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
         pref = viewModel.preferences.invertedColors,
     )
     // TNK -->
-    if (isInkEffectSupported) {
+    val isWebGpu by viewModel.isWebGpu.collectAsState()
+    if (isInkEffectSupported && !isWebGpu) {
         CheckboxItem(
             label = stringResource(TNKMR.strings.pref_ink_effect),
             pref = viewModel.preferences.inkEffect,

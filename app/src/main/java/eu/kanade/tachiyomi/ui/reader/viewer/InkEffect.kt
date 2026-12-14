@@ -53,7 +53,8 @@ half4 main(float2 position) {
     float slopeY = float(luma(down.rgb) - luma(up.rgb));
     float shade = clamp((slopeX + slopeY) * 2.0, -1.0, 1.0);
     float strength = shade < 0.0 ? 0.6 : 0.3;
-    color.rgb = clamp(color.rgb * half(1.0 + shade * strength * relief), half3(0.0), half3(1.0));
+    // Colours are premultiplied, so none may pass the pixel's own alpha
+    color.rgb = clamp(color.rgb * half(1.0 + shade * strength * relief), half3(0.0), half3(color.a));
     return color;
 }
 """

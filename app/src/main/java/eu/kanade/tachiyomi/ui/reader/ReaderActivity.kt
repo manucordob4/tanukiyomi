@@ -820,8 +820,14 @@ class ReaderActivity : BaseActivity() {
         val inkEffectEnabled by readerPreferences.inkEffect.collectAsState()
         val inkBleed by readerPreferences.inkBleed.collectAsState()
         val inkRelief by readerPreferences.inkRelief.collectAsState()
-        val inkEffect = remember(inkEffectEnabled, inkBleed, inkRelief) {
-            if (inkEffectEnabled && isInkEffectSupported) inkRenderEffect(inkBleed / 100f, inkRelief / 100f) else null
+        // The WebGPU viewers draw on a SurfaceView, which a render effect doesn't reach
+        val isWebGpu by settingsViewModel.isWebGpu.collectAsState()
+        val inkEffect = remember(inkEffectEnabled, inkBleed, inkRelief, isWebGpu) {
+            if (inkEffectEnabled && isInkEffectSupported && !isWebGpu) {
+                inkRenderEffect(inkBleed / 100f, inkRelief / 100f)
+            } else {
+                null
+            }
         }
         // TNK <--
 
