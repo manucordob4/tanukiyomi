@@ -101,7 +101,7 @@ fun FloatingNavigationLayout(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = BarMargin),
+                .padding(start = BarMargin, end = BarMargin, bottom = BarMargin),
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut(),
         ) {
@@ -137,6 +137,8 @@ private fun FloatingNavBar(
                     stacked = alwaysShowLabel,
                     iconsOnly = iconsOnly,
                     itemWidth = if (compact) 68.dp else 96.dp,
+                    // Items narrow to share a screen too small for all of them, rather than pushing the last ones off
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
         }
@@ -145,7 +147,13 @@ private fun FloatingNavBar(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, iconsOnly: Boolean, itemWidth: Dp) {
+private fun FloatingNavItemView(
+    item: FloatingNavItem,
+    stacked: Boolean,
+    iconsOnly: Boolean,
+    itemWidth: Dp,
+    modifier: Modifier = Modifier,
+) {
     val showsTitleBeside = !stacked && item.selected && !iconsOnly
     val haptic = LocalHapticFeedback.current
     val indicatorColor by animateColorAsState(
@@ -160,7 +168,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, iconsOn
     }
     // A full pill would round off the ends of a label that fills the item's width
     val clickShape = if (stacked) RoundedCornerShape(12.dp) else CircleShape
-    val clickModifier = Modifier
+    val clickModifier = modifier
         .clip(clickShape)
         .combinedClickable(
             role = Role.Tab,
@@ -231,6 +239,7 @@ private fun FloatingNavItemView(item: FloatingNavItem, stacked: Boolean, iconsOn
                     style = MaterialTheme.typography.labelLarge,
                     color = contentColor,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 8.dp),
                 )
             }
