@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.browser
 
 import android.content.Context
-import android.util.Base64
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.zacsweers.metro.AppScope
@@ -29,12 +28,14 @@ import logcat.LogPriority
 import mihon.core.archive.ZipWriter
 import mihon.domain.manga.model.toDomainManga
 import mihon.domain.source.interactor.UpdateMangaFromRemote
-import okhttp3.Headers
+import okhttp3.Headers.Companion.toHeaders
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.source.local.LocalSource
+import java.util.Base64
 
 /**
  * Tanukiyomi-specific file
@@ -66,7 +67,8 @@ class BrowserViewModel(
             logcat(LogPriority.WARN, e) { "Couldn't read the page's images" }
             null
         }
-        if (page == null || page.images.isEmpty()) {
+        val images = page?.images.orEmpty().map { it.src }.filter(::isImageUrl)
+        if (page == null || images.isEmpty()) {
             viewModelScope.launch { eventChannel.send(Event.NoImages) }
             return
         }
@@ -76,8 +78,8 @@ class BrowserViewModel(
                 review = Review(
                     pageUrl = page.url,
                     userAgent = userAgent,
-                    images = page.images.map { image -> image.src },
-                    selected = page.images.indices.toSet(),
+                    images = images,
+                    selected = images.indices.toSet(),
                     series = series,
                     chapter = chapter,
                 ),
@@ -121,7 +123,8 @@ class BrowserViewModel(
                         images.forEachIndexed { index, url ->
                             val bytes = download(url, review)
                             val type = ImageUtil.findImageType { bytes.inputStream() }
-                            zip.write(bytes, "%03d.%s".format(index + 1, type?.extension ?: "jpg"))
+                                ?: error("Page ${index + 1} isn't an image")
+                            zip.write(bytes, "%03d.%s".format(index + 1, type.extension))
                             mutableState.update { it.copy(saving = index + 1 to images.size) }
                         }
                     }
@@ -152,15 +155,14 @@ class BrowserViewModel(
     }
 
     private suspend fun download(url: String, review: Review): ByteArray {
-        if (url.startsWith("data:")) {
-            return Base64.decode(url.substringAfter("base64,"), Base64.DEFAULT)
+        if (!isWebUrl(url)) return decodeDataImage(url)
+        // The client shares the WebView's cookies
+        val headers = imageHeaders(review.pageUrl, review.userAgent, url).toHeaders()
+        return network.client.newCall(GET(url, headers)).awaitSuccess().use { response ->
+            val source = response.body.source()
+            if (source.request(MAX_IMAGE_BYTES + 1)) error("Page over ${MAX_IMAGE_BYTES shr 20} MB: $url")
+            source.buffer.readByteArray()
         }
-        // The client shares the WebView's cookies; the page is the referrer image hosts expect
-        val headers = Headers.Builder()
-            .add("Referer", review.pageUrl)
-            .add("User-Agent", review.userAgent)
-            .build()
-        return network.client.newCall(GET(url, headers)).awaitSuccess().use { it.body.bytes() }
     }
 
     @Serializable
@@ -192,6 +194,10 @@ class BrowserViewModel(
     }
 
     companion object {
+        private const val MAX_IMAGE_BYTES = 64L shl 20
+
+        private val dataImagePrefix = Regex("""^data:image/[\w.+-]+;base64,""", RegexOption.IGNORE_CASE)
+
         private val chapterInTitle = Regex(
             """^(.*?)[\s\-–|:]*\b(chapter|chap\.?|ch\.?|cap[ií]tulo|cap\.?|episode|ep\.?)\s*([\d.]+)""",
             RegexOption.IGNORE_CASE,
@@ -200,6 +206,33 @@ class BrowserViewModel(
         /** Whether the browser may open [url]: web pages only, never apps, files or scripts. */
         internal fun isWebUrl(url: String): Boolean =
             url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+
+        /** Whether [url] is an image the browser may save: from the web or inline as base64. */
+        internal fun isImageUrl(url: String): Boolean = isWebUrl(url) || dataImagePrefix.containsMatchIn(url)
+
+        /** The bytes of a `data:image/...;base64,` address; throws on anything else. */
+        internal fun decodeDataImage(url: String): ByteArray {
+            val prefix = requireNotNull(dataImagePrefix.find(url)) { "Not a base64 image" }
+            return Base64.getDecoder().decode(url.substring(prefix.range.last + 1))
+        }
+
+        /** The headers a browser would send for one of the page's images. */
+        internal fun imageHeaders(pageUrl: String, userAgent: String, imageUrl: String): Map<String, String> =
+            buildMap {
+                referer(pageUrl, imageUrl)?.let { put("Referer", it) }
+                // OkHttp rejects header values outside printable ASCII
+                if (userAgent.all { it in ' '..'~' }) put("User-Agent", userAgent)
+            }
+
+        /** Like browsers' default referrer policy: other origins only learn the page's origin. */
+        private fun referer(pageUrl: String, imageUrl: String): String? {
+            val page = pageUrl.toHttpUrlOrNull()?.newBuilder()?.username("")?.password("")?.fragment(null)?.build()
+                ?: return null
+            val image = imageUrl.toHttpUrlOrNull() ?: return null
+            if (page.isHttps && !image.isHttps) return null
+            val sameOrigin = page.scheme == image.scheme && page.host == image.host && page.port == image.port
+            return if (sameOrigin) page.toString() else page.resolve("/").toString()
+        }
 
         /** An address as typed: a bare host gets https, anything else that isn't a web address is searched for. */
         internal fun toUrl(input: String): String {

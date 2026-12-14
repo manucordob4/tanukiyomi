@@ -242,12 +242,6 @@ private fun ReviewDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val headers = remember(review.pageUrl, review.userAgent) {
-        NetworkHeaders.Builder()
-            .set("Referer", review.pageUrl)
-            .set("User-Agent", review.userAgent)
-            .build()
-    }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
@@ -292,6 +286,12 @@ private fun ReviewDialog(
                 ) {
                     itemsIndexed(review.images) { index, url ->
                         val selected = index in review.selected
+                        val headers = remember(url) {
+                            NetworkHeaders.Builder().apply {
+                                BrowserViewModel.imageHeaders(review.pageUrl, review.userAgent, url)
+                                    .forEach { (name, value) -> set(name, value) }
+                            }.build()
+                        }
                         Box(
                             modifier = Modifier
                                 .aspectRatio(MangaCover.Book.ratio)
