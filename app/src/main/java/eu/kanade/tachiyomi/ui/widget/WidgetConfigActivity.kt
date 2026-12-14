@@ -33,14 +33,19 @@ class WidgetConfigActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         val appWidgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         // Backing out leaves the widget as it was, or not added
-        setResult(RESULT_CANCELED)
+        setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
             finish()
             return
         }
 
         lifecycleScope.launch {
-            val current = WidgetContent.get(this@WidgetConfigActivity, appWidgetId)
+            // getGlanceIdBy throws for an id that isn't one of our Glance widgets
+            val current = runCatching { WidgetContent.get(this@WidgetConfigActivity, appWidgetId) }
+                .getOrElse {
+                    finish()
+                    return@launch
+                }
 
             setComposeContent {
                 Scaffold(
