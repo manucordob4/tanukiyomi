@@ -63,6 +63,10 @@ class ChapterLoader(
             logcat { "Loading pages for ${chapter.chapter.name}" }
             try {
                 val loader = getPageLoader(chapter)
+                // TNK -->
+                // A retry replaces the loader that failed, which may still hold files or connections
+                chapter.pageLoader?.recycle()
+                // TNK <--
                 chapter.pageLoader = loader
 
                 // If the chapter is partially read, set the starting page to the last the user read

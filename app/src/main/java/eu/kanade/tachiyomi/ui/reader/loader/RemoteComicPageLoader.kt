@@ -12,7 +12,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import logcat.LogPriority
@@ -26,6 +26,7 @@ import tachiyomi.source.local.io.RemoteArchiveSource
 import tachiyomi.source.local.io.RemoteComicBook
 import tachiyomi.source.local.io.RemoteRangeUnsupportedException
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 
@@ -43,7 +44,7 @@ internal class RemoteComicPageLoader(
     override var isLocal: Boolean = false
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val pagesDir = File(context.cacheDir, "files_remote_pages/${System.nanoTime()}").apply { mkdirs() }
+    private val pagesDir = newPagesDir(context)
     private val fetches = ConcurrentHashMap<Int, Deferred<File>>()
 
     private var archive: RemoteArchiveSource? = null
@@ -116,20 +117,26 @@ internal class RemoteComicPageLoader(
     private suspend fun fetch(page: ReaderPage) {
         if (page.status == Page.State.Ready) return
         page.status = Page.State.DownloadImage
-        try {
-            val file = fetches.computeIfAbsent(page.index) {
-                scope.async {
-                    val file = File(pagesDir, page.index.toString())
-                    runInterruptible { fetchers[page.index]().use { input -> file.outputStream().use(input::copyTo) } }
-                    file
+        val fetch = fetches.computeIfAbsent(page.index) {
+            scope.async {
+                val file = File(pagesDir, page.index.toString())
+                // Written aside, so a page cut short is never read as whole
+                val partial = File(pagesDir, "${page.index}.part")
+                runInterruptible {
+                    fetchers[page.index]().use { input -> partial.outputStream().use(input::copyTo) }
+                    if (!partial.renameTo(file)) throw IOException("Couldn't save page ${page.index}")
                 }
-            }.await()
+                file
+            }
+        }
+        try {
+            val file = fetch.await()
             page.stream = { file.inputStream() }
             page.status = Page.State.Ready
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            fetches.remove(page.index)
+            fetches.remove(page.index, fetch)
             page.status = Page.State.Error(e)
         }
     }
@@ -142,24 +149,38 @@ internal class RemoteComicPageLoader(
 
     override fun recycle() {
         super.recycle()
-        scope.cancel()
-        // Recycling runs on the main thread, and closing an SMB session talks to the server
-        archive?.let { source ->
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    source.close()
-                } catch (e: Exception) {
-                    logcat(LogPriority.WARN, e) { "Couldn't close ${book.name}" }
-                }
-            }
-        }
+        val fetching = scope.coroutineContext.job
+        fetching.cancel()
         delegate?.recycle()
-        download?.delete()
-        pagesDir.deleteRecursively()
+        // Recycling runs on the main thread, and closing an SMB session talks to the server
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                archive?.close()
+            } catch (e: Exception) {
+                logcat(LogPriority.WARN, e) { "Couldn't close ${book.name}" }
+            }
+            // A page still being written would land in the folder after it was deleted
+            fetching.join()
+            download?.delete()
+            pagesDir.deleteRecursively()
+        }
     }
 
     private companion object {
         const val PRELOAD = 4
+
+        var pagesCleared = false
+
+        /** A folder of its own for this reader's pages, after clearing those a killed reader left. */
+        @Synchronized
+        fun newPagesDir(context: Context): File {
+            val pages = File(context.cacheDir, "files_remote_pages")
+            if (!pagesCleared) {
+                pages.deleteRecursively()
+                pagesCleared = true
+            }
+            return File(pages, System.nanoTime().toString()).apply { mkdirs() }
+        }
 
         /** Formats [RangeZip] reads; EPUB is a ZIP too, but its page order is in its package document. */
         val rangeFormats = setOf("cbz", "zip")
