@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.collectChanges
 import eu.kanade.tachiyomi.ui.reader.viewer.mouseWheelInput
 import eu.kanade.tachiyomi.ui.reader.viewer.position
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -43,6 +44,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
 import mihon.app.di.appGraph
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.common.util.system.representativeColor
@@ -399,7 +401,16 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         val isR2L = (this is R2LPagerViewer) xor config.invertDoublePages
         scope.launch {
             val misPaired = withContext(Dispatchers.Default) {
-                PageSpreadDetector.isSpread(second, next, isR2L) && !PageSpreadDetector.isSpread(first, second, isR2L)
+                try {
+                    PageSpreadDetector.isSpread(second, next, isR2L) &&
+                        !PageSpreadDetector.isSpread(first, second, isR2L)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // A guess that can't be made leaves the pairs as they are rather than closing the reader
+                    logcat(LogPriority.ERROR, e) { "Spread check failed" }
+                    false
+                }
             }
             val stillShown = pagerItems.joinedItems.getOrNull(pager.currentItem)?.first == first
             val chapters = activity.viewModel.state.value.viewerChapters

@@ -99,9 +99,24 @@ class PageSpreadScorerTest {
         assertFalse(result.isSpread, result.toString())
     }
 
-    private fun createTexturedImage(seed: Int): PageSpreadScorer.Image {
+    @Test
+    fun `scores any small height without reading past the image`() {
+        for (height in 1..140) {
+            val (left, right) = split(createTexturedImage(seed = 17, height = height))
+            PageSpreadScorer.score(left, right, isR2L = false)
+            PageSpreadScorer.score(right, left, isR2L = true)
+        }
+    }
+
+    @Test
+    fun `scores one pixel wide images without reading past the image`() {
+        val narrow = PageSpreadScorer.Image(1, 120, IntArray(120))
+
+        assertFalse(PageSpreadScorer.score(narrow, narrow, isR2L = false).isSpread)
+    }
+
+    private fun createTexturedImage(seed: Int, height: Int = 240): PageSpreadScorer.Image {
         val width = 320
-        val height = 240
         val pixels = IntArray(width * height) { index ->
             val x = index % width
             val y = index / width

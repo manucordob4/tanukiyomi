@@ -43,10 +43,14 @@ internal object PageSpreadScorer {
     fun score(first: Image, second: Image, isR2L: Boolean): Result {
         val firstEdgeOnRight = !isR2L
         val secondEdgeOnLeft = !isR2L
+        var best = Result(0f, false, 0, 0, 0, 0, 0, 0)
+        // Each block reads two columns from the edge
+        if (first.width < 2 || second.width < 2) return best
         val firstStart = first.height * VERTICAL_MARGIN_PERCENT / 100
         val firstEnd = first.height - firstStart
+        // The last block must fit in the image whatever the margin rounds to
+        val lastBlockStart = first.height - BLOCK_HEIGHT
         val maxOffset = max(2, min(first.height, second.height) * MAX_VERTICAL_OFFSET_PERCENT / 100)
-        var best = Result(0f, false, 0, 0, 0, 0, 0, 0)
 
         // Include zero regardless of whether maxOffset is odd; the old stepped range could skip
         // the exact alignment entirely (for example -9, -7, ..., 9).
@@ -59,7 +63,7 @@ internal object PageSpreadScorer {
             var previousBand = -1
             var ratioTotal = 0f
 
-            for (firstY in firstStart until firstEnd step BLOCK_HEIGHT) {
+            for (firstY in firstStart until min(firstEnd, lastBlockStart + 1) step BLOCK_HEIGHT) {
                 val secondY = mapY(firstY, first.height, second.height) + offset
                 if (secondY < 0 || secondY + BLOCK_HEIGHT >= second.height) continue
 
@@ -162,9 +166,7 @@ internal object PageSpreadScorer {
             }
 
             // A real seam should be better than the same pixels aligned to an unrelated row.
-            val shuffledY = (y2 + NEGATIVE_ROW_SHIFT).let {
-                if (it < second.height) it else it - second.height
-            }
+            val shuffledY = (y2 + NEGATIVE_ROW_SHIFT) % second.height
             shuffledDifference += colorDifference(
                 firstEdge,
                 second.pixel(edgeX(second, secondEdgeOnLeft, 0), shuffledY),
