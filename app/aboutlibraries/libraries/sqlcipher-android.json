@@ -1,9 +1,10 @@
 {
   "uniqueId": "net.zetetic:sqlcipher-android",
   "developers": [
-    { "name": "Zetetic LLC" }
+    {
+      "name": "Zetetic LLC"
+    }
   ],
   "name": "SQLCipher for Android",
-  "website": "https://www.zetetic.net/sqlcipher/",
-  "licenses": ["BSD-3-Clause"]
+  "website": "https://www.zetetic.net/sqlcipher/"
 }

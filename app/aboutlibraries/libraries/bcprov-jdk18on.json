@@ -1,9 +1,10 @@
 {
   "uniqueId": "org.bouncycastle:bcprov-jdk18on",
   "developers": [
-    { "name": "The Legion of the Bouncy Castle Inc." }
+    {
+      "name": "The Legion of the Bouncy Castle Inc."
+    }
   ],
   "name": "Bouncy Castle Provider",
-  "website": "https://www.bouncycastle.org/",
-  "licenses": ["MIT"]
+  "website": "https://www.bouncycastle.org/"
 }
