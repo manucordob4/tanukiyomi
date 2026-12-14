@@ -41,7 +41,7 @@ fun ChapterListJumpButtons(
         visibleListItems.indexOfFirst { it is ChapterList.Item && it.chapter.id == nextUnreadChapterId }
     }
     val isScrolledDown by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    val isNextUnreadOffScreen by remember(nextUnreadIndex) {
+    val isNextUnreadOffScreen by remember(nextUnreadIndex, visibleListItems.size, listState) {
         derivedStateOf {
             if (nextUnreadIndex == -1) return@derivedStateOf false
             val listIndex = listState.layoutInfo.totalItemsCount - visibleListItems.size + nextUnreadIndex
