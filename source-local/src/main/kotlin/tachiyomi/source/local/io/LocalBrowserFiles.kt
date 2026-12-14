@@ -10,7 +10,9 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -21,13 +23,15 @@ import kotlin.coroutines.resumeWithException
  */
 class LocalBrowserFiles(private val context: Context) {
 
-    suspend fun list(uri: Uri): List<Entry> = suspendCancellableCoroutine { continuation ->
-        val signal = CancellationSignal()
-        continuation.invokeOnCancellation { signal.cancel() }
-        try {
-            continuation.resume(list(uri, signal))
-        } catch (error: Exception) {
-            continuation.resumeWithException(error)
+    suspend fun list(uri: Uri): List<Entry> = withContext(Dispatchers.IO) {
+        suspendCancellableCoroutine { continuation ->
+            val signal = CancellationSignal()
+            continuation.invokeOnCancellation { signal.cancel() }
+            try {
+                continuation.resume(list(uri, signal))
+            } catch (error: Exception) {
+                continuation.resumeWithException(error)
+            }
         }
     }
 

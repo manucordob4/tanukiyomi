@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.domain.manga.model.toDomainManga
 import mihon.domain.source.interactor.UpdateMangaFromRemote
@@ -66,6 +67,7 @@ class FilesViewModel(
     val events = eventChannel.receiveAsFlow()
 
     private var listing: Job? = null
+    private var opening: Job? = null
 
     init {
         openRoot(Root.Device)
@@ -78,28 +80,37 @@ class FilesViewModel(
     }
 
     fun openRoot(root: Root) {
-        val folder = when (root) {
-            Root.Device -> {
-                val picked = storagePreferences.filesDirectory.get()
-                if (picked.isEmpty()) {
-                    storageManager.getLocalSourceDirectory()?.let { Folder(it.name.orEmpty(), it.uri) }
-                } else {
-                    val uri = Uri.parse(picked)
-                    Folder(uri.lastPathSegment?.substringAfterLast(':')?.substringAfterLast('/').orEmpty(), uri)
+        opening?.cancel()
+        // Finding the local source folder reads storage, and a saved share's password is decrypted by the Keystore
+        opening = viewModelScope.launch(Dispatchers.IO) {
+            val connections = RemoteComicProtocol.entries
+                .mapNotNull { protocol -> remoteComics.connection(protocol)?.let { protocol to it } }
+                .toMap()
+            val folder = when (root) {
+                Root.Device -> {
+                    val picked = storagePreferences.filesDirectory.get()
+                    if (picked.isEmpty()) {
+                        storageManager.getLocalSourceDirectory()?.let { Folder(it.name.orEmpty(), it.uri) }
+                    } else {
+                        val uri = Uri.parse(picked)
+                        Folder(uri.lastPathSegment?.substringAfterLast(':')?.substringAfterLast('/').orEmpty(), uri)
+                    }
                 }
+                is Root.Share -> connections[root.protocol]?.let { Folder(it.address.substringAfterLast('/'), null) }
             }
-            is Root.Share -> remoteComics.connection(root.protocol)?.let { Folder(it.address.substringAfterLast('/'), null) }
+            withContext(Dispatchers.Main) {
+                mutableState.update {
+                    State(
+                        root = root,
+                        path = listOfNotNull(folder),
+                        localSourceRoot = root == Root.Device && storagePreferences.filesDirectory.get().isEmpty(),
+                        loading = folder != null,
+                        connections = connections,
+                    )
+                }
+                load()
+            }
         }
-        mutableState.update {
-            State(
-                root = root,
-                path = listOfNotNull(folder),
-                localSourceRoot = root == Root.Device && storagePreferences.filesDirectory.get().isEmpty(),
-                loading = folder != null,
-                shares = RemoteComicProtocol.entries.filter { protocol -> remoteComics.connection(protocol) != null },
-            )
-        }
-        load()
     }
 
     fun enter(item: Item) {
@@ -120,7 +131,7 @@ class FilesViewModel(
         val folder = current.path.lastOrNull() ?: return
         listing?.cancel()
         mutableState.update { it.copy(loading = true, error = false) }
-        listing = viewModelScope.launch {
+        listing = viewModelScope.launch(Dispatchers.IO) {
             val items = try {
                 when (val root = current.root) {
                     Root.Device -> files.list(folder.uri!!).map { entry ->
@@ -133,7 +144,7 @@ class FilesViewModel(
                         )
                     }
                     is Root.Share -> {
-                        val connection = remoteComics.connection(root.protocol) ?: error("No ${root.protocol.label}")
+                        val connection = current.connections[root.protocol] ?: error("No ${root.protocol.label}")
                         val path = current.remotePath
                         remoteComics.list(connection, path).map { entry ->
                             val url = remoteComics.bookUrl(connection, path + entry.name, entry.directory)
@@ -168,7 +179,7 @@ class FilesViewModel(
         viewModelScope.launch {
             try {
                 remoteComics.list(connection, emptyList())
-                remoteComics.save(connection)
+                withContext(Dispatchers.IO) { remoteComics.save(connection) }
                 openRoot(Root.Share(protocol))
                 eventChannel.send(Event.Connected)
             } catch (e: CancellationException) {
@@ -186,8 +197,6 @@ class FilesViewModel(
         remoteComics.remove(protocol)
         openRoot(Root.Device)
     }
-
-    fun connection(protocol: RemoteComicProtocol): RemoteComicConnection? = remoteComics.connection(protocol)
 
     /** Opens [item], a comic or a page of the current folder, in the reader. */
     fun open(item: Item) {
@@ -248,7 +257,7 @@ class FilesViewModel(
         val chapterName = if (item.image) folder.name else item.name.substringBeforeLast('.')
         val root = state.root
         if (root is Root.Share) {
-            val connection = remoteComics.connection(root.protocol) ?: return null
+            val connection = state.connections[root.protocol] ?: return null
             val mangaUrl = remoteComics.bookUrl(connection, names, directory = true)
             val chapterUrl = if (item.image) mangaUrl else remoteComics.bookUrl(connection, names + item.name, false)
             val cover = if (item.image) RemoteThumbnail(mangaUrl, folder.name, true) else item.thumbnail as RemoteThumbnail
@@ -300,7 +309,8 @@ class FilesViewModel(
         val error: Boolean = false,
         val opening: Boolean = false,
         val connecting: Boolean = false,
-        val shares: List<RemoteComicProtocol> = emptyList(),
+        /** The saved share of each protocol. */
+        val connections: Map<RemoteComicProtocol, RemoteComicConnection> = emptyMap(),
     ) {
         val remotePath: List<String> get() = path.drop(1).map { it.name }
     }

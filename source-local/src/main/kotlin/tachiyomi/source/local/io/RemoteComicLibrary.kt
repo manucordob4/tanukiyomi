@@ -21,6 +21,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.storage.service.StoragePreferences
 import java.io.File
 import java.io.InputStream
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -33,6 +34,9 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
     private val webDav = RemoteWebDav()
     private val smb = RemoteSmb()
     private val secret = KeystoreSecret("files_remote_password")
+
+    /** The last saved value read per protocol, so the Keystore decrypts each password once. */
+    private val readConnections = ConcurrentHashMap<RemoteComicProtocol, Pair<String, RemoteComicConnection?>>()
 
     init {
         // A reader that was killed couldn't delete its downloads
@@ -56,12 +60,19 @@ class RemoteComicLibrary(private val context: Context, private val preferences: 
             .put("username", connection.username)
             .put("password", password)
             .put("domain", connection.domain)
-        preference(connection.protocol).set(data.toString())
+            .toString()
+        readConnections[connection.protocol] = data to connection
+        preference(connection.protocol).set(data)
     }
 
     fun remove(protocol: RemoteComicProtocol) = preference(protocol).delete()
 
     private fun read(protocol: RemoteComicProtocol, saved: String): RemoteComicConnection? {
+        readConnections[protocol]?.let { (value, connection) -> if (value == saved) return connection }
+        return decode(protocol, saved).also { readConnections[protocol] = saved to it }
+    }
+
+    private fun decode(protocol: RemoteComicProtocol, saved: String): RemoteComicConnection? {
         if (saved.isEmpty()) return null
         return try {
             val data = JSONObject(saved)

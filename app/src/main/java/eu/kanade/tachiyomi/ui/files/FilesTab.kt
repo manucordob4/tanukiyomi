@@ -168,7 +168,7 @@ fun FilesTab() {
                 selected = root,
                 onDevice = { viewModel.openRoot(Root.Device) },
                 onShare = { protocol ->
-                    if (protocol in state.shares) viewModel.openRoot(Root.Share(protocol)) else connecting = protocol
+                    if (protocol in state.connections) viewModel.openRoot(Root.Share(protocol)) else connecting = protocol
                 },
             )
             Box(modifier = Modifier.fillMaxSize()) {
@@ -210,7 +210,7 @@ fun FilesTab() {
     connecting?.let { protocol ->
         ConnectionDialog(
             protocol = protocol,
-            saved = viewModel.connection(protocol),
+            saved = state.connections[protocol],
             busy = state.connecting,
             onDismiss = { connecting = null },
             onConnect = { address, username, password, domain ->
