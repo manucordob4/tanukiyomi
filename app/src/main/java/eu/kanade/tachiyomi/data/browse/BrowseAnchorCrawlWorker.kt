@@ -124,13 +124,8 @@ class BrowseAnchorCrawlWorker(context: Context, params: WorkerParameters) : Coro
                 notifyPaused(source.name)
                 return Result.success()
             }
-            setForeground(
-                ForegroundInfo(
-                    ID_PROGRESS,
-                    progressNotification(source.name, loaded.size),
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0,
-                ),
-            )
+            // Calling setForeground again from the background can throw ForegroundServiceStartNotAllowedException
+            applicationContext.notify(ID_PROGRESS, progressNotification(source.name, loaded.size))
             delay((CHUNK_PAUSE_MS * (0.8 + Random.nextDouble() * 0.4)).toLong())
         }
         return Result.success()
