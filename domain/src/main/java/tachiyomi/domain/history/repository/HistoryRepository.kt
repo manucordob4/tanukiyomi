@@ -60,8 +60,5 @@ interface HistoryRepository {
 
     /** Read state of each chapter in the history, by chapter id. */
     fun getReadStates(): Flow<Map<Long, HistoryReadState>>
-
-    /** Entry id and last read time of each chapter in the history. */
-    suspend fun getReadTimes(): List<Pair<Long, Instant>>
     // TNK <--
 }

@@ -25,9 +25,5 @@ class GetHistory(
     fun subscribeReadStates(): Flow<Map<Long, HistoryReadState>> {
         return repository.getReadStates()
     }
-
-    suspend fun awaitReadTimes(): List<Pair<Long, Instant>> {
-        return repository.getReadTimes()
-    }
     // TNK <--
 }

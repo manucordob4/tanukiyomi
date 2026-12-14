@@ -43,13 +43,6 @@ class HistoryRepositoryImpl(
             .subscribeToList()
             .map { it.toMap() }
     }
-
-    override suspend fun getReadTimes(): List<Pair<Long, Instant>> {
-        return database.historyQueries
-            .readTimes()
-            .awaitAsList()
-            .mapNotNull { row -> row.read_at?.let { row.manga_id to it } }
-    }
     // TNK <--
 
     override suspend fun getLastHistory(): HistoryWithRelations? {
