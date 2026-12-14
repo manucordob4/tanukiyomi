@@ -43,7 +43,7 @@ import kotlin.time.Instant
 
 /**
  * Tanukiyomi-specific file
- * The actions of [MangaActionRow] as pills: library, update interval, tracking, WebView and merge. They wrap onto
+ * The entry's actions as pills: library, update interval, tracking, WebView and merge. They wrap onto
  * more lines, or scroll sideways when [scrollable].
  */
 @Composable

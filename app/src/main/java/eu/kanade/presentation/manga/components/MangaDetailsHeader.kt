@@ -50,8 +50,7 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 /**
  * Tanukiyomi-specific file
- * The top of the entry screen: the cover beside the status and source, the title and the authors, with [actions]
- * under the authors when given.
+ * The top of the entry screen: the cover beside the status and source, the title and the authors.
  */
 @Composable
 fun MangaDetailsHeader(
