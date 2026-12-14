@@ -479,8 +479,12 @@ private fun ShaderList(
     // TNK -->
     if (offerAnime4k && filters.none { it.name == WebGpuShaders.ANIME4K_NAME }) {
         val scope = rememberCoroutineScope()
+        // A second tap while the first import runs would add the shaders twice
+        var importing by remember { mutableStateOf(false) }
         TextButton(
+            enabled = !importing,
             onClick = {
+                importing = true
                 scope.launch {
                     try {
                         WebGpuShaders.importAnime4k(context, pref)
@@ -489,6 +493,8 @@ private fun ShaderList(
                     } catch (e: Exception) {
                         logcat(LogPriority.WARN, e)
                         context.toast(e.message ?: e.toString())
+                    } finally {
+                        importing = false
                     }
                 }
             },
