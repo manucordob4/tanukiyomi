@@ -6,8 +6,10 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import okhttp3.CookieJar
 import okhttp3.Credentials
@@ -100,7 +102,7 @@ class WebDavBackupClient(
         try {
             execute(request(fileUrl(folder, name)).get().build()).use { response ->
                 response.requireSuccess()
-                target.outputStream().use { response.body.byteStream().copyTo(it) }
+                runInterruptible { target.outputStream().use { response.body.byteStream().copyTo(it) } }
             }
             target
         } catch (e: Throwable) {
@@ -116,7 +118,7 @@ class WebDavBackupClient(
     }
 
     /** Null when the folder doesn't exist. */
-    internal fun listFiles(folder: HttpUrl): List<String>? {
+    internal suspend fun listFiles(folder: HttpUrl): List<String>? {
         return execute(propfind(folder, depth = 1)).use { response ->
             if (response.code == 404) return null
             response.requireSuccess()
@@ -134,7 +136,7 @@ class WebDavBackupClient(
         return source.readUtf8()
     }
 
-    internal fun createFolder(server: HttpUrl, folder: String): List<String> {
+    internal suspend fun createFolder(server: HttpUrl, folder: String): List<String> {
         val segments = folder.split('/').filter { it.isNotBlank() }
         for (depth in 1..segments.size) {
             val url = folderUrl(server, segments.take(depth).joinToString("/"))
@@ -167,10 +169,10 @@ class WebDavBackupClient(
             .build()
     }
 
-    internal fun execute(request: Request): Response {
+    internal suspend fun execute(request: Request): Response {
         var current = request
         repeat(MAX_REDIRECTS) {
-            val response = client.newCall(current).execute()
+            val response = client.newCall(current).await()
             val location = response.header("Location")
             if (response.code !in REDIRECT_CODES || location == null) return response
             response.close()

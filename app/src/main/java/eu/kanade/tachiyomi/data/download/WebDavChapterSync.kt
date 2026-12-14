@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.data.backup.create.folderUrl
 import eu.kanade.tachiyomi.data.backup.create.uniFileBody
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import tachiyomi.domain.backup.service.BackupPreferences
@@ -48,7 +49,7 @@ class WebDavChapterSync(
     }
 
     // Uploading under a temporary name first keeps a cut upload from looking like a finished chapter.
-    private fun uploadFile(file: UniFile, folder: HttpUrl, name: String) = with(webDav) {
+    private suspend fun uploadFile(file: UniFile, folder: HttpUrl, name: String) = with(webDav) {
         val partial = fileUrl(folder, "$name$PARTIAL_SUFFIX")
         execute(request(partial).put(uniFileBody(file)).build()).use { it.requireSuccess() }
         val move = request(partial)
@@ -84,7 +85,7 @@ class WebDavChapterSync(
                     mangaDir.findFile(tmpName)?.delete()
                     val tmpFile = mangaDir.createFile(tmpName) ?: throw IOException("Couldn't create $tmpName")
                     try {
-                        tmpFile.openOutputStream().use { response.body.byteStream().copyTo(it) }
+                        runInterruptible { tmpFile.openOutputStream().use { response.body.byteStream().copyTo(it) } }
                         if (!tmpFile.renameTo(name)) throw IOException("Couldn't rename $tmpName")
                     } catch (e: Throwable) {
                         tmpFile.delete()
