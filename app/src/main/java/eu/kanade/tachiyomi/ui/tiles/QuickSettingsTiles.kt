@@ -6,12 +6,14 @@ import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
@@ -54,8 +56,6 @@ class IncognitoTileService : TileService() {
 /** Quick Settings tile that starts a library update. */
 class UpdateLibraryTileService : TileService() {
 
-    private val scope = MainScope()
-
     override fun onStartListening() {
         qsTile?.apply {
             state = Tile.STATE_INACTIVE
@@ -64,18 +64,16 @@ class UpdateLibraryTileService : TileService() {
     }
 
     override fun onClick() = runUnlocked {
-        scope.launch {
+        val context = applicationContext
+        context.appGraph.appScope.launch {
             val started = LibraryUpdateWorker.startNow(
-                workManager = workManager,
-                syncPreferences = applicationContext.appGraph.syncPreferences,
+                workManager = context.workManager,
+                syncPreferences = context.appGraph.syncPreferences,
             )
-            toast(if (started) MR.strings.updating_library else MR.strings.update_already_running)
+            withContext(Dispatchers.Main) {
+                context.toast(if (started) MR.strings.updating_library else MR.strings.update_already_running)
+            }
         }
-    }
-
-    override fun onDestroy() {
-        scope.cancel()
-        super.onDestroy()
     }
 }
 
@@ -89,6 +87,7 @@ class DownloadsTileService : TileService() {
     private val downloadManager get() = applicationContext.appGraph.downloadManager
 
     override fun onStartListening() {
+        runningJob?.cancel()
         runningJob = downloadManager.isDownloaderRunning
             .onEach { running ->
                 isRunning = running
@@ -105,8 +104,10 @@ class DownloadsTileService : TileService() {
     }
 
     override fun onClick() = runUnlocked {
-        scope.launch {
-            if (isRunning) downloadManager.pauseDownloads() else downloadManager.startDownloads()
+        val running = isRunning
+        val manager = downloadManager
+        applicationContext.appGraph.appScope.launch {
+            if (running) manager.pauseDownloads() else manager.startDownloads()
         }
     }
 
