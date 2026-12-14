@@ -1201,8 +1201,7 @@ class ReaderViewModel(
     fun onStripPageDetected() {
         if (!shouldDetectStripPages()) return
         stripDetectedReadingMode = ReadingMode.WEBTOON.flagValue
-        val currChapter = state.value.viewerChapters?.currChapter ?: return
-        currChapter.requestedPage = currChapter.chapter.lastPageRead
+        // The chapter's requested page already follows the page shown, which lastPageRead doesn't in incognito
         eventChannel.trySend(Event.RebuildViewer)
     }
     // TNK <--

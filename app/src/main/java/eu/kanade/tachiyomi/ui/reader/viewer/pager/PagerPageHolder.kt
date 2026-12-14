@@ -282,7 +282,10 @@ class PagerPageHolder(
             // SY <--
             // TNK -->
             val readerViewModel = viewer.activity.viewModel
-            if (readerViewModel.shouldDetectStripPages() && ImageUtil.isStripImage(buffer)) {
+            if (
+                readerViewModel.shouldDetectStripPages() &&
+                withContext(Dispatchers.Default) { ImageUtil.isStripImage(buffer) }
+            ) {
                 readerViewModel.onStripPageDetected()
                 return
             }
