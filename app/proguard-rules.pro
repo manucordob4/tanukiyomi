@@ -316,4 +316,10 @@
 # TNK -->
 # smbj's event bus (mbassador) has an expression filter on the Java EE javax.el, which SMB never uses
 -dontwarn javax.el.**
+# mbassador finds smbj's @Handler methods by reflection, so R8 sees no callers: without them closed SMB sessions and
+# trees are never released
+-keepclassmembers class com.hierynomus.** {
+    @net.engio.mbassy.listener.Handler <methods>;
+}
+-keep class net.engio.mbassy.** { *; }
 # TNK <--
