@@ -24,6 +24,7 @@ import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.RangeZip
 import tachiyomi.source.local.io.RemoteArchiveSource
 import tachiyomi.source.local.io.RemoteComicBook
+import tachiyomi.source.local.io.RemoteRangeUnsupportedException
 import java.io.File
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
@@ -57,7 +58,12 @@ internal class RemoteComicPageLoader(
             val images = book.entries().filter { it.image }
             fetchers = images.map { entry -> { book.open(entry.name) } }
         } else if (book.name.substringAfterLast('.').lowercase() in rangeFormats) {
-            val source = book.openArchive().also { archive = it }
+            val source = try {
+                book.openArchive()
+            } catch (e: RemoteRangeUnsupportedException) {
+                return downloadedPages()
+            }
+            archive = source
             try {
                 fetchers = zipFetchers(source)
             } catch (e: RangeZip.UnsupportedZipException) {

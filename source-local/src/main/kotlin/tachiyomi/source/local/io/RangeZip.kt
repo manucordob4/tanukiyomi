@@ -31,31 +31,36 @@ class RangeZip(private val read: (offset: Long, data: ByteArray, length: Int) ->
         if (header.int(0) != LOCAL_HEADER_SIGNATURE) throw IOException("Bad local header for ${entry.name}")
         val dataOffset = entry.headerOffset + LOCAL_HEADER_SIZE + header.short(26) + header.short(28)
         val data = readFully(dataOffset, entry.compressedSize.toInt())
-        return when (entry.method) {
-            STORED -> data
-            DEFLATED -> inflate(data, entry)
-            else -> throw UnsupportedZipException("Compression method ${entry.method} in ${entry.name}")
-        }
+        return if (entry.method == STORED) data else inflate(data, entry)
     }
 
     private fun readCentralDirectory(): List<Entry> {
         val tailSize = minOf(size, (END_SIZE + MAX_COMMENT).toLong()).toInt()
         val tail = readFully(size - tailSize, tailSize)
-        val end = (tailSize - END_SIZE downTo 0).firstOrNull { tail.int(it) == END_SIGNATURE }
-            ?: throw IOException("Not a ZIP file")
+        // The comment must end the file, which tells the record apart from its signature inside the comment
+        val end = (tailSize - END_SIZE downTo 0).firstOrNull {
+            tail.int(it) == END_SIGNATURE && it + END_SIZE + tail.short(it + 20) <= tailSize
+        } ?: throw IOException("Not a ZIP file")
         val count = tail.short(end + 10)
         val directorySize = tail.uint(end + 12)
         val directoryOffset = tail.uint(end + 16)
         if (count == 0xFFFF || directorySize == 0xFFFFFFFFL || directoryOffset == 0xFFFFFFFFL) {
             throw UnsupportedZipException("ZIP64 archive")
         }
+        if (directorySize > MAX_DIRECTORY_SIZE || directoryOffset + directorySize > size - tailSize + end) {
+            throw IOException("Bad central directory size")
+        }
         val directory = readFully(directoryOffset, directorySize.toInt())
         var at = 0
         return List(count) {
-            if (directory.int(at) != CENTRAL_SIGNATURE) throw IOException("Bad central directory")
+            if (at + CENTRAL_HEADER_SIZE > directory.size || directory.int(at) != CENTRAL_SIGNATURE) {
+                throw IOException("Bad central directory")
+            }
             val flags = directory.short(at + 8)
             if (flags and 1 != 0) throw UnsupportedZipException("Encrypted archive")
             val nameLength = directory.short(at + 28)
+            val recordSize = CENTRAL_HEADER_SIZE + nameLength + directory.short(at + 30) + directory.short(at + 32)
+            if (at + recordSize > directory.size) throw IOException("Bad central directory")
             val entry = Entry(
                 name = String(
                     directory,
@@ -71,7 +76,13 @@ class RangeZip(private val read: (offset: Long, data: ByteArray, length: Int) ->
             if (entry.compressedSize == 0xFFFFFFFFL || entry.size == 0xFFFFFFFFL || entry.headerOffset == 0xFFFFFFFFL) {
                 throw UnsupportedZipException("ZIP64 entry ${entry.name}")
             }
-            at += CENTRAL_HEADER_SIZE + nameLength + directory.short(at + 30) + directory.short(at + 32)
+            if (entry.method != STORED && entry.method != DEFLATED) {
+                throw UnsupportedZipException("Compression method ${entry.method} in ${entry.name}")
+            }
+            if (entry.compressedSize > MAX_ENTRY_SIZE || entry.size > MAX_ENTRY_SIZE) {
+                throw IOException("${entry.name} is too large")
+            }
+            at += recordSize
             entry
         }
     }
@@ -124,6 +135,10 @@ class RangeZip(private val read: (offset: Long, data: ByteArray, length: Int) ->
         const val CENTRAL_HEADER_SIZE = 46
         const val END_SIZE = 22
         const val MAX_COMMENT = 0xFFFF
+        const val MAX_DIRECTORY_SIZE = 16L * 1024 * 1024
+
+        /** Bounds what a page may allocate, as its sizes come from the file. */
+        const val MAX_ENTRY_SIZE = 128L * 1024 * 1024
         const val STORED = 0
         const val DEFLATED = 8
         const val UTF8 = 1 shl 11

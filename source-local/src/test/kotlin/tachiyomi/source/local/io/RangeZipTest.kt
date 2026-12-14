@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -75,10 +76,88 @@ class RangeZipTest {
     fun `an encrypted entry asks for the whole file`() {
         val file = zip()
         // Sets the encrypted flag of the first central directory record
-        val signature = byteArrayOf(0x50, 0x4b, 1, 2)
-        val central = file.indices.first { at -> signature.indices.all { file.getOrNull(at + it) == signature[it] } }
+        val central = file.find(CENTRAL)
         file[central + 8] = (file[central + 8].toInt() or 1).toByte()
 
-        assertThrows<RangeZip.UnsupportedZipException> { RangeZip(Ranges(file)::read, file.size.toLong()).entries }
+        assertThrows<RangeZip.UnsupportedZipException> { file.entries() }
+    }
+
+    @Test
+    fun `an unknown compression method asks for the whole file`() {
+        val file = zip()
+        file.putShort(file.find(CENTRAL) + 10, 12)
+
+        assertThrows<RangeZip.UnsupportedZipException> { file.entries() }
+    }
+
+    @Test
+    fun `an oversized entry is refused before it is read`() {
+        val file = zip()
+        file.putInt(file.find(CENTRAL) + 24, -2)
+
+        assertThrows<IOException> { file.entries() }
+    }
+
+    @Test
+    fun `an oversized central directory is refused`() {
+        val file = zip()
+        file.putInt(file.find(END) + 12, 0x7FFFFFFE)
+
+        assertThrows<IOException> { file.entries() }
+    }
+
+    @Test
+    fun `a central directory with fewer records than counted is refused`() {
+        val file = zip()
+        val end = file.find(END)
+        file.putShort(end + 8, 3)
+        file.putShort(end + 10, 3)
+
+        assertThrows<IOException> { file.entries() }
+    }
+
+    @Test
+    fun `a record running past the central directory is refused`() {
+        val file = zip()
+        file.putShort(file.find(CENTRAL) + 28, 0xFFFF)
+
+        assertThrows<IOException> { file.entries() }
+    }
+
+    @Test
+    fun `an end record whose comment runs past the file is not one`() {
+        val file = zip()
+        file.putShort(file.find(END) + 20, 10)
+
+        assertThrows<IOException> { file.entries() }
+    }
+
+    @Test
+    fun `a truncated file is refused`() {
+        val file = zip()
+        val truncated = file.copyOfRange(file.find(LOCAL) + 100, file.size)
+
+        assertThrows<IOException> { truncated.entries() }
+    }
+
+    private fun ByteArray.entries() = RangeZip(Ranges(this)::read, size.toLong()).entries
+
+    private fun ByteArray.find(signature: ByteArray) =
+        indices.first { at -> signature.indices.all { getOrNull(at + it) == signature[it] } }
+
+    private fun ByteArray.putShort(at: Int, value: Int) {
+        this[at] = value.toByte()
+        this[at + 1] = (value shr 8).toByte()
+    }
+
+    private fun ByteArray.putInt(at: Int, value: Int) {
+        putShort(at, value and 0xFFFF)
+        putShort(at + 2, value ushr 16)
+    }
+
+    private companion object {
+        val LOCAL = byteArrayOf(0x50, 0x4b, 3, 4)
+        val CENTRAL = byteArrayOf(0x50, 0x4b, 1, 2)
+        val END = byteArrayOf(0x50, 0x4b, 5, 6)
     }
 }
