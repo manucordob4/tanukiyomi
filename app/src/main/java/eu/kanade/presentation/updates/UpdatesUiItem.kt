@@ -37,7 +37,6 @@ import eu.kanade.presentation.manga.components.DotSeparatorText
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
 import eu.kanade.presentation.more.settings.widget.preferenceSegment
-import eu.kanade.presentation.more.settings.widget.segmentsOf
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
@@ -99,12 +98,9 @@ internal fun LazyListScope.updatesUiItems(
     onDownloadChapter: (List<UpdatesItem>, ChapterDownloadAction) -> Unit,
     // TNK -->
     onToggleExpanded: (UpdatesItem) -> Unit,
+    segments: Map<UpdatesUiModel, Pair<Int, Int>>,
     // TNK <--
 ) {
-    // TNK -->
-    // Each day's chapters form one rounded card, so every chapter needs its place in its day
-    val segments = segmentsOf(uiModels) { it is UpdatesUiModel.Header }
-    // TNK <--
     items(
         items = uiModels,
         contentType = {

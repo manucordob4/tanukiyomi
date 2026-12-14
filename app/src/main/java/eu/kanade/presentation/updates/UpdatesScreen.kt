@@ -24,6 +24,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.isPullToRefreshEnabled
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
+import eu.kanade.presentation.more.settings.widget.segmentsOf
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
 import eu.kanade.tachiyomi.ui.updates.UpdatesViewModel
@@ -148,6 +149,9 @@ fun UpdateScreen(
                     } else {
                         // TNK -->
                         ReadableWidth { readablePadding ->
+                            val uiModels = remember(state.items, expandedGroups) { state.getUiModel(expandedGroups) }
+                            // Each day's chapters form one rounded card, so every chapter needs its place in its day
+                            val segments = remember(uiModels) { segmentsOf(uiModels) { it is UpdatesUiModel.Header } }
                             // TNK <--
                             FastScrollLazyColumn(
                                 contentPadding = contentPadding /* TNK --> */ + readablePadding /* TNK <-- */,
@@ -155,7 +159,7 @@ fun UpdateScreen(
                                 updatesLastUpdatedItem(lastUpdated)
 
                                 updatesUiItems(
-                                    uiModels = state.getUiModel(/* TNK --> */ expandedGroups /* TNK <-- */),
+                                    uiModels = /* TNK --> */ uiModels /* TNK <-- */,
                                     selectionMode = state.selectionMode,
                                     // SY -->
                                     preserveReadingPosition = preserveReadingPosition,
@@ -166,6 +170,7 @@ fun UpdateScreen(
                                     onDownloadChapter = onDownloadChapter,
                                     // TNK -->
                                     onToggleExpanded = onToggleExpanded,
+                                    segments = segments,
                                     // TNK <--
                                 )
                             }

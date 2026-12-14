@@ -51,22 +51,27 @@ fun MangaStatsCard(
     val context = LocalContext.current
     val locale = LocalLocale.current.platformLocale
     val accent = MaterialTheme.colorScheme.primary
+    val scoreFormat = remember(locale) {
+        NumberFormat.getNumberInstance(locale).apply {
+            minimumFractionDigits = 1
+            maximumFractionDigits = 2
+        }
+    }
+    val rankFormat = remember(locale) { NumberFormat.getIntegerInstance(locale) }
+    val membersFormat = remember(locale) {
+        CompactDecimalFormat.getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT)
+    }
 
     val communityFigures = communityStats?.let { stats ->
         listOfNotNull(
             stats.score?.let { score ->
-                val format = NumberFormat.getNumberInstance(locale).apply {
-                    minimumFractionDigits = 1
-                    maximumFractionDigits = 2
-                }
-                Figure(format.format(score), stringResource(MR.strings.score), accent)
+                Figure(scoreFormat.format(score), stringResource(MR.strings.score), accent)
             },
             stats.rank?.let { rank ->
-                Figure("#" + NumberFormat.getIntegerInstance(locale).format(rank), stringResource(TNKMR.strings.manga_stats_rank))
+                Figure("#" + rankFormat.format(rank), stringResource(TNKMR.strings.manga_stats_rank))
             },
             stats.members?.let { members ->
-                val format = CompactDecimalFormat.getInstance(locale, CompactDecimalFormat.CompactStyle.SHORT)
-                Figure(format.format(members), stringResource(TNKMR.strings.manga_stats_members))
+                Figure(membersFormat.format(members), stringResource(TNKMR.strings.manga_stats_members))
             },
         )
     }.orEmpty()

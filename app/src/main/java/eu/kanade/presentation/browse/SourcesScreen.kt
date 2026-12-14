@@ -79,13 +79,11 @@ fun SourcesScreen(
         else -> {
             // TNK -->
             ReadableWidth { readablePadding ->
+                val segments = remember(state.items) { segmentsOf(state.items) { it is SourceUiModel.Header } }
                 // TNK <--
                 ScrollbarLazyColumn(
                     contentPadding = contentPadding + topSmallPaddingValues /* TNK --> */ + readablePadding /* TNK <-- */,
                 ) {
-                    // TNK -->
-                    val segments = segmentsOf(state.items) { it is SourceUiModel.Header }
-                    // TNK <--
                     items(
                         items = state.items,
                         contentType = {

@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -101,6 +102,7 @@ private fun MigrateSourceList(
     // SY <--
 ) {
     // TNK -->
+    val segments = remember(list) { segmentsOf(list) { false } }
     ReadableWidth { readablePadding ->
         // TNK <--
         ScrollbarLazyColumn(
@@ -146,9 +148,6 @@ private fun MigrateSourceList(
                 }
             }
 
-            // TNK -->
-            val segments = segmentsOf(list) { false }
-            // TNK <--
             items(
                 items = list,
                 key = { (source, _) -> "migrate-${source.id}" },
