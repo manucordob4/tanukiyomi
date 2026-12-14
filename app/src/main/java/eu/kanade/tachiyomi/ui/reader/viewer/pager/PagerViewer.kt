@@ -368,7 +368,9 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         val previous = tracker.currentPage
         val page = adapter.items.getOrNull(position)
         // The colour around a chapter transition stays the page's before it
-        (page as? ReaderPage)?.let(::cachedBackground)?.let { pageBackgroundColor.value = it.representativeColor() }
+        val extraPage = pagerItems.joinedItems.getOrNull(position)?.second as? ReaderPage
+        (page as? ReaderPage)?.let { cachedBackground(it, extraPage) }
+            ?.let { pageBackgroundColor.value = it.representativeColor() }
         if (page != null && page != previous) {
             (previous as? ReaderPage)?.let { pendingPanelReset = it }
             // Without a page transition the pager never leaves idle, so reset straight away
@@ -574,9 +576,12 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
 
     // TNK -->
 
-    /** Automatic backgrounds already worked out, so a page coming back into view shows its own at once. */
-    private val pageBackgrounds = object : LinkedHashMap<ReaderPage, Drawable>(0, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ReaderPage, Drawable>?) =
+    /**
+     * Automatic backgrounds already worked out, so a page coming back into view shows its own at once. A page shown
+     * with another has the pair's background, so pairs are kept apart from the page alone.
+     */
+    private val pageBackgrounds = object : LinkedHashMap<Pair<ReaderPage, ReaderPage?>, Drawable>(0, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<ReaderPage, ReaderPage?>, Drawable>?) =
             size > MAX_CACHED_BACKGROUNDS
     }
 
@@ -586,7 +591,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     /** The colour standing for the shown page's automatic background, painted behind the pages and system bars. */
     override val pageBackgroundColor = MutableStateFlow<Int?>(null)
 
-    fun cachedBackground(page: ReaderPage): Drawable? = synchronized(pageBackgrounds) { pageBackgrounds[page] }
+    fun cachedBackground(page: ReaderPage, extraPage: ReaderPage?): Drawable? =
+        synchronized(pageBackgrounds) { pageBackgrounds[page to extraPage] }
 
     /**
      * [background], unless it is a grey close to the colour most of [page]'s chapter has, such as a scan's grey
@@ -607,8 +613,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     }
 
     /** Keeps [background] for [page] and, when it's the page on screen, shows its colour around it. */
-    fun onPageBackground(page: ReaderPage, background: Drawable) {
-        synchronized(pageBackgrounds) { pageBackgrounds[page] = background }
+    fun onPageBackground(page: ReaderPage, extraPage: ReaderPage?, background: Drawable) {
+        synchronized(pageBackgrounds) { pageBackgrounds[page to extraPage] = background }
         if (adapter.items.getOrNull(pager.currentItem) == page) {
             pageBackgroundColor.value = background.representativeColor()
         }

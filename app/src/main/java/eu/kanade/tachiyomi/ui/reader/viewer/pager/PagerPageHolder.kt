@@ -24,7 +24,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
@@ -122,7 +124,7 @@ class PagerPageHolder(
         setPadding(0, verticalInset, 0, verticalInset)
         // A page seen before shows its background straight away, not after its image loads again
         if (viewer.general.automaticBackground) {
-            viewer.cachedBackground(page)?.let {
+            viewer.cachedBackground(page, extraPage)?.let {
                 pageBackground = it
                 background = it
             }
@@ -199,6 +201,7 @@ class PagerPageHolder(
      * Called when the page is queued.
      */
     private fun setQueued() {
+        /* TNK --> */ shownStreams = null /* TNK <-- */
         initProgressIndicator()
         progressIndicator?.show()
         removeErrorLayout()
@@ -208,6 +211,7 @@ class PagerPageHolder(
      * Called when the page is loading.
      */
     private fun setLoading() {
+        /* TNK --> */ shownStreams = null /* TNK <-- */
         initProgressIndicator()
         progressIndicator?.show()
         removeErrorLayout()
@@ -217,6 +221,7 @@ class PagerPageHolder(
      * Called when the page is downloading.
      */
     private fun setDownloading() {
+        /* TNK --> */ shownStreams = null /* TNK <-- */
         initProgressIndicator()
         progressIndicator?.show()
         removeErrorLayout()
@@ -230,6 +235,20 @@ class PagerPageHolder(
         // Shown before its pair loads, the first page would jump from alone to paired; the pair's own load shows both
         val pairedPage = extraPage
         if (pairedPage != null && pairedPage.status != Page.State.Ready && pairedPage.status !is Page.State.Error) return
+        // Both pages of a pair already loaded report ready at once; the pair is decoded and merged only once
+        val streams = page.stream to extraPage?.stream
+        imageLock.withLock {
+            if (streams == shownStreams) return
+            showImage()
+            shownStreams = streams
+        }
+    }
+
+    /** The page streams [showImage] last showed, forgotten when a page loads again. */
+    private var shownStreams: Pair<Any?, Any?>? = null
+    private val imageLock = Mutex()
+
+    private suspend fun showImage() {
         // TNK <--
         // SY -->
         if (extraPage == null) {
@@ -291,7 +310,7 @@ class PagerPageHolder(
                 isSpread = viewer.config.doublePages && !isAnimated && ImageUtil.isWideImage(source)
                 // TNK <--
                 val background = if (!isAnimated && viewer.general.automaticBackground) {
-                    ImageUtil.chooseBackground(
+                    /* TNK --> */ viewer.cachedBackground(page, extraPage) ?: /* TNK <-- */ ImageUtil.chooseBackground(
                         context,
                         source.peek().inputStream(),
                         /* TNK --> */ viewer.general.backgroundStyle,
@@ -333,7 +352,7 @@ class PagerPageHolder(
                 if (!isAnimated) {
                     pageBackground = background
                     // TNK -->
-                    background?.let { viewer.onPageBackground(page, it) }
+                    background?.let { viewer.onPageBackground(page, extraPage, it) }
                     // TNK <--
                 }
                 removeErrorLayout()
@@ -664,6 +683,7 @@ class PagerPageHolder(
      * Called when the page has an error.
      */
     private fun setError(error: Throwable?) {
+        /* TNK --> */ shownStreams = null /* TNK <-- */
         progressIndicator?.hide()
         showErrorLayout(error)
     }
