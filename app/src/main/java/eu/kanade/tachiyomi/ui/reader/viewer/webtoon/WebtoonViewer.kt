@@ -210,6 +210,14 @@ class WebtoonViewer(
             if (old != null && old.theme != new.theme) {
                 ActivityCompat.recreate(activity)
             }
+            // TNK -->
+            if (
+                old != null &&
+                (old.backgroundStyle != new.backgroundStyle || old.dimPaperAtNight != new.dimPaperAtNight)
+            ) {
+                refreshAdapter()
+            }
+            // TNK <--
         }
         settingsViewModel.longStrip.collectChanges(scope) { old, new ->
             if (old != null && old.cropBorders != new.cropBorders) {
