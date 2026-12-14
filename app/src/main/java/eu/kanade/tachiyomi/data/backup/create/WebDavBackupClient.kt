@@ -6,8 +6,10 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.CookieJar
 import okhttp3.Credentials
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -16,6 +18,7 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okhttp3.logging.HttpLoggingInterceptor
 import okio.BufferedSink
 import okio.source
 import org.jsoup.Jsoup
@@ -26,6 +29,7 @@ import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.i18n.tnk.TNKMR
 import java.io.File
 import java.io.IOException
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -44,7 +48,16 @@ class WebDavBackupClient(
 ) {
 
     // Redirects are followed by hand: OkHttp turns a redirected PUT into a GET and drops PROPFIND on a 307 or 308.
+    // The app's logger may print the Basic Auth header, its call timeout cuts long transfers, and its cookies and
+    // Cloudflare handling are for sources.
     private val client = networkHelper.client.newBuilder()
+        .apply {
+            interceptors().removeAll { it is CloudflareInterceptor }
+            networkInterceptors().removeAll { it is HttpLoggingInterceptor }
+        }
+        .cookieJar(CookieJar.NO_COOKIES)
+        .cache(null)
+        .callTimeout(Duration.ZERO)
         .connectTimeout(30.seconds)
         .readTimeout(2.minutes)
         .writeTimeout(2.minutes)
