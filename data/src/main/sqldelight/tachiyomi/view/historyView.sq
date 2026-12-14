@@ -60,7 +60,11 @@ ON chapter.id = historyView.chapterId
 WHERE historyView.readAt IS NOT NULL
 AND maxReadAtChapterId = historyView.chapterId
 AND lower(historyView.title) LIKE ('%' || :query || '%')
-ORDER BY readAt DESC;
+ORDER BY readAt DESC
+-- TNK -->
+LIMIT :limit
+-- TNK <--
+;
 
 getLatestHistory:
 SELECT

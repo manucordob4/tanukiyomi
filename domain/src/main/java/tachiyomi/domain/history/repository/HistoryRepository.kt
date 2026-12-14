@@ -10,7 +10,8 @@ import kotlin.time.Instant
 
 interface HistoryRepository {
 
-    fun getHistory(query: String): Flow<List<HistoryWithRelations>>
+    /** A negative [limit] returns every entry. */
+    fun getHistory(query: String, /* TNK --> */ limit: Long = -1 /* TNK <-- */): Flow<List<HistoryWithRelations>>
 
     suspend fun getLastHistory(): HistoryWithRelations?
 

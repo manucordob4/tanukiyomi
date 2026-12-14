@@ -28,9 +28,9 @@ class HistoryRepositoryImpl(
     private val database: Database,
 ) : HistoryRepository {
 
-    override fun getHistory(query: String): Flow<List<HistoryWithRelations>> {
+    override fun getHistory(query: String, /* TNK --> */ limit: Long /* TNK <-- */): Flow<List<HistoryWithRelations>> {
         return database.historyViewQueries
-            .history(query, HistoryMapper::mapHistoryWithRelations)
+            .history(query, /* TNK --> */ limit, /* TNK <-- */ HistoryMapper::mapHistoryWithRelations)
             .subscribeToList()
     }
 

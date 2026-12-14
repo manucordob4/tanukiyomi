@@ -54,7 +54,7 @@ class TodayViewModel(
     private val _events = Channel<Event>(Channel.UNLIMITED)
     val events: Flow<Event> = _events.receiveAsFlow()
 
-    private val history = getHistory.subscribe("")
+    private val history = getHistory.subscribe("", limit = (CONTINUE_CANDIDATES + IN_PROGRESS_COUNT).toLong())
         // Reading a chapter changes history, and the week's figures with it
         .onEach { refreshReadingWeek() }
         .catch { logcat(LogPriority.ERROR, it) }

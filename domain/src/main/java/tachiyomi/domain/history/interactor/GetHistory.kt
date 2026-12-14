@@ -17,8 +17,8 @@ class GetHistory(
         return repository.getHistoryByMangaId(mangaId)
     }
 
-    fun subscribe(query: String): Flow<List<HistoryWithRelations>> {
-        return repository.getHistory(query)
+    fun subscribe(query: String, /* TNK --> */ limit: Long = -1 /* TNK <-- */): Flow<List<HistoryWithRelations>> {
+        return repository.getHistory(query, /* TNK --> */ limit /* TNK <-- */)
     }
 
     // TNK -->
