@@ -44,13 +44,21 @@ class WebDavChapterSyncWorker(context: Context, workerParams: WorkerParameters) 
 
         val mangaId = inputData.getLong(MANGA_ID_KEY, ALL_ENTRIES)
         val entries = if (mangaId == ALL_ENTRIES) getFavorites.await() else listOfNotNull(getManga.await(mangaId))
-        return try {
-            entries.forEach { chapterSync.upload(it, sourceManager.getOrStub(it.source)) }
-            Result.success()
-        } catch (e: IOException) {
-            logcat(LogPriority.ERROR, e)
+        // One entry failing leaves the others to upload
+        val failed = entries.count { manga ->
+            try {
+                chapterSync.upload(manga, sourceManager.getOrStub(manga.source))
+                false
+            } catch (e: IOException) {
+                logcat(LogPriority.ERROR, e) { "WebDAV chapter sync failed for ${manga.id}" }
+                true
+            }
+        }
+        return when {
+            failed == 0 -> Result.success()
             // Uploads skip what the server already has, so a retry resumes where this one stopped
-            if (runAttemptCount < MAX_ATTEMPTS) Result.retry() else Result.failure()
+            runAttemptCount < MAX_ATTEMPTS -> Result.retry()
+            else -> Result.failure()
         }
     }
 
