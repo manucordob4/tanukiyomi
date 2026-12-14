@@ -91,6 +91,7 @@ class PageCurlView(context: Context) : TextureView(context), TextureView.Surface
         if (page != null && page !== turning) return
         turning.alpha = 1f
         turningPage = null
+        capturedPage = null
         pageReady = false
         shown = false
         // Otherwise the next turn would show this one's last frame until its own is drawn
