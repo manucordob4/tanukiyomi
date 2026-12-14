@@ -29,8 +29,10 @@ import tachiyomi.core.common.util.system.panel.GrayImage
 import java.io.File
 import java.io.InputStream
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sqrt
 
 object ImageUtil {
 
@@ -343,7 +345,14 @@ object ImageUtil {
         // TNK <--
     ): Drawable {
         val image = try {
-            ImageDecoder.open(imageStream).use { it.decodeNext() to it.isHdr }.let { (res, hdr) ->
+            ImageDecoder.open(imageStream).use { decoder ->
+                // TNK -->
+                // A long strip decoded whole takes hundreds of MB only to pick a colour
+                val pixels = decoder.width.toLong() * decoder.height
+                val sampleSize = max(1, ceil(sqrt(pixels.toDouble() / MAX_BACKGROUND_PIXELS)).toInt())
+                decoder.decode(null, sampleSize) to decoder.isHdr
+                // TNK <--
+            }.let { (res, hdr) ->
                 res.use {
                     val config = if (hdr) Bitmap.Config.RGBA_F16 else Bitmap.Config.ARGB_8888
                     createBitmap(res.width, res.height, config).also { bitmap ->
@@ -369,6 +378,10 @@ object ImageUtil {
             image.recycle()
         }
     }
+
+    // TNK -->
+    private const val MAX_BACKGROUND_PIXELS = 4_000_000
+    // TNK <--
 
     private fun chooseBackground(context: Context, image: Bitmap, /* TNK --> */ splitSides: Boolean = true /* TNK <-- */): Drawable {
         val whiteColor = Color.WHITE
