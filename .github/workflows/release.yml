@@ -41,15 +41,11 @@ jobs:
       - name: Set up gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Write google-services.json and client_secrets.json
+      - name: Write client_secrets.json
         env:
-          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
           CLIENT_SECRETS_JSON: ${{ secrets.CLIENT_SECRETS_JSON }}
         run: |
-          # Both are optional: without the first the build leaves Firebase out, without the second Google Drive sync can't sign in
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-          fi
+          # Optional: without it Google Drive sync can't sign in
           if [ -n "$CLIENT_SECRETS_JSON" ]; then
             # The folder holds only this gitignored file, so a fresh clone lacks it
             mkdir -p app/src/main/assets

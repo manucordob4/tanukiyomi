@@ -92,7 +92,6 @@ import eu.kanade.tachiyomi.ui.library.LibraryUpdateErrorsRoute
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
-import eu.kanade.tachiyomi.util.system.isPreviewBuildType
 import eu.kanade.tachiyomi.util.view.blurBehindDialogs
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import exh.debug.DebugToggles
@@ -103,7 +102,6 @@ import exh.source.BlacklistedSources
 import exh.source.EH_SOURCE_ID
 import exh.source.EXH_SOURCE_ID
 import exh.source.ExhPreferences
-import exh.syDebugVersion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -252,7 +250,6 @@ import kotlin.time.TimeSource
         // TNK <--
 
         if (isLaunch) {
-            addAnalytics()
             // TNK -->
             NativeCrashReport.takeUnreported(this)?.let { report ->
                 GlobalExceptionHandler.launchActivity(applicationContext, CrashActivity::class.java, report)
@@ -771,16 +768,6 @@ import kotlin.time.TimeSource
         return (scheme == "tachiyomi" && data?.host == "add-repo") ||
             (scheme == "mihon" && data?.host == "extension-store")
     }
-
-    // SY -->
-    private fun addAnalytics() {
-        if (!BuildConfig.DEBUG && isPreviewBuildType) {
-            /* TNK --> */
-            mihon.core.firebase.FirebaseConfig.setUserProperty("preview_version", syDebugVersion)
-            /* TNK <-- */
-        }
-    }
-    // SY <--
 
     companion object {
         const val INTENT_SEARCH = "eu.kanade.tachiyomi.SEARCH"

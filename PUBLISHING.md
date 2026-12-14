@@ -60,11 +60,10 @@ In **Settings → Secrets and variables → Actions → New repository secret**,
 | `KEY_ALIAS` | The alias given to `keytool` (`tanukiyomi` above) | Yes |
 | `KEY_STORE_PASSWORD` | The keystore password | Yes |
 | `KEY_PASSWORD` | The key password | Yes |
-| `GOOGLE_SERVICES_JSON` | The full text of `google-services.json` | No, see section 7 |
-| `CLIENT_SECRETS_JSON` | The full text of `client_secrets.json` | No, see section 8 |
+| `CLIENT_SECRETS_JSON` | The full text of `client_secrets.json` | No, see section 7 |
 
 With the GitHub CLI you can do the same from a terminal, for example
-`gh secret set SIGNING_KEY < tanukiyomi-release.jks.base64` or `gh secret set GOOGLE_SERVICES_JSON < google-services.json`.
+`gh secret set SIGNING_KEY < tanukiyomi-release.jks.base64` or `gh secret set CLIENT_SECRETS_JSON < client_secrets.json`.
 
 ## 5. Make a release
 
@@ -80,7 +79,7 @@ With the GitHub CLI you can do the same from a terminal, for example
 `release.yml` then:
 
 - fails at once if the tag isn't `v<versionName>`;
-- writes `google-services.json` and `client_secrets.json` from the secrets, when set;
+- writes `client_secrets.json` from its secret, when set;
 - runs `assembleRelease` and signs the APKs with `apksigner`;
 - creates a GitHub Release named `Tanukiyomi v1.0.0` with `Tanukiyomi-universal.apk`, `Tanukiyomi-arm64-v8a.apk`,
   `Tanukiyomi-armeabi-v7a.apk`, `Tanukiyomi-x86.apk` and `Tanukiyomi-x86_64.apk`, and a changelog made of
@@ -125,25 +124,7 @@ Tanukiyomi adds migrations `55.sqm`–`63.sqm` (`Database.Schema.version = 64`) 
 
 `sylibs.jxlCoder` (`io.github.awxkee:jxl-coder:2.6.1`, used for optional lossless JPEG/PNG re-encoding on download) bundles ~5 MB of native `.so` libraries per ABI (~20.7 MB uncompressed / ~9.1 MB compressed in `Tanukiyomi-universal.apk`).
 
-## 7. Firebase (optional)
-
-Release builds include the Google Services / Crashlytics plugins and SDKs only when `app/google-services.json` exists.
-Without the file, release and `foss` builds exclude the Firebase dependencies and `FirebaseConfig` stays disabled:
-`FirebaseApp.initializeApp` is skipped, nothing is initialized or sent, and the **Analytics and Crash logs** options in
-**Settings → Security and privacy** and onboarding are hidden.
-
-To use Firebase:
-
-1. In the [Firebase console](https://console.firebase.google.com/), create a project and add an Android app with the
-   package name `app.tanukiyomi`.
-2. Download `google-services.json`, put it at `app/google-services.json` for local release builds (it's gitignored)
-   and save its text as the `GOOGLE_SERVICES_JSON` secret.
-3. Enable Crashlytics and Analytics in the console.
-
-If you publish builds with Firebase, update the **Privacy** section of `README.md` if you collect more than it says;
-the About screen's privacy policy link opens that section.
-
-## 8. Google Drive sync (optional)
+## 7. Google Drive sync (optional)
 
 Google Drive sync and backup upload read `app/src/main/assets/client_secrets.json` (gitignored). Without it the
 app works, but signing in to Google Drive fails.

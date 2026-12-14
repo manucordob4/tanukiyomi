@@ -436,15 +436,12 @@ Debug builds need no extra files:
 ./gradlew assembleDebug
 ```
 
-Release builds use Firebase (Analytics and Crashlytics) only when `app/google-services.json` is present; without it
-they build and run with Firebase turned off. See [PUBLISHING.md](PUBLISHING.md) for signing and releasing.
+See [PUBLISHING.md](PUBLISHING.md) for signing and releasing.
 
 ## Privacy
 
-Tanukiyomi has no servers of its own. Release builds made with a Firebase configuration can send crash reports and
-anonymous usage data to Firebase; turn both off in **More → Settings → Security and privacy**. Debug builds and
-builds without Firebase send nothing. Sources, trackers and sync services you sign in to get the data they need
-to work.
+Tanukiyomi has no servers of its own and sends no analytics or crash reports. Sources, trackers and sync services
+you sign in to get the data they need to work.
 
 ## Credits
 

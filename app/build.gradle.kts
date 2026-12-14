@@ -22,20 +22,6 @@ plugins {
     id("com.github.ben-manes.versions")
 }
 
-// TNK -->
-// Without the file a release build leaves Firebase out instead of failing, and FirebaseConfig stays disabled
-val hasGoogleServices = file("google-services.json").exists()
-if (
-    hasGoogleServices &&
-    gradle.startParameter.taskRequests.toString().let { it.contains("Release") || it.contains("assemble") }
-) {
-    pluginManager.apply {
-        apply(libs.plugins.google.services.get().pluginId)
-        apply(libs.plugins.firebase.crashlytics.get().pluginId)
-    }
-}
-// TNK <--
-
 android {
     namespace = "eu.kanade.tachiyomi"
 
@@ -95,19 +81,6 @@ android {
     }
 
     sourceSets {
-        // TNK -->
-        val releaseSources = if (hasGoogleServices) "src/release/java" else "src/foss/java"
-        // Kotlin keeps its own list with src/release/java in it, so both lists must be replaced
-        getByName("release").java.directories.apply {
-            clear()
-            add(releaseSources)
-        }
-        getByName("release").kotlin.directories.apply {
-            clear()
-            add(releaseSources)
-        }
-        // TNK <--
-        getByName("foss").java.directories.add("src/foss/java")
         getByName("debug").java.directories.add("src/debug/java")
         getByName("benchmark").java.directories.add("src/debug/java")
         // TNK -->
@@ -332,11 +305,6 @@ dependencies {
     // Logging
     implementation(libs.logcat)
 
-    // Crash reports/analytics
-//    "standardImplementation"(platform(libs.firebase.bom))
-//    "standardImplementation"(libs.firebase.analytics)
-//    "standardImplementation"(libs.firebase.crashlytics)
-
     // Shizuku
     implementation(libs.bundles.shizuku)
 
@@ -358,15 +326,6 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 
     // SY -->
-    // Firebase (EH)
-    // TNK -->
-    if (hasGoogleServices) {
-        "releaseImplementation"(platform(libs.firebase.bom))
-        "releaseImplementation"(libs.firebase.analytics)
-        "releaseImplementation"(libs.firebase.crashlytics)
-    }
-    // TNK <--
-
     // Better logging (EH)
     implementation(sylibs.xlog)
 
