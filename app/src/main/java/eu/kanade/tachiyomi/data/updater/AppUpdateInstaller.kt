@@ -45,30 +45,45 @@ class AppUpdateInstaller(
         val apk = File(dir, "$name.apk")
         if (apk.exists()) return@withContext apk
         // Partial downloads of other links are older releases
-        dir.listFiles { file -> file.name.startsWith("update") && file.name != "$name.part" }?.forEach { it.delete() }
+        dir.listFiles { file -> file.name.startsWith("update") && !file.name.startsWith("$name.") }?.forEach { it.delete() }
 
         val part = File(dir, "$name.part")
+        // The ETag or Last-Modified of the partial download, so the server sends the rest only of that same file
+        val validator = File(dir, "$name.validator")
         val offset = part.length()
         val listener = object : ProgressListener {
             var lastProgress = -1
             override fun update(bytesRead: Long, contentLength: Long, done: Boolean) {
                 if (contentLength <= 0) return
-                val progress = (100 * (offset + bytesRead) / (offset + contentLength)).toInt()
+                val progress = (100 * bytesRead / contentLength).toInt()
                 if (progress != lastProgress) {
                     lastProgress = progress
                     onProgress(progress)
                 }
             }
         }
-        val headers = if (offset > 0) Headers.headersOf("Range", "bytes=$offset-") else Headers.headersOf()
-        network.client.newCachelessCallWithProgress(GET(link, headers), listener).await().use { response ->
-            // A server that ignores the range sends the whole file again
+        val headers = if (offset > 0 && validator.exists()) {
+            Headers.headersOf("If-Range", validator.readText())
+        } else {
+            Headers.headersOf()
+        }
+        val call = network.client.newCachelessCallWithProgress(GET(link, headers), listener, existingSize = offset)
+        call.await().use { response ->
+            // A server that ignores the range, or whose file changed, sends the whole file again
             val append = when (response.code) {
                 206 -> true
-                200 -> false
+                200 -> {
+                    val etag = response.header("ETag")?.takeUnless { it.startsWith("W/") }
+                    val newValidator = etag ?: response.header("Last-Modified")
+                    if (newValidator != null) validator.writeText(newValidator) else validator.delete()
+                    false
+                }
                 else -> {
                     // 416: the partial file is already complete or broken, so the next try starts over
-                    if (response.code == 416) part.delete()
+                    if (response.code == 416) {
+                        part.delete()
+                        validator.delete()
+                    }
                     throw IOException("HTTP ${response.code}")
                 }
             }
@@ -85,6 +100,7 @@ class AppUpdateInstaller(
             }
         }
         if (!part.renameTo(apk)) throw IOException("Can't move the downloaded update into place")
+        validator.delete()
         apk
     }
 
