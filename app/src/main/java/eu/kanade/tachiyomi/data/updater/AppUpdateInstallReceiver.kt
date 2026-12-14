@@ -76,7 +76,7 @@ class AppUpdateInstallReceiver : BroadcastReceiver() {
             else -> {
                 val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 logcat(LogPriority.ERROR) { "App update install failed ($status): $message" }
-                context.toast(message)
+                context.toast(message ?: context.stringResource(MR.strings.unknown_error))
             }
         }
     }
