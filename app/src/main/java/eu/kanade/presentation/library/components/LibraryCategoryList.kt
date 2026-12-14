@@ -195,7 +195,7 @@ private fun LazyGridScope.categoryHeader(
                         IconButton(onClick = onClickReorder) {
                             Icon(
                                 imageVector = MaterialSymbols.Rounded.DragHandle,
-                                contentDescription = stringResource(MR.strings.action_sort),
+                                contentDescription = stringResource(TNKMR.strings.action_reorder),
                             )
                         }
                     }
