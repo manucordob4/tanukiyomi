@@ -70,7 +70,6 @@ fun ContinueReadingCarousel(
             ) {
                 MangaCover.Book(
                     data = item.coverData,
-                    contentDescription = item.title,
                     modifier = Modifier.fillMaxHeight(),
                 )
                 Column(

@@ -219,7 +219,6 @@ private fun ContinueReadingPanel(
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             MangaCover.Book(
                 data = item.coverData,
-                contentDescription = item.title,
                 modifier = Modifier.width(104.dp),
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -378,7 +377,6 @@ private fun InProgressRow(
                 ) {
                     MangaCover.Book(
                         data = item.coverData,
-                        contentDescription = item.title,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
@@ -419,7 +417,6 @@ private fun NewChapterRow(
     ) {
         MangaCover.Square(
             data = update.coverData,
-            contentDescription = update.mangaTitle,
             modifier = Modifier.size(48.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
