@@ -181,7 +181,15 @@ class WebDavBackupClient(
             if (!redirectKeepsCredentials(request.url, target)) {
                 throw WebDavException("Refusing unsafe redirect to ${target.scheme}://${target.host}:${target.port}")
             }
-            current = current.newBuilder().url(target).build()
+            val destination = current.header("Destination")?.toHttpUrlOrNull()
+            current = current.newBuilder()
+                .url(target)
+                .apply {
+                    if (destination != null) {
+                        header("Destination", redirectedDestination(current.url, target, destination).toString())
+                    }
+                }
+                .build()
         }
         throw IOException("Too many redirects")
     }
@@ -209,6 +217,34 @@ internal fun redirectKeepsCredentials(original: HttpUrl, target: HttpUrl): Boole
         original.port == HttpUrl.defaultPort(original.scheme) &&
         target.port == HttpUrl.defaultPort(target.scheme)
     return samePort || defaultUpgrade
+}
+
+/**
+ * The MOVE [destination] moved the way a redirect from [from] to [to] moved the request: the new origin, and the
+ * path prefix the redirect replaced swapped in.
+ */
+internal fun redirectedDestination(from: HttpUrl, to: HttpUrl, destination: HttpUrl): HttpUrl {
+    val sameOrigin = destination.scheme == from.scheme && destination.host == from.host && destination.port == from.port
+    if (!sameOrigin) return destination
+
+    val fromSegments = from.encodedPathSegments
+    val toSegments = to.encodedPathSegments
+    val sharedSuffix = fromSegments.reversed().zip(toSegments.reversed()).takeWhile { (a, b) -> a == b }.size
+    val fromPrefix = fromSegments.dropLast(sharedSuffix)
+    val toPrefix = toSegments.dropLast(sharedSuffix)
+
+    val destinationSegments = destination.encodedPathSegments
+    val newSegments = if (destinationSegments.take(fromPrefix.size) == fromPrefix) {
+        toPrefix + destinationSegments.drop(fromPrefix.size)
+    } else {
+        destinationSegments
+    }
+    return destination.newBuilder()
+        .scheme(to.scheme)
+        .host(to.host)
+        .port(to.port)
+        .encodedPath("/" + newSegments.joinToString("/"))
+        .build()
 }
 
 /** The folder as a collection URL, ending in a slash. */

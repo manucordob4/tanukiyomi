@@ -127,4 +127,26 @@ class WebDavBackupClientTest {
 
         parsePropfindFileNames(xml, folder) shouldBe listOf("valid.tachibk")
     }
+
+    @Test
+    fun `moves the MOVE destination along with a redirect`() {
+        val from = "http://dav.example.com/files/me/Chapters/a.cbz.part".toHttpUrl()
+        val destination = "http://dav.example.com/files/me/Chapters/a.cbz".toHttpUrl()
+
+        redirectedDestination(from, "https://dav.example.com/files/me/Chapters/a.cbz.part".toHttpUrl(), destination) shouldBe
+            "https://dav.example.com/files/me/Chapters/a.cbz".toHttpUrl()
+        redirectedDestination(from, "http://dav.example.com/dav/files/me/Chapters/a.cbz.part".toHttpUrl(), destination) shouldBe
+            "http://dav.example.com/dav/files/me/Chapters/a.cbz".toHttpUrl()
+        redirectedDestination(from, "http://dav.example.com/remote/me/Chapters/a.cbz.part".toHttpUrl(), destination) shouldBe
+            "http://dav.example.com/remote/me/Chapters/a.cbz".toHttpUrl()
+    }
+
+    @Test
+    fun `keeps the MOVE destination path when the redirect renames the file`() {
+        val from = "http://dav.example.com/files/a.cbz.part".toHttpUrl()
+        val destination = "http://dav.example.com/files/a.cbz".toHttpUrl()
+
+        redirectedDestination(from, "https://dav.example.com/other/b.part".toHttpUrl(), destination) shouldBe
+            "https://dav.example.com/files/a.cbz".toHttpUrl()
+    }
 }
