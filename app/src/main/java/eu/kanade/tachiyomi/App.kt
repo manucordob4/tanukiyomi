@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.Application
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -10,6 +11,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
+import androidx.core.content.getSystemService
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
@@ -343,7 +345,12 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     override fun onStop(owner: LifecycleOwner) {
         SecureActivityDelegate.onApplicationStopped(this)
         // TNK -->
-        uiPreferences.appIcon.get().apply(this)
+        // A login page, browser tab or file picker on top of the app's task closes with the task when its icon is
+        // switched, before it can return its result
+        val isOtherAppInOwnTask = getSystemService<ActivityManager>()!!.appTasks.any { task ->
+            task.taskInfo?.topActivity?.let { it.packageName != packageName } == true
+        }
+        if (!isOtherAppInOwnTask) uiPreferences.appIcon.get().apply(this)
         // TNK <--
     }
 
