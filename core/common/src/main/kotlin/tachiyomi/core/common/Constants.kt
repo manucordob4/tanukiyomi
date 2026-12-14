@@ -7,7 +7,10 @@ object Constants {
 
     const val MANGA_EXTRA = "manga"
 
-    const val MAIN_ACTIVITY = "eu.kanade.tachiyomi.ui.main.MainActivity"
+    // TNK -->
+    // MainActivity is a launcher alias that is disabled when another app icon is chosen
+    const val MAIN_ACTIVITY = "eu.kanade.tachiyomi.ui.main.MainActivityHost"
+    // TNK <--
 
     // Shortcut actions
     const val SHORTCUT_LIBRARY = "eu.kanade.tachiyomi.SHOW_LIBRARY"
