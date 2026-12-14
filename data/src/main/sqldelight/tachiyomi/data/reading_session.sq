@@ -13,6 +13,8 @@ CREATE TABLE reading_session(
 
 CREATE INDEX reading_session_started_at_index ON reading_session(started_at);
 CREATE INDEX reading_session_manga_id_index ON reading_session(manga_id);
+-- Removing a chapter's history removes its sessions
+CREATE INDEX reading_session_chapter_id_index ON reading_session(chapter_id);
 
 insert:
 INSERT INTO reading_session(manga_id, chapter_id, started_at, duration)

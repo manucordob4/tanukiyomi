@@ -1,0 +1,3 @@
+-- Tanukiyomi-specific file
+
+CREATE INDEX IF NOT EXISTS reading_session_chapter_id_index ON reading_session(chapter_id);
