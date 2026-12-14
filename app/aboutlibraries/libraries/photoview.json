@@ -1,0 +1,9 @@
+{
+  "uniqueId": "com.github.chrisbanes:PhotoView",
+  "developers": [
+    { "name": "Chris Banes" }
+  ],
+  "name": "PhotoView",
+  "website": "https://github.com/Baseflow/PhotoView",
+  "licenses": ["Apache-2.0"]
+}
