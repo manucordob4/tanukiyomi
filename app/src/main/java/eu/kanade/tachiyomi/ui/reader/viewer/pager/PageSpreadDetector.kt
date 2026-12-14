@@ -3,8 +3,9 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.pager
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import ca.mpreg.imagedecoder.ImageDecoder
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import tachiyomi.core.common.util.system.ImageUtil.toBitmap
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -34,15 +35,13 @@ internal object PageSpreadDetector {
     private fun decode(page: ReaderPage): Bitmap? {
         val stream = page.stream ?: return null
         return try {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            stream().use { BitmapFactory.decodeStream(it, null, bounds) }
-            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-            val sample = max(bounds.outWidth, bounds.outHeight) / MAX_DECODE_SIZE
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = max(1, Integer.highestOneBit(sample))
-                inPreferredConfig = Bitmap.Config.ARGB_8888
+            // The reader's own decoder, so JPEG XL and AVIF spreads are found too
+            ImageDecoder.open(stream()).use { decoder ->
+                // Its frames are 16-bit per channel, which the 8-bit copy below can't take
+                if (decoder.isHdr || decoder.width <= 0 || decoder.height <= 0) return null
+                val sampleSize = max(1, max(decoder.width, decoder.height) / MAX_DECODE_SIZE)
+                decoder.decode(null, sampleSize).use { it.toBitmap() }
             }
-            stream().use { BitmapFactory.decodeStream(it, null, options) }
         } catch (_: Exception) {
             null
         }

@@ -37,9 +37,12 @@ import eu.kanade.tachiyomi.ui.reader.viewer.position
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -384,11 +387,15 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     /** Chapters already re-paired for a spread, so differing spreads in one chapter can't flip it back and forth. */
     private val spreadPairedChapterIds = mutableSetOf<Long>()
 
+    /** The check for the pair shown, replaced when another pair is shown. */
+    private var spreadCheckJob: Job? = null
+
     /**
      * Shifts the double pages once per chapter when the shown pair's second page is the first half of a spread whose
      * other half sits in the next pair.
      */
     private fun checkSpreadPairing(position: Int) {
+        spreadCheckJob?.cancel()
         if (!config.doublePages || !config.detectSplitSpreads) return
         val (firstItem, secondItem) = pagerItems.joinedItems.getOrNull(position) ?: return
         val first = firstItem as? ReaderPage ?: return
@@ -397,9 +404,11 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         val chapterId = first.chapter.chapter.id ?: return
         if (chapterId in spreadPairedChapterIds) return
         val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return
-        if (listOf(first, second, next).any { it.status != Page.State.Ready }) return
         val isR2L = (this is R2LPagerViewer) xor config.invertDoublePages
-        scope.launch {
+        spreadCheckJob = scope.launch {
+            // Pages still loading are checked once they're ready, as long as the pair is shown
+            combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
+                .first { statuses -> statuses.all { it == Page.State.Ready } }
             val misPaired = withContext(Dispatchers.Default) {
                 try {
                     PageSpreadDetector.isSpread(second, next, isR2L) &&
@@ -418,7 +427,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
                 // Rather than shifting every pair, the shown first page stands alone: nothing is skipped or shown
                 // twice, the spread comes next and other chapters keep their pairs
                 pagerItems.pagesToIsolate += first
-                setChaptersInternal(chapters)
+                // Through the tracker, so a pager still settling isn't reset under a page turn
+                setChapters(chapters)
             }
         }
     }
@@ -436,6 +446,10 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      * Sets the active [chapters] on this pager.
      */
     private fun setChaptersInternal(chapters: ViewerChapters) {
+        // TNK -->
+        // The pages are rebuilt, so a turn in progress would freeze on a captured page that no longer exists
+        pageCurl?.stop()
+        // TNK <--
         // Remove listener so the change in item doesn't trigger it
         pager.removeOnPageChangeListener(pagerListener)
 
@@ -619,6 +633,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
      */
     private fun refreshAdapter() {
         // TNK -->
+        pageCurl?.stop()
         // A changed style or theme makes the backgrounds worked out so far stale
         synchronized(pageBackgrounds) { pageBackgrounds.clear() }
         synchronized(chapterColors) { chapterColors.clear() }
