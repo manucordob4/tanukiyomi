@@ -14,6 +14,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
+import androidx.work.WorkManager
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -59,7 +60,10 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
@@ -243,27 +247,40 @@ import eu.kanade.tachiyomi.source.model.Filter as SourceModelFilter
     private val snapshotStore = BrowseSnapshotStore(context)
 
     val hasSnapshot: StateFlow<Boolean>
-        field = MutableStateFlow(snapshotStore.exists(sourceId))
+        field = MutableStateFlow(false)
 
     /** Keeps [manga], the list as loaded, to browse again later without the source. */
     fun saveSnapshot(manga: List<Manga>) {
-        snapshotStore.save(sourceId, manga)
-        hasSnapshot.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            snapshotStore.save(sourceId, manga)
+            hasSnapshot.value = true
+        }
     }
 
     val hasAnchor: StateFlow<Boolean>
-        field = MutableStateFlow(snapshotStore.anchor(sourceId) != null)
+        field = MutableStateFlow(false)
 
     /** Marks [manga], the newest entry of the Latest list, as read up to. */
     fun markAnchor(manga: Manga) {
-        snapshotStore.setAnchor(sourceId, manga.url)
-        hasAnchor.value = true
+        viewModelScope.launch(Dispatchers.IO) {
+            snapshotStore.setAnchor(sourceId, manga.url)
+            hasAnchor.value = true
+        }
     }
 
     /** Loads the Latest list down to the anchor in the background, into the offline list. */
     fun loadToAnchor(context: Context) {
-        BrowseAnchorCrawlWorker.start(context, sourceId)
-        hasSnapshot.value = true
+        viewModelScope.launch(Dispatchers.IO) { BrowseAnchorCrawlWorker.start(context, sourceId) }
+    }
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) { hasAnchor.value = snapshotStore.anchor(sourceId) != null }
+        // The crawl saves the list as it goes, so the offline list shows up once the first part is saved
+        WorkManager.getInstance(context)
+            .getWorkInfosForUniqueWorkFlow(BrowseAnchorCrawlWorker.TAG)
+            .onEach { hasSnapshot.value = snapshotStore.exists(sourceId) }
+            .flowOn(Dispatchers.IO)
+            .launchIn(viewModelScope)
     }
 
     private val entryFilter = combine(

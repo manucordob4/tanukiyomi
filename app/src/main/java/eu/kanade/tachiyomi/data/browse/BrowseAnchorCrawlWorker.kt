@@ -13,6 +13,7 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.source.CatalogueSource
@@ -87,6 +88,11 @@ class BrowseAnchorCrawlWorker(context: Context, params: WorkerParameters) : Coro
             var finished = false
             var fetched = 0
             for (i in 0 until PAGES_PER_CHUNK) {
+                // A list with no end, or an anchor the source dropped, would be loaded for ever
+                if (page > MAX_PAGES) {
+                    finished = true
+                    break
+                }
                 val mangasPage = try {
                     source.getLatestUpdates(page)
                 } catch (e: CancellationException) {
@@ -106,12 +112,16 @@ class BrowseAnchorCrawlWorker(context: Context, params: WorkerParameters) : Coro
                 delay(PAGE_DELAY_MS + Random.nextLong(PAGE_DELAY_JITTER_MS))
             }
 
+            // Loading another source replaced this crawl; its file is no longer ours to write
+            if (store.crawl()?.sourceId != sourceId) return Result.success()
             val entries = loaded.values.toList()
             val anchorIndex = entries.indexOfFirst { it.url == anchor }
             // The anchor closes the list: what's after it was read before
             store.save(sourceId, if (anchorIndex >= 0) entries.take(anchorIndex + 1) else entries)
             crawl = AnchorCrawl(sourceId, page)
             store.setCrawl(crawl)
+            // Lets an open browse screen know the list now exists
+            setProgress(workDataOf(PROGRESS_LOADED to entries.size))
 
             if (finished) {
                 store.setCrawl(null)
@@ -172,7 +182,8 @@ class BrowseAnchorCrawlWorker(context: Context, params: WorkerParameters) : Coro
     }
 
     companion object {
-        private const val TAG = "BrowseAnchorCrawl"
+        const val TAG = "BrowseAnchorCrawl"
+        private const val PROGRESS_LOADED = "loaded"
         private const val ID_PROGRESS = -801
         private const val ID_RESULT = -802
 
@@ -181,6 +192,7 @@ class BrowseAnchorCrawlWorker(context: Context, params: WorkerParameters) : Coro
         private const val PAGE_DELAY_JITTER_MS = 500L
         private const val CHUNK_PAUSE_MS = 2 * 60_000L
         private const val MAX_FAILED_CHUNKS = 3
+        private const val MAX_PAGES = 1_000
 
         /** Loads [sourceId]'s Latest list down to its anchor, from where a stopped load left off. */
         fun start(context: Context, sourceId: Long) {

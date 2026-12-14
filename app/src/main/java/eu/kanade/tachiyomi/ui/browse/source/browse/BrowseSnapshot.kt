@@ -36,8 +36,7 @@ class BrowseSnapshotStore(context: Context) {
         val entries = manga
             .distinctBy { it.url }
             .map { BrowseSnapshot.Entry(url = it.url, title = it.ogTitle, thumbnailUrl = it.ogThumbnailUrl) }
-        directory.mkdirs()
-        file(sourceId).writeText(Json.encodeToString(BrowseSnapshot(System.currentTimeMillis(), entries)))
+        file(sourceId).writeAtomically(Json.encodeToString(BrowseSnapshot(System.currentTimeMillis(), entries)))
     }
 
     fun load(sourceId: Long): BrowseSnapshot? {
@@ -52,8 +51,7 @@ class BrowseSnapshotStore(context: Context) {
     fun anchor(sourceId: Long): String? = anchorFile(sourceId).takeIf { it.exists() }?.readText()?.ifEmpty { null }
 
     fun setAnchor(sourceId: Long, url: String) {
-        directory.mkdirs()
-        anchorFile(sourceId).writeText(url)
+        anchorFile(sourceId).writeAtomically(url)
     }
 
     private val crawlFile = File(directory, "anchor_crawl.json")
@@ -66,8 +64,18 @@ class BrowseSnapshotStore(context: Context) {
         if (crawl == null) {
             crawlFile.delete()
         } else {
-            directory.mkdirs()
-            crawlFile.writeText(Json.encodeToString(crawl))
+            crawlFile.writeAtomically(Json.encodeToString(crawl))
+        }
+    }
+
+    /** Replaces the file whole, so the list being read while the crawl saves it is never half written. */
+    private fun File.writeAtomically(text: String) {
+        directory.mkdirs()
+        val temp = File(directory, "$name.tmp")
+        temp.writeText(text)
+        if (!temp.renameTo(this)) {
+            temp.delete()
+            error("Couldn't save $name")
         }
     }
 }
