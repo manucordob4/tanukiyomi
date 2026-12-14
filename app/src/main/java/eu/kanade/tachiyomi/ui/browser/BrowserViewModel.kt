@@ -128,8 +128,17 @@ class BrowserViewModel(
                             mutableState.update { it.copy(saving = index + 1 to images.size) }
                         }
                     }
-                    seriesDir.findFile("$chapterName.cbz")?.delete()
-                    if (!partial.renameTo("$chapterName.cbz")) error("Couldn't name $chapterName.cbz")
+                    // The chapter it replaces stays until the new one has its name
+                    val previous = seriesDir.findFile("$chapterName.cbz")
+                    if (previous != null) {
+                        seriesDir.findFile("$chapterName.cbz.old")?.delete()
+                        if (!previous.renameTo("$chapterName.cbz.old")) error("Couldn't replace $chapterName.cbz")
+                    }
+                    if (!partial.renameTo("$chapterName.cbz")) {
+                        seriesDir.findFile("$chapterName.cbz.old")?.renameTo("$chapterName.cbz")
+                        error("Couldn't name $chapterName.cbz")
+                    }
+                    seriesDir.findFile("$chapterName.cbz.old")?.delete()
                 } catch (e: Throwable) {
                     partial.delete()
                     throw e
