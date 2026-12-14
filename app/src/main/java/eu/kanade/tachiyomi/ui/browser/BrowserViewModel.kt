@@ -197,6 +197,20 @@ class BrowserViewModel(
             RegexOption.IGNORE_CASE,
         )
 
+        /** Whether the browser may open [url]: web pages only, never apps, files or scripts. */
+        internal fun isWebUrl(url: String): Boolean =
+            url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
+
+        /** An address as typed: a bare host gets https, anything else that isn't a web address is searched for. */
+        internal fun toUrl(input: String): String {
+            val text = input.trim()
+            return when {
+                isWebUrl(text) -> text
+                ' ' !in text && '.' in text && "://" !in text -> "https://$text"
+                else -> "https://duckduckgo.com/?q=" + java.net.URLEncoder.encode(text, "UTF-8")
+            }
+        }
+
         /** Splits a page title like "One Piece Chapter 1100 - Site" into a series and a chapter. */
         internal fun guessTitles(title: String): Pair<String, String> {
             val match = chapterInTitle.find(title)

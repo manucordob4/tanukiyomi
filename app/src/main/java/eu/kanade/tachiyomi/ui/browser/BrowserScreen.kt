@@ -1,6 +1,9 @@
 package eu.kanade.tachiyomi.ui.browser
 
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,15 +56,18 @@ import coil3.compose.AsyncImage
 import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 import coil3.request.ImageRequest
+import com.kevinnzou.web.AccompanistWebViewClient
 import com.kevinnzou.web.LoadingState
 import com.kevinnzou.web.rememberWebViewNavigator
 import com.kevinnzou.web.rememberWebViewState
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.webview.SaveCookiesOnLeave
+import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.serialization.Serializable
+import logcat.LogPriority
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -69,6 +75,7 @@ import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Save
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.padding
@@ -84,6 +91,13 @@ data object BrowserRoute : NavKey
 @Composable
 fun BrowserScreen(onNavigateUp: () -> Unit) {
     val context = LocalContext.current
+    if (!remember { WebViewUtil.supportsWebView(context) }) {
+        LaunchedEffect(Unit) {
+            context.toast(MR.strings.information_webview_required, Toast.LENGTH_LONG)
+            onNavigateUp()
+        }
+        return
+    }
     val navigator = LocalNavigator.current
     val viewModel = metroViewModel<BrowserViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -96,6 +110,20 @@ fun BrowserScreen(onNavigateUp: () -> Unit) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     SaveCookiesOnLeave()
     val focusManager = LocalFocusManager.current
+    val webClient = remember {
+        object : AccompanistWebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean =
+                !BrowserViewModel.isWebUrl(request?.url?.toString().orEmpty())
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                // Not handling it kills the app along with the page
+                logcat(LogPriority.ERROR) { "Browser renderer gone: crashed=${detail.didCrash()}" }
+                context.toast(MR.strings.information_webview_crashed, Toast.LENGTH_LONG)
+                onNavigateUp()
+                return true
+            }
+        }
+    }
 
     LaunchedEffect(webState.lastLoadedUrl) {
         webState.lastLoadedUrl?.takeIf { it != "about:blank" }?.let { address = it }
@@ -136,7 +164,7 @@ fun BrowserScreen(onNavigateUp: () -> Unit) {
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
                         keyboardActions = KeyboardActions(
                             onGo = {
-                                webNavigator.loadUrl(toUrl(address))
+                                webNavigator.loadUrl(BrowserViewModel.toUrl(address))
                                 focusManager.clearFocus()
                             },
                         ),
@@ -167,8 +195,11 @@ fun BrowserScreen(onNavigateUp: () -> Unit) {
                 modifier = Modifier.fillMaxSize(),
                 onCreated = {
                     it.setDefaultSettings()
+                    // A single tab: links to a new one open here, through the same filter as any other
+                    it.settings.setSupportMultipleWindows(false)
                     webView = it
                 },
+                client = webClient,
             )
             ExtendedFloatingActionButton(
                 shape = CircleShape,
@@ -197,16 +228,6 @@ fun BrowserScreen(onNavigateUp: () -> Unit) {
             onSave = viewModel::save,
             onDismiss = viewModel::dismissReview,
         )
-    }
-}
-
-/** An address as typed: a bare host gets https, anything else with spaces is searched for. */
-private fun toUrl(input: String): String {
-    val text = input.trim()
-    return when {
-        "://" in text -> text
-        ' ' !in text && '.' in text -> "https://$text"
-        else -> "https://duckduckgo.com/?q=" + java.net.URLEncoder.encode(text, "UTF-8")
     }
 }
 
