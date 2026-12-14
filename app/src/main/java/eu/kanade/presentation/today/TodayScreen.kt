@@ -29,7 +29,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,11 +41,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.presentation.components.TanukiBadge
 import eu.kanade.presentation.components.TanukiBubble
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.ui.today.TodayViewModel
+import kotlinx.coroutines.delay
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
@@ -60,7 +66,9 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.plus
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
 /**
@@ -157,9 +165,18 @@ fun TodayScreen(
 @Composable
 private fun TodayHeader(showTanuki: Boolean, onClickSearch: () -> Unit) {
     val locale = LocalLocale.current.platformLocale
-    val date = remember(locale) {
+    var today by remember { mutableStateOf(LocalDate.now()) }
+    LifecycleResumeEffect(Unit) {
+        today = LocalDate.now()
+        onPauseOrDispose {}
+    }
+    LaunchedEffect(today) {
+        delay(Duration.between(LocalDateTime.now(), today.plusDays(1).atStartOfDay()).toMillis())
+        today = LocalDate.now()
+    }
+    val date = remember(locale, today) {
         val pattern = DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
-        LocalDate.now().format(DateTimeFormatter.ofPattern(pattern, locale)).uppercase(locale)
+        today.format(DateTimeFormatter.ofPattern(pattern, locale)).uppercase(locale)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (showTanuki) TanukiBadge(size = 56.dp, modifier = Modifier.padding(end = 12.dp))
