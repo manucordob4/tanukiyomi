@@ -30,6 +30,7 @@ import androidx.core.view.inputmethod.EditorInfoCompat
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.components.tapSounds
+import eu.kanade.presentation.manga.components.LocalCoverSoftwareRendering
 import eu.kanade.presentation.theme.TachiyomiTheme
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import kotlinx.coroutines.CoroutineScope
@@ -52,14 +53,18 @@ inline fun ComponentActivity.setComposeContent(
                 // TNK -->
                 val tapSounds by remember { appGraph.uiPreferences.tapSounds.changes() }
                     .collectAsState(appGraph.uiPreferences.tapSounds.get())
+                val coverSoftwareRendering by remember { appGraph.uiPreferences.coverSoftwareRendering.changes() }
+                    .collectAsState(appGraph.uiPreferences.coverSoftwareRendering.get())
                 val audioManager = remember { getSystemService<AudioManager>()!! }
                 Box(
                     modifier = if (tapSounds) Modifier.tapSounds(audioManager) else Modifier,
                     propagateMinConstraints = true,
                 ) {
-                    // TNK <--
-                    content()
-                    // TNK -->
+                    CompositionLocalProvider(LocalCoverSoftwareRendering provides coverSoftwareRendering) {
+                        // TNK <--
+                        content()
+                        // TNK -->
+                    }
                 }
                 // TNK <--
             }

@@ -4,7 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,8 +20,11 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import eu.kanade.presentation.util.rememberResourceBitmapPainter
 import eu.kanade.tachiyomi.R
-import mihon.app.di.appGraph
-import tachiyomi.presentation.core.util.collectAsState
+
+// TNK -->
+/** Whether covers decode to software bitmaps, provided once at the root rather than read by every cover. */
+val LocalCoverSoftwareRendering = compositionLocalOf { false }
+// TNK <--
 
 enum class MangaCover(val ratio: Float) {
     Square(1f / 1f),
@@ -46,7 +49,7 @@ enum class MangaCover(val ratio: Float) {
     ) {
         // TNK -->
         val context = LocalContext.current
-        val softwareRendering by remember { context.appGraph.uiPreferences.coverSoftwareRendering }.collectAsState()
+        val softwareRendering = LocalCoverSoftwareRendering.current
         val model = remember(data, softwareRendering) {
             when {
                 !softwareRendering -> data
