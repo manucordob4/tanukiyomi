@@ -6,7 +6,9 @@ import android.content.Intent
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
@@ -100,13 +102,7 @@ interface SecureActivityDelegate {
 
             // `requireUnlock` can be true on process start or if app was closed in locked state
             if (!AuthenticatorUtil.isAuthenticating && !requireUnlock) {
-                requireUnlock =
-                    /* SY --> */ canLockNow(preferences) &&
-                    /* SY <-- */ when (val lockDelay = preferences.lockAppAfter.get()) {
-                        -1 -> false // Never
-                        0 -> true // Always
-                        else -> lastClosedPref.get() + lockDelay * 60_000 <= System.currentTimeMillis()
-                    }
+                requireUnlock = /* TNK --> */ isLockDue(preferences) /* TNK <-- */
             }
 
             lastClosedPref.delete()
@@ -115,6 +111,26 @@ interface SecureActivityDelegate {
         fun unlock() {
             requireUnlock = false
         }
+
+        // TNK -->
+        private fun isLockDue(preferences: SecurityPreferences): Boolean {
+            return /* SY --> */ canLockNow(preferences) &&
+                /* SY <-- */ when (val lockDelay = preferences.lockAppAfter.get()) {
+                    -1 -> false // Never
+                    0 -> true // Always
+                    else -> preferences.lastAppClosed.get() + lockDelay * 60_000 <= System.currentTimeMillis()
+                }
+        }
+
+        /** Whether the app would ask to unlock if it were opened now. */
+        fun isAppLocked(context: Context): Boolean {
+            val preferences = context.appGraph.securityPreferences
+            if (!preferences.useAuthenticator.get()) return false
+            if (requireUnlock) return true
+            val inForeground = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+            return !inForeground && isLockDue(preferences)
+        }
+        // TNK <--
     }
 }
 

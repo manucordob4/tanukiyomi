@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.tiles
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
+import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.Job
@@ -13,19 +14,32 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 
 /**
  * Tanukiyomi-specific file
  *
- * Quick Settings tile that turns incognito mode on and off.
+ * Runs a tile's action only once both the device and the app lock are unlocked.
  */
+private fun TileService.runUnlocked(action: () -> Unit) {
+    val guardedAction = Runnable {
+        if (SecureActivityDelegate.isAppLocked(applicationContext)) {
+            applicationContext.toast(TNKMR.strings.tile_app_locked)
+        } else {
+            action()
+        }
+    }
+    if (isLocked) unlockAndRun(guardedAction) else guardedAction.run()
+}
+
+/** Quick Settings tile that turns incognito mode on and off. */
 class IncognitoTileService : TileService() {
 
     private val incognitoMode get() = applicationContext.appGraph.basePreferences.incognitoMode
 
     override fun onStartListening() = updateTile()
 
-    override fun onClick() {
+    override fun onClick() = runUnlocked {
         incognitoMode.set(!incognitoMode.get())
         updateTile()
     }
@@ -49,7 +63,7 @@ class UpdateLibraryTileService : TileService() {
         }
     }
 
-    override fun onClick() {
+    override fun onClick() = runUnlocked {
         scope.launch {
             val started = LibraryUpdateWorker.startNow(
                 workManager = workManager,
@@ -90,7 +104,7 @@ class DownloadsTileService : TileService() {
         runningJob?.cancel()
     }
 
-    override fun onClick() {
+    override fun onClick() = runUnlocked {
         scope.launch {
             if (isRunning) downloadManager.pauseDownloads() else downloadManager.startDownloads()
         }
