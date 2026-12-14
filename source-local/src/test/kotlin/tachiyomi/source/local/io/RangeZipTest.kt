@@ -37,12 +37,12 @@ class RangeZipTest {
     }.toByteArray()
 
     /** Counts what was read, to check a page doesn't pull the whole file. */
-    private class Ranges(private val file: ByteArray) {
+    private class Ranges(private val file: ByteArray, private val maxRead: Int = Int.MAX_VALUE) {
         var bytesRead = 0L
 
-        fun read(offset: Long, data: ByteArray, length: Int): Int {
-            val count = minOf(length, file.size - offset.toInt())
-            file.copyInto(data, 0, offset.toInt(), offset.toInt() + count)
+        fun read(offset: Long, data: ByteArray, dataOffset: Int, length: Int): Int {
+            val count = minOf(length, file.size - offset.toInt(), maxRead)
+            file.copyInto(data, dataOffset, offset.toInt(), offset.toInt() + count)
             bytesRead += count
             return count
         }
@@ -55,6 +55,15 @@ class RangeZipTest {
         val zip = RangeZip(ranges::read, file.size.toLong())
 
         assertEquals(listOf("página 01.jpg", "02.png"), zip.entries.map { it.name })
+        assertArrayEquals(deflated, zip.bytes(zip.entries[0]))
+        assertArrayEquals(stored, zip.bytes(zip.entries[1]))
+    }
+
+    @Test
+    fun `reads entries that come in short reads`() {
+        val file = zip()
+        val zip = RangeZip(Ranges(file, maxRead = 777)::read, file.size.toLong())
+
         assertArrayEquals(deflated, zip.bytes(zip.entries[0]))
         assertArrayEquals(stored, zip.bytes(zip.entries[1]))
     }

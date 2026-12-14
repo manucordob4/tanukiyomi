@@ -5,6 +5,7 @@ import android.net.Uri
 import coil3.ImageLoader
 import coil3.decode.DataSource
 import coil3.decode.ImageSource
+import coil3.disk.DiskCache
 import coil3.fetch.FetchResult
 import coil3.fetch.Fetcher
 import coil3.fetch.SourceFetchResult
@@ -14,10 +15,12 @@ import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
 import mihon.core.archive.EpubReader
 import mihon.core.archive.archiveReader
 import okio.Buffer
 import okio.source
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.source.local.io.CstrArchive
 import tachiyomi.source.local.io.LocalBook
 import tachiyomi.source.local.io.LocalBrowserFiles
@@ -32,7 +35,7 @@ import java.io.InputStream
  * The first page of a comic in the Files tab: an image itself, the first image of a folder, or of an archive,
  * or a CSTR archive's cover.
  */
-data class FileThumbnail(val uri: Uri, val name: String, val directory: Boolean)
+data class FileThumbnail(val uri: Uri, val name: String, val directory: Boolean, val modified: Long)
 
 class FileThumbnailFetcher(
     private val context: Context,
@@ -41,8 +44,7 @@ class FileThumbnailFetcher(
 ) : Fetcher {
 
     override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
-        val bytes = Buffer()
-        data.firstPage(context).use { bytes.writeAll(it.source()) }
+        val bytes = data.firstPage(context).use { it.readPage() }
         SourceFetchResult(
             source = ImageSource(source = bytes, fileSystem = options.fileSystem),
             mimeType = null,
@@ -56,7 +58,7 @@ class FileThumbnailFetcher(
     }
 
     class Key : Keyer<FileThumbnail> {
-        override fun key(data: FileThumbnail, options: Options): String = data.uri.toString()
+        override fun key(data: FileThumbnail, options: Options): String = "${data.uri}#${data.modified}"
     }
 }
 
@@ -85,15 +87,27 @@ suspend fun FileThumbnail.firstPage(context: Context): InputStream = withContext
             }?.let { reader.getInputStream(it) }
         }
         // The archive is unmapped when its reader closes, so the page is read out before that
-        page?.use { it.readBytes() }?.inputStream() ?: throw IOException("No pages in $name")
+        page?.use { it.readPage() }?.inputStream() ?: throw IOException("No pages in $name")
     }
 }
 
 private fun Context.open(uri: Uri): InputStream =
     contentResolver.openInputStream(uri) ?: throw IOException("Cannot open $uri")
 
+/** Reads a page into memory, refusing one too large to be worth a thumbnail. */
+private fun InputStream.readPage(): Buffer {
+    val bytes = Buffer()
+    val source = source()
+    while (source.read(bytes, 64 * 1024) != -1L) {
+        if (bytes.size > MAX_PAGE_SIZE) throw IOException("Page too large for a thumbnail")
+    }
+    return bytes
+}
+
+private const val MAX_PAGE_SIZE = 64L * 1024 * 1024
+
 /** A comic on a share, by its [RemoteComicLibrary.bookUrl]. */
-data class RemoteThumbnail(val url: String, val name: String, val directory: Boolean)
+data class RemoteThumbnail(val url: String, val name: String, val directory: Boolean, val modified: Long)
 
 /** Reads this comic's first page over the network, fetching only that page of a ZIP or the cover of a CSTR. */
 suspend fun RemoteThumbnail.firstPage(library: RemoteComicLibrary): InputStream = withContext(Dispatchers.IO) {
@@ -123,11 +137,29 @@ class RemoteThumbnailFetcher(
     private val library: Lazy<RemoteComicLibrary>,
     private val data: RemoteThumbnail,
     private val options: Options,
+    private val imageLoader: ImageLoader,
 ) : Fetcher {
 
+    // Kept on disk, as fetching a page again goes over the network
+    private val diskCacheKey = options.diskCacheKey ?: Key().key(data, options)
+
     override suspend fun fetch(): FetchResult {
-        val bytes = Buffer()
-        data.firstPage(library.value).use { bytes.writeAll(it.source()) }
+        val diskCache = imageLoader.diskCache
+        if (options.diskCachePolicy.readEnabled) {
+            diskCache?.openSnapshot(diskCacheKey)?.let { return it.toResult(diskCache, DataSource.DISK) }
+        }
+        val bytes = data.firstPage(library.value).use { it.readPage() }
+        if (options.diskCachePolicy.writeEnabled) {
+            diskCache?.openEditor(diskCacheKey)?.let { editor ->
+                try {
+                    diskCache.fileSystem.write(editor.data) { writeAll(bytes.copy()) }
+                    editor.commitAndOpenSnapshot()?.let { return it.toResult(diskCache, DataSource.NETWORK) }
+                } catch (e: Exception) {
+                    runCatching { editor.abort() }
+                    logcat(LogPriority.WARN, e) { "Couldn't cache the thumbnail of ${data.name}" }
+                }
+            }
+        }
         return SourceFetchResult(
             source = ImageSource(source = bytes, fileSystem = options.fileSystem),
             mimeType = null,
@@ -135,12 +167,18 @@ class RemoteThumbnailFetcher(
         )
     }
 
+    private fun DiskCache.Snapshot.toResult(diskCache: DiskCache, dataSource: DataSource) = SourceFetchResult(
+        source = ImageSource(file = data, fileSystem = diskCache.fileSystem, diskCacheKey = diskCacheKey, closeable = this),
+        mimeType = null,
+        dataSource = dataSource,
+    )
+
     class Factory(private val library: Lazy<RemoteComicLibrary>) : Fetcher.Factory<RemoteThumbnail> {
         override fun create(data: RemoteThumbnail, options: Options, imageLoader: ImageLoader): Fetcher =
-            RemoteThumbnailFetcher(library, data, options)
+            RemoteThumbnailFetcher(library, data, options, imageLoader)
     }
 
     class Key : Keyer<RemoteThumbnail> {
-        override fun key(data: RemoteThumbnail, options: Options): String = data.url
+        override fun key(data: RemoteThumbnail, options: Options): String = "${data.url}#${data.modified}"
     }
 }

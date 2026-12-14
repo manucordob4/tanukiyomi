@@ -16,7 +16,7 @@ import java.nio.channels.FileChannel
  * Reads a CSTR archive, the comic format of mihon_img_upscale: a little-endian index of pages, each made of
  * one or more stacked image strips (WebP, AVIF, PNG or JPEG), plus an optional cover. Only reading is supported.
  */
-class CstrArchive(private val read: (offset: Long, data: ByteArray, length: Int) -> Int, private val size: Long) {
+class CstrArchive(private val read: (offset: Long, data: ByteArray, dataOffset: Int, length: Int) -> Int, private val size: Long) {
 
     /** An independently decodable image; a page taller than one image can hold is split into several. */
     class Strip internal constructor(internal val offset: Long, internal val size: Int)
@@ -89,10 +89,8 @@ class CstrArchive(private val read: (offset: Long, data: ByteArray, length: Int)
         val data = ByteArray(length)
         var filled = 0
         while (filled < length) {
-            val chunk = ByteArray(length - filled)
-            val count = read(offset + filled, chunk, chunk.size)
+            val count = read(offset + filled, data, filled, length - filled)
             if (count <= 0) throw EOFException("CSTR archive ended early")
-            chunk.copyInto(data, filled, 0, count)
             filled += count
         }
         return data
@@ -130,7 +128,10 @@ class CstrArchive(private val read: (offset: Long, data: ByteArray, length: Int)
 
         /** Positional reads, so pages can be read from several threads at once. */
         fun open(channel: FileChannel): CstrArchive =
-            CstrArchive({ offset, data, length -> channel.read(ByteBuffer.wrap(data, 0, length), offset) }, channel.size())
+            CstrArchive(
+                { offset, data, dataOffset, length -> channel.read(ByteBuffer.wrap(data, dataOffset, length), offset) },
+                channel.size(),
+            )
     }
 }
 

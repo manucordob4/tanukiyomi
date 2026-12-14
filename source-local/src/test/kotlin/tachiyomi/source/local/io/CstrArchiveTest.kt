@@ -53,9 +53,9 @@ class CstrArchiveTest {
     }
 
     private fun archive(file: ByteArray) = CstrArchive(
-        { offset, data, length ->
+        { offset, data, dataOffset, length ->
             val count = minOf(length, file.size - offset.toInt())
-            file.copyInto(data, 0, offset.toInt(), offset.toInt() + count)
+            file.copyInto(data, dataOffset, offset.toInt(), offset.toInt() + count)
             count
         },
         file.size.toLong(),

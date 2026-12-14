@@ -139,7 +139,7 @@ class FilesViewModel(
                             name = entry.name,
                             directory = entry.directory,
                             image = entry.image,
-                            thumbnail = FileThumbnail(entry.uri, entry.name, entry.directory),
+                            thumbnail = FileThumbnail(entry.uri, entry.name, entry.directory, entry.modified),
                             uri = entry.uri,
                         )
                     }
@@ -152,7 +152,7 @@ class FilesViewModel(
                                 name = entry.name,
                                 directory = entry.directory,
                                 image = entry.image,
-                                thumbnail = RemoteThumbnail(url, entry.name, entry.directory),
+                                thumbnail = RemoteThumbnail(url, entry.name, entry.directory, entry.modified),
                                 uri = null,
                             )
                         }
@@ -262,7 +262,7 @@ class FilesViewModel(
             val connection = state.connections[root.protocol] ?: return null
             val mangaUrl = remoteComics.bookUrl(connection, names, directory = true)
             val chapterUrl = if (item.image) mangaUrl else remoteComics.bookUrl(connection, names + item.name, false)
-            val cover = if (item.image) RemoteThumbnail(mangaUrl, folder.name, true) else item.thumbnail as RemoteThumbnail
+            val cover = if (item.image) RemoteThumbnail(mangaUrl, folder.name, true, modified = 0) else item.thumbnail as RemoteThumbnail
             return Target(mangaUrl, folder.name, chapterUrl, chapterName) { cover.firstPage(remoteComics) }
         }
         if (state.localSourceRoot) {
@@ -278,7 +278,7 @@ class FilesViewModel(
         }
         val mangaUrl = LocalBook.FILE_PREFIX + folder.uri
         val chapterUrl = if (item.image) mangaUrl else LocalBook.FILE_PREFIX + item.uri
-        val cover = if (item.image) FileThumbnail(folder.uri!!, folder.name, true) else item.thumbnail as FileThumbnail
+        val cover = if (item.image) FileThumbnail(folder.uri!!, folder.name, true, modified = 0) else item.thumbnail as FileThumbnail
         return Target(mangaUrl, folder.name, chapterUrl, chapterName) { cover.firstPage(context) }
     }
 

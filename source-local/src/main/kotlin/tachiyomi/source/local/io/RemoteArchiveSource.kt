@@ -17,6 +17,6 @@ interface RemoteArchiveSource : Closeable {
     /** A version for reusing cached data after this handle has closed, when available. */
     val cacheVersion: String? get() = null
 
-    /** Fills up to [length] bytes, returning zero at EOF. A premature EOF is an error. */
-    fun read(offset: Long, data: ByteArray, length: Int): Int
+    /** Fills up to [length] bytes of [data] from [dataOffset], returning zero at EOF. A premature EOF is an error. */
+    fun read(offset: Long, data: ByteArray, dataOffset: Int, length: Int): Int
 }

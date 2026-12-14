@@ -173,8 +173,8 @@ internal class RemoteSmb {
             private val lifecycleLock = ReentrantReadWriteLock(true)
             private var closed = false
 
-            override fun read(offset: Long, data: ByteArray, length: Int): Int = lifecycleLock.read {
-                require(offset >= 0L && length in 0..data.size)
+            override fun read(offset: Long, data: ByteArray, dataOffset: Int, length: Int): Int = lifecycleLock.read {
+                require(offset >= 0L && dataOffset in 0..data.size && length in 0..data.size - dataOffset)
                 if (closed) throw IOException("SMB archive is closed")
                 if (offset >= size) return@read 0
 
@@ -182,7 +182,7 @@ internal class RemoteSmb {
                 var filled = 0
                 try {
                     while (filled < count) {
-                        val read = file.read(data, offset + filled, filled, count - filled)
+                        val read = file.read(data, offset + filled, dataOffset + filled, count - filled)
                         if (read <= 0) throw EOFException("SMB archive ended before its reported size")
                         filled += read
                     }

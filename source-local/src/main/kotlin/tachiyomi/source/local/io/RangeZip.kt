@@ -11,7 +11,7 @@ import java.util.zip.Inflater
  * Handles stored and deflated entries of a plain ZIP; anything else throws [UnsupportedZipException], for the
  * caller to download the whole file instead.
  */
-class RangeZip(private val read: (offset: Long, data: ByteArray, length: Int) -> Int, private val size: Long) {
+class RangeZip(private val read: (offset: Long, data: ByteArray, dataOffset: Int, length: Int) -> Int, private val size: Long) {
 
     class Entry internal constructor(
         val name: String,
@@ -112,10 +112,8 @@ class RangeZip(private val read: (offset: Long, data: ByteArray, length: Int) ->
         val data = ByteArray(length)
         var filled = 0
         while (filled < length) {
-            val chunk = ByteArray(length - filled)
-            val count = read(offset + filled, chunk, chunk.size)
+            val count = read(offset + filled, data, filled, length - filled)
             if (count <= 0) throw EOFException("ZIP ended early")
-            chunk.copyInto(data, filled, 0, count)
             filled += count
         }
         return data

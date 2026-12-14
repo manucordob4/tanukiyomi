@@ -124,8 +124,8 @@ internal class RemoteWebDav(clientBuilder: OkHttpClient.Builder = OkHttpClient.B
         private val calls = mutableSetOf<Call>()
         private var closed = false
 
-        override fun read(offset: Long, data: ByteArray, length: Int): Int {
-            require(offset >= 0 && length in 0..data.size)
+        override fun read(offset: Long, data: ByteArray, dataOffset: Int, length: Int): Int {
+            require(offset >= 0 && dataOffset in 0..data.size && length in 0..data.size - dataOffset)
             if (offset >= size || length == 0) return 0
             val count = (size - offset).coerceAtMost(length.toLong()).toInt()
             val cached = (prefix.size - offset).coerceIn(0L, count.toLong()).toInt()
@@ -133,7 +133,7 @@ internal class RemoteWebDav(clientBuilder: OkHttpClient.Builder = OkHttpClient.B
             val end = offset + count - 1
             val call = synchronized(lock) {
                 if (closed) throw IOException("WebDAV archive was closed")
-                if (cached > 0) prefix.copyInto(data, startIndex = offset.toInt(), endIndex = start.toInt())
+                if (cached > 0) prefix.copyInto(data, dataOffset, startIndex = offset.toInt(), endIndex = start.toInt())
                 if (cached == count) return count
                 val rangeRequest = request.newBuilder().header("Range", "bytes=$start-$end").apply {
                     validator?.ifRange?.let { header("If-Range", it) }
@@ -147,7 +147,7 @@ internal class RemoteWebDav(clientBuilder: OkHttpClient.Builder = OkHttpClient.B
                     }
                     val total = response.validateRange(call, start, end)
                     if (total != size || validator?.matches(response) == false) archiveChanged()
-                    response.readRange(call, data, count - cached, destinationOffset = cached)
+                    response.readRange(call, data, count - cached, destinationOffset = dataOffset + cached)
                     count
                 }
             } finally {
