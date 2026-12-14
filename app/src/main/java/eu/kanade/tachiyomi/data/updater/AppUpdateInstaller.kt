@@ -36,7 +36,9 @@ class AppUpdateInstaller(
 
     /** Downloads [link], resuming a partial download of the same link, and returns the complete APK. */
     suspend fun download(link: String, onProgress: (Int) -> Unit): File = withContext(Dispatchers.IO) {
-        val dir = context.externalCacheDir ?: context.cacheDir
+        // Updates stay out of the external cache, where other apps can swap them; older versions staged them there
+        context.externalCacheDir?.listFiles { file -> file.name.startsWith("update-") }?.forEach { it.delete() }
+        val dir = context.cacheDir
         val name = "update-${md5(link)}"
         val apk = File(dir, "$name.apk")
         if (apk.exists()) return@withContext apk
