@@ -55,8 +55,10 @@ fun Scaffold(
         floatingActionButton = {
             Box(
                 Modifier
-                    .onSizeChanged { fabHeight = it.height }
-                    /* TNK --> */.padding(bottom = floatingBarPadding), /* TNK <-- */
+                    // TNK -->
+                    .padding(bottom = floatingBarPadding.value)
+                    // TNK <--
+                    .onSizeChanged { fabHeight = it.height },
             ) {
                 floatingActionButton()
             }
@@ -69,12 +71,12 @@ fun Scaffold(
         val paddingValues = remember(contentPadding /* TNK --> */, floatingBarPadding /* TNK <-- */) {
             FabAwarePaddingValues(contentPadding) {
                 // TNK -->
-                // The FAB's measured height already holds the floating bar's room
+                val barPadding = floatingBarPadding.value
                 if (fabHeight == 0) {
-                    floatingBarPadding
+                    barPadding
                 } else {
                     // TNK <--
-                    with(density) { fabHeight.toDp() } + FabSpacing
+                    with(density) { fabHeight.toDp() } + FabSpacing /* TNK --> */ + barPadding /* TNK <-- */
                 }
             }
         }

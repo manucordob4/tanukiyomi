@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.library
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -91,7 +90,6 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
-import tachiyomi.presentation.core.util.plus
 import tachiyomi.source.local.isLocal
 
 @Composable
@@ -305,11 +303,7 @@ fun LibraryTab() {
             }
         },
         // TNK <--
-    ) { /* TNK --> */ scaffoldPadding /* TNK <-- */ ->
-        // TNK -->
-        // Room below the last row so the floating search doesn't cover it
-        val contentPadding = if (floatingSearch) scaffoldPadding + PaddingValues(bottom = 72.dp) else scaffoldPadding
-        // TNK <--
+    ) { contentPadding ->
         when {
             state.isLoading -> {
                 LoadingScreen(Modifier.padding(contentPadding))

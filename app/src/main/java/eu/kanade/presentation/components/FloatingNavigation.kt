@@ -87,7 +87,7 @@ fun FloatingNavigationLayout(
     content: @Composable () -> Unit,
 ) {
     // Lists scroll on under the capsule, and keep room to bring their last row above it
-    val barSpace by animateDpAsState(
+    val barSpace = animateDpAsState(
         targetValue = if (barVisible) BarHeight + BarMargin * 2 else 0.dp,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "barSpace",
