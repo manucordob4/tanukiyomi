@@ -24,6 +24,14 @@ class GoogleDriveLoginActivity : BaseOAuthLoginActivity() {
     }
 
     override fun handleResult(uri: Uri) {
+        // TNK -->
+        // The manifest can't filter on the path: Android ignores paths in a filter without a host, and this
+        // redirect has none
+        if (uri.path != "/oauth2redirect") {
+            returnToSettings()
+            return
+        }
+        // TNK <--
         val code = uri.getQueryParameter("code")
         val error = uri.getQueryParameter("error")
         if (code != null) {
