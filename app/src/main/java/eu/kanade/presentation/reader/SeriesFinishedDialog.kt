@@ -53,7 +53,8 @@ fun SeriesFinishedDialog(
     val totals = dialog.totals
     val figures = listOfNotNull(
         dialog.chapterCount.toString() to stringResource(TNKMR.strings.stats_chapters_read),
-        totals.duration.takeIf { it > 0 }?.let {
+        // A duration under a second formats as nothing
+        totals.duration.takeIf { it >= 1000 }?.let {
             it.milliseconds.toDurationString(context, fallback = "") to stringResource(TNKMR.strings.manga_stats_time_read)
         },
         totals.days.takeIf { it > 0 }?.let { it.toString() to stringResource(TNKMR.strings.stats_days_read) },

@@ -1370,7 +1370,7 @@ class ReaderViewModel(
         val state = state.value
         val chapter = state.viewerChapters?.takeIf { it.nextChapter == null }?.currChapter ?: return
         val onLastPage = state.currentPage >= state.totalPages - 1
-        if (incognitoMode || !chapter.chapter.read || !onLastPage || seriesFinishedCheck != null) return
+        if (incognitoMode || !chapter.chapter.read || !onLastPage || seriesFinishedCheck?.isActive == true) return
         if (manga.id.toString() in readerPreferences.seriesFinishedShown.get()) return
 
         seriesFinishedCheck = viewModelScope.launch {
@@ -1382,6 +1382,9 @@ class ReaderViewModel(
             if (!isSeriesFinished(manga.status, chapters)) return@launch
 
             readerPreferences.seriesFinishedShown.getAndSet { it + manga.id.toString() }
+            // The time spent on this last chapter counts too; reading carries on timing from here
+            updateHistory()
+            restartReadTimer()
             val totals = getMangaReadingTotals.await(manga.id)
             mutableState.update {
                 it.copy(dialog = Dialog.SeriesFinished(manga.title, chapters.size, totals))
