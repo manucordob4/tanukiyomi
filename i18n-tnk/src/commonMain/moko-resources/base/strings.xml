@@ -384,4 +384,5 @@
     <string name="background_style_extended_edges">Extended edges</string>
     <string name="background_style_ambient">Ambient</string>
     <string name="pref_dim_paper_at_night">Soften white in dark mode</string>
+    <string name="licenses_notice">Tanukiyomi is free software: you can redistribute it and modify it under the terms of the GNU General Public License, version 3 or later. It comes with ABSOLUTELY NO WARRANTY. Its source code is at %1$s.\n\nIt builds on Mihon and TachiyomiSY, whose code is licensed under the Apache License 2.0. Copyright 2015 Javier Tomás and the Mihon and TachiyomiSY contributors.</string>
 </resources>
