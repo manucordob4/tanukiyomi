@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.settings
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +8,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -90,15 +90,15 @@ fun PreferenceScreen(
                     // TNK <--
                     items(preference.preferenceItems) { item ->
                         // TNK -->
-                        Box(Modifier.preferenceSegment(visibleItems.indexOf(item), visibleItems.size)) {
-                            // TNK <--
-                            PreferenceItem(
-                                item = item,
-                                highlightKey = highlightKey,
-                            )
-                            // TNK -->
-                        }
+                        val (index, count) = rememberSegment(visibleItems.indexOf(item), visibleItems.size)
                         // TNK <--
+                        PreferenceItem(
+                            item = item,
+                            highlightKey = highlightKey,
+                            // TNK -->
+                            modifier = Modifier.preferenceSegment(index, count),
+                            // TNK <--
+                        )
                     }
                     item {
                         if (i < items.lastIndex) {
@@ -111,20 +111,31 @@ fun PreferenceScreen(
                 is Preference.PreferenceItem<*, *> -> item {
                     // TNK -->
                     val (index, count) = looseRuns[preference] ?: (-1 to 0)
-                    Box(Modifier.preferenceSegment(index, count)) {
-                        // TNK <--
-                        PreferenceItem(
-                            item = preference,
-                            highlightKey = highlightKey,
-                        )
-                        // TNK -->
-                    }
+                    val (keptIndex, keptCount) = rememberSegment(index, count)
                     // TNK <--
+                    PreferenceItem(
+                        item = preference,
+                        highlightKey = highlightKey,
+                        // TNK -->
+                        modifier = Modifier.preferenceSegment(keptIndex, keptCount),
+                        // TNK <--
+                    )
                 }
             }
         }
     }
 }
+
+// TNK -->
+
+/** The row's place in its card, kept while it animates out and is no longer counted in it. */
+@Composable
+private fun rememberSegment(index: Int, count: Int): Pair<Int, Int> {
+    val kept = remember { mutableStateOf(index to count) }
+    if (index >= 0) kept.value = index to count
+    return kept.value
+}
+// TNK <--
 
 private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
     return flatMap {

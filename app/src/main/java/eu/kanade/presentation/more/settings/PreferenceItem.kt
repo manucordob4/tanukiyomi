@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -47,6 +48,9 @@ val LocalPreferenceTanukiyomi = compositionLocalOf(structuralEqualityPolicy()) {
 fun StatusWrapper(
     item: Preference.PreferenceItem<*, *>,
     highlightKey: String?,
+    // TNK -->
+    modifier: Modifier = Modifier,
+    // TNK <--
     content: @Composable () -> Unit,
 ) {
     val enabled = item.visible
@@ -61,8 +65,16 @@ fun StatusWrapper(
                 // TNK -->
                 LocalPreferenceTanukiyomi provides item.tanukiyomi,
                 // TNK <--
-                content = content,
-            )
+            ) {
+                // TNK -->
+                // Inside the animation, so the row's card shrinks away with it
+                Box(modifier) {
+                    // TNK <--
+                    content()
+                    // TNK -->
+                }
+                // TNK <--
+            }
         },
     )
 }
@@ -71,11 +83,17 @@ fun StatusWrapper(
 internal fun PreferenceItem(
     item: Preference.PreferenceItem<*, *>,
     highlightKey: String?,
+    // TNK -->
+    modifier: Modifier = Modifier,
+    // TNK <--
 ) {
     val scope = rememberCoroutineScope()
     StatusWrapper(
         item = item,
         highlightKey = highlightKey,
+        // TNK -->
+        modifier = modifier,
+        // TNK <--
     ) {
         when (item) {
             is Preference.PreferenceItem.SwitchPreference -> {
