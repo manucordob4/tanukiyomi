@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +57,11 @@ fun FeatureGuideDialog(onDismissRequest: () -> Unit) {
         onDismissRequest = onDismissRequest,
         title = { Text(text = stringResource(TNKMR.strings.guide_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium)) {
+            // Large text or a short landscape screen can make a page taller than the dialog
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
+            ) {
                 HorizontalPager(state = pagerState) { index ->
                     val page = pages[index]
                     Column(
