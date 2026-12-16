@@ -1,0 +1,34 @@
+// From https://github.com/mpreg-ca/webgpuviewer (tag 60)
+// Copyright 2026 w, MIT
+package ca.mpreg.webgpuviewer
+
+import android.content.Context
+import android.util.AttributeSet
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.AbstractComposeView
+import ca.mpreg.webgpuviewer.viewer.ImageViewer
+import ca.mpreg.webgpuviewer.viewer.ImageViewerState
+
+/** [ImageViewer] as a View. The composable registers the HDR colour mode itself. */
+open class ImageView(
+    context: Context,
+    attrs: AttributeSet? = null,
+    isVertical: Boolean = false,
+    isReversed: Boolean = false,
+) : AbstractComposeView(context, attrs) {
+    constructor(context: Context, attrs: AttributeSet? = null) : this(
+        context, attrs, context.obtainStyledAttributes(
+            attrs, intArrayOf(android.R.attr.orientation)
+        ).let {
+            val orientation = it.getInt(0, 0)
+            it.recycle()
+            orientation == 1
+        })
+
+    open val state: ImageViewerState by lazy { ImageViewerState(isVertical, isReversed) }
+
+    @Composable
+    override fun Content() {
+        ImageViewer(state = state)
+    }
+}

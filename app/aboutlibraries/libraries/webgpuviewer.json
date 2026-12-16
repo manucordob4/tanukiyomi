@@ -1,0 +1,11 @@
+{
+  "uniqueId": "ca.mpreg:webgpuviewer",
+  "developers": [
+    { "name": "w" }
+  ],
+  "artifactVersion": "60",
+  "description": "WebGPU image viewer behind the high quality renderer, built into Tanukiyomi from its source.",
+  "name": "webgpuviewer",
+  "website": "https://github.com/mpreg-ca/webgpuviewer",
+  "licenses": ["MIT"]
+}

@@ -21,4 +21,8 @@ flexibleAdapter = "eu.davidea:flexible-adapter:5.1.0"
 # TNK -->
 jxlCoder = "io.github.awxkee:jxl-coder:2.6.1"
 smbj = "com.hierynomus:smbj:0.15.0"
+# The versions webgpuviewer 60 resolved to before it moved into the webgpuviewer module
+androidx-webgpu = "androidx.webgpu:webgpu:1.0.0-alpha06"
+androidx-window = "androidx.window:window:1.5.1"
+androidx-savedstate = "androidx.savedstate:savedstate:1.5.0"
 # TNK <--

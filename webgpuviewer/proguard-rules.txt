@@ -1,0 +1,6 @@
+# From https://github.com/mpreg-ca/webgpuviewer (tag 60)
+# Copyright 2026 w, MIT
+-keep class ca.mpreg.** { *; }
+
+-keep interface androidx.webgpu.** { *; }
+-keep class androidx.webgpu.** { *; }

@@ -284,7 +284,9 @@ dependencies {
     implementation(sylibs.jxlCoder)
     // TNK <--
 
-    implementation(libs.webgpuviewer)
+    // TNK -->
+    implementation(projects.webgpuviewer)
+    // TNK <--
 
     // UI libraries
     implementation(libs.material)

@@ -63,3 +63,6 @@ include(":presentation-core")
 include(":presentation-widget")
 include(":source-api")
 include(":source-local")
+// TNK -->
+include(":webgpuviewer")
+// TNK <--
