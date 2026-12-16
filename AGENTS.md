@@ -161,11 +161,11 @@ class Baz { ... }
 
 ## Release builds (local gotcha)
 
-`assembleRelease` applies the Google Services + Crashlytics plugins only when `app/google-services.json` exists (and is gitignored). Without it, release builds succeed with Firebase stripped out. `app/src/main/assets/client_secrets.json` (Google Drive OAuth) is also gitignored. Debug builds (`assembleDebug`) work without these files. Signed releases are built in CI from tags using secrets.
+Tanukiyomi releases are 100% GPL-3.0 and must not link proprietary Firebase Analytics/Crashlytics or Google Play Services SDKs (locally or via CI secrets). `app/src/main/assets/client_secrets.json` (Google Drive OAuth) is gitignored. Debug builds (`assembleDebug`) work without it. Signed releases are built in CI from tags using secrets.
 
 ## SQLDelight migrations (cherry-pick rule)
 
-Tanukiyomi owns migrations `55.sqm` through `63.sqm` (`Database.Schema.version = 64`). When cherry-picking a schema migration from Mihon or TachiyomiSY, **do not overwrite `55.sqm`–`63.sqm`**; renumber the incoming migration to the next Tanukiyomi schema file (`64.sqm`, etc.).
+Tanukiyomi owns migrations `55.sqm` through `64.sqm` (`Database.Schema.version = 65`). When cherry-picking a schema migration from Mihon or TachiyomiSY, **do not overwrite `55.sqm`–`64.sqm`**; renumber the incoming migration to the next Tanukiyomi schema file (`65.sqm`, etc.).
 
 ## Dependency injection (Metro)
 
