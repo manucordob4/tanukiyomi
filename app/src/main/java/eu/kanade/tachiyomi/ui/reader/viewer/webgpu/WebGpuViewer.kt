@@ -47,6 +47,9 @@ import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView.ZoomStartPositio
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.collectChanges
 import eu.kanade.tachiyomi.ui.reader.viewer.mouseWheelInput
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.PageSpreadDetector
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.fitsDoublePages
 import eu.kanade.tachiyomi.ui.reader.viewer.position
 import eu.kanade.tachiyomi.util.system.createReaderThemeContext
 import eu.kanade.tachiyomi.util.system.readerBackgroundColor
@@ -58,7 +61,9 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
@@ -69,6 +74,7 @@ import tachiyomi.core.common.util.system.logcat
 import java.io.FilterInputStream
 import java.lang.ref.WeakReference
 import java.util.TreeSet
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.math.abs
 import kotlin.math.min
@@ -153,6 +159,18 @@ open class WebGpuViewer(
      * Outlives [pageCache]: every page after one of these depends on it, long since evicted.
      */
     private val loneIndices = HashMap<Long?, TreeSet<Int>>()
+
+    // TNK -->
+
+    /** Pages shown alone so the split spread after them pairs - see [checkSpreadPairing]. */
+    private val isolatedPages: MutableSet<ReaderPage> = ConcurrentHashMap.newKeySet()
+
+    /** Chapters already re-paired for a spread, so differing spreads in one chapter can't flip it back and forth. */
+    private val spreadPairedChapterIds = mutableSetOf<Long>()
+
+    /** The check for the pair shown, replaced when another pair is shown. */
+    private var spreadCheckJob: Job? = null
+    // TNK <--
 
     /** Chapters [preloadChapterThenRetry] is already waiting on, by id. */
     private val chapterPreloadsInFlight = HashSet<Long?>()
@@ -589,7 +607,8 @@ open class WebGpuViewer(
 
         /** True when nothing may share this page's spread - it is one already. */
         internal val standsAlone: Boolean
-            get() = taggedSpreadPosition == SpreadPosition.SINGLE || (aspectRatio ?: 0f) > wideAspect
+            get() = taggedSpreadPosition == SpreadPosition.SINGLE || (aspectRatio ?: 0f) > wideAspect /* TNK --> */ ||
+                page in isolatedPages /* TNK <-- */
 
         override var imagePage: ImagePage = ProgressPage(this@WebGpuViewer)
 
@@ -669,15 +688,19 @@ open class WebGpuViewer(
             ReaderPreferences.DualPageView.WIDE -> {
                 val width = viewerState.width
                 val height = viewerState.height
-                width > 0 && height > 0 && width.toFloat() / height > 1f
+                width > 0 && height > 0 && /* TNK --> */ fitsDoublePages(width, height) /* TNK <-- */
             }
         }
     }
 
-    /** The half a spread opens on: right reading right-to-left, left otherwise. */
-    private val anchorPosition get() = if (isReversed) SpreadPosition.RIGHT else SpreadPosition.LEFT
+    // TNK -->
+    private val opensOnRight get() = isReversed xor webgpuPaged.page.invertDoublePages
+    // TNK <--
 
-    private val partnerPosition get() = if (isReversed) SpreadPosition.LEFT else SpreadPosition.RIGHT
+    /** The half a spread opens on: right reading right-to-left, left otherwise. */
+    private val anchorPosition get() = if (/* TNK --> */ opensOnRight /* TNK <-- */) SpreadPosition.RIGHT else SpreadPosition.LEFT
+
+    private val partnerPosition get() = if (/* TNK --> */ opensOnRight /* TNK <-- */) SpreadPosition.LEFT else SpreadPosition.RIGHT
 
     /**
      * Which half a page falls on when nothing tags the file: alternating from its spread's start,
@@ -687,6 +710,10 @@ open class WebGpuViewer(
     private fun derivedSpreadPosition(page: ReaderPage): SpreadPosition {
         if (!isDualPageMode()) return SpreadPosition.SINGLE
         val offset = page.index - spreadStartIndex(page.chapter.chapter.id, page.index)
+        // TNK -->
+        // A page before the first spread, the cover shown alone, fills the viewer as in the other paged readers
+        if (offset < 0) return SpreadPosition.SINGLE
+        // TNK <--
         return if (offset >= 0 && offset % 2 == 0) anchorPosition else partnerPosition
     }
 
@@ -696,7 +723,11 @@ open class WebGpuViewer(
      * that page broke. Defaults to 1 - page 0 is the cover, and pairs with nothing.
      */
     private fun spreadStartIndex(chapterId: Long?, index: Int): Int {
-        val lone = synchronized(lock) { loneIndices[chapterId]?.lower(index) } ?: return 1
+        // TNK -->
+        // The cover pairs like any page unless the first page shows alone, as in the other paged readers
+        val firstSpread = if (webgpuPaged.page.firstPageAlone) 1 else 0
+        // TNK <--
+        val lone = synchronized(lock) { loneIndices[chapterId]?.lower(index) } ?: return /* TNK --> */ firstSpread /* TNK <-- */
         return lone + 1
     }
 
@@ -747,6 +778,48 @@ open class WebGpuViewer(
         return next.takeIf { it.spreadPosition == partnerPosition && canPairShapes(page, it) }
     }
 
+    // TNK -->
+
+    /**
+     * Shows [shown] alone, once per chapter, when its partner is the first half of a split spread whose other half
+     * comes next, as the other paged readers do.
+     */
+    private fun checkSpreadPairing(shown: ViewerPage) {
+        spreadCheckJob?.cancel()
+        if (!isDualPageMode() || !webgpuPaged.page.detectSplitSpreads) return
+        val anchor = shown as? ViewerReaderPage ?: return
+        val partner = spreadPartner(anchor) ?: return
+        val first = anchor.page
+        val second = partner.page
+        val chapterId = first.chapter.chapter.id ?: return
+        if (chapterId in spreadPairedChapterIds) return
+        val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return
+        val isR2L = opensOnRight
+        spreadCheckJob = scope.launch {
+            // Pages still loading are checked once they're ready, as long as the pair is shown
+            combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
+                .first { statuses -> statuses.all { it == Page.State.Ready } }
+            val misPaired = withContext(Dispatchers.Default) {
+                try {
+                    PageSpreadDetector.isSpread(second, next, isR2L) &&
+                        !PageSpreadDetector.isSpread(first, second, isR2L)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // A guess that can't be made leaves the pairs as they are rather than closing the reader
+                    logcat(LogPriority.ERROR, e) { "Spread check failed" }
+                    false
+                }
+            }
+            if (misPaired && currentPage === anchor && spreadPairedChapterIds.add(chapterId)) {
+                isolatedPages += first
+                synchronized(lock) { noteIfLone(anchor) }
+                viewerState.invalidate()
+            }
+        }
+    }
+    // TNK <--
+
     /** Page to report progress for - the spread's lastmost page, not the anchor. */
     private fun progressPage(page: ViewerPage): ViewerReaderPage? {
         val readerPage = page as? ViewerReaderPage ?: return null
@@ -791,6 +864,22 @@ open class WebGpuViewer(
         // keeps animating independently via its own already-running frame loop - no copying of
         // animation state needed. The other slot is simply null when there's no partner (yet).
         val spread = ImagePage.ImageSpread(left, right)
+        // TNK -->
+        val pageSettings = webgpuPaged.page
+        val marginsDoublePages = pageSettings.centerMarginType and PagerConfig.CenterMarginType.DOUBLE_PAGE_CENTER_MARGIN > 0
+        val viewportHeight = viewerState.viewportHeight
+        if (marginsDoublePages && !cropBorders && viewportHeight > 0) {
+            // 96 screen pixels with the spread fit to the screen's height, as the other paged readers leave
+            spread.centerGap = 96f / viewportHeight
+        }
+        applyFitModeAnchor(
+            spread,
+            scaleType = pageSettings.doublePageScaleType ?: paged.page.imageScaleType,
+            zoomStart = pageSettings.doublePageZoomStart
+                ?.position(auto = if (isReversed) ZoomStartPosition.RIGHT else ZoomStartPosition.LEFT)
+                ?: imageZoomType,
+        )
+        // TNK <--
         page.spreadPage = spread
         return spread
     }
@@ -885,7 +974,18 @@ open class WebGpuViewer(
 
         val isDual = isDualPageMode()
         viewerState.apply {
-            transition = when (if (isDual) pageSettings.transitionAnimationDual else pageSettings.transitionAnimation) {
+            // TNK -->
+            val bookTurn = when {
+                !pageSettings.bookPageTurn || isVertical -> null
+                isDual -> TransitionAnimation.FLIP
+                isReversed -> TransitionAnimation.FLIP_RIGHT
+                else -> TransitionAnimation.FLIP_LEFT
+            }
+            // TNK <--
+            transition = when (
+                /* TNK --> */ bookTurn ?: /* TNK <-- */
+                    if (isDual) pageSettings.transitionAnimationDual else pageSettings.transitionAnimation
+            ) {
                 TransitionAnimation.BASIC -> if (isVertical) TransitionBasic.Vertical else TransitionBasic
                 TransitionAnimation.FLIP -> TransitionFlip
                 TransitionAnimation.FLIP_LEFT -> TransitionFlipLeft
@@ -1702,8 +1802,13 @@ open class WebGpuViewer(
         return true
     }
 
-    private fun applyFitModeAnchor(page: ImagePage.ImageSingle) {
-        val scaleType = paged.page.imageScaleType
+    private fun applyFitModeAnchor(
+        page: ImagePage.ImageSingle,
+        // TNK -->
+        scaleType: ReaderPreferences.ScaleType = paged.page.imageScaleType,
+        zoomStart: ZoomStartPosition = imageZoomType,
+        // TNK <--
+    ) {
         if (
             scaleType != ReaderPreferences.ScaleType.FIT_WIDTH &&
             scaleType != ReaderPreferences.ScaleType.FIT_HEIGHT &&
@@ -1739,7 +1844,7 @@ open class WebGpuViewer(
         val minX = page.minX(page.homeScale)
         val maxX = page.maxX(page.homeScale)
 
-        page.x = when (imageZoomType) {
+        page.x = when (/* TNK --> */ zoomStart /* TNK <-- */) {
             ZoomStartPosition.LEFT -> maxX
             ZoomStartPosition.RIGHT -> minX
             ZoomStartPosition.CENTER -> 0f
@@ -1862,6 +1967,9 @@ open class WebGpuViewer(
         currentPage = anchor
         progressPage(anchor)?.let { activity.onPageSelected(it.page) }
         preloadPages(anchor)
+        // TNK -->
+        checkSpreadPairing(anchor)
+        // TNK <--
 
         viewerState.apply {
             onPageChange = onPageChange@{ delta ->
@@ -1892,6 +2000,9 @@ open class WebGpuViewer(
                         progressPage(settled)?.let { activity.onPageSelected(it.page) }
                     }
                     preloadPages(settled)
+                    // TNK -->
+                    checkSpreadPairing(settled)
+                    // TNK <--
 
                     if (!isContinuous) {
                         (settled as? ViewerTransitionPage)?.let { transitionPage ->
@@ -1927,6 +2038,9 @@ open class WebGpuViewer(
         currentPage = newPage
         progressPage(newPage)?.let { activity.onPageSelected(it.page) }
         preloadPages(newPage)
+        // TNK -->
+        checkSpreadPairing(newPage)
+        // TNK <--
 
         (newPage as? ViewerTransitionPage)?.let { ViewerTransitionPage ->
             if (ViewerTransitionPage.prevChapter == null || ViewerTransitionPage.nextChapter == null) {

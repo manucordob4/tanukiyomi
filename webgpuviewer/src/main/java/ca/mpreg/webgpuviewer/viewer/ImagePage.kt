@@ -1,4 +1,4 @@
-// From https://github.com/mpreg-ca/webgpuviewer (tag 60)
+// Adapted from https://github.com/mpreg-ca/webgpuviewer (tag 60)
 // Copyright 2026 w, MIT
 package ca.mpreg.webgpuviewer.viewer
 
@@ -1160,6 +1160,15 @@ open class ImagePage {
 
         private fun layoutWidth(side: ImagePage?): Float = if (counted(side)) sideWidth(side) else 0f
 
+        // TNK -->
+        /** The gap between the two sides, as a fraction of the spread's height. */
+        var centerGap: Float = 0f
+
+        /** Half the gap, in the spread's pixels; none unless both sides take part. */
+        private val halfGap: Float
+            get() = if (counted(left) && counted(right)) 0.5f * centerGap * height else 0f
+        // TNK <--
+
         /**
          * [side]'s x, y and scale as this spread draws it at [viewportWidth] ([forEachPlacedImage]'s arithmetic),
          * or null if not a side of this one. [ComposePageHost] places a composed side's content by it.
@@ -1170,7 +1179,7 @@ open class ImagePage {
                 side === right -> rightScale
                 else -> return null
             }
-            val seamOffset = (if (side === left) -0.5f else 0.5f) * side.width * sideScale
+            val seamOffset = (if (side === left) -1f else 1f) * (0.5f * side.width * sideScale /* TNK --> */ + halfGap /* TNK <-- */)
             val offsetX = WebGpuRenderer.offsetX
             val offsetY = WebGpuRenderer.offsetY
             return floatArrayOf(
@@ -1182,8 +1191,8 @@ open class ImagePage {
 
         /** Runs [action] for each present side, with its pixel offset from the seam. */
         private inline fun forEachSide(action: (side: ImagePage, offsetX: Float, scale: Float) -> Unit) {
-            left?.let { action(it, -0.5f * it.width * leftScale, leftScale) }
-            right?.let { action(it, 0.5f * it.width * rightScale, rightScale) }
+            left?.let { action(it, -0.5f * it.width * leftScale /* TNK --> */ - halfGap /* TNK <-- */, leftScale) }
+            right?.let { action(it, 0.5f * it.width * rightScale /* TNK --> */ + halfGap /* TNK <-- */, rightScale) }
         }
 
         override var highQuality: Boolean
@@ -1210,8 +1219,8 @@ open class ImagePage {
         override fun forEachImage(
             action: (image: Image, offsetX: Float, imageScale: Float) -> Unit
         ) {
-            leftSingle?.currentImage?.let { action(it, -0.5f * it.shownWidth * leftScale, leftScale) }
-            rightSingle?.currentImage?.let { action(it, 0.5f * it.shownWidth * rightScale, rightScale) }
+            leftSingle?.currentImage?.let { action(it, -0.5f * it.shownWidth * leftScale /* TNK --> */ - halfGap /* TNK <-- */, leftScale) }
+            rightSingle?.currentImage?.let { action(it, 0.5f * it.shownWidth * rightScale /* TNK --> */ + halfGap /* TNK <-- */, rightScale) }
         }
 
         override val hasUploadedImage: Boolean
@@ -1313,7 +1322,7 @@ open class ImagePage {
         override fun leafRect(dst: GPUTexture, left: Boolean): FloatArray? {
             val side = (if (left) this.left else this.right) ?: return null
             val sideScale = sideScale(side)
-            val placeX = x + (if (left) -0.5f else 0.5f) * sideWidth(side) / dst.width
+            val placeX = x + (if (left) -1f else 1f) * (0.5f * sideWidth(side) /* TNK --> */ + halfGap /* TNK <-- */) / dst.width
             (side as? ImageSingle)?.currentImage?.let { image ->
                 if (image.mipmaps.isNotEmpty()) {
                     return image.placement(
@@ -1335,8 +1344,14 @@ open class ImagePage {
 
         /** The seam, not the midpoint - the two sides can be different widths. */
         override fun spineX(dst: GPUTexture): Float? {
-            leafRect(dst, true)?.let { return it[2] }
-            leafRect(dst, false)?.let { return it[0] }
+            // TNK -->
+            // The middle of the gap between the sides
+            val leftRect = leafRect(dst, true)
+            val rightRect = leafRect(dst, false)
+            if (leftRect != null && rightRect != null) return (leftRect[2] + rightRect[0]) / 2f
+            // TNK <--
+            leftRect?.let { return it[2] }
+            rightRect?.let { return it[0] }
             return null
         }
 
@@ -1373,11 +1388,11 @@ open class ImagePage {
         }
 
         override fun horizontalExtent(): Pair<Float, Float> =
-            layoutWidth(left) to layoutWidth(right)
+            layoutWidth(left) /* TNK --> */ + halfGap /* TNK <-- */ to layoutWidth(right) /* TNK --> */ + halfGap /* TNK <-- */
 
         /** Sum of the [counted] sides' widths. */
         override val width: Int
-            get() = (layoutWidth(left) + layoutWidth(right)).roundToInt()
+            get() = (layoutWidth(left) + layoutWidth(right) /* TNK --> */ + 2f * halfGap /* TNK <-- */).roundToInt()
 
         /** Max of the [counted] sides' heights. */
         override val height: Int
@@ -1396,7 +1411,7 @@ open class ImagePage {
                     leftSingle?.image?.let { it.shownWidth - (it.visibleTrim?.left ?: 0) } ?: left?.width ?: 0
                 val rightW = if (!counted(right)) 0 else
                     rightSingle?.image?.let { it.visibleTrim?.right ?: it.shownWidth } ?: right?.width ?: 0
-                return (leftW * leftScale + rightW * rightScale).roundToInt()
+                return (leftW * leftScale + rightW * rightScale /* TNK --> */ + 2f * halfGap /* TNK <-- */).roundToInt()
             }
 
         /** Visible height after trim (max of trim heights) */
@@ -1445,7 +1460,7 @@ open class ImagePage {
             // Composed sides alone are half-screen in screen pixels: 1:1, known before they have a size.
             if (!hasImageSide) 1f else
             listOfNotNull(left, right).filter { counted(it) && it.width > 0 && it.height > 0 }
-                .minOfOrNull { side -> minOf(halfWidth / side.width, parentHeight / side.height) }
+                .minOfOrNull { side -> minOf(halfWidth / (side.width /* TNK --> */ + halfGap /* TNK <-- */), parentHeight / side.height) }
                 ?.coerceAtLeast(0.01f) ?: 0.01f
 
         /** [side]'s fit in half the viewport, as [halfWidthScale] takes it; 0 before a size. */

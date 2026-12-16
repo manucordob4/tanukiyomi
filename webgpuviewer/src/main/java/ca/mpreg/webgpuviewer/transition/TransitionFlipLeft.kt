@@ -1,4 +1,4 @@
-// From https://github.com/mpreg-ca/webgpuviewer (tag 60)
+// Adapted from https://github.com/mpreg-ca/webgpuviewer (tag 60)
 // Copyright 2026 w, MIT
 package ca.mpreg.webgpuviewer.transition
 
@@ -74,6 +74,10 @@ var<immediate> transform: Uniforms;
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) uv: vec2<f32>,
+    // TNK -->
+    // Cosine of the sheet's angle: below zero its back faces the reader
+    @location(1) facing: f32,
+    // TNK <--
 };
 
 @vertex
@@ -110,6 +114,9 @@ fn vs_main(@builtin(vertex_index) vertex_index: u32) -> VertexOutput {
 
     var ndc_x = flat_pos.x * 2.0 - 1.0;
     var ndc_y = 1.0 - flat_pos.y * 2.0;
+    // TNK -->
+    var facing = 1.0;
+    // TNK <--
 
     // Page fold effect: page folds back at an angled crease
     if (transform.page_flip != 0.0) {
@@ -141,8 +148,14 @@ fn vs_main(@builtin(vertex_index) vertex_index: u32) -> VertexOutput {
             var folded_dist: f32;
             if (arc_len < fold_len) {
                 let theta = arc_len / radius;
+                // TNK -->
+                facing = cos(theta);
+                // TNK <--
                 folded_dist = fold_pos + radius * sin(theta);
             } else {
+                // TNK -->
+                facing = -1.0;
+                // TNK <--
                 folded_dist = fold_pos - (arc_len - fold_len);
             }
 
@@ -159,13 +172,25 @@ fn vs_main(@builtin(vertex_index) vertex_index: u32) -> VertexOutput {
     var out: VertexOutput;
     out.position = vec4<f32>(ndc_x, ndc_y, 0.0, 1.0);
     out.uv = flat_pos;
+    // TNK -->
+    out.facing = facing;
+    // TNK <--
     return out;
 }
 
 @fragment
 fn fs_main(in: VertexOutput) -> @location(0) vec4<f32> {
     // The cache holds premultiplied alpha, so pass it straight through - see premultipliedOutput.
-    return textureSample(src_tex, src_sampler, in.uv);
+    // TNK -->
+    let color = textureSample(src_tex, src_sampler, in.uv);
+    if (in.facing >= 0.0) {
+        // The curl darkens as it turns away from the reader
+        return vec4<f32>(color.rgb * (0.62 + 0.38 * in.facing), color.a);
+    }
+    // The back is paper with the print showing through faintly, as the pager's page curl draws it
+    let paper = mix(color.rgb, vec3<f32>(0.93, 0.92, 0.9) * color.a, 0.8) * (0.74 + 0.26 * -in.facing);
+    return vec4<f32>(paper, color.a);
+    // TNK <--
 }"""
 
     override fun render(

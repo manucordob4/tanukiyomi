@@ -208,11 +208,6 @@ class ReaderPreferences(
         false,
     )
 
-    val dualPageView: Preference<DualPageView> = preferenceStore.getEnum(
-        "pref_dual_page_view",
-        DualPageView.NEVER,
-    )
-
     // endregion
 
     // region Color filter
@@ -583,6 +578,18 @@ class ReaderPreferences(
         NEVER(MR.strings.dual_page_view_never),
         ALWAYS(MR.strings.dual_page_view_always),
         WIDE(MR.strings.dual_page_view_wide),
+        ;
+
+        // TNK -->
+        companion object {
+            /** The WebGPU reader follows the page layout the other readers use. */
+            fun fromPageLayout(pageLayout: Int) = when (pageLayout) {
+                PagerConfig.PageLayout.DOUBLE_PAGES -> ALWAYS
+                PagerConfig.PageLayout.AUTOMATIC -> WIDE
+                else -> NEVER
+            }
+        }
+        // TNK <--
     }
 
     companion object {

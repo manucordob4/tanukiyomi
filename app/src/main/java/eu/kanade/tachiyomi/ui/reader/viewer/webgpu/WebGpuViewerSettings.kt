@@ -46,11 +46,14 @@ import ca.mpreg.webgpuviewer.renderer.Sampler
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.manga.model.readerOrientation
 import eu.kanade.domain.manga.model.readingMode
+import eu.kanade.presentation.reader.settings.ChoiceItem
 import eu.kanade.presentation.reader.settings.TapZonesItems
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
+import eu.kanade.tachiyomi.ui.reader.viewer.pager.fitsDoublePages
 import eu.kanade.tachiyomi.util.system.launchOrToast
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
@@ -67,6 +70,7 @@ import sh.calvin.reorderable.ReorderableColumn
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.BaseSliderItem
 import tachiyomi.presentation.core.components.CheckboxItem
@@ -97,24 +101,83 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
     val resolved by viewModel.readingMode.collectAsState()
     val isPaged = resolved.type is ReadingMode.ViewerType.Pager
 
-    val dualPageView by viewModel.preferences.dualPageView.collectAsState()
+    // TNK -->
+    val pageLayout by viewModel.preferences.pageLayout.collectAsState()
+    val dualPageView = ReaderPreferences.DualPageView.fromPageLayout(pageLayout)
+    // TNK <--
     val windowSize = LocalWindowInfo.current.containerSize
     val isDual = isPaged && when (dualPageView) {
         ReaderPreferences.DualPageView.NEVER -> false
         ReaderPreferences.DualPageView.ALWAYS -> true
-        ReaderPreferences.DualPageView.WIDE -> windowSize.width > windowSize.height
+        ReaderPreferences.DualPageView.WIDE -> /* TNK --> */ fitsDoublePages(windowSize.width, windowSize.height) /* TNK <-- */
     }
+    // TNK -->
+    val bookPageTurn by viewModel.preferences.bookPageTurn.collectAsState()
+    val canTurnLikeBook = isPaged && resolved != ReadingMode.VERTICAL
+    val showsTransitions = !(canTurnLikeBook && bookPageTurn)
+    // TNK <--
     val isSingle = isPaged && !isDual
 
     if (isPaged) {
-        SettingsDropdown(
-            label = stringResource(MR.strings.pref_dual_page_view),
-            options = ReaderPreferences.DualPageView.entries,
-            selected = dualPageView,
-            optionLabel = { stringResource(it.titleRes) },
-            onSelect = viewModel.preferences.dualPageView::set,
+        // TNK -->
+        ChoiceItem(
+            labelRes = SYMR.strings.page_layout,
+            options = ReaderPreferences.PageLayouts,
+            selectedIndex = pageLayout,
+            onSelect = viewModel.preferences.pageLayout::set,
+        )
+        if (dualPageView != ReaderPreferences.DualPageView.NEVER) {
+            CheckboxItem(
+                label = stringResource(SYMR.strings.invert_double_pages),
+                pref = viewModel.preferences.invertDoublePages,
+            )
+            CheckboxItem(
+                label = stringResource(TNKMR.strings.pref_first_page_alone),
+                pref = viewModel.preferences.firstPageAlone,
+            )
+            CheckboxItem(
+                label = stringResource(TNKMR.strings.pref_detect_split_spreads),
+                pref = viewModel.preferences.detectSplitSpreads,
+            )
+
+            val doublePageScaleType by viewModel.preferences.doublePageScaleType.collectAsState()
+            ChoiceItem(
+                labelRes = MR.strings.pref_image_scale_type,
+                // Index 0 follows single pages, and every other index is the scale type's value
+                options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ImageScaleType,
+                selectedIndex = doublePageScaleType,
+                onSelect = viewModel.preferences.doublePageScaleType::set,
+            )
+
+            val doublePageZoomStart by viewModel.preferences.doublePageZoomStart.collectAsState()
+            ChoiceItem(
+                labelRes = MR.strings.pref_zoom_start,
+                options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ZoomStart,
+                selectedIndex = doublePageZoomStart,
+                onSelect = viewModel.preferences.doublePageZoomStart::set,
+            )
+
+            // Only the double page margin: this reader shows a wide page whole. The wide page flag stays for the others.
+            val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
+            val wideFlag = centerMarginType and PagerConfig.CenterMarginType.WIDE_PAGE_CENTER_MARGIN
+            ChoiceItem(
+                labelRes = SYMR.strings.pref_center_margin,
+                options = ReaderPreferences.CenterMarginTypes.take(2),
+                selectedIndex = centerMarginType and PagerConfig.CenterMarginType.DOUBLE_PAGE_CENTER_MARGIN,
+                onSelect = { viewModel.preferences.centerMarginType.set(wideFlag or it) },
+            )
+        }
+        // TNK <--
+    }
+
+    // TNK -->
+    if (canTurnLikeBook) {
+        CheckboxItem(
+            label = stringResource(TNKMR.strings.pref_book_page_turn),
+            pref = viewModel.preferences.bookPageTurn,
         )
     }
+    // TNK <--
 
     if (!isPaged) {
         val numberFormat = remember { NumberFormat.getPercentInstance() }
@@ -232,14 +295,20 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
             onSelect = viewModel.preferences.cutoutMode::set,
         )
 
-        val transitionAnimation by viewModel.preferences.transitionAnimation.collectAsState()
-        SettingsDropdown(
-            label = stringResource(MR.strings.pref_transition_animation),
-            options = ReaderPreferences.TransitionAnimation.entries,
-            selected = transitionAnimation,
-            optionLabel = { stringResource(it.titleRes) },
-            onSelect = viewModel.preferences.transitionAnimation::set,
-        )
+        // TNK -->
+        if (showsTransitions) {
+            // TNK <--
+            val transitionAnimation by viewModel.preferences.transitionAnimation.collectAsState()
+            SettingsDropdown(
+                label = stringResource(MR.strings.pref_transition_animation),
+                options = ReaderPreferences.TransitionAnimation.entries,
+                selected = transitionAnimation,
+                optionLabel = { stringResource(it.titleRes) },
+                onSelect = viewModel.preferences.transitionAnimation::set,
+            )
+            // TNK -->
+        }
+        // TNK <--
     }
 
     if (isDual) {
@@ -252,15 +321,21 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
             onSelect = viewModel.preferences.cutoutModeDual::set,
         )
 
-        val transitionAnimation by viewModel.preferences.transitionAnimationDual.collectAsState()
-        SettingsDropdown(
-            label = stringResource(MR.strings.pref_transition_animation_dual),
-            options = ReaderPreferences.TransitionAnimation.entries - ReaderPreferences.TransitionAnimation.FLIP_LEFT -
-                ReaderPreferences.TransitionAnimation.FLIP_RIGHT,
-            selected = transitionAnimation,
-            optionLabel = { stringResource(it.titleRes) },
-            onSelect = viewModel.preferences.transitionAnimationDual::set,
-        )
+        // TNK -->
+        if (showsTransitions) {
+            // TNK <--
+            val transitionAnimation by viewModel.preferences.transitionAnimationDual.collectAsState()
+            SettingsDropdown(
+                label = stringResource(MR.strings.pref_transition_animation_dual),
+                options = ReaderPreferences.TransitionAnimation.entries - ReaderPreferences.TransitionAnimation.FLIP_LEFT -
+                    ReaderPreferences.TransitionAnimation.FLIP_RIGHT,
+                selected = transitionAnimation,
+                optionLabel = { stringResource(it.titleRes) },
+                onSelect = viewModel.preferences.transitionAnimationDual::set,
+            )
+            // TNK -->
+        }
+        // TNK <--
     }
 
     val context = LocalContext.current

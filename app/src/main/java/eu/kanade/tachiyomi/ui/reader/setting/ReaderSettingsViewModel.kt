@@ -290,7 +290,16 @@ class ReaderSettingsViewModel(
      * Settings only the paged WebGPU viewers use.
      */
     val webgpuPaged = settings(
-        preferences.dualPageView,
+        // TNK -->
+        preferences.pageLayout,
+        preferences.bookPageTurn,
+        preferences.firstPageAlone,
+        preferences.invertDoublePages,
+        preferences.detectSplitSpreads,
+        preferences.doublePageScaleType,
+        preferences.doublePageZoomStart,
+        preferences.centerMarginType,
+        // TNK <--
         preferences.transitionAnimation,
         preferences.transitionAnimationDual,
         preferences.cutoutMode,
@@ -306,7 +315,20 @@ class ReaderSettingsViewModel(
     ) {
         WebGpuPagedSettings(
             page = WebGpuPagedSettings.Page(
-                dualPageView = dualPageView.get(),
+                dualPageView = /* TNK --> */ ReaderPreferences.DualPageView.fromPageLayout(pageLayout.get()) /* TNK <-- */,
+                // TNK -->
+                bookPageTurn = bookPageTurn.get(),
+                firstPageAlone = firstPageAlone.get(),
+                invertDoublePages = invertDoublePages.get(),
+                detectSplitSpreads = detectSplitSpreads.get(),
+                doublePageScaleType = doublePageScaleType.get()
+                    .takeIf { it != 0 }
+                    ?.let(ReaderPreferences.ScaleType::fromValue),
+                doublePageZoomStart = doublePageZoomStart.get()
+                    .takeIf { it != 0 }
+                    ?.let(ReaderPreferences.ZoomStartType::fromValue),
+                centerMarginType = centerMarginType.get(),
+                // TNK <--
                 transitionAnimation = transitionAnimation.get(),
                 transitionAnimationDual = transitionAnimationDual.get(),
                 cutoutMode = cutoutMode.get(),
