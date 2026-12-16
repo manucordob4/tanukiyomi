@@ -30,7 +30,7 @@ Before you start, please note that the ability to use following technologies is 
 
 # Translations
 
-Strings shared with Mihon and TachiyomiSY are translated upstream on their Weblate projects and come in with cherry-picks.
+Strings shared with Mihon and TachiyomiSY are translated upstream on their Weblate projects and come in with cherry-picks, though direct Spanish (`es`) fixes/overrides in `i18n` and `i18n-sy` are also accepted (always verify format-specifier parity against `base`).
 Tanukiyomi's own strings live in `i18n-tnk`; send changes to them as pull requests.
 
 

@@ -184,7 +184,7 @@ Metro generates a members injector **per class**: `AppGraph.inject(BaseClass)` o
 
 ## Translations
 
-- Base English strings live in `i18n/src/commonMain/moko-resources/base/`. Translations are managed externally on Weblate (see the `weblate` remote); don't hand-edit translated locale files.
+- Base English strings live in `i18n/src/commonMain/moko-resources/base/`. Direct Spanish (`es`) edits in `i18n` and `i18n-sy` are allowed in Tanukiyomi (always verify format-specifier parity against `base`); don't hand-edit other non-EN/ES locale files, which are managed upstream on Weblate (see the `weblate` remote). Tanukiyomi-only strings live in `i18n-tnk`.
 
 ## Agent discipline
 
