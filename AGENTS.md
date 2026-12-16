@@ -24,6 +24,19 @@ IMPORTANT: When applicable, prefer using android-studio-index MCP tools for code
   code that was modified, split or taken partially, followed by `// Copyright <holders>, <licence>`. A source file
   that already has such a header keeps it. Licence texts reach users through the app's licences screen, not the
   repo. Code taken from a pull request to this repo needs no header; the commit credits it instead.
+- **Main-thread & memory hygiene**: Never run disk, SAF, Keystore, or crash-dump I/O on the main thread. Never decode
+  full-resolution bitmaps for thumbnails or background color sampling without subsampling/dimension caps. Never
+  allocate shaders, gradients, or `RectF`s inside `Drawable.draw()` / `onDraw()`. Hoist list-item preference reads via
+  `CompositionLocal` instead of creating per-item Flow collectors.
+- **Android & Compose contracts**: Never use `Modifier.pointerInput(Unit) {}` to block touches (it is a no-op). Always
+  use `setForegroundSafely()` in WorkManager workers (and update progress via `NotificationManager.notify()`, not
+  repeated `setForeground()` inside a loop). When renaming or aliasing an Activity (e.g., `MainActivityHost` +
+  `<activity-alias>`), grep and update every explicit component/intent/shortcut reference (`Constants.MAIN_ACTIVITY`,
+  widgets, shortcuts).
+- **Security boundaries**: Every new `WebView` must use a custom `WebViewClient` with `http`/`https`-only scheme
+  filtering and `onRenderProcessGone`. Cap downloaded image/archive/decompression sizes before buffering in memory.
+  Never scrape raw ASCII strings from binary crash tombstones. Stage update APKs only in private `cacheDir` (not
+  `externalCacheDir`). Guard Quick Settings tiles with `isLocked`/app lock checks.
 
 ## Scope
 
@@ -33,10 +46,15 @@ IMPORTANT: When applicable, prefer using android-studio-index MCP tools for code
 ## Verification
 
 Run `./gradlew check` before committing and fix what fails; never skip or disable a check. If you can't run it,
-stop and tell the user. After changes to build config, dependencies, manifests, or i18n resources, also inspect the compiled `AndroidManifest.xml`, merged `values*.xml`, and `aboutlibraries.json` artifacts.
+stop and tell the user. After any change to build config, dependencies, ProGuard rules, manifests, or i18n
+resources, also run `assembleRelease` (and `assembleFoss` when relevant) — not just debug/benchmark — and inspect:
+- `app/build/outputs/mapping/release/usage.txt` (verify reflection/annotation targets such as `@Handler` callbacks are not stripped by R8),
+- `app/build/intermediates/merged_manifest/.../AndroidManifest.xml` (verify no unexpected `exported="true"` debug/tooling activities leaked in and externally launched components like widget configs are not `exported="false"`),
+- compiled `values*.xml` and `aboutlibraries.json` (verify zero empty license entries and 100% GPL-3.0 binary compatibility across all variants and CI secrets).
 
 A change to behaviour or UI isn't done when it compiles. Run it on a device or emulator through every path it
-touches, edge cases included. Report what you ran, what you saw and what you couldn't check.
+touches, edge cases included, and check layouts at both compact phone width (`360.dp`) and tablet width (`600.dp` /
+landscape). Report what you ran, what you saw and what you couldn't check.
 
 - The formatter is the CI gate: `./gradlew spotlessCheck` (auto-fix with `./gradlew spotlessApply`). Run it before committing.
 - CI runs `./gradlew spotlessCheck assembleDebug testDebugUnitTest` on every push to `main` and every pull request.
@@ -174,7 +192,7 @@ Metro generates a members injector **per class**: `AppGraph.inject(BaseClass)` o
 ## Modules & version catalogs
 
 - Fork-only Gradle modules: `i18n-sy` (`SYMR`), `i18n-tnk` (`TNKMR` — put new Tanukiyomi strings here, never duplicate `i18n`/`i18n-sy` keys), `flagkit`, and `icons-sy/*` (`brands`, `custom-material-symbols`, `material-symbols`). Put new SY/Tanukiyomi strings/icons here, not in `i18n` / `icons/*`.
-- Three version catalogs: `libs` (standard deps), `mihonx` (Mihon build config — SDK/Java/NDK versions), and `sylibs` (SY/Tanukiyomi deps: sqlcipher, xlog, Google Drive, zxing, flexible-adapter, compose-ratingbar, jxlCoder). Add new fork dependencies to `gradle/sy.versions.toml` and reference them as `sylibs.*`. When adding native/source-bundled deps, ensure `app/aboutlibraries/libraries/` has metadata if `aboutLibraries` doesn't pick them up automatically.
+- Three version catalogs: `libs` (standard deps), `mihonx` (Mihon build config — SDK/Java/NDK versions), and `sylibs` (SY/Tanukiyomi deps: sqlcipher, xlog, Google Drive, zxing, flexible-adapter, compose-ratingbar, jxlCoder, smbj). Add new fork dependencies to `gradle/sy.versions.toml` and reference them as `sylibs.*`. Exclude transitive debug/tooling/compiler artifacts (such as `androidx.compose.ui:ui-tooling` and `androidx.compose.compiler:compiler`) when adding third-party Compose libraries, track notable APK size contributors (e.g., `smbj` ~1.3 MB, `google_sans_flex.ttf` ~3.7 MB uncompressed / ~1.8 MB compressed), and ensure `app/aboutlibraries/libraries/` has metadata if `aboutLibraries` doesn't pick up native/source-bundled deps automatically.
 - `app` is the application module; `core`, `data`, `domain`, `presentation-*`, `source-api`, `source-local` are the standard Mihon layers.
 
 ## Formatting
@@ -193,3 +211,5 @@ Metro generates a members injector **per class**: `AppGraph.inject(BaseClass)` o
 - Surface real trade-offs (APK size deltas, format exceptions, partial fixes, skipped variants) explicitly instead of smoothing them over.
 - Do not introduce silent no-ops, incomplete Material 3 theme tokens (always set all `surfaceContainer*` tokens and verify foreground contrast), copy-pasted comments, or unguarded destructive actions.
 - Keep experimental reverted features (such as Discord Rich Presence) on their dedicated branch rather than `tanukiyomi/main`, and remove scratch/worktree directories before committing or pushing.
+- Delete superseded composables, helpers, and dead code in the same commit that replaces them.
+- Never create upstream merge commits on `tanukiyomi/main` (cherry-pick only), and switch `HEAD` back to `tanukiyomi/main` when finishing temporary branches.
