@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.7.0" changeDate="December 16, 2026">
+        <changelogtext>[b]High quality renderer[/b]</changelogtext>
+        <changelogtext>Follows the page layout, double page and zoom settings of the other paged readers, so one set of settings serves both; its own dual page setting is gone</changelogtext>
+        <changelogtext>With the book page turn on, pages turn over the spine, and the back of a turning page is paper instead of its print mirrored</changelogtext>
+        <changelogtext>Double pages can be inverted, start after the first page, join split spreads and leave a centre margin</changelogtext>
+        <changelogtext>Its settings are laid out like the other readers', with the ones used less folded by topic</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.6.0" changeDate="December 14, 2026">
         <changelogtext>[b]Privacy[/b]</changelogtext>
         <changelogtext>Firebase is gone: no analytics or crash reports are sent, and every build is free software under the GPL</changelogtext>
