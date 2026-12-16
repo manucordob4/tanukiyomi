@@ -74,6 +74,7 @@ import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.BaseSliderItem
 import tachiyomi.presentation.core.components.CheckboxItem
+import tachiyomi.presentation.core.components.CollapsibleBox
 import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.SettingsDropdown
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
@@ -86,6 +87,8 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
+    // TNK -->
+    // Laid out like the other readers' settings: what's used while reading on top, the rest folded by topic
     HeadingItem(MR.strings.pref_category_for_this_series)
     val manga by viewModel.mangaFlow.collectAsState()
 
@@ -98,88 +101,41 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
         onSelect = viewModel::setReadingMode,
     )
 
+    val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
+    SettingsDropdown(
+        label = stringResource(MR.strings.rotation_type),
+        options = ReaderOrientation.entries,
+        selected = orientation,
+        optionLabel = { stringResource(it.stringRes) },
+        onSelect = viewModel::setOrientation,
+    )
+
     val resolved by viewModel.readingMode.collectAsState()
     val isPaged = resolved.type is ReadingMode.ViewerType.Pager
 
-    // TNK -->
     val pageLayout by viewModel.preferences.pageLayout.collectAsState()
     val dualPageView = ReaderPreferences.DualPageView.fromPageLayout(pageLayout)
-    // TNK <--
     val windowSize = LocalWindowInfo.current.containerSize
     val isDual = isPaged && when (dualPageView) {
         ReaderPreferences.DualPageView.NEVER -> false
         ReaderPreferences.DualPageView.ALWAYS -> true
-        ReaderPreferences.DualPageView.WIDE -> /* TNK --> */ fitsDoublePages(windowSize.width, windowSize.height) /* TNK <-- */
+        ReaderPreferences.DualPageView.WIDE -> fitsDoublePages(windowSize.width, windowSize.height)
     }
-    // TNK -->
+    val isSingle = isPaged && !isDual
     val bookPageTurn by viewModel.preferences.bookPageTurn.collectAsState()
     val canTurnLikeBook = isPaged && resolved != ReadingMode.VERTICAL
     val showsTransitions = !(canTurnLikeBook && bookPageTurn)
-    // TNK <--
-    val isSingle = isPaged && !isDual
+
+    HeadingItem(if (isPaged) MR.strings.pager_viewer else MR.strings.webtoon_viewer)
 
     if (isPaged) {
-        // TNK -->
         ChoiceItem(
             labelRes = SYMR.strings.page_layout,
             options = ReaderPreferences.PageLayouts,
             selectedIndex = pageLayout,
             onSelect = viewModel.preferences.pageLayout::set,
         )
-        if (dualPageView != ReaderPreferences.DualPageView.NEVER) {
-            CheckboxItem(
-                label = stringResource(SYMR.strings.invert_double_pages),
-                pref = viewModel.preferences.invertDoublePages,
-            )
-            CheckboxItem(
-                label = stringResource(TNKMR.strings.pref_first_page_alone),
-                pref = viewModel.preferences.firstPageAlone,
-            )
-            CheckboxItem(
-                label = stringResource(TNKMR.strings.pref_detect_split_spreads),
-                pref = viewModel.preferences.detectSplitSpreads,
-            )
-
-            val doublePageScaleType by viewModel.preferences.doublePageScaleType.collectAsState()
-            ChoiceItem(
-                labelRes = MR.strings.pref_image_scale_type,
-                // Index 0 follows single pages, and every other index is the scale type's value
-                options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ImageScaleType,
-                selectedIndex = doublePageScaleType,
-                onSelect = viewModel.preferences.doublePageScaleType::set,
-            )
-
-            val doublePageZoomStart by viewModel.preferences.doublePageZoomStart.collectAsState()
-            ChoiceItem(
-                labelRes = MR.strings.pref_zoom_start,
-                options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ZoomStart,
-                selectedIndex = doublePageZoomStart,
-                onSelect = viewModel.preferences.doublePageZoomStart::set,
-            )
-
-            // Only the double page margin: this reader shows a wide page whole. The wide page flag stays for the others.
-            val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
-            val wideFlag = centerMarginType and PagerConfig.CenterMarginType.WIDE_PAGE_CENTER_MARGIN
-            ChoiceItem(
-                labelRes = SYMR.strings.pref_center_margin,
-                options = ReaderPreferences.CenterMarginTypes.take(2),
-                selectedIndex = centerMarginType and PagerConfig.CenterMarginType.DOUBLE_PAGE_CENTER_MARGIN,
-                onSelect = { viewModel.preferences.centerMarginType.set(wideFlag or it) },
-            )
-        }
-        // TNK <--
-    }
-
-    // TNK -->
-    if (canTurnLikeBook) {
-        CheckboxItem(
-            label = stringResource(TNKMR.strings.pref_book_page_turn),
-            pref = viewModel.preferences.bookPageTurn,
-        )
-    }
-    // TNK <--
-
-    if (!isPaged) {
+    } else {
         val numberFormat = remember { NumberFormat.getPercentInstance() }
         val continuousMinWidth by viewModel.preferences.continuousMinWidth.collectAsState()
         SliderItem(
@@ -213,129 +169,169 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
         )
     }
 
-    val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
-    SettingsDropdown(
-        label = stringResource(MR.strings.rotation_type),
-        options = ReaderOrientation.entries,
-        selected = orientation,
-        optionLabel = { stringResource(it.stringRes) },
-        onSelect = viewModel::setOrientation,
-    )
-
-    val navigationModePager by viewModel.preferences.navigationModePager.collectAsState()
-    val pagerNavInverted by viewModel.preferences.pagerNavInverted.collectAsState()
-    TapZonesItems(
-        selected = navigationModePager,
-        onSelect = viewModel.preferences.navigationModePager::set,
-        invertMode = pagerNavInverted,
-        onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,
-        // TNK -->
-        smallerTapZone = viewModel.preferences.smallerTapZone,
-        // TNK <--
-    )
-
-    if (isSingle) {
-        val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
-        SettingsDropdown(
-            label = stringResource(MR.strings.pref_image_scale_type),
-            options = ReaderPreferences.ImageScaleTypeWebGpuViewer,
-            selected = ReaderPreferences.ImageScaleType[imageScaleType - 1],
-            optionLabel = { stringResource(it) },
-            onSelect = { viewModel.preferences.imageScaleType.set(ReaderPreferences.ImageScaleType.indexOf(it) + 1) },
-        )
-
-        val zoomStart by viewModel.preferences.zoomStart.collectAsState()
-        SettingsDropdown(
-            label = stringResource(MR.strings.pref_zoom_start),
-            options = ReaderPreferences.ZoomStart.map { stringResource(it) },
-            selectedIndex = zoomStart - 1,
-            onSelect = { viewModel.preferences.zoomStart.set(it + 1) },
-        )
-    }
-
     if (!isPaged || isSingle) {
         CheckboxItem(
             label = stringResource(MR.strings.pref_crop_borders),
             pref = viewModel.preferences.cropBorders,
         )
-    }
-
-    if (isSingle) {
         val cropBorders by viewModel.preferences.cropBorders.collectAsState()
-        if (cropBorders) {
+        if (isSingle && cropBorders) {
             CheckboxItem(
                 label = stringResource(MR.strings.pref_crop_instead_of_zoom),
                 pref = viewModel.preferences.cropInsteadOfZoom,
             )
         }
-
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_landscape_zoom),
-            pref = viewModel.preferences.landscapeZoom,
-        )
-
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_navigate_pan),
-            pref = viewModel.preferences.navigateToPan,
-        )
     }
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_disable_double_tap_gestures),
-        pref = viewModel.preferences.disableDoubleTapGestures,
-    )
-
-    if (isSingle) {
-        val cutoutMode by viewModel.preferences.cutoutMode.collectAsState()
-        SettingsDropdown(
-            label = stringResource(MR.strings.pref_cutout_mode),
-            options = ReaderPreferences.CutoutMode.entries,
-            selected = cutoutMode,
-            optionLabel = { stringResource(it.titleRes) },
-            onSelect = viewModel.preferences.cutoutMode::set,
-        )
-
-        // TNK -->
-        if (showsTransitions) {
-            // TNK <--
-            val transitionAnimation by viewModel.preferences.transitionAnimation.collectAsState()
-            SettingsDropdown(
-                label = stringResource(MR.strings.pref_transition_animation),
-                options = ReaderPreferences.TransitionAnimation.entries,
-                selected = transitionAnimation,
-                optionLabel = { stringResource(it.titleRes) },
-                onSelect = viewModel.preferences.transitionAnimation::set,
+    CollapsibleBox(heading = stringResource(MR.strings.pref_reader_navigation)) {
+        Column {
+            val navigationModePager by viewModel.preferences.navigationModePager.collectAsState()
+            val pagerNavInverted by viewModel.preferences.pagerNavInverted.collectAsState()
+            TapZonesItems(
+                selected = navigationModePager,
+                onSelect = viewModel.preferences.navigationModePager::set,
+                invertMode = pagerNavInverted,
+                onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,
+                smallerTapZone = viewModel.preferences.smallerTapZone,
             )
-            // TNK -->
+
+            if (isSingle) {
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_navigate_pan),
+                    pref = viewModel.preferences.navigateToPan,
+                )
+            }
+
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_disable_double_tap_gestures),
+                pref = viewModel.preferences.disableDoubleTapGestures,
+            )
+
+            if (canTurnLikeBook) {
+                CheckboxItem(
+                    label = stringResource(TNKMR.strings.pref_book_page_turn),
+                    pref = viewModel.preferences.bookPageTurn,
+                )
+            }
+
+            if (isSingle && showsTransitions) {
+                val transitionAnimation by viewModel.preferences.transitionAnimation.collectAsState()
+                SettingsDropdown(
+                    label = stringResource(MR.strings.pref_transition_animation),
+                    options = ReaderPreferences.TransitionAnimation.entries,
+                    selected = transitionAnimation,
+                    optionLabel = { stringResource(it.titleRes) },
+                    onSelect = viewModel.preferences.transitionAnimation::set,
+                )
+            }
         }
-        // TNK <--
     }
 
-    if (isDual) {
-        val cutoutMode by viewModel.preferences.cutoutModeDual.collectAsState()
-        SettingsDropdown(
-            label = stringResource(MR.strings.pref_cutout_mode_dual),
-            options = ReaderPreferences.CutoutMode.entries,
-            selected = cutoutMode,
-            optionLabel = { stringResource(it.titleRes) },
-            onSelect = viewModel.preferences.cutoutModeDual::set,
-        )
+    if (isPaged) {
+        CollapsibleBox(heading = stringResource(TNKMR.strings.pref_category_zoom)) {
+            Column {
+                val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
+                SettingsDropdown(
+                    label = stringResource(MR.strings.pref_image_scale_type),
+                    options = ReaderPreferences.ImageScaleTypeWebGpuViewer,
+                    selected = ReaderPreferences.ImageScaleType[imageScaleType - 1],
+                    optionLabel = { stringResource(it) },
+                    onSelect = { viewModel.preferences.imageScaleType.set(ReaderPreferences.ImageScaleType.indexOf(it) + 1) },
+                )
 
-        // TNK -->
-        if (showsTransitions) {
-            // TNK <--
-            val transitionAnimation by viewModel.preferences.transitionAnimationDual.collectAsState()
-            SettingsDropdown(
-                label = stringResource(MR.strings.pref_transition_animation_dual),
-                options = ReaderPreferences.TransitionAnimation.entries - ReaderPreferences.TransitionAnimation.FLIP_LEFT -
-                    ReaderPreferences.TransitionAnimation.FLIP_RIGHT,
-                selected = transitionAnimation,
-                optionLabel = { stringResource(it.titleRes) },
-                onSelect = viewModel.preferences.transitionAnimationDual::set,
-            )
-            // TNK -->
+                val zoomStart by viewModel.preferences.zoomStart.collectAsState()
+                ChoiceItem(
+                    labelRes = MR.strings.pref_zoom_start,
+                    options = ReaderPreferences.ZoomStart,
+                    selectedIndex = zoomStart - 1,
+                    onSelect = { viewModel.preferences.zoomStart.set(it + 1) },
+                )
+
+                if (isSingle) {
+                    CheckboxItem(
+                        label = stringResource(MR.strings.pref_landscape_zoom),
+                        pref = viewModel.preferences.landscapeZoom,
+                    )
+
+                    val cutoutMode by viewModel.preferences.cutoutMode.collectAsState()
+                    SettingsDropdown(
+                        label = stringResource(MR.strings.pref_cutout_mode),
+                        options = ReaderPreferences.CutoutMode.entries,
+                        selected = cutoutMode,
+                        optionLabel = { stringResource(it.titleRes) },
+                        onSelect = viewModel.preferences.cutoutMode::set,
+                    )
+                }
+            }
         }
-        // TNK <--
+    }
+
+    if (isPaged && dualPageView != ReaderPreferences.DualPageView.NEVER) {
+        CollapsibleBox(heading = stringResource(SYMR.strings.double_pages)) {
+            Column {
+                CheckboxItem(
+                    label = stringResource(SYMR.strings.invert_double_pages),
+                    pref = viewModel.preferences.invertDoublePages,
+                )
+                CheckboxItem(
+                    label = stringResource(TNKMR.strings.pref_first_page_alone),
+                    pref = viewModel.preferences.firstPageAlone,
+                )
+                CheckboxItem(
+                    label = stringResource(TNKMR.strings.pref_detect_split_spreads),
+                    pref = viewModel.preferences.detectSplitSpreads,
+                )
+
+                val doublePageScaleType by viewModel.preferences.doublePageScaleType.collectAsState()
+                ChoiceItem(
+                    labelRes = MR.strings.pref_image_scale_type,
+                    // Index 0 follows single pages, and every other index is the scale type's value
+                    options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ImageScaleType,
+                    selectedIndex = doublePageScaleType,
+                    onSelect = viewModel.preferences.doublePageScaleType::set,
+                )
+
+                val doublePageZoomStart by viewModel.preferences.doublePageZoomStart.collectAsState()
+                ChoiceItem(
+                    labelRes = MR.strings.pref_zoom_start,
+                    options = listOf(TNKMR.strings.double_page_same_as_single) + ReaderPreferences.ZoomStart,
+                    selectedIndex = doublePageZoomStart,
+                    onSelect = viewModel.preferences.doublePageZoomStart::set,
+                )
+
+                // Only the double page margin: this reader shows a wide page whole. The wide page flag stays for the others.
+                val centerMarginType by viewModel.preferences.centerMarginType.collectAsState()
+                val wideFlag = centerMarginType and PagerConfig.CenterMarginType.WIDE_PAGE_CENTER_MARGIN
+                ChoiceItem(
+                    labelRes = SYMR.strings.pref_center_margin,
+                    options = ReaderPreferences.CenterMarginTypes.take(2),
+                    selectedIndex = centerMarginType and PagerConfig.CenterMarginType.DOUBLE_PAGE_CENTER_MARGIN,
+                    onSelect = { viewModel.preferences.centerMarginType.set(wideFlag or it) },
+                )
+
+                val cutoutModeDual by viewModel.preferences.cutoutModeDual.collectAsState()
+                SettingsDropdown(
+                    label = stringResource(MR.strings.pref_cutout_mode_dual),
+                    options = ReaderPreferences.CutoutMode.entries,
+                    selected = cutoutModeDual,
+                    optionLabel = { stringResource(it.titleRes) },
+                    onSelect = viewModel.preferences.cutoutModeDual::set,
+                )
+
+                if (showsTransitions) {
+                    val transitionAnimationDual by viewModel.preferences.transitionAnimationDual.collectAsState()
+                    SettingsDropdown(
+                        label = stringResource(MR.strings.pref_transition_animation_dual),
+                        options = ReaderPreferences.TransitionAnimation.entries -
+                            ReaderPreferences.TransitionAnimation.FLIP_LEFT -
+                            ReaderPreferences.TransitionAnimation.FLIP_RIGHT,
+                        selected = transitionAnimationDual,
+                        optionLabel = { stringResource(it.titleRes) },
+                        onSelect = viewModel.preferences.transitionAnimationDual::set,
+                    )
+                }
+            }
+        }
     }
 
     val context = LocalContext.current
@@ -351,22 +347,27 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
         )
     }
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_fast_rendering_only),
-        pref = viewModel.preferences.fastRenderingOnly,
-    )
-    val fastRenderingOnly by viewModel.preferences.fastRenderingOnly.collectAsState()
-    if (!fastRenderingOnly) {
-        ShaderList(MR.strings.pref_image_filters, viewModel.preferences.imageFilters, /* TNK --> */ offerAnime4k = true /* TNK <-- */)
-        ShaderList(MR.strings.pref_tile_filters, viewModel.preferences.tileFilters)
-        SamplerItem(MR.strings.pref_upscaler, Sampler.CATMULL_ROM_FILE, viewModel.preferences.upscaler)
-        SamplerItem(MR.strings.pref_downscaler, Sampler.BOX_FILE, viewModel.preferences.downscaler)
+    CollapsibleBox(heading = stringResource(TNKMR.strings.pref_category_renderer)) {
+        Column {
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_fast_rendering_only),
+                pref = viewModel.preferences.fastRenderingOnly,
+            )
+            val fastRenderingOnly by viewModel.preferences.fastRenderingOnly.collectAsState()
+            if (!fastRenderingOnly) {
+                ShaderList(MR.strings.pref_image_filters, viewModel.preferences.imageFilters, offerAnime4k = true)
+                ShaderList(MR.strings.pref_tile_filters, viewModel.preferences.tileFilters)
+                SamplerItem(MR.strings.pref_upscaler, Sampler.CATMULL_ROM_FILE, viewModel.preferences.upscaler)
+                SamplerItem(MR.strings.pref_downscaler, Sampler.BOX_FILE, viewModel.preferences.downscaler)
 
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_hold_until_final),
-            pref = viewModel.preferences.holdUntilFinal,
-        )
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_hold_until_final),
+                    pref = viewModel.preferences.holdUntilFinal,
+                )
+            }
+        }
     }
+    // TNK <--
 }
 
 /** Imports into [pref] - see [WebGpuShaders.import]. Shows its own errors. */
