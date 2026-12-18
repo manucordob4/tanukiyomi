@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.ExpressiveAppBar
 import eu.kanade.presentation.more.LogoHeader
+import eu.kanade.presentation.more.guide.FeatureGuideDialog
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import eu.kanade.presentation.util.rememberIs24HourSystem
@@ -49,6 +50,7 @@ import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.LinkIcon
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -72,6 +74,9 @@ fun AboutScreen() {
     // SY -->
     var showWhatsNewDialog by remember { mutableStateOf(false) }
     // SY <--
+    // TNK -->
+    var showFeatureGuide by remember { mutableStateOf(false) }
+    // TNK <--
 
     Scaffold(
         // TNK -->
@@ -91,7 +96,7 @@ fun AboutScreen() {
         // TNK -->
         val showUpdater = BuildConfig.INCLUDE_UPDATER
         val showWhatsNew = !BuildConfig.DEBUG
-        val rowCount = 3 + (if (showUpdater) 1 else 0) + (if (showWhatsNew) 1 else 0)
+        val rowCount = 4 + (if (showUpdater) 1 else 0) + (if (showWhatsNew) 1 else 0)
         // TNK <--
         // TNK -->
         ReadableWidth { readablePadding ->
@@ -182,6 +187,16 @@ fun AboutScreen() {
                     }
                 }
 
+                // TNK -->
+                item {
+                    TextPreferenceWidget(
+                        modifier = Modifier.preferenceSegment(rowCount - 3, rowCount),
+                        title = stringResource(TNKMR.strings.guide_title),
+                        onPreferenceClick = { showFeatureGuide = true },
+                    )
+                }
+                // TNK <--
+
                 // SY -->
                 // item {
                 //     TextPreferenceWidget(
@@ -243,6 +258,11 @@ fun AboutScreen() {
         WhatsNewDialog(onDismissRequest = { showWhatsNewDialog = false })
     }
     // SY <--
+    // TNK -->
+    if (showFeatureGuide) {
+        FeatureGuideDialog(onDismissRequest = { showFeatureGuide = false })
+    }
+    // TNK <--
 }
 
 /**

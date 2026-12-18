@@ -24,11 +24,13 @@ import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.launch
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.automirroredrounded.ChromeReaderMode
-import mihon.icons.materialsymbols.rounded.CollectionsBookmark
-import mihon.icons.materialsymbols.rounded.Download
-import mihon.icons.materialsymbols.rounded.Explore
-import mihon.icons.materialsymbols.rounded.Settings
+import mihon.icons.materialsymbols.rounded.DoneAll
+import mihon.icons.materialsymbols.rounded.Folder
+import mihon.icons.materialsymbols.rounded.FormatListNumbered
+import mihon.icons.materialsymbols.rounded.Public
+import mihon.icons.materialsymbols.rounded.QueryStats
+import mihon.icons.sy.materialsymbols.SYMaterialSymbols
+import mihon.icons.sy.materialsymbols.rounded.LightMode
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.material.padding
@@ -37,16 +39,21 @@ import tachiyomi.presentation.core.i18n.stringResource
 private class GuidePage(val icon: ImageVector, val title: StringResource, val text: StringResource)
 
 private val pages = listOf(
-    GuidePage(MaterialSymbols.Rounded.CollectionsBookmark, TNKMR.strings.guide_library_title, TNKMR.strings.guide_library_text),
-    GuidePage(MaterialSymbols.AutoMirroredRounded.ChromeReaderMode, TNKMR.strings.guide_reader_title, TNKMR.strings.guide_reader_text),
-    GuidePage(MaterialSymbols.Rounded.Explore, TNKMR.strings.guide_browse_title, TNKMR.strings.guide_browse_text),
-    GuidePage(MaterialSymbols.Rounded.Download, TNKMR.strings.guide_downloads_title, TNKMR.strings.guide_downloads_text),
-    GuidePage(MaterialSymbols.Rounded.Settings, TNKMR.strings.guide_extras_title, TNKMR.strings.guide_extras_text),
+    GuidePage(SYMaterialSymbols.Rounded.LightMode, TNKMR.strings.guide_today_title, TNKMR.strings.guide_today_text),
+    GuidePage(MaterialSymbols.Rounded.QueryStats, TNKMR.strings.guide_stats_title, TNKMR.strings.guide_stats_text),
+    GuidePage(
+        MaterialSymbols.Rounded.FormatListNumbered,
+        TNKMR.strings.guide_reading_lists_title,
+        TNKMR.strings.guide_reading_lists_text,
+    ),
+    GuidePage(MaterialSymbols.Rounded.Folder, TNKMR.strings.guide_files_title, TNKMR.strings.guide_files_text),
+    GuidePage(MaterialSymbols.Rounded.DoneAll, TNKMR.strings.guide_local_tracker_title, TNKMR.strings.guide_local_tracker_text),
+    GuidePage(MaterialSymbols.Rounded.Public, TNKMR.strings.guide_browser_title, TNKMR.strings.guide_browser_text),
 )
 
 /**
  * Tanukiyomi-specific file
- * Pages showing what Tanukiyomi adds, shown once after onboarding.
+ * Pages showing what Tanukiyomi adds, shown once after onboarding and again from About.
  */
 @Composable
 fun FeatureGuideDialog(onDismissRequest: () -> Unit) {
