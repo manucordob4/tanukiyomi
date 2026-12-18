@@ -37,6 +37,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.data.cache.LastPageThumbnails
 import eu.kanade.tachiyomi.data.download.DownloadCache
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.download.DownloadProvider
@@ -1047,11 +1048,23 @@ class ReaderViewModel(
             sessionStartTime?.let { addReadingSession.await(chapterId, it, sessionReadDuration) }
             // Called on the main thread when the reader pauses, and the launcher's shortcut store is disk work
             manga?.let { withContext(Dispatchers.IO) { pushRecentMangaShortcut(it) } }
+            manga?.let { saveLastPageThumbnail(it.id, readerChapter) }
             // TNK <--
         }
     }
 
     // TNK -->
+
+    private fun saveLastPageThumbnail(mangaId: Long, readerChapter: ReaderChapter) {
+        val page = readerChapter.pages?.getOrNull(readerChapter.requestedPage) ?: return
+        val stream = page.stream?.takeIf { page.status == Page.State.Ready } ?: return
+        // As strict as the launcher shortcuts and the screenshot block: a picture of a page outlives the reader
+        val hidden = securityPreferences.useAuthenticator.get() ||
+            securityPreferences.hideNotificationContent.get() ||
+            securityPreferences.secureScreen.get() == SecurityPreferences.SecureScreenMode.ALWAYS
+        if (hidden) return
+        appScope.launch(Dispatchers.IO) { LastPageThumbnails.save(context, mangaId, stream) }
+    }
 
     /** From J2K: a launcher long-press shortcut to the manga last read; the launcher caps the list. */
     private fun pushRecentMangaShortcut(manga: Manga) {

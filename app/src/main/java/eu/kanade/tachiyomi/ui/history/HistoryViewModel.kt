@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.history
 
+import android.content.Context
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
@@ -14,6 +15,7 @@ import eu.kanade.domain.chapter.interactor.HideFilteredChapters
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.presentation.history.HistoryUiModel
+import eu.kanade.tachiyomi.data.cache.LastPageThumbnails
 import eu.kanade.tachiyomi.ui.library.lastAddedCategoryIds
 import eu.kanade.tachiyomi.ui.library.rememberAddedCategories
 import eu.kanade.tachiyomi.util.lang.toLocalDate
@@ -35,6 +37,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import tachiyomi.core.common.preference.CheckboxState
@@ -79,6 +82,7 @@ class HistoryViewModel(
     // TNK -->
     val historyPreferences: HistoryPreferences,
     private val hideFilteredChapters: HideFilteredChapters,
+    private val context: Context,
     // TNK <--
 ) : ViewModel() {
 
@@ -212,12 +216,18 @@ class HistoryViewModel(
     fun removeFromHistory(history: HistoryWithRelations) {
         viewModelScope.launch {
             removeHistory.await(history)
+            // TNK -->
+            deleteLastPageThumbnail(history.mangaId)
+            // TNK <--
         }
     }
 
     fun removeAllFromHistory(mangaId: Long) {
         viewModelScope.launch {
             removeHistory.await(mangaId)
+            // TNK -->
+            deleteLastPageThumbnail(mangaId)
+            // TNK <--
         }
     }
 
@@ -225,6 +235,9 @@ class HistoryViewModel(
         viewModelScope.launch {
             val result = removeHistory.awaitAll()
             if (!result) return@launch
+            // TNK -->
+            withContext(Dispatchers.IO) { LastPageThumbnails.deleteAll(context) }
+            // TNK <--
             _events.send(Event.HistoryCleared)
         }
     }
@@ -263,7 +276,13 @@ class HistoryViewModel(
             } else {
                 items.forEach { removeHistory.await(it) }
             }
+            items.map { it.mangaId }.distinct().forEach { deleteLastPageThumbnail(it) }
         }
+    }
+
+    // The thumbnail may show a page of the chapter just removed, so it goes with any of the entry's history
+    private suspend fun deleteLastPageThumbnail(mangaId: Long) {
+        withContext(Dispatchers.IO) { LastPageThumbnails.delete(context, mangaId) }
     }
     // TNK <--
 

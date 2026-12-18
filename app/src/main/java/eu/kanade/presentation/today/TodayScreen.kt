@@ -4,6 +4,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -225,10 +227,23 @@ private fun ContinueReadingPanel(
     ) {
         val paperColors = LocalPaperColors.current
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            MangaCover.Book(
-                data = item.coverData,
-                modifier = Modifier.width(104.dp),
-            )
+            // TNK -->
+            Box {
+                // TNK <--
+                MangaCover.Book(
+                    data = item.coverData,
+                    modifier = Modifier.width(104.dp),
+                )
+                // TNK -->
+                LastPagePeek(
+                    mangaId = item.mangaId,
+                    readAt = item.readAt,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 10.dp, y = 6.dp),
+                )
+            }
+            // TNK <--
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(TNKMR.strings.label_continue_reading).uppercase(),
