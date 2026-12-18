@@ -13,6 +13,7 @@ A fork of [Mihon](https://github.com/mihonapp/mihon) and [TachiyomiSY](https://g
 with its own look and the best features of the other forks.
 
 [![Download the APK](https://img.shields.io/badge/Download-Tanukiyomi--universal.apk-2F6B12?style=for-the-badge&logo=android&logoColor=white)](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)
+[![Get it on Obtainium](https://img.shields.io/badge/Get_it_on-Obtainium-16130F?style=for-the-badge)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/manucordob4/tanukiyomi)
 
 [![Latest release](https://img.shields.io/github/v/release/manucordob4/tanukiyomi?label=release&labelColor=16130F&color=2F6B12&style=flat)](https://github.com/manucordob4/tanukiyomi/releases/latest)
 [![GitHub downloads](https://img.shields.io/github/downloads/manucordob4/tanukiyomi/total?label=downloads&labelColor=16130F&color=2F6B12&logo=github&logoColor=FFFFFF&style=flat)](https://github.com/manucordob4/tanukiyomi/releases)
@@ -134,6 +135,9 @@ e-ink mode and a card between chapters that tells you what comes next.
 1. Tap **[Download Tanukiyomi](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk)** on your Android device.
 2. Open the downloaded `Tanukiyomi-universal.apk` and allow installing from your browser if Android asks.
 3. Updates arrive inside the app: it checks this page and installs new versions for you.
+
+If you use [Obtainium](https://github.com/ImranR98/Obtainium), [add Tanukiyomi to it](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/manucordob4/tanukiyomi) and it keeps the app
+up to date from this page.
 
 *Requires Android 8.0 or higher.* The [releases page](https://github.com/manucordob4/tanukiyomi/releases/latest) also
 has smaller APKs for one processor type; if you're unsure, take `Tanukiyomi-universal.apk`.
