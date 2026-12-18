@@ -120,7 +120,8 @@ fun FilesTab() {
     Scaffold(
         topBar = { scrollBehavior ->
             AppBar(
-                title = state.path.lastOrNull()?.name ?: stringResource(TNKMR.strings.label_files),
+                // The root folder's own name is an internal one, such as "local"
+                title = if (state.path.size > 1) state.path.last().name else stringResource(TNKMR.strings.label_files),
                 heavyTitle = state.path.size <= 1,
                 navigateUp = viewModel::up.takeIf { state.path.size > 1 },
                 actions = {
