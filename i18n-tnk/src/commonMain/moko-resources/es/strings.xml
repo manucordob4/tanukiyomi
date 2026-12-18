@@ -182,6 +182,10 @@
     <string name="information_empty_reading_list">Esta lista está vacía. Añade series desde su menú o desde una selección en la Biblioteca.</string>
     <string name="information_reading_list_finished">Has leído todas las series de esta lista</string>
     <string name="added_to_reading_list">Añadida a %1$s</string>
+    <string name="active_list_label">Lista activa</string>
+    <string name="active_list_set">Hacerla la lista activa</string>
+    <string name="active_list_unset">Dejar de seguir esta lista</string>
+    <string name="active_list_progress">Serie %1$d de %2$d</string>
     <string name="tracker_picker_none_logged_in">Primero inicia sesión en un servicio en Ajustes → Seguimiento</string>
     <string name="backup_source_categories">Categorías de fuentes</string>
     <string name="pref_backup_upload_webdav">Subir las copias automáticas a WebDAV</string>

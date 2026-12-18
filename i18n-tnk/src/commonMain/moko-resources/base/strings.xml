@@ -182,6 +182,10 @@
     <string name="information_empty_reading_list">This list is empty. Add series from their menu or from a selection in the library.</string>
     <string name="information_reading_list_finished">You\'ve read every series in this list</string>
     <string name="added_to_reading_list">Added to %1$s</string>
+    <string name="active_list_label">Active list</string>
+    <string name="active_list_set">Make it the active list</string>
+    <string name="active_list_unset">Stop following this list</string>
+    <string name="active_list_progress">Series %1$d of %2$d</string>
     <string name="tracker_picker_none_logged_in">Log in to a tracker in Settings → Tracking first</string>
     <string name="backup_source_categories">Source categories</string>
     <string name="pref_backup_upload_webdav">Upload automatic backups to WebDAV</string>

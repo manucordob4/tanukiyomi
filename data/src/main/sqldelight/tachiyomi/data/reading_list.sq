@@ -25,7 +25,7 @@ CREATE TABLE reading_list_manga (
 CREATE INDEX reading_list_manga_manga_id_index ON reading_list_manga(manga_id);
 
 getLists:
-SELECT RL.id, RL.name, count(RLM.manga_id) AS entry_count
+SELECT RL.id, RL.uid, RL.name, count(RLM.manga_id) AS entry_count
 FROM reading_list RL
 LEFT JOIN reading_list_manga RLM ON RLM.list_id = RL.id
 WHERE RL.deleted = 0

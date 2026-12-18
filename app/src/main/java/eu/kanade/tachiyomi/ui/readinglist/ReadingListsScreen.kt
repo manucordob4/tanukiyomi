@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -64,9 +65,12 @@ import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.FormatListNumbered
+import mihon.icons.materialsymbols.rounded.Keep
+import mihon.icons.materialsymbols.roundedfilled.Keep
 import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.domain.readinglist.model.ReadingList
 import tachiyomi.domain.readinglist.repository.ReadingListRepository
+import tachiyomi.domain.readinglist.service.ReadingListPreferences
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -75,6 +79,7 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.ReadableWidth
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.plus
 import kotlin.time.Duration.Companion.seconds
 import tachiyomi.domain.manga.model.MangaCover as MangaCoverData
@@ -102,6 +107,7 @@ fun ReadingListsScreen() {
     val viewModel = metroViewModel<ReadingListsViewModel>()
     val lists by viewModel.lists.collectAsStateWithLifecycle()
     val covers by viewModel.covers.collectAsStateWithLifecycle()
+    val activeListUid by viewModel.activeListUid.collectAsState()
     var dialog by rememberSaveable { mutableStateOf<ListDialog?>(null) }
 
     Scaffold(
@@ -152,6 +158,20 @@ fun ReadingListsScreen() {
                             supportingContent = { Text(text = list.entryCount.toString()) },
                             trailingContent = {
                                 Row {
+                                    val active = list.uid == activeListUid
+                                    IconButton(onClick = { viewModel.setActive(list.uid, !active) }) {
+                                        Icon(
+                                            imageVector = if (active) {
+                                                MaterialSymbols.RoundedFilled.Keep
+                                            } else {
+                                                MaterialSymbols.Rounded.Keep
+                                            },
+                                            contentDescription = stringResource(
+                                                if (active) TNKMR.strings.active_list_unset else TNKMR.strings.active_list_set,
+                                            ),
+                                            tint = if (active) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+                                        )
+                                    }
                                     IconButton(onClick = { dialog = ListDialog.Rename(list.id, list.name) }) {
                                         Icon(
                                             imageVector = MaterialSymbols.Rounded.Edit,
@@ -246,7 +266,14 @@ private val CollageWidth = CollageCoverWidth + CollageStep * (COLLAGE_COVERS - 1
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 class ReadingListsViewModel(
     private val readingListRepository: ReadingListRepository,
+    readingListPreferences: ReadingListPreferences,
 ) : ViewModel() {
+
+    val activeListUid = readingListPreferences.activeListUid
+
+    fun setActive(uid: Long, active: Boolean) {
+        activeListUid.set(if (active) uid else ReadingListPreferences.NO_ACTIVE_LIST)
+    }
 
     /** The lists, or null while loading. */
     val lists: StateFlow<List<ReadingList>?> = readingListRepository.subscribeLists()

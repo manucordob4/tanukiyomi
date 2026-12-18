@@ -6,6 +6,7 @@ package tachiyomi.domain.readinglist.model
  */
 data class ReadingList(
     val id: Long,
+    val uid: Long,
     val name: String,
     val entryCount: Long,
 )

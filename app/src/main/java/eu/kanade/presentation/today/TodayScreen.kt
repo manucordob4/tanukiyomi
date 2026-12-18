@@ -130,6 +130,7 @@ fun TodayScreen(
             }
             // TNK -->
             item(key = "reading-streak") { ReadingStreakSection() }
+            item(key = "active-reading-list") { ActiveReadingListSection() }
             // TNK <--
             if (state.inProgress.isNotEmpty()) {
                 item(key = "in-progress") {
