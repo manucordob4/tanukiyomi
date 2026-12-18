@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -66,13 +68,18 @@ fun MangaActionPills(
     val nextUpdateDays = remember(nextUpdate) {
         nextUpdate?.let { Clock.System.now().daysUntil(it, TimeZone.currentSystemDefault()).coerceAtLeast(0) }
     }
+    val haptic = LocalHapticFeedback.current
     val pills = @Composable { pillModifier: Modifier ->
         ActionPill(
             modifier = pillModifier,
             text = stringResource(if (favorite) MR.strings.in_library else MR.strings.add_to_library),
             icon = if (favorite) MaterialSymbols.RoundedFilled.Favorite else MaterialSymbols.Rounded.Favorite,
             filled = favorite,
-            onClick = onAddToLibraryClicked,
+            onClick = {
+                // Removing asks first, so only adding is confirmed here
+                if (!favorite) haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                onAddToLibraryClicked()
+            },
             onLongClick = onEditCategory,
         )
         ActionPill(

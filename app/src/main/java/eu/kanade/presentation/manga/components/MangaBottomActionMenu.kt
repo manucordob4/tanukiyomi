@@ -190,6 +190,9 @@ private fun RowScope.Button(
     onClick: () -> Unit,
     content: (@Composable () -> Unit)? = null,
 ) {
+    // TNK -->
+    val haptic = LocalHapticFeedback.current
+    // TNK <--
     val animatedWeight by animateFloatAsState(
         targetValue = if (toConfirm) 2f else 1f,
         label = "weight",
@@ -202,7 +205,12 @@ private fun RowScope.Button(
                 interactionSource = null,
                 indication = ripple(bounded = false),
                 onLongClick = onLongClick,
-                onClick = onClick,
+                onClick = {
+                    // TNK -->
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    // TNK <--
+                    onClick()
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {

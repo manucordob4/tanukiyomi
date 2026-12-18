@@ -26,7 +26,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,13 +81,21 @@ fun MangaChapterListItem(
     isCurrent: Boolean = false,
     // TNK <--
 ) {
+    // TNK -->
+    val haptic = LocalHapticFeedback.current
+    // TNK <--
     val start = getSwipeAction(
         action = chapterSwipeStartAction,
         read = read,
         bookmark = bookmark,
         downloadState = downloadStateProvider(),
         background = MaterialTheme.colorScheme.primaryContainer,
-        onSwipe = { onChapterSwipe(chapterSwipeStartAction) },
+        onSwipe = {
+            // TNK -->
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            // TNK <--
+            onChapterSwipe(chapterSwipeStartAction)
+        },
     )
     val end = getSwipeAction(
         action = chapterSwipeEndAction,
@@ -93,7 +103,12 @@ fun MangaChapterListItem(
         bookmark = bookmark,
         downloadState = downloadStateProvider(),
         background = MaterialTheme.colorScheme.primaryContainer,
-        onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
+        onSwipe = {
+            // TNK -->
+            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+            // TNK <--
+            onChapterSwipe(chapterSwipeEndAction)
+        },
     )
 
     SwipeableActionsBox(
