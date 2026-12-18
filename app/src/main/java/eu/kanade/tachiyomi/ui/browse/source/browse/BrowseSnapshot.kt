@@ -83,18 +83,26 @@ class BrowseSnapshotStore(context: Context) {
 @Serializable
 data class AnchorCrawl(val sourceId: Long, val nextPage: Int)
 
-/** Lists a saved [BrowseSnapshot] in one page, through the library's copies of its entries. */
+/**
+ * Lists a saved [BrowseSnapshot] a page at a time, through the library's copies of its entries. Keys are 1-based pages
+ * of the file as it was when the first one loaded, so a crawl saving it meanwhile doesn't shift them.
+ */
 class BrowseSnapshotPagingSource(
     private val sourceId: Long,
     private val store: BrowseSnapshotStore,
     private val networkToLocalManga: NetworkToLocalManga,
 ) : SourcePagingSource() {
 
+    private var snapshot: BrowseSnapshot? = null
+
     override fun getRefreshKey(state: androidx.paging.PagingState<Long, Pair<Manga, RaisedSearchMetadata?>>) = null
 
     override suspend fun load(params: LoadParams<Long>): LoadResult<Long, Pair<Manga, RaisedSearchMetadata?>> {
-        val snapshot = store.load(sourceId) ?: return LoadResult.Error(NoSuchElementException())
-        val manga = snapshot.entries.map { entry ->
+        val snapshot = snapshot ?: store.load(sourceId)?.also { snapshot = it }
+            ?: return LoadResult.Error(NoSuchElementException())
+        val page = (params.key ?: 1L).coerceAtLeast(1L)
+        val (entries, hasNext) = snapshot.entries.pageOf(page)
+        val manga = entries.map { entry ->
             Manga.create().copy(
                 url = entry.url,
                 ogTitle = entry.title,
@@ -103,6 +111,19 @@ class BrowseSnapshotPagingSource(
             )
         }
         val local = networkToLocalManga(manga)
-        return LoadResult.Page(data = local.map { it to null }, prevKey = null, nextKey = null)
+        return LoadResult.Page(
+            data = local.map { it to null },
+            prevKey = (page - 1).takeIf { it >= 1 },
+            nextKey = (page + 1).takeIf { hasNext },
+        )
     }
 }
+
+/** The entries of 1-based [page], and whether any come after it. */
+internal fun <T> List<T>.pageOf(page: Long): Pair<List<T>, Boolean> {
+    val from = ((page - 1) * SNAPSHOT_PAGE_SIZE).coerceAtMost(size.toLong()).toInt()
+    val to = (from + SNAPSHOT_PAGE_SIZE).coerceAtMost(size)
+    return subList(from, to) to (to < size)
+}
+
+private const val SNAPSHOT_PAGE_SIZE = 100
