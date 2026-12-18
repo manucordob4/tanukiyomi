@@ -21,6 +21,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.data.backup.decodeBackup
+import eu.kanade.tachiyomi.util.system.UserFacingError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -36,6 +37,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.i18n.tnk.TNKMR
 import java.io.IOException
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
@@ -236,6 +238,16 @@ class GoogleDriveSyncService(context: Context, json: Json, syncPreferences: Sync
     }
 }
 
+// TNK -->
+
+/** Google no longer accepts the saved sign-in, or there is none: only signing in again fixes it. */
+class GoogleDriveSignInRequiredException(message: String, cause: Throwable? = null) :
+    Exception(message, cause),
+    UserFacingError {
+    override fun userMessage(context: Context): String = context.stringResource(TNKMR.strings.google_drive_signed_out)
+}
+// TNK <--
+
 @Inject
 class GoogleDriveService(private val context: Context, private val syncPreferences: SyncPreferences) {
     var driveService: Drive? = null
@@ -324,7 +336,9 @@ class GoogleDriveService(private val context: Context, private val syncPreferenc
             .build()
 
         if (refreshToken == "") {
-            throw Exception(context.stringResource(SYMR.strings.google_drive_not_signed_in))
+            // TNK -->
+            throw GoogleDriveSignInRequiredException(context.stringResource(SYMR.strings.google_drive_not_signed_in))
+            // TNK <--
         }
 
         credential.refreshToken = refreshToken
@@ -341,7 +355,12 @@ class GoogleDriveService(private val context: Context, private val syncPreferenc
                 this@GoogleDriveService.logcat(LogPriority.ERROR, throwable = e) {
                     "Refresh token is invalid, prompt user to sign in again"
                 }
-                throw e.message?.let { Exception(it, e) } ?: Exception("Unknown error", e)
+                // TNK -->
+                throw GoogleDriveSignInRequiredException(
+                    context.stringResource(SYMR.strings.google_drive_not_signed_in),
+                    e,
+                )
+                // TNK <--
             } else {
                 // Token refresh failed; handle this situation
                 this@GoogleDriveService.logcat(LogPriority.ERROR) { "Failed to refresh access token ${e.message}" }

@@ -5,6 +5,7 @@ import android.net.Uri
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
+import eu.kanade.tachiyomi.util.system.UserFacingException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.serialization.DeserializationStrategy
@@ -75,7 +76,7 @@ class BackupDecoder(
             val backupSource: BufferedSource = when (id1id2.toInt()) {
                 0x1f8b -> source.gzip().buffer() // 0x1f8b is gzip magic bytes
                 MAGIC_JSON_SIGNATURE1, MAGIC_JSON_SIGNATURE2, MAGIC_JSON_SIGNATURE3 -> {
-                    throw IOException(context.stringResource(MR.strings.invalid_backup_file_json))
+                    throw /* TNK --> */ UserFacingException /* TNK <-- */(context.stringResource(MR.strings.invalid_backup_file_json))
                 }
                 else -> source
             }
@@ -89,7 +90,7 @@ class BackupDecoder(
         return try {
             block()
         } catch (e: IOException) {
-            throw IOException(context.stringResource(MR.strings.invalid_backup_file_unknown), e)
+            throw /* TNK --> */ UserFacingException /* TNK <-- */(context.stringResource(MR.strings.invalid_backup_file_unknown), e)
         }
     }
 

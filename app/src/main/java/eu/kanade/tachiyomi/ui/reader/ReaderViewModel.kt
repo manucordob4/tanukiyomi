@@ -1428,7 +1428,7 @@ class ReaderViewModel(
                     withContext(Dispatchers.Main) { notifier.onComplete(uri) }
                     SaveImageResult.Success(uri)
                 } catch (e: Throwable) {
-                    notifier.onError(e.message)
+                    notifier.onError(/* TNK --> */ e /* TNK <-- */)
                     SaveImageResult.Error(e)
                 }
             }.await()
@@ -1465,7 +1465,7 @@ class ReaderViewModel(
                     )
                     SaveImageResult.Success(uri)
                 } catch (e: Throwable) {
-                    notifier.onError(e.message)
+                    notifier.onError(/* TNK --> */ e /* TNK <-- */)
                     SaveImageResult.Error(e)
                 }
             }.await()

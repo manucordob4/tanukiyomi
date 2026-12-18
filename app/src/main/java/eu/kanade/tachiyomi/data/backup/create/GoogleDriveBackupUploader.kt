@@ -1,15 +1,19 @@
 package eu.kanade.tachiyomi.data.backup.create
 
 import android.content.Context
+import android.content.Intent
 import com.google.api.client.http.InputStreamContent
 import com.google.api.services.drive.Drive
 import com.google.api.services.drive.model.File
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveService
+import eu.kanade.tachiyomi.data.sync.service.GoogleDriveSignInRequiredException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
@@ -85,11 +89,19 @@ class GoogleDriveBackupUploader(
         signedInDrive().files().delete(backup.id).execute()
     }
 
+    /** Where the user signs in to Google Drive again, or null when this build can't sign in. */
+    fun signInIntent(): Intent? = try {
+        googleDriveServiceLazy.value.getSignInIntent()
+    } catch (e: Exception) {
+        logcat(LogPriority.ERROR, e)
+        null
+    }
+
     private suspend fun signedInDrive(): Drive {
         val googleDriveService = googleDriveServiceLazy.value
         googleDriveService.refreshToken()
         return googleDriveService.driveService
-            ?: throw IllegalStateException(context.stringResource(SYMR.strings.google_drive_not_signed_in))
+            ?: throw GoogleDriveSignInRequiredException(context.stringResource(SYMR.strings.google_drive_not_signed_in))
     }
 
     // The drive.file scope only sees files this app created, so a folder made by hand with the same name is ignored.

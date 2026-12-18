@@ -77,6 +77,9 @@ class SyncNotifier(
         with(completeNotificationBuilder) {
             setContentTitle(context.stringResource(SYMR.strings.sync_error))
             setContentText(error)
+            // TNK -->
+            setStyle(NotificationCompat.BigTextStyle().bigText(error))
+            // TNK <--
 
             show(Notifications.ID_RESTORE_COMPLETE)
         }
@@ -88,6 +91,9 @@ class SyncNotifier(
         with(completeNotificationBuilder) {
             setContentTitle(context.stringResource(SYMR.strings.sync_complete))
             setContentText(message)
+            // TNK -->
+            setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            // TNK <--
 
             show(Notifications.ID_RESTORE_COMPLETE)
         }

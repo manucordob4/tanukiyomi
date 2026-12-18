@@ -236,6 +236,9 @@ class DownloadNotifier(
                 mangaTitle?.plus(": $chapter") ?: context.stringResource(MR.strings.download_notifier_downloader_title),
             )
             setContentText(error ?: context.stringResource(MR.strings.download_notifier_unknown_error))
+            // TNK -->
+            setStyle(NotificationCompat.BigTextStyle().bigText(error))
+            // TNK <--
             setSmallIcon(MaterialSymbolsR.drawable.rounded_filled_warning)
             setContentIntent(NotificationHandler.openDownloadManagerPendingActivity(context))
             if (mangaId != null) {

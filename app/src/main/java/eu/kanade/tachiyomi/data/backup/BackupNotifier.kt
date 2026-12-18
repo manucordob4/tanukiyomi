@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.data.backup
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -21,6 +23,7 @@ import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
@@ -75,12 +78,9 @@ class BackupNotifier(
     fun showBackupError(error: String?) {
         context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
 
-        with(completeNotificationBuilder) {
-            setContentTitle(context.stringResource(MR.strings.creating_backup_error))
-            setContentText(error)
-
-            show(Notifications.ID_BACKUP_COMPLETE)
-        }
+        // TNK -->
+        showError(Notifications.ID_BACKUP_COMPLETE, MR.strings.creating_backup_error, error)
+        // TNK <--
     }
 
     fun showBackupComplete(file: UniFile) {
@@ -112,14 +112,29 @@ class BackupNotifier(
         }
     }
 
-    fun showBackupUploadError(notificationId: Int, title: StringResource, error: String?) {
-        with(completeNotificationBuilder) {
+    fun showBackupUploadError(
+        notificationId: Int,
+        title: StringResource,
+        error: String?,
+        signInIntent: Intent? = null,
+    ) {
+        val signIn = signInIntent?.let {
+            PendingIntent.getActivity(context, notificationId, it, PendingIntent.FLAG_IMMUTABLE)
+        }
+        // Its own builder, so the long text and sign-in action don't carry over to the shared one's other notifications
+        val notification = context.notificationBuilder(Notifications.CHANNEL_BACKUP_RESTORE_COMPLETE) {
+            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+            setSmallIcon(R.drawable.ic_mihon)
             setContentTitle(context.stringResource(title))
             setContentText(error)
-            clearActions()
-
-            show(notificationId)
+            setStyle(NotificationCompat.BigTextStyle().bigText(error))
+            if (signIn != null) {
+                setContentIntent(signIn)
+                setAutoCancel(true)
+                addAction(0, context.stringResource(TNKMR.strings.pref_backup_google_drive_sign_in), signIn)
+            }
         }
+        context.notify(notificationId, notification.build())
     }
     // TNK <--
 
@@ -169,13 +184,29 @@ class BackupNotifier(
     fun showRestoreError(error: String?) {
         context.cancelNotification(Notifications.ID_RESTORE_PROGRESS)
 
-        with(completeNotificationBuilder) {
-            setContentTitle(context.stringResource(MR.strings.restoring_backup_error))
-            setContentText(error)
-
-            show(Notifications.ID_RESTORE_COMPLETE)
-        }
+        // TNK -->
+        showError(Notifications.ID_RESTORE_COMPLETE, MR.strings.restoring_backup_error, error)
+        // TNK <--
     }
+
+    // TNK -->
+    fun showRestoreCanceled() {
+        context.cancelNotification(Notifications.ID_RESTORE_PROGRESS)
+        showError(Notifications.ID_RESTORE_COMPLETE, MR.strings.restoring_backup_canceled, null)
+    }
+
+    // Its own builder, so the share or error log action of an earlier notification doesn't carry over
+    private fun showError(notificationId: Int, title: StringResource, text: String?) {
+        val notification = context.notificationBuilder(Notifications.CHANNEL_BACKUP_RESTORE_COMPLETE) {
+            setLargeIcon(BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher))
+            setSmallIcon(R.drawable.ic_mihon)
+            setContentTitle(context.stringResource(title))
+            setContentText(text)
+            setStyle(NotificationCompat.BigTextStyle().bigText(text))
+        }
+        context.notify(notificationId, notification.build())
+    }
+    // TNK <--
 
     fun showRestoreComplete(
         time: Long,

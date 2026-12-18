@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.data.sync.service.SyncData
 import eu.kanade.tachiyomi.data.sync.service.SyncResult
 import eu.kanade.tachiyomi.data.sync.service.SyncYomiSyncService
 import eu.kanade.tachiyomi.data.sync.service.hasNothingNew
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -28,6 +29,7 @@ import logcat.LogPriority
 import logcat.logcat
 import okio.buffer
 import okio.sink
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.repository.CategoryRepository
@@ -39,6 +41,7 @@ import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.readinglist.model.newerThanLocal
 import tachiyomi.domain.source.repository.SourceCategoryRepository
 import tachiyomi.domain.sync.repository.SyncRepository
+import tachiyomi.i18n.tnk.TNKMR
 import java.io.File
 import java.io.IOException
 import java.util.Date
@@ -130,7 +133,7 @@ class SyncManager(
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e) { "Failed to probe sync server" }
-            notifier.showSyncError(e.message)
+            notifier.showSyncError(/* TNK --> */ e.notificationMessage(context) /* TNK <-- */)
             return outcomeOf(e)
         }
 
@@ -231,14 +234,16 @@ class SyncManager(
                 remoteBackup.backupCategories.isEmpty() &&
                 remoteBackup.backupSources.isEmpty()
             ) {
-                notifier.showSyncError("No data found on remote server.")
+                // TNK -->
+                notifier.showSyncError(context.stringResource(TNKMR.strings.sync_error_no_remote_data))
+                // TNK <--
                 return SyncOutcome.FAILED
             }
 
             // Check if it's first sync based on lastSyncTimestamp
             if (syncPreferences.lastSyncTimestamp.get() == 0L && databaseManga.isNotEmpty()) {
                 // It's first sync no need to restore data. (just update remote data)
-                finishWithSuccess(syncStart, "Updated remote data successfully")
+                finishWithSuccess(syncStart, /* TNK --> */ context.stringResource(TNKMR.strings.sync_success_uploaded) /* TNK <-- */)
                 return SyncOutcome.COMPLETED
             }
         }
@@ -284,7 +289,10 @@ class SyncManager(
         }
 
         when (outcome) {
-            ApplyOutcome.NOTHING_TO_APPLY -> finishWithSuccess(syncStart, "Sync completed successfully")
+            ApplyOutcome.NOTHING_TO_APPLY -> finishWithSuccess(
+                syncStart,
+                /* TNK --> */ context.stringResource(TNKMR.strings.sync_success_up_to_date) /* TNK <-- */,
+            )
 
             ApplyOutcome.APPLIED -> {
                 // update the sync timestamp
@@ -293,7 +301,9 @@ class SyncManager(
             }
 
             ApplyOutcome.RESTORE_FAILED -> {
-                notifier.showSyncError("Failed to apply synced data; will retry with a full sync")
+                // TNK -->
+                notifier.showSyncError(context.stringResource(TNKMR.strings.sync_error_apply_failed))
+                // TNK <--
                 logcat(LogPriority.ERROR) { "Sync restore failed; requesting full sync on next run" }
             }
 

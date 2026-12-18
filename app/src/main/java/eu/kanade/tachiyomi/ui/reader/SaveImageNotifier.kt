@@ -14,9 +14,11 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.getBitmapOrNull
 import eu.kanade.tachiyomi.util.system.notificationBuilder
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import eu.kanade.tachiyomi.util.system.notify
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import mihon.icons.materialsymbols.R as MaterialSymbolsR
 
 /**
@@ -39,7 +41,10 @@ class SaveImageNotifier(private val context: Context) {
             .size(720, 1280)
             .target(
                 onSuccess = { showCompleteNotification(uri, it.asDrawable(context.resources).getBitmapOrNull()) },
-                onError = { onError(null) },
+                // TNK -->
+                // The page is saved; only its preview failed
+                onError = { showCompleteNotification(uri, null) },
+                // TNK <--
             )
             .build()
         context.imageLoader.enqueue(request)
@@ -54,13 +59,19 @@ class SaveImageNotifier(private val context: Context) {
 
     /**
      * Called on error while downloading image.
-     * @param error string containing error information.
      */
-    fun onError(error: String?) {
+    fun onError(/* TNK --> */ error: Throwable /* TNK <-- */) {
         // Create notification
         with(notificationBuilder) {
-            setContentTitle(context.stringResource(MR.strings.download_notifier_title_error))
-            setContentText(error ?: context.stringResource(MR.strings.unknown_error))
+            // TNK -->
+            val message = error.notificationMessage(context)
+            setContentTitle(context.stringResource(TNKMR.strings.save_page_error))
+            setContentText(message)
+            setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            setLargeIcon(null as Bitmap?)
+            clearActions()
+            setContentIntent(null)
+            // TNK <--
             setSmallIcon(android.R.drawable.ic_menu_report_image)
         }
         updateNotification()

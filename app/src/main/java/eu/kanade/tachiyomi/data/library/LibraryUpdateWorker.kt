@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
 import eu.kanade.tachiyomi.util.system.isConnectedToWifi
 import eu.kanade.tachiyomi.util.system.isRunning
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.workManager
 import exh.log.xLogE
@@ -486,14 +487,11 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                             is SourceNotInstalledException -> context.stringResource(
                                                 MR.strings.loader_not_implemented_error,
                                             )
-                                            else -> e.message
+                                            else -> /* TNK --> */ e.notificationMessage(context, fromSource = true) /* TNK <-- */
                                         }
                                         failedUpdates.add(manga to errorMessage)
                                         // TNK -->
-                                        libraryUpdateErrorRepository.upsert(
-                                            manga.id,
-                                            errorMessage ?: context.stringResource(MR.strings.unknown_error),
-                                        )
+                                        libraryUpdateErrorRepository.upsert(manga.id, errorMessage)
                                         // TNK <--
                                     }
                                 }

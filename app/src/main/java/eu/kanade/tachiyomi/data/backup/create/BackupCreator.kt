@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupSourceCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
 import eu.kanade.tachiyomi.data.backup.models.toBackupHiddenManga
 import eu.kanade.tachiyomi.data.backup.models.toBackupReadingList
+import eu.kanade.tachiyomi.util.system.UserFacingException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -105,7 +106,7 @@ class BackupCreator(
             }
 
             if (file == null || !file.isFile) {
-                throw IllegalStateException(context.stringResource(MR.strings.create_backup_file_error))
+                throw /* TNK --> */ UserFacingException /* TNK <-- */(context.stringResource(MR.strings.create_backup_file_error))
             }
 
             val nonFavoriteManga = if (options.readEntries) mangaRepository.getReadMangaNotInLibrary() else emptyList()
@@ -150,7 +151,7 @@ class BackupCreator(
                         ),
                     )
                     if (writer.isEmpty) {
-                        throw IllegalStateException(context.stringResource(MR.strings.empty_backup_error))
+                        throw /* TNK --> */ UserFacingException /* TNK <-- */(context.stringResource(MR.strings.empty_backup_error))
                     }
                 }
             val fileUri = file.uri

@@ -10,7 +10,9 @@ import eu.kanade.tachiyomi.data.sync.fullSyncDue
 import eu.kanade.tachiyomi.data.sync.recordUnappliedMergeAnswer
 import eu.kanade.tachiyomi.data.sync.settingsCoverage
 import eu.kanade.tachiyomi.data.sync.withoutDeletedSourceCategories
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.util.system.isPreviewBuildType
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import exh.syDebugVersion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -27,6 +29,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import kotlin.time.Clock
 
 /**
@@ -102,12 +105,14 @@ class SyncYomiSyncService(
                 throw e
             }
             logcat(LogPriority.ERROR) { "Error syncing: ${e.message}" }
-            notifier.showSyncError(e.message)
+            notifier.showSyncError(/* TNK --> */ e.notificationMessage(context) /* TNK <-- */)
             reportSyncEvent(SyncEventStatus.SYNC_ERROR, e.message)
             return SyncResult(null, changed = false, protocolV2 = v2, failure = e)
         } catch (e: OutOfMemoryError) {
             logcat(LogPriority.ERROR) { "Out of memory while syncing" }
-            notifier.showSyncError("Not enough memory to sync this library")
+            // TNK -->
+            notifier.showSyncError(context.stringResource(TNKMR.strings.sync_error_out_of_memory))
+            // TNK <--
             reportSyncEvent(SyncEventStatus.SYNC_ERROR, "OutOfMemoryError")
             return SyncResult(null, changed = false, protocolV2 = v2, failure = e)
         }
@@ -240,14 +245,14 @@ class SyncYomiSyncService(
 
         if (response.isSuccessful) {
             val newETag = response.headers["ETag"]
-                .takeIf { it?.isNotEmpty() == true } ?: throw SyncYomiException("Missing ETag")
+                .takeIf { it?.isNotEmpty() == true }
+                ?: throw SyncYomiException("Missing ETag", /* TNK --> */ userText = TNKMR.strings.sync_error_bad_answer /* TNK <-- */)
 
             // TNK -->
             return Pair(SyncData(backup = checkNotNull(pulled.value)), newETag)
             // TNK <--
         } else {
             logcat(LogPriority.ERROR) { "SyncError: ${response.text()}" }
-            notifier.showSyncError("Failed to download sync data: ${response.preview()}")
             throw SyncYomiException("Failed to download sync data: ${response.preview()}", response.code)
         }
     }
@@ -260,14 +265,15 @@ class SyncYomiSyncService(
 
         val body = BackupRequestBody(backup, protoBuf, gzip = true)
         if (body.metaBytes.isEmpty() && backup.backupManga.isEmpty()) {
-            throw IllegalStateException(context.stringResource(MR.strings.empty_backup_error))
+            throw /* TNK --> */ SyncYomiException("No library entries to sync", userText = MR.strings.empty_backup_error) /* TNK <-- */
         }
 
         val response = api.pushContent(body, ifMatch = eTag)
 
         if (response.isSuccessful) {
             val newETag = response.headers["ETag"]
-                .takeIf { it?.isNotEmpty() == true } ?: throw SyncYomiException("Missing ETag")
+                .takeIf { it?.isNotEmpty() == true }
+                ?: throw SyncYomiException("Missing ETag", /* TNK --> */ userText = TNKMR.strings.sync_error_bad_answer /* TNK <-- */)
             syncPreferences.lastSyncEtag.set(newETag)
             logcat(LogPriority.DEBUG) { "SyncYomi sync completed" }
             return true
@@ -277,7 +283,9 @@ class SyncYomiSyncService(
             return false
         } else {
             logcat(LogPriority.ERROR) { "SyncError: ${response.text()}" }
-            notifier.showSyncError("Failed to upload sync data: ${response.preview()}")
+            // TNK -->
+            notifier.showSyncError(HttpException(response.code).notificationMessage(context))
+            // TNK <--
             return false
         }
     }

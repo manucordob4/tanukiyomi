@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.isRunning
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -29,9 +30,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
-import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
-import tachiyomi.i18n.MR
 
 class BackupRestoreWorker(private val context: Context, workerParams: WorkerParameters) :
     CoroutineWorker(context, workerParams) {
@@ -71,11 +70,13 @@ class BackupRestoreWorker(private val context: Context, workerParams: WorkerPara
             Result.success()
         } catch (e: Exception) {
             if (e is CancellationException) {
-                notifier.showRestoreError(context.stringResource(MR.strings.restoring_backup_canceled))
+                // TNK -->
+                notifier.showRestoreCanceled()
+                // TNK <--
                 Result.success()
             } else {
                 logcat(LogPriority.ERROR, e)
-                notifier.showRestoreError(e.message)
+                notifier.showRestoreError(/* TNK --> */ e.notificationMessage(context) /* TNK <-- */)
                 Result.failure()
             }
         } finally {

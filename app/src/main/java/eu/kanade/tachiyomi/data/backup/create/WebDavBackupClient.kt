@@ -8,9 +8,11 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
+import eu.kanade.tachiyomi.util.system.UserFacingException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
 import okhttp3.CookieJar
 import okhttp3.Credentials
 import okhttp3.HttpUrl
@@ -27,6 +29,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.parser.Parser
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.i18n.tnk.TNKMR
 import java.io.File
@@ -90,7 +93,7 @@ class WebDavBackupClient(
     /** Backup file names in the WebDAV folder, newest first. */
     suspend fun listBackups(): List<String> = withContext(Dispatchers.IO) {
         val folder = folderUrl(serverUrl(), backupPreferences.webDavFolder.get())
-        val files = listFiles(folder) ?: throw WebDavException(context.stringResource(TNKMR.strings.webdav_error_not_found))
+        val files = listFiles(folder) ?: throw UserFacingException(context.stringResource(TNKMR.strings.webdav_error_not_found))
         files.filter { it.endsWith(BACKUP_EXTENSION) }.sortedDescending()
     }
 
@@ -131,7 +134,7 @@ class WebDavBackupClient(
         val source = response.body.source()
         source.request(MAX_PROPFIND_BYTES + 1L)
         if (source.buffer.size > MAX_PROPFIND_BYTES) {
-            throw WebDavException("WebDAV response exceeded ${MAX_PROPFIND_BYTES / (1024 * 1024)} MiB")
+            throw UserFacingException(context.stringResource(TNKMR.strings.webdav_error_response_too_large))
         }
         return source.readUtf8()
     }
@@ -150,7 +153,7 @@ class WebDavBackupClient(
 
     internal fun serverUrl(): HttpUrl {
         return backupPreferences.webDavUrl.get().trim().toHttpUrlOrNull()
-            ?: throw WebDavException(context.stringResource(TNKMR.strings.webdav_error_invalid_url))
+            ?: throw UserFacingException(context.stringResource(TNKMR.strings.webdav_error_invalid_url))
     }
 
     internal fun request(url: HttpUrl): Request.Builder {
@@ -177,9 +180,10 @@ class WebDavBackupClient(
             if (response.code !in REDIRECT_CODES || location == null) return response
             response.close()
 
-            val target = current.url.resolve(location) ?: throw IOException("Invalid redirect to $location")
-            if (!redirectKeepsCredentials(request.url, target)) {
-                throw WebDavException("Refusing unsafe redirect to ${target.scheme}://${target.host}:${target.port}")
+            val target = current.url.resolve(location)
+            if (target == null || !redirectKeepsCredentials(request.url, target)) {
+                logcat(LogPriority.ERROR) { "Refusing WebDAV redirect to $location" }
+                throw UserFacingException(context.stringResource(TNKMR.strings.webdav_error_redirect))
             }
             val destination = current.header("Destination")?.toHttpUrlOrNull()
             current = current.newBuilder()
@@ -191,7 +195,7 @@ class WebDavBackupClient(
                 }
                 .build()
         }
-        throw IOException("Too many redirects")
+        throw UserFacingException(context.stringResource(TNKMR.strings.webdav_error_redirect))
     }
 
     internal fun Response.requireSuccess() {
@@ -202,10 +206,8 @@ class WebDavBackupClient(
             507 -> context.stringResource(TNKMR.strings.webdav_error_storage_full)
             else -> context.stringResource(TNKMR.strings.webdav_error_http, code)
         }
-        throw WebDavException(message)
+        throw UserFacingException(message)
     }
-
-    private class WebDavException(message: String) : IOException(message)
 }
 
 /** Redirects are only safe on the same host and port (or standard port 80→443 upgrade) without leaving https. */

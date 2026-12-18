@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.isOnline
 import eu.kanade.tachiyomi.util.system.isRunning
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
@@ -37,6 +38,7 @@ import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.repository.CategoryRepository
@@ -45,6 +47,7 @@ import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.source.repository.SourceCategoryRepository
 import tachiyomi.domain.sync.repository.SyncRepository
+import tachiyomi.i18n.tnk.TNKMR
 import java.util.concurrent.TimeUnit
 
 /**
@@ -113,13 +116,15 @@ class SyncDataJob(private val context: Context, workerParams: WorkerParameters) 
             resultOf(outcome, automatic)
         } catch (e: OutOfMemoryError) {
             logcat(LogPriority.ERROR, e)
-            notifier.showSyncError("Not enough memory to sync this library")
+            // TNK -->
+            notifier.showSyncError(context.stringResource(TNKMR.strings.sync_error_out_of_memory))
+            // TNK <--
             Result.success()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            notifier.showSyncError(e.message)
+            notifier.showSyncError(/* TNK --> */ e.notificationMessage(context) /* TNK <-- */)
             Result.success()
         } finally {
             context.cancelNotification(Notifications.ID_RESTORE_PROGRESS)

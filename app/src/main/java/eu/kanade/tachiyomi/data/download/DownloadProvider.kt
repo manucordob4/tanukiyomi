@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.displayName
 import eu.kanade.tachiyomi.util.lang.Hash.md5
 import eu.kanade.tachiyomi.util.storage.DiskUtil
+import eu.kanade.tachiyomi.util.system.UserFacingException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -26,7 +27,6 @@ import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.i18n.MR
-import java.io.IOException
 
 /**
  * This class is used to provide the directories where the downloads should be saved.
@@ -97,7 +97,9 @@ class DownloadProvider(
         if (downloadsDir == null) {
             logcat(LogPriority.ERROR) { "Failed to create download directory" }
             return Result.failure(
-                IOException(context.stringResource(MR.strings.storage_failed_to_create_download_directory)),
+                /* TNK --> */ UserFacingException /* TNK <-- */(
+                    context.stringResource(MR.strings.storage_failed_to_create_download_directory),
+                ),
             )
         }
 
@@ -106,7 +108,7 @@ class DownloadProvider(
             downloadsDir
         } else {
             downloadsDir.createDirectory(categoryDirName) ?: return Result.failure(
-                IOException(
+                UserFacingException(
                     context.stringResource(
                         MR.strings.storage_failed_to_create_directory,
                         downloadsDir.displayablePath + "/$categoryDirName",
@@ -121,7 +123,9 @@ class DownloadProvider(
             val displayablePath = /* TNK --> */ parentDir /* TNK <-- */.displayablePath + "/$sourceDirName"
             logcat(LogPriority.ERROR) { "Failed to create source download directory: $displayablePath" }
             return Result.failure(
-                IOException(context.stringResource(MR.strings.storage_failed_to_create_directory, displayablePath)),
+                /* TNK --> */ UserFacingException /* TNK <-- */(
+                    context.stringResource(MR.strings.storage_failed_to_create_directory, displayablePath),
+                ),
             )
         }
 
@@ -131,7 +135,9 @@ class DownloadProvider(
             val displayablePath = sourceDir.displayablePath + "/$mangaDirName"
             logcat(LogPriority.ERROR) { "Failed to create manga download directory: $displayablePath" }
             return Result.failure(
-                IOException(context.stringResource(MR.strings.storage_failed_to_create_directory, displayablePath)),
+                /* TNK --> */ UserFacingException /* TNK <-- */(
+                    context.stringResource(MR.strings.storage_failed_to_create_directory, displayablePath),
+                ),
             )
         }
 

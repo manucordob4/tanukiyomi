@@ -21,8 +21,10 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.backup.BackupNotifier
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.data.sync.service.GoogleDriveSignInRequiredException
 import eu.kanade.tachiyomi.util.system.cancelNotification
 import eu.kanade.tachiyomi.util.system.isRunning
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
@@ -34,6 +36,7 @@ import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.app.di.appGraph
 import mihon.core.metro.metroGraph
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.storage.service.StorageManager
@@ -74,7 +77,9 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
         val uri = inputData.getString(LOCATION_URI_KEY)?.toUri()
             ?: withContext(Dispatchers.IO) { getAutomaticBackupLocation() }
             ?: run {
-                if (uploadNow) notifier.showBackupError(null)
+                // TNK -->
+                if (uploadNow) notifier.showBackupError(context.stringResource(TNKMR.strings.backup_error_no_folder))
+                // TNK <--
                 return Result.failure()
             }
 
@@ -119,7 +124,7 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             throw e
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            if (!isAutoBackup || uploadNow) notifier.showBackupError(e.message)
+            if (!isAutoBackup || uploadNow) notifier.showBackupError(/* TNK --> */ e.notificationMessage(context) /* TNK <-- */)
             Result.failure()
         } finally {
             context.cancelNotification(Notifications.ID_BACKUP_PROGRESS)
@@ -155,7 +160,20 @@ class BackupCreateWorker(private val context: Context, workerParams: WorkerParam
             throw e
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
-            notifier.showBackupUploadError(notificationId, errorTitle, e.message)
+            if (e is GoogleDriveSignInRequiredException) {
+                notifier.showBackupUploadError(
+                    notificationId,
+                    errorTitle,
+                    context.stringResource(TNKMR.strings.notification_google_drive_sign_in_required),
+                    signInIntent = googleDriveBackupUploader.signInIntent(),
+                )
+            } else {
+                notifier.showBackupUploadError(
+                    notificationId,
+                    errorTitle,
+                    context.stringResource(TNKMR.strings.backup_upload_error_kept_locally, e.notificationMessage(context)),
+                )
+            }
         }
     }
     // TNK <--

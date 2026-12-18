@@ -1,10 +1,15 @@
 package eu.kanade.tachiyomi.data.sync.service
 
+import android.content.Context
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.data.backup.decodeBackup
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.POST
 import eu.kanade.tachiyomi.network.PUT
+import eu.kanade.tachiyomi.util.system.UserFacingError
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import exh.util.dropEmpty
 import exh.util.trimAll
 import kotlinx.serialization.EncodeDefault
@@ -18,6 +23,8 @@ import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.apache.http.HttpStatus
+import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.i18n.tnk.TNKMR
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -91,7 +98,22 @@ private fun capabilitiesOf(body: String?): ServerCapabilities {
     )
 }
 
-internal class SyncYomiException(message: String?, val code: Int? = null) : Exception(message)
+internal class SyncYomiException(
+    message: String?,
+    val code: Int? = null,
+    // TNK -->
+    private val userText: StringResource? = null,
+    private val userTextArgs: List<Any> = emptyList(),
+    // TNK <--
+) : Exception(message), /* TNK --> */ UserFacingError /* TNK <-- */ {
+    // TNK -->
+    override fun userMessage(context: Context): String? = when {
+        userText != null -> context.stringResource(userText, *userTextArgs.toTypedArray())
+        code != null -> HttpException(code).notificationMessage(context)
+        else -> null
+    }
+    // TNK <--
+}
 
 internal class MergeRequest(
     val backup: Backup,
@@ -152,7 +174,7 @@ internal class SyncYomiApi(
         return when {
             answer.code == HttpStatus.SC_OK -> capabilitiesOf(answer.text())
             answer.code == HttpStatus.SC_NOT_FOUND -> ServerCapabilities(v2 = false, items = false)
-            answer.isRedirect -> throw SyncYomiException(REDIRECT_MESSAGE, answer.code)
+            answer.isRedirect -> throw SyncYomiException(REDIRECT_MESSAGE, answer.code, /* TNK --> */ TNKMR.strings.sync_error_redirect /* TNK <-- */)
             else -> throw SyncYomiException("Failed to probe server capabilities: ${answer.code}", answer.code)
         }
     }
@@ -232,7 +254,10 @@ internal class SyncYomiApi(
 
         return MergeAnswer(
             backup = /* TNK --> */ checkNotNull(streamed.value) /* TNK <-- */,
-            cursor = answer.headers["X-Sync-Cursor"]?.toLongOrNull() ?: throw SyncYomiException("Missing X-Sync-Cursor"),
+            cursor = answer.headers["X-Sync-Cursor"]?.toLongOrNull() ?: throw SyncYomiException(
+                "Missing X-Sync-Cursor",
+                /* TNK --> */ userText = TNKMR.strings.sync_error_bad_answer /* TNK <-- */,
+            ),
             changed = answer.headers["X-Sync-Changed"]?.toBoolean() ?: true,
             fullRequested = answer.headers["X-Sync-Full-Requested"]?.toBoolean() ?: false,
         )
@@ -241,14 +266,18 @@ internal class SyncYomiApi(
     private fun rejection(answer: HttpAnswer): SyncYomiException {
         logcat(LogPriority.ERROR) { "SyncError (${answer.code}): ${answer.text()}" }
         return when {
-            answer.code == HttpStatus.SC_REQUEST_TOO_LONG -> SyncYomiException(PAYLOAD_TOO_LARGE_MESSAGE, answer.code)
-            answer.isRedirect -> SyncYomiException(REDIRECT_MESSAGE, answer.code)
+            answer.code == HttpStatus.SC_REQUEST_TOO_LONG -> SyncYomiException(
+                PAYLOAD_TOO_LARGE_MESSAGE,
+                answer.code,
+                /* TNK --> */ TNKMR.strings.sync_error_payload_too_large /* TNK <-- */,
+            )
+            answer.isRedirect -> SyncYomiException(REDIRECT_MESSAGE, answer.code, /* TNK --> */ TNKMR.strings.sync_error_redirect /* TNK <-- */)
             else -> SyncYomiException("Failed to sync: ${answer.code} ${answer.preview()}", answer.code)
         }
     }
 
     private fun notRedirected(answer: HttpAnswer): HttpAnswer {
-        if (answer.isRedirect) throw SyncYomiException(REDIRECT_MESSAGE, answer.code)
+        if (answer.isRedirect) throw SyncYomiException(REDIRECT_MESSAGE, answer.code, /* TNK --> */ TNKMR.strings.sync_error_redirect /* TNK <-- */)
         return answer
     }
 
@@ -261,22 +290,39 @@ internal class SyncYomiApi(
                 .add("X-App-Name", APP_NAME)
                 .add("X-App-Version", appVersion)
         } catch (_: IllegalArgumentException) {
-            throw SyncYomiException(INVALID_HEADER_MESSAGE)
+            throw SyncYomiException(
+                INVALID_HEADER_MESSAGE,
+                /* TNK --> */ userText = TNKMR.strings.sync_error_invalid_header /* TNK <-- */,
+            )
         }
         if (!extraHeadersEnabled) return headers
 
         extraHeaderPairs.forEach { pair ->
             val separator = pair.indexOf(':')
-            if (separator <= 0) throw SyncYomiException(INVALID_EXTRA_HEADER_MESSAGE)
+            if (separator <= 0) {
+                throw SyncYomiException(
+                    INVALID_EXTRA_HEADER_MESSAGE,
+                    /* TNK --> */ userText = TNKMR.strings.sync_error_invalid_extra_header /* TNK <-- */,
+                )
+            }
             val name = pair.substring(0, separator).trim()
             val value = pair.substring(separator + 1).trim()
             val isClientHeader = CLIENT_HEADER_NAMES.any { it.equals(name, ignoreCase = true) } ||
                 name.startsWith(CLIENT_HEADER_PREFIX, ignoreCase = true)
-            if (isClientHeader) throw SyncYomiException(clientHeaderMessage(name))
+            if (isClientHeader) {
+                throw SyncYomiException(
+                    clientHeaderMessage(name),
+                    /* TNK --> */ userText = TNKMR.strings.sync_error_client_header,
+                    userTextArgs = listOf(name), /* TNK <-- */
+                )
+            }
             try {
                 headers.add(name, value)
             } catch (_: IllegalArgumentException) {
-                throw SyncYomiException(INVALID_EXTRA_HEADER_MESSAGE)
+                throw SyncYomiException(
+                    INVALID_EXTRA_HEADER_MESSAGE,
+                    /* TNK --> */ userText = TNKMR.strings.sync_error_invalid_extra_header /* TNK <-- */,
+                )
             }
         }
         return headers

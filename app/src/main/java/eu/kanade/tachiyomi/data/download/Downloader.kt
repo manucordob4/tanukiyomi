@@ -17,6 +17,8 @@ import eu.kanade.tachiyomi.util.storage.CbzCrypto
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.DiskUtil.NOMEDIA_FILE
 import eu.kanade.tachiyomi.util.storage.saveTo
+import eu.kanade.tachiyomi.util.system.UserFacingException
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import exh.source.isEhBasedSource
 import exh.util.DataSaver
 import exh.util.DataSaver.Companion.getImage
@@ -72,7 +74,6 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
-import java.io.IOException
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -419,7 +420,7 @@ class Downloader(
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
-            notifier.onError(e.message)
+            notifier.onError(/* TNK --> */ e.notificationMessage(context) /* TNK <-- */)
             stopIfCurrent(owner)
         } finally {
             // Also when the chapter fails before its pages, so the source moves on to the next one
@@ -489,7 +490,12 @@ class Downloader(
                 /* TNK --> */ provider.getCategoryDirName(download.manga) /* TNK <-- */,
             ).getOrElse { e ->
                 download.status = Download.State.ERROR
-                notifier.onError(e.message, download.chapter.name, download.manga.title, download.manga.id)
+                notifier.onError(
+                    /* TNK --> */ e.notificationMessage(context) /* TNK <-- */,
+                    download.chapter.name,
+                    download.manga.title,
+                    download.manga.id,
+                )
                 return
             }
 
@@ -597,7 +603,7 @@ class Downloader(
             } else {
                 // TNK -->
                 if (!tmpDir.renameTo(chapterDirname)) {
-                    throw IOException(context.stringResource(TNKMR.strings.download_rename_failed))
+                    throw UserFacingException(context.stringResource(TNKMR.strings.download_rename_failed))
                 }
                 // TNK <--
             }
@@ -614,7 +620,12 @@ class Downloader(
             // If the page list threw, it will resume here
             logcat(LogPriority.ERROR, error)
             download.status = Download.State.ERROR
-            notifier.onError(error.message, download.chapter.name, download.manga.title, download.manga.id)
+            notifier.onError(
+                /* TNK --> */ error.notificationMessage(context, fromSource = true) /* TNK <-- */,
+                download.chapter.name,
+                download.manga.title,
+                download.manga.id,
+            )
         }
     }
 
@@ -679,7 +690,12 @@ class Downloader(
             // Mark this page as error and allow to download the remaining
             page.progress = 0
             page.status = Page.State.Error(e)
-            notifier.onError(e.message, download.chapter.name, download.manga.title, download.manga.id)
+            notifier.onError(
+                /* TNK --> */ e.notificationMessage(context, fromSource = true) /* TNK <-- */,
+                download.chapter.name,
+                download.manga.title,
+                download.manga.id,
+            )
         }
     }
 
@@ -712,7 +728,7 @@ class Downloader(
                     val subtype = it.body.contentType()?.subtype
                     if (it.isAntiBotChallenge() || subtype == "html" || subtype == "xhtml+xml") {
                         file.delete()
-                        throw IOException("Downloaded page is HTML instead of an image")
+                        throw UserFacingException(context.stringResource(TNKMR.strings.download_error_html_page))
                     }
                     // TNK <--
                     it.body.source().saveTo(
@@ -724,7 +740,7 @@ class Downloader(
                     val extension = getImageExtension(it, file)
                     // TNK -->
                     if (!file.renameTo("$filename.$extension")) {
-                        throw IOException("Could not rename $filename.tmp")
+                        throw UserFacingException(context.stringResource(TNKMR.strings.download_error_page_not_saved))
                     }
                     // TNK <--
                 }
@@ -877,7 +893,7 @@ class Downloader(
         // Keeps the pages in tmpDir so a retry doesn't download them again.
         if (!zip.renameTo("$dirname.cbz")) {
             zip.delete()
-            throw IOException(context.stringResource(TNKMR.strings.download_rename_failed))
+            throw UserFacingException(context.stringResource(TNKMR.strings.download_rename_failed))
         }
         // TNK <--
         tmpDir.delete()

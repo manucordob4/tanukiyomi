@@ -23,8 +23,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.i18n.R
+import tachiyomi.i18n.tnk.TNKMR
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -88,9 +90,11 @@ class DownloadWorker(context: Context, workerParams: WorkerParameters) : Corouti
     private fun networkIssue(): String? {
         val state = applicationContext.activeNetworkState()
         return when {
-            !state.isOnline -> applicationContext.getString(R.string.download_notifier_no_network)
+            // TNK -->
+            !state.isOnline -> applicationContext.stringResource(TNKMR.strings.download_stopped_no_network)
             downloadPreferences.downloadOnlyOverWifi.get() && !state.isWifi ->
-                applicationContext.getString(R.string.download_notifier_text_only_wifi)
+                applicationContext.stringResource(TNKMR.strings.download_stopped_no_wifi)
+            // TNK <--
             else -> null
         }
     }
