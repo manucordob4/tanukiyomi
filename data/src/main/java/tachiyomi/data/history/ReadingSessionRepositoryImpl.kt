@@ -1,12 +1,16 @@
 package tachiyomi.data.history
 
 import app.cash.sqldelight.async.coroutines.awaitAsList
+import app.cash.sqldelight.async.coroutines.awaitAsOne
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.datetime.LocalDate
 import tachiyomi.data.Database
+import tachiyomi.domain.history.model.ReadingDay
 import tachiyomi.domain.history.model.ReadingSession
+import tachiyomi.domain.history.model.ReadingTotals
 import tachiyomi.domain.history.repository.ReadingSessionRepository
 import kotlin.time.Instant
 
@@ -32,6 +36,22 @@ class ReadingSessionRepositoryImpl(
         return database.reading_sessionQueries
             .getBetween(from.toEpochMilliseconds(), until.toEpochMilliseconds(), ::mapReadingSession)
             .awaitAsList()
+    }
+
+    override suspend fun getDaysSince(from: Instant): List<ReadingDay> {
+        return database.reading_sessionQueries
+            .getDaysSince(from.toEpochMilliseconds()) { day, chapters, manga, duration ->
+                ReadingDay(LocalDate.parse(day!!), chapters.toInt(), manga.toInt(), duration ?: 0)
+            }
+            .awaitAsList()
+    }
+
+    override suspend fun getTotalsSince(from: Instant): ReadingTotals {
+        return database.reading_sessionQueries
+            .getTotalsSince(from.toEpochMilliseconds()) { chapters, manga, duration ->
+                ReadingTotals(chapters.toInt(), manga.toInt(), duration ?: 0)
+            }
+            .awaitAsOne()
     }
 
     override suspend fun getByMangaId(mangaId: Long): List<ReadingSession> {

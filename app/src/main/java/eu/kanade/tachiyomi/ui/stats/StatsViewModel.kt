@@ -29,7 +29,6 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.history.interactor.GetTotalReadDuration
-import tachiyomi.domain.history.model.toReadingDays
 import tachiyomi.domain.history.repository.ReadingSessionRepository
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -139,16 +138,17 @@ class StatsViewModel(
         val timeZone = TimeZone.currentSystemDefault()
         val now = Clock.System.now()
         val today = now.toLocalDateTime(timeZone).date
-        val sessions = readingSessionRepository.getBetween(Instant.fromEpochMilliseconds(0), now)
+        val allDays = readingSessionRepository.getDaysSince(Instant.fromEpochMilliseconds(0))
         val periods = StatsData.ReadingPeriod.entries.associateWith { period ->
-            val from = period.days?.let { today.minus(it - 1, DateTimeUnit.DAY).atStartOfDayIn(timeZone) }
-            val periodSessions = if (from == null) sessions else sessions.filter { it.startedAt >= from }
-            // Distinct over the whole period: a chapter read on two days counts once
+            val firstDay = period.days?.let { today.minus(it - 1, DateTimeUnit.DAY) }
+            val totals = readingSessionRepository.getTotalsSince(
+                firstDay?.atStartOfDayIn(timeZone) ?: Instant.fromEpochMilliseconds(0),
+            )
             StatsData.Reading.Period(
-                days = periodSessions.toReadingDays(timeZone),
-                chapters = periodSessions.distinctBy { it.chapterId }.size,
-                manga = periodSessions.mapNotNullTo(mutableSetOf()) { it.mangaId }.size,
-                duration = periodSessions.sumOf { it.duration },
+                days = if (firstDay == null) allDays else allDays.filter { it.date >= firstDay },
+                chapters = totals.chapters,
+                manga = totals.manga,
+                duration = totals.duration,
             )
         }
         return StatsData.Reading(periods)

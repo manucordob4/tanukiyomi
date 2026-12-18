@@ -24,6 +24,13 @@ data class ReadingDay(
     val duration: Long,
 )
 
+/** Chapters and entries count once however many days they were read on. */
+data class ReadingTotals(
+    val chapters: Int,
+    val manga: Int,
+    val duration: Long,
+)
+
 data class MangaReadingTotals(
     val duration: Long,
     val days: Int,

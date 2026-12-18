@@ -36,6 +36,26 @@ FROM reading_session
 WHERE started_at >= :from AND started_at < :until
 ORDER BY started_at;
 
+-- 'localtime' is the device's time zone, the one the stats count days in
+getDaysSince:
+SELECT
+    date(started_at / 1000, 'unixepoch', 'localtime') AS day,
+    COUNT(DISTINCT chapter_id) AS chapters,
+    COUNT(DISTINCT manga_id) AS manga,
+    SUM(duration) AS duration
+FROM reading_session
+WHERE started_at >= :from
+GROUP BY day
+ORDER BY day;
+
+getTotalsSince:
+SELECT
+    COUNT(DISTINCT chapter_id) AS chapters,
+    COUNT(DISTINCT manga_id) AS manga,
+    SUM(duration) AS duration
+FROM reading_session
+WHERE started_at >= :from;
+
 getByMangaId:
 SELECT manga_id, chapter_id, started_at, duration
 FROM reading_session

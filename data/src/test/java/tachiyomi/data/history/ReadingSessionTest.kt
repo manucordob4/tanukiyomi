@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test
 import tachiyomi.data.InMemoryDatabase
 import tachiyomi.domain.history.model.MangaReadingTotals
 import tachiyomi.domain.history.model.ReadingDay
+import tachiyomi.domain.history.model.ReadingTotals
 import tachiyomi.domain.history.model.toMangaReadingTotals
 import tachiyomi.domain.history.model.toReadingDays
 import java.nio.file.Files
@@ -56,6 +57,21 @@ class ReadingSessionTest {
         repository.insert(chapterId = 11, startedAt = madridTime("2026-01-12T00:00"), duration = 1_000)
 
         repository.getBetween(madridTime("2026-01-11T00:00"), madridTime("2026-01-12T00:00")).shouldBeEmpty()
+    }
+
+    @Test
+    fun `the days and totals since a moment match the sessions'`() = runTest {
+        create()
+        // At noon UTC, so the day is the same in any time zone the test runs in
+        repository.insert(chapterId = 11, startedAt = Instant.parse("2026-01-10T12:00:00Z"), duration = 1_000)
+        repository.insert(chapterId = 11, startedAt = Instant.parse("2026-01-11T12:00:00Z"), duration = 2_000)
+        repository.insert(chapterId = 21, startedAt = Instant.parse("2026-01-11T12:30:00Z"), duration = 4_000)
+        repository.insert(chapterId = 12, startedAt = Instant.parse("2026-01-12T12:00:00Z"), duration = 8_000)
+        val from = Instant.parse("2026-01-11T00:00:00Z")
+
+        repository.getDaysSince(from) shouldContainExactly
+            repository.getBetween(from, Instant.DISTANT_FUTURE).toReadingDays(TimeZone.currentSystemDefault())
+        repository.getTotalsSince(from) shouldBe ReadingTotals(chapters = 3, manga = 2, duration = 14_000)
     }
 
     @Test

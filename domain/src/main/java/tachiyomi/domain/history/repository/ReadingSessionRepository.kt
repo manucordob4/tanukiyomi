@@ -1,6 +1,8 @@
 package tachiyomi.domain.history.repository
 
+import tachiyomi.domain.history.model.ReadingDay
 import tachiyomi.domain.history.model.ReadingSession
+import tachiyomi.domain.history.model.ReadingTotals
 import kotlin.time.Instant
 
 /**
@@ -12,6 +14,11 @@ interface ReadingSessionRepository {
 
     /** Sessions started from [from] up to, but not at, [until], oldest first. */
     suspend fun getBetween(from: Instant, until: Instant): List<ReadingSession>
+
+    /** The days with reading since [from], oldest first, by the date in the device's time zone. */
+    suspend fun getDaysSince(from: Instant): List<ReadingDay>
+
+    suspend fun getTotalsSince(from: Instant): ReadingTotals
 
     suspend fun getByMangaId(mangaId: Long): List<ReadingSession>
 
