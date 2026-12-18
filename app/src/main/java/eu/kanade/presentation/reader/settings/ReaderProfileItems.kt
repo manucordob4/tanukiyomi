@@ -87,6 +87,29 @@ fun ReaderProfileNameDialog(
     onDelete: (() -> Unit)? = null,
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmingDelete && onDelete != null) {
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            text = { Text(stringResource(TNKMR.strings.reader_profile_delete_confirm, initialName)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDelete()
+                        onDismissRequest()
+                    },
+                ) {
+                    Text(stringResource(MR.strings.action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissRequest) {
+                    Text(stringResource(MR.strings.action_cancel))
+                }
+            },
+        )
+        return
+    }
     AlertDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(title) },
@@ -112,12 +135,7 @@ fun ReaderProfileNameDialog(
         },
         dismissButton = {
             if (onDelete != null) {
-                TextButton(
-                    onClick = {
-                        onDelete()
-                        onDismissRequest()
-                    },
-                ) {
+                TextButton(onClick = { confirmingDelete = true }) {
                     Text(stringResource(MR.strings.action_delete))
                 }
             }

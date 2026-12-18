@@ -224,6 +224,7 @@
     <string name="reader_profile_rename">Renombrar perfil</string>
     <string name="reader_profile_edits_hint">Los cambios de aquí se guardan en el perfil %1$s</string>
     <string name="reader_profile_summary">Series: %1$d. Toca para renombrarlo o borrarlo</string>
+    <string name="reader_profile_delete_confirm">¿Borrar el perfil %1$s? Sus series vuelven a los ajustes generales.</string>
     <string name="reader_profile_empty">Guarda los ajustes con los que lees un tipo de serie y elige el perfil mientras la lees o desde su menú</string>
     <string name="action_display_category_list">Mostrar las categorías en una sola lista</string>
     <string name="pref_library_floating_search">Buscar desde la parte de abajo</string>

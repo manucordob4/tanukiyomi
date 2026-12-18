@@ -224,6 +224,7 @@
     <string name="reader_profile_rename">Rename profile</string>
     <string name="reader_profile_edits_hint">Changes here save to the profile %1$s</string>
     <string name="reader_profile_summary">Series: %1$d. Tap to rename or delete</string>
+    <string name="reader_profile_delete_confirm">Delete the profile %1$s? Its series go back to the general settings.</string>
     <string name="reader_profile_empty">Save the settings you read a kind of series with, then pick the profile while reading it or from its overflow menu</string>
     <string name="action_display_category_list">Show categories as one list</string>
     <string name="pref_library_floating_search">Search from the bottom of the screen</string>
