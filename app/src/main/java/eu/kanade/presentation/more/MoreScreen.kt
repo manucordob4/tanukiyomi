@@ -248,7 +248,8 @@ fun MoreScreen(
                 groups.forEachIndexed { groupIndex, rows ->
                     if (groupIndex > 0) item { Spacer(Modifier.height(GroupGap)) }
                     itemsIndexed(rows) { index, row ->
-                        val (container, tint) = cardIconColors(index)
+                        // By group, as colours alternating row by row read as if they meant something
+                        val (container, tint) = cardIconColors(groupIndex)
                         row(Modifier.preferenceSegment(index, rows.size), container, tint)
                     }
                 }
