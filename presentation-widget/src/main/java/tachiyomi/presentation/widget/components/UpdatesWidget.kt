@@ -26,6 +26,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import dev.icerock.moko.resources.StringResource
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
@@ -39,6 +40,9 @@ fun UpdatesWidget(
     topPadding: Dp,
     bottomPadding: Dp,
     modifier: GlanceModifier = GlanceModifier,
+    // TNK -->
+    emptyText: StringResource = MR.strings.information_no_recent,
+    // TNK <--
 ) {
     val context = LocalContext.current
     Box(
@@ -58,7 +62,7 @@ fun UpdatesWidget(
                 )
                 // TNK <--
                 Text(
-                    text = context.stringResource(MR.strings.information_no_recent),
+                    text = context.stringResource(/* TNK --> */ emptyText /* TNK <-- */),
                     style = TextStyle(color = contentColor /* TNK --> */, textAlign = TextAlign.Center /* TNK <-- */),
                 )
                 // TNK -->

@@ -186,6 +186,8 @@
     <string name="active_list_set">Hacerla la lista activa</string>
     <string name="active_list_unset">Dejar de seguir esta lista</string>
     <string name="active_list_progress">Serie %1$d de %2$d</string>
+    <string name="active_list_widget_content">Lista de lectura activa</string>
+    <string name="active_list_widget_empty">Fija una lista en Más › Listas para verla aquí</string>
     <string name="tracker_picker_none_logged_in">Primero inicia sesión en un servicio en Ajustes → Seguimiento</string>
     <string name="backup_source_categories">Categorías de fuentes</string>
     <string name="pref_backup_upload_webdav">Subir las copias automáticas a WebDAV</string>

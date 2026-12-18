@@ -85,5 +85,6 @@ class WidgetConfigActivity : BaseActivity() {
     private fun WidgetContent.label() = when (this) {
         WidgetContent.Updates -> TNKMR.strings.widget_content_updates
         WidgetContent.History -> TNKMR.strings.widget_content_history
+        WidgetContent.ReadingList -> TNKMR.strings.active_list_widget_content
     }
 }

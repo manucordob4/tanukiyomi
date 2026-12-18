@@ -45,8 +45,12 @@ import mihon.core.metro.metroGraph
 import mihon.presentation.widget.di.PresentationWidgetGraph
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.manga.model.MangaCover
+import tachiyomi.domain.manga.model.asMangaCover
+import tachiyomi.domain.readinglist.interactor.GetActiveReadingList
 import tachiyomi.domain.updates.interactor.GetUpdates
 import tachiyomi.domain.updates.model.UpdatesWithRelations
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.widget.components.CoverHeight
 import tachiyomi.presentation.widget.components.CoverWidth
 import tachiyomi.presentation.widget.components.LockedWidget
@@ -65,6 +69,8 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
 
     // TNK -->
     @Inject private lateinit var getHistory: GetHistory
+
+    @Inject private lateinit var getActiveReadingList: GetActiveReadingList
 
     override val stateDefinition = PreferencesGlanceStateDefinition
     // TNK <--
@@ -113,6 +119,12 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
                         .map { updates -> updates.map { it.toMangaCover() } }
                     WidgetContent.History -> getHistory.subscribe("")
                         .map { history -> history.map { it.coverData } }
+                    // The next entry first, then the ones after it
+                    WidgetContent.ReadingList -> getActiveReadingList.subscribe()
+                        .map { active ->
+                            val nextIndex = active?.nextIndex ?: return@map emptyList()
+                            active.entries.drop(nextIndex).map { it.asMangaCover() }
+                        }
                 }
                 // TNK <--
                 covers
@@ -127,6 +139,13 @@ abstract class BaseUpdatesGridGlanceWidget : GlanceAppWidget() {
                 topPadding = topPadding,
                 bottomPadding = bottomPadding,
                 modifier = containerModifier,
+                // TNK -->
+                emptyText = if (content == WidgetContent.ReadingList) {
+                    TNKMR.strings.active_list_widget_empty
+                } else {
+                    MR.strings.information_no_recent
+                },
+                // TNK <--
             )
         }
     }

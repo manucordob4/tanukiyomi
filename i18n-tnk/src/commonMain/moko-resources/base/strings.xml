@@ -186,6 +186,8 @@
     <string name="active_list_set">Make it the active list</string>
     <string name="active_list_unset">Stop following this list</string>
     <string name="active_list_progress">Series %1$d of %2$d</string>
+    <string name="active_list_widget_content">Active reading list</string>
+    <string name="active_list_widget_empty">Pin a reading list in More › Reading lists to see it here</string>
     <string name="tracker_picker_none_logged_in">Log in to a tracker in Settings → Tracking first</string>
     <string name="backup_source_categories">Source categories</string>
     <string name="pref_backup_upload_webdav">Upload automatic backups to WebDAV</string>

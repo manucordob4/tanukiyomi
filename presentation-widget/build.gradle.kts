@@ -16,6 +16,9 @@ dependencies {
     implementation(projects.domain)
     implementation(projects.presentationCore)
     implementation(projects.i18n)
+    // TNK -->
+    implementation(projects.i18nTnk)
+    // TNK <--
 
     implementation(libs.androidx.glance.appWidget)
     implementation(libs.material)

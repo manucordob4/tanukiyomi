@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.history.interactor.GetHistory
+import tachiyomi.domain.readinglist.interactor.GetActiveReadingList
 import tachiyomi.domain.updates.interactor.GetUpdates
 
 @Inject
@@ -34,6 +35,7 @@ class WidgetManager(
     private val securityPreferences: SecurityPreferences,
     // TNK -->
     private val getHistory: GetHistory,
+    private val getActiveReadingList: GetActiveReadingList,
     // TNK <--
 ) {
 
@@ -45,7 +47,7 @@ class WidgetManager(
             val placed = widgets.filter { manager.getGlanceIds(it.javaClass).isNotEmpty() }
             placedWidgets.update { it + placed.map { widget -> widget.javaClass } }
             // TNK -->
-            refreshHistoryShown(context)
+            refreshShownContents(context)
             // TNK <--
         }
 
@@ -62,12 +64,19 @@ class WidgetManager(
                         ),
                         securityPreferences.useAuthenticator.changes(),
                         // TNK -->
-                        historyShown.flatMapLatest { shown ->
-                            if (shown) {
+                        shownContents.flatMapLatest { shown ->
+                            // Reading moves the active list on to its next entry, so that list follows history too
+                            val history = if (WidgetContent.History in shown || WidgetContent.ReadingList in shown) {
                                 getHistory.subscribe("").map { history -> history.map { it.mangaId }.distinct() }
                             } else {
                                 flowOf(emptyList())
                             }
+                            val activeList = if (WidgetContent.ReadingList in shown) {
+                                getActiveReadingList.subscribe()
+                            } else {
+                                flowOf(null)
+                            }
+                            combine(history, activeList) { mangaIds, list -> mangaIds to list }
                         },
                         // TNK <--
                         transform = { a, b, /* TNK --> */ c /* TNK <-- */ -> Triple(a, b, /* TNK --> */ c /* TNK <-- */) },
@@ -109,15 +118,16 @@ class WidgetManager(
         }
 
         // TNK -->
-        // shortcut: stays true after the last history widget is removed while others remain, until the next app start
-        private val historyShown = MutableStateFlow(false)
+        // shortcut: keeps a content after the last widget showing it is removed while others remain, until the next
+        // app start
+        private val shownContents = MutableStateFlow(emptySet<WidgetContent>())
 
-        internal suspend fun refreshHistoryShown(context: Context) {
+        internal suspend fun refreshShownContents(context: Context) {
             val manager = GlanceAppWidgetManager(context)
-            historyShown.value = widgets.any { widget ->
-                manager.getGlanceIds(widget.javaClass).any { glanceId ->
+            shownContents.value = widgets.flatMapTo(HashSet()) { widget ->
+                manager.getGlanceIds(widget.javaClass).map { glanceId ->
                     val state = getAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId)
-                    WidgetContent.fromStored(state[WidgetContent.key]) == WidgetContent.History
+                    WidgetContent.fromStored(state[WidgetContent.key])
                 }
             }
         }
