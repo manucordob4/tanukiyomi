@@ -98,6 +98,7 @@ import eu.kanade.presentation.manga.components.indexOfChapterNumber
 import eu.kanade.presentation.manga.components.rememberCollapsedVolumes
 import eu.kanade.presentation.manga.components.scrollToChapter
 import eu.kanade.presentation.manga.components.withoutCollapsedVolumes
+import eu.kanade.presentation.reader.settings.SeriesReaderProfileDialog
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.Source
@@ -431,6 +432,7 @@ private fun MangaScreenSmallImpl(
     var fabStackHeight by remember { mutableIntStateOf(0) }
     var collapsedVolumes by rememberCollapsedVolumes(state.manga.id)
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
+    var showReaderProfile by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // TNK <--
 
@@ -515,6 +517,7 @@ private fun MangaScreenSmallImpl(
                     },
                     // Sync and the cleanup of entries outside the library only keep library entries
                     onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
+                    onClickReaderProfile = { showReaderProfile = true },
                     // TNK <--
                     actionModeCounter = state.selectedChapters.size,
                     onCancelActionMode = { onAllChapterSelected(false) },
@@ -591,6 +594,13 @@ private fun MangaScreenSmallImpl(
                 AddToReadingListDialog(
                     mangaIds = listOf(state.manga.id),
                     onDismissRequest = { showAddToReadingList = false },
+                )
+            }
+            if (showReaderProfile) {
+                SeriesReaderProfileDialog(
+                    source = state.manga.source,
+                    url = state.manga.url,
+                    onDismissRequest = { showReaderProfile = false },
                 )
             }
             if (showJumpToChapter) {
@@ -913,6 +923,7 @@ fun MangaScreenLargeImpl(
     var collapsedVolumes by rememberCollapsedVolumes(state.manga.id)
     val visibleListItems = remember(listItem, collapsedVolumes) { listItem.withoutCollapsedVolumes(collapsedVolumes) }
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
+    var showReaderProfile by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     // TNK <--
 
@@ -967,6 +978,7 @@ fun MangaScreenLargeImpl(
                     },
                     // Sync and the cleanup of entries outside the library only keep library entries
                     onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
+                    onClickReaderProfile = { showReaderProfile = true },
                     // TNK <--
                     onCancelActionMode = { onAllChapterSelected(false) },
                     actionModeCounter = state.selectedChapters.size,
@@ -1048,6 +1060,13 @@ fun MangaScreenLargeImpl(
                 AddToReadingListDialog(
                     mangaIds = listOf(state.manga.id),
                     onDismissRequest = { showAddToReadingList = false },
+                )
+            }
+            if (showReaderProfile) {
+                SeriesReaderProfileDialog(
+                    source = state.manga.source,
+                    url = state.manga.url,
+                    onDismissRequest = { showReaderProfile = false },
                 )
             }
             if (showJumpToChapter) {

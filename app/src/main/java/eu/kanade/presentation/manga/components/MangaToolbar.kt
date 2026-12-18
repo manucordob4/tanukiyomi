@@ -51,6 +51,7 @@ fun MangaToolbar(
     // TNK -->
     onClickJumpToChapter: () -> Unit,
     onClickAddToReadingList: (() -> Unit)?,
+    onClickReaderProfile: () -> Unit,
     onClickTitle: () -> Unit,
     // TNK <--
 
@@ -151,6 +152,12 @@ fun MangaToolbar(
                             ),
                         )
                     }
+                    add(
+                        AppBar.OverflowAction(
+                            title = stringResource(TNKMR.strings.reader_profile_title),
+                            onClick = onClickReaderProfile,
+                        ),
+                    )
                     // TNK <--
                     add(
                         AppBar.OverflowAction(

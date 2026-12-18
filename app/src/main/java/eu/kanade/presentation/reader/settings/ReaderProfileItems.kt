@@ -1,8 +1,11 @@
 package eu.kanade.presentation.reader.settings
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -12,15 +15,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderProfile
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
+import eu.kanade.tachiyomi.ui.reader.setting.assignedTo
+import eu.kanade.tachiyomi.ui.reader.setting.readerProfileKey
+import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.RadioItem
 import tachiyomi.presentation.core.components.SettingsDropdown
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * Tanukiyomi-specific file
@@ -110,6 +121,65 @@ fun ReaderProfileNameDialog(
                     Text(stringResource(MR.strings.action_delete))
                 }
             }
+            TextButton(onClick = onDismissRequest) {
+                Text(stringResource(MR.strings.action_cancel))
+            }
+        },
+    )
+}
+
+/**
+ * Picks the profile the series with [source] and [url] reads with.
+ */
+@Composable
+fun SeriesReaderProfileDialog(source: Long, url: String, onDismissRequest: () -> Unit) {
+    val context = LocalContext.current
+    val preferences = remember { context.appGraph.readerPreferences }
+    val profiles by preferences.readerProfiles.collectAsState()
+    val assignments by preferences.readerProfileAssignments.collectAsState()
+    val seriesKey = readerProfileKey(source, url)
+    ReaderProfilePickerDialog(
+        profiles = profiles,
+        selectedId = profiles.assignedTo(assignments, seriesKey)?.id,
+        onSelect = { preferences.assignReaderProfile(seriesKey, it) },
+        onDismissRequest = onDismissRequest,
+    )
+}
+
+/**
+ * Picks a profile, null for the global settings.
+ */
+@Composable
+private fun ReaderProfilePickerDialog(
+    profiles: List<ReaderProfile>,
+    selectedId: String?,
+    onSelect: (String?) -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(stringResource(TNKMR.strings.reader_profile_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                if (profiles.isEmpty()) {
+                    Text(stringResource(TNKMR.strings.reader_profile_empty))
+                    return@Column
+                }
+                val options = listOf(null to stringResource(TNKMR.strings.reader_profile_none)) +
+                    profiles.map { it.id to it.name }
+                options.forEach { (id, name) ->
+                    RadioItem(
+                        label = name,
+                        selected = id == selectedId,
+                        onClick = {
+                            onSelect(id)
+                            onDismissRequest()
+                        },
+                    )
+                }
+            }
+        },
+        confirmButton = {
             TextButton(onClick = onDismissRequest) {
                 Text(stringResource(MR.strings.action_cancel))
             }
