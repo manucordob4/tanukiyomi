@@ -62,8 +62,7 @@ import tachiyomi.presentation.core.components.material.LocalFloatingBarPadding
 
 /**
  * Tanukiyomi-specific file
- * Material 3 Expressive's floating navigation: a translucent capsule over the bottom of the content, which scrolls on
- * under it.
+ * Material 3 Expressive's floating navigation: a capsule over the bottom of the content, which scrolls on under it.
  */
 @Immutable
 data class FloatingNavItem(
@@ -119,8 +118,8 @@ private fun FloatingNavBar(
 ) {
     Surface(
         shape = CircleShape,
-        // Translucent, so the covers show through
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
+        // Opaque: list text scrolling under a translucent bar mixed with the tab labels
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
         shadowElevation = 8.dp,
     ) {
