@@ -3,6 +3,7 @@ package tachiyomi.domain.library.service
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import kotlinx.serialization.json.Json
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.TriState
@@ -11,6 +12,7 @@ import tachiyomi.domain.library.model.GroupLibraryMode
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryGroup
 import tachiyomi.domain.library.model.LibrarySort
+import tachiyomi.domain.library.model.SmartCollection
 import tachiyomi.domain.manga.model.Manga
 
 @Inject
@@ -329,6 +331,14 @@ class LibraryPreferences(
     val refreshChaptersOnOpen: Preference<Boolean> = preferenceStore.getBoolean("refresh_chapters_on_open", false)
 
     val savedSearches: Preference<Set<String>> = preferenceStore.getStringSet("library_saved_searches", emptySet())
+
+    /** In the order their pages show in the library. */
+    val smartCollections: Preference<List<SmartCollection>> = preferenceStore.getObjectFromString(
+        "library_smart_collections",
+        emptyList(),
+        { Json.encodeToString(it) },
+        { Json.decodeFromString(it) },
+    )
     // TNK <--
 
     // endregion

@@ -35,6 +35,7 @@ import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LIBRARY_SETTINGS_SORT_PAGE
 import eu.kanade.presentation.library.LibrarySavedSearchesDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
+import eu.kanade.presentation.library.SmartCollectionsDialog
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.MergeFinishedDialog
@@ -117,7 +118,14 @@ fun LibraryTab() {
         val started = LibraryUpdateWorker.startNow(
             workManager = context.workManager,
             syncPreferences = context.appGraph.syncPreferences,
-            category = if (state.groupType == LibraryGroup.BY_DEFAULT) category else null,
+            category = if (state.groupType == LibraryGroup.BY_DEFAULT) {
+                // TNK -->
+                // A smart collection isn't a category the update can select by, so the whole library updates
+                category?.takeUnless { it.isSmartCollection }
+                // TNK <--
+            } else {
+                null
+            },
             group = state.groupType,
             groupExtra = when (state.groupType) {
                 LibraryGroup.BY_DEFAULT -> null
@@ -192,10 +200,12 @@ fun LibraryTab() {
                     ?.takeIf {
                         state.groupType == LibraryGroup.BY_DEFAULT &&
                             !it.isSystemCategory &&
+                            !it.isSmartCollection &&
                             it.sort.type == LibrarySort.Type.Manual
                     }
                     ?.let { category -> { navigator.push(LibraryReorderRoute(category.id, category.name)) } },
                 onClickSavedSearches = viewModel::openSavedSearchesDialog,
+                onClickSmartCollections = viewModel::openSmartCollectionsDialog,
                 // TNK <--
                 // SY -->
                 onClickSyncNow = {
@@ -383,6 +393,7 @@ fun LibraryTab() {
                     getReorderAction = { category ->
                         val canReorder = state.groupType == LibraryGroup.BY_DEFAULT &&
                             !category.isSystemCategory &&
+                            !category.isSmartCollection &&
                             category.sort.type == LibrarySort.Type.Manual
                         if (canReorder) {
                             { navigator.push(LibraryReorderRoute(category.id, category.name)) }
@@ -390,9 +401,10 @@ fun LibraryTab() {
                             null
                         }
                     },
-                    // Grouped pages aren't categories, so they have no sort of their own
+                    // Grouped pages aren't categories, so they have no sort of their own; smart collections share
+                    // the library-wide one, which the display settings change
                     getSortAction = { category ->
-                        if (state.groupType == LibraryGroup.BY_DEFAULT) {
+                        if (state.groupType == LibraryGroup.BY_DEFAULT && !category.isSmartCollection) {
                             { viewModel.openCategorySort(category) }
                         } else {
                             null
@@ -400,10 +412,12 @@ fun LibraryTab() {
                     },
                     // The default category has no name of its own to change
                     getRenameAction = { category ->
-                        if (state.groupType == LibraryGroup.BY_DEFAULT && !category.isSystemCategory) {
-                            { viewModel.openRenameCategory(category) }
-                        } else {
-                            null
+                        when {
+                            state.groupType != LibraryGroup.BY_DEFAULT || category.isSystemCategory -> null
+                            category.isSmartCollection -> viewModel::openSmartCollectionsDialog
+                            else -> {
+                                { viewModel.openRenameCategory(category) }
+                            }
                         }
                     },
                     // TNK <--
@@ -461,6 +475,16 @@ fun LibraryTab() {
                 onLoad = viewModel::search,
                 onSave = { viewModel.savedSearches.set(savedSearches + it) },
                 onDelete = { viewModel.savedSearches.set(savedSearches - it) },
+            )
+        }
+        LibraryViewModel.Dialog.SmartCollections -> {
+            val smartCollections by viewModel.smartCollections.collectAsState()
+            SmartCollectionsDialog(
+                collections = smartCollections,
+                currentQuery = state.searchQuery,
+                showsInLibrary = state.groupType == LibraryGroup.BY_DEFAULT,
+                onDismissRequest = onDismissRequest,
+                onChange = viewModel.smartCollections::set,
             )
         }
         // TNK <--

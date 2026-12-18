@@ -23,8 +23,10 @@ import tachiyomi.domain.category.interactor.SetDisplayMode
 import tachiyomi.domain.category.interactor.SetSortModeForCategory
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
+import tachiyomi.domain.library.model.LibraryGroup
 import tachiyomi.domain.library.model.LibrarySort
 import tachiyomi.domain.library.service.LibraryPreferences
+import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
 
 @Inject
@@ -80,6 +82,16 @@ class LibrarySettingsViewModel(
     }
 
     fun setSort(category: Category?, mode: LibrarySort.Type, direction: LibrarySort.Direction) {
+        // TNK -->
+        // Smart collections share the library-wide sort. The usual path would also write it over every category's
+        // own sort, which is right only while categories don't keep their own.
+        val keepsCategorySorts = libraryPreferences.categorizedDisplaySettings.get()
+        if (category?.isSmartCollection == true && grouping == LibraryGroup.BY_DEFAULT && keepsCategorySorts) {
+            if (mode == LibrarySort.Type.Random) libraryPreferences.randomSortSeed.set(Random.nextInt())
+            libraryPreferences.sortingMode.set(LibrarySort(mode, direction))
+            return
+        }
+        // TNK <--
         viewModelScope.launch {
             setSortModeForCategory.await(category, mode, direction)
         }

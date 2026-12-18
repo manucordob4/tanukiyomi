@@ -110,6 +110,7 @@ import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryGroup
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.model.LibrarySort
+import tachiyomi.domain.library.model.SmartCollection
 import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetLibraryManga
@@ -293,14 +294,17 @@ class LibraryViewModel(
             getLibraryItemPreferencesFlow(),
             libraryPrefs,
             // TNK -->
-            hiddenCategoryIdsFlow,
+            combine(hiddenCategoryIdsFlow, libraryPreferences.smartCollections.changes(), ::Pair),
             ::Triple,
             // TNK <--
         ),
 
-    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters, /* TNK --> */ positions /* TNK <-- */), (itemPreferences, libraryPrefs, /* TNK --> */ hiddenCategoryIds /* TNK <-- */) ->
+    ) { searchQuery, categories, favorites, (tracksMap, trackingFilters, /* TNK --> */ positions /* TNK <-- */), (itemPreferences, libraryPrefs, /* TNK --> */ pagePrefs /* TNK <-- */) ->
         val (groupType, sortingMode, /* TNK --> */ removeArticles /* TNK <-- */) = libraryPrefs
         // SY <--
+        // TNK -->
+        val (hiddenCategoryIds, smartCollections) = pagePrefs
+        // TNK <--
         val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
         val filteredFavorites = favorites
             .applyFilters(tracksMap, trackingFilters, itemPreferences)
@@ -329,6 +333,7 @@ class LibraryViewModel(
             removeArticles = removeArticles,
             hiddenCategoryIds = hiddenCategoryIds,
             positions = positions,
+            smartCollections = smartCollections,
             // TNK <--
         )
     }
@@ -359,7 +364,10 @@ class LibraryViewModel(
                         data.removeArticles,
                         data.positions,
                         // TNK <--
-                    ),
+                    )
+                    // TNK -->
+                    .plus(data.collectionPages()),
+                // TNK <--
                 // SY <--
             )
         }
@@ -1327,12 +1335,22 @@ class LibraryViewModel(
     ): List<LibraryItem> {
         if (unfiltered.isEmpty()) return unfiltered
         val queryNode = QueryNode.from(query)
-        val tracks = if (loggedInTrackServices.isNotEmpty()) {
+        // TNK -->
+        val matches = librarySearchMatcher(hasTrackers = loggedInTrackServices.isNotEmpty())
+        return unfiltered.asFlow().cancellable().filter { item -> matches(queryNode, item) }.toList()
+        // TNK <--
+    }
+
+    // TNK -->
+
+    /** Matches entries against library search queries, with the tracks loaded once for every query. */
+    private suspend fun librarySearchMatcher(hasTrackers: Boolean): (QueryNode, LibraryItem) -> Boolean {
+        val tracks = if (hasTrackers) {
             getTracks.await().groupBy { it.mangaId }
         } else {
             emptyMap()
         }
-        return unfiltered.asFlow().cancellable().filter { item ->
+        return { queryNode, item ->
             val manga = item.libraryManga.manga
             val (searchTags, searchTitles) = if (isMetadataSource(manga.source)) {
                 manga.memo.syMetadataTagsTitles()
@@ -1346,8 +1364,17 @@ class LibraryViewModel(
                 trackMatches = { mangaTracks != null && filterTracks(it, mangaTracks, context) },
             )
             queryNode.matches(item, extras)
-        }.toList()
+        }
     }
+
+    /** Smart collection pages follow the categories; other groupings aren't categories, so they have none. */
+    private suspend fun LibraryData.collectionPages(): Map<Category, List</* LibraryItem */ Long>> {
+        if (groupType != LibraryGroup.BY_DEFAULT || smartCollections.isEmpty()) return emptyMap()
+        val matches = librarySearchMatcher(hasTrackers = loggedInTrackerIds.isNotEmpty())
+        return smartCollectionPages(smartCollections, favorites, sortingMode, matches)
+            .applySort(favoritesById, tracksMap, loggedInTrackerIds, sortingMode, removeArticles)
+    }
+    // TNK <--
 
     private fun filterTracks(constraint: String, tracks: List<Track>, context: Context): Boolean {
         return tracks.fastAny { track ->
@@ -1560,6 +1587,12 @@ class LibraryViewModel(
     fun openSavedSearchesDialog() {
         dialog.update { Dialog.SavedSearches }
     }
+
+    val smartCollections = libraryPreferences.smartCollections
+
+    fun openSmartCollectionsDialog() {
+        dialog.update { Dialog.SmartCollections }
+    }
     // TNK <--
 
     fun closeDialog() {
@@ -1588,6 +1621,7 @@ class LibraryViewModel(
         data class CategorySort(val category: Category) : Dialog
         data class RenameCategory(val category: Category) : Dialog
         data object SavedSearches : Dialog
+        data object SmartCollections : Dialog
         // TNK <--
     }
 
@@ -1797,6 +1831,7 @@ class LibraryViewModel(
         val removeArticles: Boolean = false,
         val hiddenCategoryIds: Set<Long> = emptySet(),
         val positions: Map</* Category */ Long, Map</* Manga */ Long, Long>> = emptyMap(),
+        val smartCollections: List<SmartCollection> = emptyList(),
         // TNK <--
     ) {
         val favoritesById by lazy { favorites.associateBy { it.id } }

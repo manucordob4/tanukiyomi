@@ -317,6 +317,13 @@
     <string name="browser_save_error">No se pudo guardar: %1$s</string>
     <string name="saved_searches_empty">Aún no hay búsquedas guardadas. Busca en la biblioteca y guárdala aquí.</string>
     <string name="action_save_search">Guardar esta búsqueda</string>
+    <string name="smart_collection_title">Colecciones inteligentes</string>
+    <string name="smart_collection_empty">Aún no hay colecciones inteligentes. Busca en la biblioteca y guarda la búsqueda aquí para ver sus entradas en una pestaña propia.</string>
+    <string name="smart_collection_grouping_hint">Las colecciones inteligentes solo aparecen como pestañas de la biblioteca cuando está agrupada por categorías.</string>
+    <string name="smart_collection_action_save">Guardar búsqueda como colección</string>
+    <string name="smart_collection_rename">Renombrar colección</string>
+    <string name="smart_collection_exists">¡Ya existe una colección con este nombre!</string>
+    <string name="smart_collection_delete_confirm">¿Borrar la colección \"%1$s\"? Sus entradas siguen en tu biblioteca.</string>
     <string name="label_reading_activity">Actividad de lectura</string>
     <string name="stats_last_days">Últimos %1$d días</string>
     <string name="stats_days_read">Días con lectura</string>
