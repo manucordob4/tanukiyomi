@@ -2,11 +2,11 @@ package eu.kanade.tachiyomi.data.cache
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
 import androidx.core.graphics.scale
+import ca.mpreg.imagedecoder.ImageDecoder
 import logcat.LogPriority
+import tachiyomi.core.common.util.system.ImageUtil.toBitmap
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.io.InputStream
@@ -54,21 +54,18 @@ object LastPageThumbnails {
 
     private fun dir(context: Context) = File(context.applicationInfo.dataDir, "no_backup/last_page")
 
+    // The reader's own decoder: the platform's region decoder can't read every format a source serves
     private fun decodeThumbnail(stream: () -> InputStream): Bitmap? {
-        @Suppress("DEPRECATION")
-        val decoder = stream().use { BitmapRegionDecoder.newInstance(it, false) } ?: return null
-        try {
+        return ImageDecoder.open(stream()).use { decoder ->
+            // Its frames are 16-bit per channel, which the 8-bit copy below can't take
+            if (decoder.isHdr || decoder.width <= 0 || decoder.height <= 0) return null
             val region = Rect(0, 0, decoder.width, thumbnailRegionHeight(decoder.width, decoder.height))
-            val options = BitmapFactory.Options().apply {
-                inSampleSize = thumbnailSampleSize(region.width(), region.height(), MAX_SIDE)
-            }
-            val decoded = decoder.decodeRegion(region, options) ?: return null
+            val sampleSize = thumbnailSampleSize(region.width(), region.height(), MAX_SIDE)
+            val decoded = decoder.decode(region, sampleSize).use { it.toBitmap() }
             val scale = MAX_SIDE.toFloat() / max(decoded.width, decoded.height)
             if (scale >= 1f) return decoded
-            return decoded.scale((decoded.width * scale).roundToInt(), (decoded.height * scale).roundToInt())
+            decoded.scale((decoded.width * scale).roundToInt(), (decoded.height * scale).roundToInt())
                 .also { decoded.recycle() }
-        } finally {
-            decoder.recycle()
         }
     }
 }
