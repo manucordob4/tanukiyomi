@@ -46,6 +46,20 @@ class ReadingSessionRepositoryImpl(
             .awaitAsList()
     }
 
+    override suspend fun moveToManga(fromMangaId: Long, toMangaId: Long, toChapterIds: Map<Long, Long>) {
+        database.transaction {
+            toChapterIds.forEach { (fromChapterId, toChapterId) ->
+                database.reading_sessionQueries.moveChapter(
+                    toMangaId = toMangaId,
+                    toChapterId = toChapterId,
+                    fromMangaId = fromMangaId,
+                    fromChapterId = fromChapterId,
+                )
+            }
+            database.reading_sessionQueries.moveManga(toMangaId = toMangaId, fromMangaId = fromMangaId)
+        }
+    }
+
     override suspend fun deleteByChapterId(chapterId: Long) {
         database.reading_sessionQueries.deleteByChapterId(chapterId)
     }

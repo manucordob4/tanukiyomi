@@ -23,6 +23,7 @@ import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.UpsertHistory
 import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.history.model.toHistoryUpdate
+import tachiyomi.domain.history.repository.ReadingSessionRepository
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.source.service.SourceManager
@@ -52,6 +53,9 @@ class MigrateMangaUseCase(
     private val upsertTrack: UpsertTrack,
     private val coverCache: CoverCache,
     private val updateMangaFromRemote: UpdateMangaFromRemote,
+    // TNK -->
+    private val readingSessionRepository: ReadingSessionRepository,
+    // TNK <--
 ) {
     private val enhancedServices by lazy { trackerManager.trackers.filterIsInstance<EnhancedTracker>() }
 
@@ -87,6 +91,9 @@ class MigrateMangaUseCase(
                 val targetHistory = getHistoryByMangaId.await(target.id)
                 val currentHistory = getHistoryByMangaId.await(current.id)
                 // SY <--
+                // TNK -->
+                val sessionChapterIds = mutableMapOf<Long, Long>()
+                // TNK <--
 
                 val maxChapterRead = /* SY --> */currentChapters/* SY <-- */
                     .filter { it.read }
@@ -100,6 +107,9 @@ class MigrateMangaUseCase(
 
                         // SY -->
                         if (prevChapter != null) {
+                            // TNK -->
+                            sessionChapterIds.putIfAbsent(prevChapter.id, mangaChapter.id)
+                            // TNK <--
                             val updatedHistory = currentHistory.find { it.chapterId == prevChapter.id }
                             val chapterHasHistory =
                                 mangaChapter.read && targetHistory.find { it.chapterId == mangaChapter.id } != null
@@ -130,6 +140,10 @@ class MigrateMangaUseCase(
                 // SY -->
                 updateHistory.awaitAll(historyUpdates)
                 // SY <--
+                // TNK -->
+                // Moved rather than copied, so a kept old entry doesn't count the same reading twice in the stats
+                readingSessionRepository.moveToManga(current.id, target.id, sessionChapterIds)
+                // TNK <--
             }
 
             // Update categories

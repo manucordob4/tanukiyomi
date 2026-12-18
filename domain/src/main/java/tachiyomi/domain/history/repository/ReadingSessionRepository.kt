@@ -17,6 +17,12 @@ interface ReadingSessionRepository {
 
     suspend fun getByMangaIds(mangaIds: List<Long>): List<ReadingSession>
 
+    /**
+     * Moves the sessions of [fromMangaId] to [toMangaId]. Those of a chapter in [toChapterIds] move onto the chapter
+     * it maps to; the rest keep their old chapter.
+     */
+    suspend fun moveToManga(fromMangaId: Long, toMangaId: Long, toChapterIds: Map<Long, Long>)
+
     suspend fun deleteByChapterId(chapterId: Long)
 
     suspend fun deleteByMangaId(mangaId: Long)

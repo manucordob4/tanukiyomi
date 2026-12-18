@@ -105,6 +105,18 @@ class ReadingSessionTest {
     }
 
     @Test
+    fun `moving an entry's sessions maps the matched chapters and keeps the rest`() = runTest {
+        create()
+        repository.insert(chapterId = 11, startedAt = madridTime("2026-01-11T09:00"), duration = 1_000)
+        repository.insert(chapterId = 12, startedAt = madridTime("2026-01-11T10:00"), duration = 1_000)
+
+        repository.moveToManga(fromMangaId = 1, toMangaId = 2, toChapterIds = mapOf(11L to 21L))
+
+        repository.getByMangaId(1).shouldBeEmpty()
+        repository.getByMangaId(2).map { it.chapterId } shouldContainExactly listOf(21L, 12L)
+    }
+
+    @Test
     fun `the migration turns each history row with a read into one session`() = runTest {
         create()
         insertHistory(chapterId = 11, readAt = 1_700_000_000_000L, readDuration = 90_000)

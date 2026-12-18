@@ -1,6 +1,6 @@
 -- Tanukiyomi-specific file
 
--- chapter_id has no foreign key, so a deleted or migrated chapter keeps the days it was read on
+-- chapter_id has no foreign key, so a deleted chapter, or one a migration couldn't match, keeps the days it was read on
 CREATE TABLE reading_session(
     id INTEGER NOT NULL PRIMARY KEY,
     manga_id INTEGER,
@@ -47,6 +47,16 @@ SELECT manga_id, chapter_id, started_at, duration
 FROM reading_session
 WHERE manga_id IN :mangaIds
 ORDER BY started_at;
+
+moveChapter:
+UPDATE reading_session
+SET manga_id = :toMangaId, chapter_id = :toChapterId
+WHERE manga_id = :fromMangaId AND chapter_id = :fromChapterId;
+
+moveManga:
+UPDATE reading_session
+SET manga_id = :toMangaId
+WHERE manga_id = :fromMangaId;
 
 deleteByChapterId:
 DELETE FROM reading_session
