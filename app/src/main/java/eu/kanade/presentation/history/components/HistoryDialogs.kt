@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -34,6 +35,9 @@ fun HistoryDeleteDialog(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
             ) {
                 Text(text = stringResource(MR.strings.dialog_with_checkbox_remove_description))
+                // TNK -->
+                Text(text = stringResource(TNKMR.strings.history_remove_reading_time))
+                // TNK <--
 
                 LabeledCheckbox(
                     label = stringResource(MR.strings.dialog_with_checkbox_reset),
@@ -69,7 +73,14 @@ fun HistoryDeleteAllDialog(
             Text(text = stringResource(MR.strings.action_remove_everything))
         },
         text = {
-            Text(text = stringResource(MR.strings.clear_history_confirmation))
+            // TNK -->
+            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+                // TNK <--
+                Text(text = stringResource(MR.strings.clear_history_confirmation))
+                // TNK -->
+                Text(text = stringResource(TNKMR.strings.clear_history_reading_time))
+            }
+            // TNK <--
         },
         onDismissRequest = onDismissRequest,
         confirmButton = {

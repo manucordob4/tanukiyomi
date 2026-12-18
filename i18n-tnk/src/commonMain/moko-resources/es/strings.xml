@@ -303,6 +303,8 @@
     <string name="stats_days_read">Días con lectura</string>
     <string name="stats_reading_empty">Nada leído en este periodo</string>
     <string name="stats_chapters_read">Capítulos leídos</string>
+    <string name="history_remove_reading_time">Su tiempo de lectura también desaparece de tus estadísticas.</string>
+    <string name="clear_history_reading_time">También se borran todo el tiempo de lectura y las estadísticas.</string>
     <string name="stats_library_share">%1$d %% de los %2$s capítulos de tu biblioteca</string>
     <string name="delete_local_files">Borrar también los archivos</string>
     <string name="action_display_orphaned_badge">Aviso en entradas cuya fuente no está instalada</string>
