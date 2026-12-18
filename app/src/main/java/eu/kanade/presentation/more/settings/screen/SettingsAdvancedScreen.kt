@@ -416,6 +416,9 @@ data object SettingsAdvancedScreen : SearchableSettings {
                 Preference.PreferenceItem.SwitchPreference(
                     preference = basePreferences.highQualityRenderer,
                     title = stringResource(MR.strings.pref_high_quality_renderer),
+                    // TNK -->
+                    subtitle = stringResource(TNKMR.strings.pref_high_quality_renderer_summary),
+                    // TNK <--
                 ),
             ),
         )

@@ -203,6 +203,7 @@
     <string name="webdav_error_http">El servidor ha respondido con el error %1$d</string>
     <string name="pref_category_zoom">Zoom y escala</string>
     <string name="pref_category_renderer">Renderizado</string>
+    <string name="pref_high_quality_renderer_summary">Dibuja las páginas con la GPU, con un escalado más nítido y filtros de imagen como el escalado Anime4K. Desactiva la tinta impresa y la navegación viñeta a viñeta, y al pasar páginas como un libro la hoja gira sin curvarse</string>
     <string name="pref_category_vertical_navigator">Navegador vertical de capítulos</string>
     <string name="pref_category_eink">Pantallas de tinta electrónica</string>
     <string name="pref_library_auto_cover_size">Tamaño de portada</string>
