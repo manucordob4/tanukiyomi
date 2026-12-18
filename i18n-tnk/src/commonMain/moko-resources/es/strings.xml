@@ -438,6 +438,15 @@
     <string name="sync_success_uploaded">Tu biblioteca se ha subido al servidor de sincronización.</string>
     <string name="sync_success_up_to_date">Tu biblioteca está al día.</string>
     <string name="google_drive_signed_out">Inicia sesión en Google Drive en Ajustes → Datos y almacenamiento para seguir sincronizando.</string>
+    <string name="sync_webdav_service">WebDAV</string>
+    <string name="sync_webdav_shared_settings">La sincronización de la biblioteca usa el mismo servidor, usuario, contraseña y carpeta WebDAV que las copias de seguridad. Los datos se guardan en un único archivo de esa carpeta.</string>
+    <string name="sync_webdav_purge">Borrar los datos de sincronización de WebDAV</string>
+    <string name="sync_webdav_purge_confirmation">Se borrará el archivo de sincronización de tu carpeta WebDAV. La biblioteca de este dispositivo y tus copias de seguridad se conservan. ¿Continuar?</string>
+    <string name="sync_webdav_purged">Datos de sincronización borrados de WebDAV</string>
+    <string name="sync_webdav_not_found">No hay datos de sincronización en la carpeta WebDAV</string>
+    <string name="sync_webdav_error_conflict">Otro dispositivo cambió varias veces los datos de sincronización en el servidor WebDAV. Vuelve a sincronizar dentro de un momento.</string>
+    <string name="sync_webdav_error_too_large">El archivo de sincronización del servidor WebDAV es demasiado grande para leerlo.</string>
+    <string name="sync_webdav_error_unreadable">No se puede leer el archivo de sincronización del servidor WebDAV. Borra los datos de sincronización y vuelve a sincronizar.</string>
     <string name="backup_error_no_folder">No se pudo abrir la carpeta de las copias automáticas. Vuelve a elegir la ubicación de almacenamiento en Ajustes → Datos y almacenamiento.</string>
     <string name="backup_upload_error_kept_locally">%1$s La copia sigue guardada en este dispositivo.</string>
     <string name="webdav_error_response_too_large">El servidor WebDAV ha enviado una lista de la carpeta demasiado grande. Elige una carpeta con menos archivos.</string>

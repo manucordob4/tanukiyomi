@@ -438,6 +438,15 @@
     <string name="sync_success_uploaded">Your library was uploaded to the sync server.</string>
     <string name="sync_success_up_to_date">Your library is up to date.</string>
     <string name="google_drive_signed_out">Sign in to Google Drive in Settings → Data and storage to keep syncing.</string>
+    <string name="sync_webdav_service">WebDAV</string>
+    <string name="sync_webdav_shared_settings">Library sync uses the same WebDAV server, username, password and folder as WebDAV backups. The sync data is kept in one file in that folder.</string>
+    <string name="sync_webdav_purge">Clear sync data from WebDAV</string>
+    <string name="sync_webdav_purge_confirmation">This deletes the sync file from your WebDAV folder. The library on this device and your backups stay. Continue?</string>
+    <string name="sync_webdav_purged">Sync data deleted from WebDAV</string>
+    <string name="sync_webdav_not_found">There\'s no sync data in the WebDAV folder</string>
+    <string name="sync_webdav_error_conflict">Another device kept changing the sync data on the WebDAV server. Sync again in a moment.</string>
+    <string name="sync_webdav_error_too_large">The sync file on the WebDAV server is too large to read.</string>
+    <string name="sync_webdav_error_unreadable">The sync file on the WebDAV server can\'t be read. Clear the sync data and sync again.</string>
     <string name="backup_error_no_folder">Couldn\'t open the folder for automatic backups. Choose the storage location again in Settings → Data and storage.</string>
     <string name="backup_upload_error_kept_locally">%1$s The backup is still saved on this device.</string>
     <string name="webdav_error_response_too_large">The WebDAV server sent a folder listing that\'s too large. Choose a folder with fewer files.</string>

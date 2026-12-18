@@ -50,6 +50,12 @@ class SyncPreferences(
 
     val lastSyncEtag: Preference<String> = preferenceStore.getString(Preference.appStateKey("sync_etag"), "")
 
+    // TNK -->
+
+    /** ETag of the WebDAV sync file as this device last wrote it; app state so another device never takes it as its own. */
+    val webDavSyncEtag: Preference<String> = preferenceStore.getString(Preference.appStateKey("sync_webdav_etag"), "")
+    // TNK <--
+
     // SyncYomi protocol v2 state
     val syncCursor: Preference<Long> = preferenceStore.getLong(Preference.appStateKey("sync_cursor"), 0L)
 

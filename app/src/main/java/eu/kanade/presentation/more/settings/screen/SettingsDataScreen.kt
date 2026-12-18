@@ -63,8 +63,10 @@ import eu.kanade.tachiyomi.data.export.LibraryExporter.ExportOptions
 import eu.kanade.tachiyomi.data.sync.SyncDataJob
 import eu.kanade.tachiyomi.data.sync.SyncManager
 import eu.kanade.tachiyomi.data.sync.service.GoogleDriveSyncService
+import eu.kanade.tachiyomi.data.sync.service.deleteWebDavSyncFile
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.launchOrToast
+import eu.kanade.tachiyomi.util.system.notificationMessage
 import eu.kanade.tachiyomi.util.system.startActivityOrToast
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
@@ -343,67 +345,7 @@ data object SettingsDataScreen : SearchableSettings {
                     title = stringResource(TNKMR.strings.pref_backup_upload_webdav),
                     subtitle = stringResource(TNKMR.strings.pref_backup_upload_webdav_summary),
                 ),
-                Preference.PreferenceItem.EditTextPreference(
-                    tanukiyomi = true,
-                    preference = backupPreferences.webDavUrl,
-                    title = stringResource(TNKMR.strings.pref_webdav_url),
-                    allowBlank = true,
-                ),
-                Preference.PreferenceItem.EditTextPreference(
-                    tanukiyomi = true,
-                    preference = backupPreferences.webDavUsername,
-                    title = stringResource(TNKMR.strings.pref_webdav_username),
-                    visible = uploadToWebDav || webDavUrl.isNotBlank(),
-                    allowBlank = true,
-                ),
-                Preference.PreferenceItem.CustomPreference(
-                    tanukiyomi = true,
-                    title = stringResource(TNKMR.strings.pref_webdav_password),
-                ) {
-                    if (uploadToWebDav || webDavUrl.isNotBlank()) {
-                        val passwordStore = remember { context.appGraph.webDavPasswordStore }
-                        val storedPassword by backupPreferences.webDavPassword.collectAsState()
-                        // The Keystore is a service of its own, so it's called off the main thread
-                        val password by produceState("", storedPassword) {
-                            value = withContext(Dispatchers.IO) { passwordStore.get() }
-                        }
-                        EditTextPreferenceWidget(
-                            title = stringResource(TNKMR.strings.pref_webdav_password),
-                            subtitle = if (password.isEmpty()) null else "••••••••",
-                            icon = null,
-                            value = password,
-                            secure = true,
-                            allowBlank = true,
-                            onConfirm = {
-                                scope.launch(Dispatchers.IO) { passwordStore.set(it) }
-                                true
-                            },
-                        )
-                    }
-                },
-                Preference.PreferenceItem.EditTextPreference(
-                    tanukiyomi = true,
-                    preference = backupPreferences.webDavFolder,
-                    title = stringResource(TNKMR.strings.pref_webdav_folder),
-                    visible = uploadToWebDav || webDavUrl.isNotBlank(),
-                    allowBlank = true,
-                ),
-                Preference.PreferenceItem.TextPreference(
-                    tanukiyomi = true,
-                    title = stringResource(TNKMR.strings.action_webdav_test_connection),
-                    visible = uploadToWebDav || webDavUrl.isNotBlank(),
-                    onClick = {
-                        scope.launch {
-                            try {
-                                context.appGraph.webDavBackupClient.testConnection()
-                                context.toast(TNKMR.strings.webdav_connection_ok)
-                            } catch (e: Exception) {
-                                if (e is CancellationException) throw e
-                                context.toast(e.message)
-                            }
-                        }
-                    },
-                ),
+                *webDavServerItems(backupPreferences, detailsVisible = uploadToWebDav || webDavUrl.isNotBlank()).toTypedArray(),
                 Preference.PreferenceItem.SwitchPreference(
                     tanukiyomi = true,
                     preference = backupPreferences.syncChaptersToWebDav,
@@ -545,6 +487,79 @@ data object SettingsDataScreen : SearchableSettings {
                     Text(stringResource(MR.strings.action_cancel))
                 }
             },
+        )
+    }
+
+    /** The WebDAV server that backups, chapter syncing and library sync share. */
+    @Composable
+    private fun webDavServerItems(
+        backupPreferences: BackupPreferences,
+        detailsVisible: Boolean,
+    ): List<Preference.PreferenceItem<out Any, out Any>> {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        return listOf(
+            Preference.PreferenceItem.EditTextPreference(
+                tanukiyomi = true,
+                preference = backupPreferences.webDavUrl,
+                title = stringResource(TNKMR.strings.pref_webdav_url),
+                allowBlank = true,
+            ),
+            Preference.PreferenceItem.EditTextPreference(
+                tanukiyomi = true,
+                preference = backupPreferences.webDavUsername,
+                title = stringResource(TNKMR.strings.pref_webdav_username),
+                visible = detailsVisible,
+                allowBlank = true,
+            ),
+            Preference.PreferenceItem.CustomPreference(
+                tanukiyomi = true,
+                title = stringResource(TNKMR.strings.pref_webdav_password),
+            ) {
+                if (detailsVisible) {
+                    val passwordStore = remember { context.appGraph.webDavPasswordStore }
+                    val storedPassword by backupPreferences.webDavPassword.collectAsState()
+                    // The Keystore is a service of its own, so it's called off the main thread
+                    val password by produceState("", storedPassword) {
+                        value = withContext(Dispatchers.IO) { passwordStore.get() }
+                    }
+                    EditTextPreferenceWidget(
+                        title = stringResource(TNKMR.strings.pref_webdav_password),
+                        subtitle = if (password.isEmpty()) null else "••••••••",
+                        icon = null,
+                        value = password,
+                        secure = true,
+                        allowBlank = true,
+                        onConfirm = {
+                            scope.launch(Dispatchers.IO) { passwordStore.set(it) }
+                            true
+                        },
+                    )
+                }
+            },
+            Preference.PreferenceItem.EditTextPreference(
+                tanukiyomi = true,
+                preference = backupPreferences.webDavFolder,
+                title = stringResource(TNKMR.strings.pref_webdav_folder),
+                visible = detailsVisible,
+                allowBlank = true,
+            ),
+            Preference.PreferenceItem.TextPreference(
+                tanukiyomi = true,
+                title = stringResource(TNKMR.strings.action_webdav_test_connection),
+                visible = detailsVisible,
+                onClick = {
+                    scope.launch {
+                        try {
+                            context.appGraph.webDavBackupClient.testConnection()
+                            context.toast(TNKMR.strings.webdav_connection_ok)
+                        } catch (e: Exception) {
+                            if (e is CancellationException) throw e
+                            context.toast(e.message)
+                        }
+                    }
+                },
+            ),
         )
     }
 
@@ -859,6 +874,9 @@ data object SettingsDataScreen : SearchableSettings {
                             SyncManager.SyncService.NONE.value to stringResource(MR.strings.off),
                             SyncManager.SyncService.SYNCYOMI.value to stringResource(SYMR.strings.syncyomi),
                             SyncManager.SyncService.GOOGLE_DRIVE.value to stringResource(SYMR.strings.google_drive),
+                            // TNK -->
+                            SyncManager.SyncService.WEBDAV.value to stringResource(TNKMR.strings.sync_webdav_service),
+                            // TNK <--
                         ),
                         onValueChanged = { true },
                     ),
@@ -890,6 +908,9 @@ data object SettingsDataScreen : SearchableSettings {
             SyncManager.SyncService.NONE -> emptyList()
             SyncManager.SyncService.SYNCYOMI -> getSelfHostPreferences(syncPreferences)
             SyncManager.SyncService.GOOGLE_DRIVE -> getGoogleDrivePreferences()
+            // TNK -->
+            SyncManager.SyncService.WEBDAV -> getWebDavSyncPreferences(syncPreferences)
+            // TNK <--
         }
 
         return if (syncServiceType != SyncManager.SyncService.NONE) {
@@ -972,15 +993,57 @@ data object SettingsDataScreen : SearchableSettings {
         )
     }
 
+    // TNK -->
+    @Composable
+    private fun getWebDavSyncPreferences(syncPreferences: SyncPreferences): List<Preference> {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val backupPreferences = remember { context.appGraph.backupPreferences }
+        var showPurgeDialog by remember { mutableStateOf(false) }
+
+        if (showPurgeDialog) {
+            PurgeConfirmationDialog(
+                message = stringResource(TNKMR.strings.sync_webdav_purge_confirmation),
+                onConfirm = {
+                    showPurgeDialog = false
+                    scope.launch {
+                        try {
+                            val deleted = deleteWebDavSyncFile(context.appGraph.webDavBackupClient, backupPreferences, syncPreferences)
+                            context.toast(if (deleted) TNKMR.strings.sync_webdav_purged else TNKMR.strings.sync_webdav_not_found)
+                        } catch (e: Exception) {
+                            if (e is CancellationException) throw e
+                            context.toast(e.notificationMessage(context))
+                        }
+                    }
+                },
+                onDismissRequest = { showPurgeDialog = false },
+            )
+        }
+
+        return listOf(
+            Preference.PreferenceItem.InfoPreference(stringResource(TNKMR.strings.sync_webdav_shared_settings)),
+            *webDavServerItems(backupPreferences, detailsVisible = true).toTypedArray(),
+            Preference.PreferenceItem.TextPreference(
+                tanukiyomi = true,
+                title = stringResource(TNKMR.strings.sync_webdav_purge),
+                onClick = { showPurgeDialog = true },
+            ),
+        )
+    }
+    // TNK <--
+
     @Composable
     private fun PurgeConfirmationDialog(
+        // TNK -->
+        message: String = stringResource(SYMR.strings.pref_purge_confirmation_message),
+        // TNK <--
         onConfirm: () -> Unit,
         onDismissRequest: () -> Unit,
     ) {
         AlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(text = stringResource(SYMR.strings.pref_purge_confirmation_title)) },
-            text = { Text(text = stringResource(SYMR.strings.pref_purge_confirmation_message)) },
+            text = { Text(text = /* TNK --> */ message /* TNK <-- */) },
             dismissButton = {
                 TextButton(onClick = onDismissRequest) {
                     Text(text = stringResource(MR.strings.action_cancel))
