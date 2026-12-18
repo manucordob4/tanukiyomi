@@ -51,6 +51,42 @@ fun InfoScreen(
     rejectAction: (@Composable RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // TNK -->
+    InfoScreen(
+        icon = {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        },
+        headingText = headingText,
+        subtitleText = subtitleText,
+        acceptText = acceptText,
+        onAcceptClick = onAcceptClick,
+        canAccept = canAccept,
+        rejectText = rejectText,
+        onRejectClick = onRejectClick,
+        rejectAction = rejectAction,
+        content = content,
+    )
+}
+
+@Composable
+fun InfoScreen(
+    icon: @Composable () -> Unit,
+    headingText: String,
+    subtitleText: String,
+    acceptText: String,
+    onAcceptClick: () -> Unit,
+    canAccept: Boolean = true,
+    rejectText: String? = null,
+    onRejectClick: (() -> Unit)? = null,
+    rejectAction: (@Composable RowScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    // TNK <--
     Scaffold(
         bottomBar = {
             val strokeWidth = Dp.Hairline
@@ -122,14 +158,9 @@ fun InfoScreen(
                     .padding(top = 48.dp)
                     .padding(horizontal = MaterialTheme.padding.medium),
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(bottom = MaterialTheme.padding.small)
-                        .size(48.dp),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
+                // TNK -->
+                Box(modifier = Modifier.padding(bottom = MaterialTheme.padding.small)) { icon() }
+                // TNK <--
                 Text(
                     text = headingText,
                     style = MaterialTheme.typography.headlineLarge,
