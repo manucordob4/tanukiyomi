@@ -25,14 +25,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,6 +106,10 @@ fun TrackInfoDialogHome(
                         }
                     },
                     onChaptersClick = { onChapterClick(item) },
+                    // TNK -->
+                    chaptersProgress = item.track.totalChapters.takeIf { it > 0 }
+                        ?.let { (item.track.lastChapterRead / it).toFloat().coerceIn(0f, 1f) },
+                    // TNK <--
                     score = item.tracker.displayScore(item.track)
                         .takeIf { supportsScoring && item.track.score != 0.0 },
                     onScoreClick = { onScoreClick(item) }
@@ -146,6 +150,9 @@ private fun TrackInfoItem(
     onStatusClick: () -> Unit,
     chapters: String,
     onChaptersClick: () -> Unit,
+    // TNK -->
+    chaptersProgress: Float?,
+    // TNK <--
     score: String?,
     onScoreClick: (() -> Unit)?,
     startDate: String?,
@@ -208,7 +215,6 @@ private fun TrackInfoItem(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            VerticalDivider()
             TrackInfoItemMenu(
                 onOpenInBrowser = onOpenInBrowser,
                 onRemoved = onRemoved,
@@ -218,60 +224,83 @@ private fun TrackInfoItem(
             )
         }
 
-        Box(
-            modifier = Modifier
-                .padding(top = 12.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                .padding(8.dp)
-                .clip(RoundedCornerShape(6.dp)),
+        // TNK -->
+        // Each detail is a tile of one rounded card, as in Material 3 Expressive segmented lists
+        val hasDates = onStartDateClick != null && onEndDateClick != null
+        Column(
+            modifier = Modifier.padding(top = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(SegmentGap),
         ) {
-            Column {
-                Row(modifier = Modifier.height(IntrinsicSize.Min)) {
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(SegmentGap),
+            ) {
+                TrackDetailsItem(
+                    modifier = Modifier.weight(1f),
+                    text = status?.let { stringResource(it) } ?: "",
+                    onClick = onStatusClick,
+                    shape = segmentShape(top = true, bottom = !hasDates, start = true, end = false),
+                )
+                TrackDetailsItem(
+                    modifier = Modifier.weight(1f),
+                    text = chapters,
+                    onClick = onChaptersClick,
+                    shape = segmentShape(top = true, bottom = !hasDates, start = false, end = onScoreClick == null),
+                    progress = chaptersProgress,
+                )
+                if (onScoreClick != null) {
                     TrackDetailsItem(
                         modifier = Modifier.weight(1f),
-                        text = status?.let { stringResource(it) } ?: "",
-                        onClick = onStatusClick,
+                        text = score,
+                        placeholder = stringResource(MR.strings.score),
+                        onClick = onScoreClick,
+                        shape = segmentShape(top = true, bottom = !hasDates, start = false, end = true),
                     )
-                    VerticalDivider()
-                    TrackDetailsItem(
-                        modifier = Modifier.weight(1f),
-                        text = chapters,
-                        onClick = onChaptersClick,
-                    )
-                    if (onScoreClick != null) {
-                        VerticalDivider()
-                        TrackDetailsItem(
-                            modifier = Modifier.weight(1f),
-                            text = score,
-                            placeholder = stringResource(MR.strings.score),
-                            onClick = onScoreClick,
-                        )
-                    }
                 }
+            }
 
-                if (onStartDateClick != null && onEndDateClick != null) {
-                    HorizontalDivider()
-                    Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-                        TrackDetailsItem(
-                            modifier = Modifier.weight(1F),
-                            text = startDate,
-                            placeholder = stringResource(MR.strings.track_started_reading_date),
-                            onClick = onStartDateClick,
-                        )
-                        VerticalDivider()
-                        TrackDetailsItem(
-                            modifier = Modifier.weight(1F),
-                            text = endDate,
-                            placeholder = stringResource(MR.strings.track_finished_reading_date),
-                            onClick = onEndDateClick,
-                        )
-                    }
+            if (hasDates) {
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(SegmentGap),
+                ) {
+                    TrackDetailsItem(
+                        modifier = Modifier.weight(1F),
+                        text = startDate,
+                        placeholder = stringResource(MR.strings.track_started_reading_date),
+                        onClick = onStartDateClick,
+                        shape = segmentShape(top = false, bottom = true, start = true, end = false),
+                    )
+                    TrackDetailsItem(
+                        modifier = Modifier.weight(1F),
+                        text = endDate,
+                        placeholder = stringResource(MR.strings.track_finished_reading_date),
+                        onClick = onEndDateClick,
+                        shape = segmentShape(top = false, bottom = true, start = false, end = true),
+                    )
                 }
             }
         }
+        // TNK <--
     }
 }
+
+// TNK -->
+private val SegmentGap = 2.dp
+
+/** Rounds the corners of a tile that lie on the outside of its card more than those it shares with other tiles. */
+@Composable
+private fun segmentShape(top: Boolean, bottom: Boolean, start: Boolean, end: Boolean): Shape {
+    val outer = MaterialTheme.shapes.large.topStart
+    val inner = MaterialTheme.shapes.extraSmall.topStart
+    return RoundedCornerShape(
+        topStart = if (top && start) outer else inner,
+        topEnd = if (top && end) outer else inner,
+        bottomEnd = if (bottom && end) outer else inner,
+        bottomStart = if (bottom && start) outer else inner,
+    )
+}
+// TNK <--
 
 private const val UNSET_TEXT_ALPHA = 0.5F
 
@@ -281,22 +310,45 @@ private fun TrackDetailsItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "",
+    // TNK -->
+    shape: Shape,
+    progress: Float? = null,
+    // TNK <--
 ) {
     Box(
         modifier = modifier
+            // TNK -->
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            // TNK <--
             .clickable(onClick = onClick)
             .fillMaxHeight()
             .padding(12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = text ?: placeholder,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (text == null) UNSET_TEXT_ALPHA else 1f),
-        )
+        // TNK -->
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            // TNK <--
+            Text(
+                text = text ?: placeholder,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (text == null) UNSET_TEXT_ALPHA else 1f),
+            )
+            // TNK -->
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        // TNK <--
     }
 }
 
