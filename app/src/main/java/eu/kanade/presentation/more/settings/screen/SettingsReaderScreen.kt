@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderBottomButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.viewer.isInkEffectSupported
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import kotlinx.serialization.Serializable
@@ -114,6 +115,11 @@ data object SettingsReaderScreen : SearchableSettings {
         val fullscreen by readerPreferences.fullscreen.collectAsState()
         // TNK -->
         val readerTheme by readerPreferences.readerTheme.collectAsState()
+        val context = LocalContext.current
+        val isWebGpu by remember { context.appGraph.basePreferences.highQualityRenderer }.collectAsState()
+        val inkEffect by readerPreferences.inkEffect.collectAsState()
+        // The high quality renderer has no ink effect, as in the reader's sheet
+        val inkAvailable = isInkEffectSupported && !isWebGpu
         // TNK <--
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_display),
@@ -176,6 +182,28 @@ data object SettingsReaderScreen : SearchableSettings {
                     tanukiyomi = true,
                     preference = readerPreferences.showClock,
                     title = stringResource(TNKMR.strings.pref_reader_show_clock),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
+                    preference = readerPreferences.inkEffect,
+                    title = stringResource(TNKMR.strings.pref_ink_effect),
+                    visible = inkAvailable,
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    tanukiyomi = true,
+                    preference = readerPreferences.inkBleed,
+                    valueRange = 0..100 step 5,
+                    title = stringResource(TNKMR.strings.pref_ink_bleed),
+                    valueText = { "$it%" },
+                    visible = inkAvailable && inkEffect,
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    tanukiyomi = true,
+                    preference = readerPreferences.inkRelief,
+                    valueRange = 0..100 step 5,
+                    title = stringResource(TNKMR.strings.pref_ink_relief),
+                    valueText = { "$it%" },
+                    visible = inkAvailable && inkEffect,
                 ),
                 // TNK <--
             ),
@@ -343,6 +371,13 @@ data object SettingsReaderScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_page_transitions),
                 ),
                 // SY <--
+                // TNK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
+                    preference = readerPreferences.bookPageTurn,
+                    title = stringResource(TNKMR.strings.pref_book_page_turn),
+                ),
+                // TNK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.landscapeZoom,
                     title = stringResource(MR.strings.pref_landscape_zoom),
