@@ -72,6 +72,39 @@ on your device. Finish a completed series and the reader marks the milestone wit
 </tr>
 </table>
 
+### See it move
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="./.github/assets/screenshots/today.gif" alt="Scrolling the Today screen: the reading streak, the active reading list, new chapters and the chapters expected this week"/>
+
+**Today.** Your streak, the list you follow, new chapters and what is expected this week.
+
+</td>
+<td width="50%" valign="top">
+<img src="./.github/assets/screenshots/stats.gif" alt="Scrolling the statistics: reading activity by day, the reading streak and a year of reading days"/>
+
+**Statistics.** Reading activity by day, your streak and a year of reading days.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="./.github/assets/screenshots/themes.gif" alt="Picking colour themes in the appearance settings; the whole app changes colour at once"/>
+
+**Themes.** Pick a colour theme and the whole app follows.
+
+</td>
+<td width="50%" valign="top">
+<img src="./.github/assets/screenshots/library_two_pane.gif" alt="Tapping entries in the two-pane library on a tablet; each entry's details open beside the grid"/>
+
+**Two-pane library.** On a tablet, the picked entry opens beside the grid.
+
+</td>
+</tr>
+</table>
+
 ### Made for tablets too
 
 Every screen has a layout for a tablet held sideways: two panes in the entry screen and in settings, a wider
