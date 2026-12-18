@@ -21,11 +21,11 @@ with its own look and the best features of the other forks.
 
 *Android 8.0 or higher · no ads · no account needed · updates itself*
 
-<img src="./.github/assets/screenshots/today.webp" alt="Tanukiyomi's Today screen on a tablet: the manga to continue, the week's reading, the reading streak, the active reading list and the entries in progress" width="100%"/>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/screenshots/hero_dark.webp"/><img src="./.github/assets/screenshots/hero.webp" alt="Tanukiyomi's Today screen on a tablet, with the reader on a phone in front: the manga to continue, the week's reading, the reading streak, the active reading list and the entries in progress" width="100%"/></picture>
 
-<img src="./.github/assets/screenshots/today_portrait.webp" alt="Today screen" width="32%"/>
-<img src="./.github/assets/screenshots/entry_portrait.webp" alt="Manga entry screen with reading progress and MyAnimeList score" width="32%"/>
-<img src="./.github/assets/screenshots/library_portrait.webp" alt="Manga library grid" width="32%"/>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/screenshots/today_dark_portrait.webp"/><img src="./.github/assets/screenshots/today_portrait.webp" alt="Today screen" width="32%"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/screenshots/entry_dark_portrait.webp"/><img src="./.github/assets/screenshots/entry_portrait.webp" alt="Manga entry screen with reading progress and MyAnimeList score" width="32%"/></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="./.github/assets/screenshots/library_dark_portrait.webp"/><img src="./.github/assets/screenshots/library_portrait.webp" alt="Manga library grid" width="32%"/></picture>
 
 [Download](https://github.com/manucordob4/tanukiyomi/releases/latest/download/Tanukiyomi-universal.apk) ·
 [All releases](https://github.com/manucordob4/tanukiyomi/releases) ·
