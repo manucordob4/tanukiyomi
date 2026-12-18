@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -78,6 +77,7 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.AppLoadingIndicator
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
@@ -131,7 +131,7 @@ fun BulkTrackScreen(mangaIds: List<Long>, trackerId: Long) {
                         .padding(MaterialTheme.padding.medium),
                 ) {
                     if (state.isBinding) {
-                        CircularProgressIndicator(modifier = Modifier.height(20.dp).width(20.dp), strokeWidth = 2.dp)
+                        AppLoadingIndicator(modifier = Modifier.height(20.dp).width(20.dp))
                     } else {
                         Text(stringResource(TNKMR.strings.action_bulk_track_bind, toBind))
                     }
@@ -241,7 +241,7 @@ private fun BulkTrackItem(
         Spacer(Modifier.height(MaterialTheme.padding.extraSmall))
         Row(verticalAlignment = Alignment.CenterVertically) {
             when {
-                !entry.searched -> CircularProgressIndicator(Modifier.height(24.dp).width(24.dp), strokeWidth = 2.dp)
+                !entry.searched -> AppLoadingIndicator(Modifier.height(24.dp).width(24.dp))
                 match == null -> Text(
                     text = stringResource(MR.strings.error_no_match),
                     style = MaterialTheme.typography.bodyMedium,

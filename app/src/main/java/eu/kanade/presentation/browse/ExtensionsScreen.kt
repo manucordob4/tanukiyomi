@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -397,10 +397,10 @@ private fun ExtensionItemIcon(
     ) {
         val idle = installStep.isCompleted()
         if (!idle) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(48.dp),
-                strokeWidth = 2.dp,
-            )
+            // TNK -->
+            // A ring rather than the shape-morphing indicator, which would cover the extension's icon
+            CircularWavyProgressIndicator(modifier = Modifier.size(48.dp))
+            // TNK <--
         }
 
         val padding by animateDpAsState(

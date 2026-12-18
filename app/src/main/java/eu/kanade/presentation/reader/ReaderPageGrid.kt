@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +53,7 @@ import okio.buffer
 import okio.source
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
+import tachiyomi.presentation.core.components.AppLoadingIndicator
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -149,7 +149,7 @@ private fun PageThumbnail(
                         contentDescription = stringResource(MR.strings.action_retry),
                     )
                 }
-                else -> CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                else -> AppLoadingIndicator(modifier = Modifier.size(24.dp))
             }
         }
         Text(text = page.number.toString(), style = MaterialTheme.typography.bodySmall)
