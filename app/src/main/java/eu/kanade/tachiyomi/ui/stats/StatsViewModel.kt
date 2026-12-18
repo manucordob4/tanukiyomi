@@ -29,6 +29,7 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.history.interactor.GetTotalReadDuration
+import tachiyomi.domain.history.model.toReadingStreak
 import tachiyomi.domain.history.repository.ReadingSessionRepository
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -151,7 +152,10 @@ class StatsViewModel(
                 duration = totals.duration,
             )
         }
-        return StatsData.Reading(periods)
+        return StatsData.Reading(
+            periods = periods,
+            streak = allDays.map { it.date }.toReadingStreak(today),
+        )
     }
     // TNK <--
 

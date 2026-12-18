@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.stats.data
 
 import tachiyomi.domain.history.model.ReadingDay
+import tachiyomi.domain.history.model.ReadingStreak
 
 sealed interface StatsData {
 
@@ -33,6 +34,7 @@ sealed interface StatsData {
     /** Reading sessions per period, counted exactly from the session log. Durations are in milliseconds. */
     data class Reading(
         val periods: Map<ReadingPeriod, Period>,
+        val streak: ReadingStreak,
     ) : StatsData {
         data class Period(
             /** Oldest first, only days with reading. */

@@ -306,6 +306,15 @@
     <string name="stats_days_read">Días con lectura</string>
     <string name="stats_reading_empty">Nada leído en este periodo</string>
     <string name="stats_chapters_read">Capítulos leídos</string>
+    <string name="streak_title">Racha de lectura</string>
+    <string name="streak_current">Racha actual</string>
+    <string name="streak_best">Mejor racha</string>
+    <string name="streak_start_hint">Lee hoy para empezar una racha</string>
+    <string name="streak_keep_hint">Lee hoy para no perderla</string>
+    <string name="streak_goal_progress">%1$s de %2$s hoy</string>
+    <string name="streak_goal_reached">Objetivo diario cumplido</string>
+    <string name="streak_pref_daily_goal">Objetivo diario de lectura</string>
+    <string name="streak_pref_daily_goal_summary">El progreso de hoy se muestra en la pestaña Hoy</string>
     <string name="history_remove_reading_time">Su tiempo de lectura también desaparece de tus estadísticas.</string>
     <string name="clear_history_reading_time">También se borran todo el tiempo de lectura y las estadísticas.</string>
     <string name="stats_library_share">%1$d %% de los %2$s capítulos de tu biblioteca</string>

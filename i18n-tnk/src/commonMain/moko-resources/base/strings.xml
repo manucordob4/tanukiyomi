@@ -306,6 +306,15 @@
     <string name="stats_days_read">Days read</string>
     <string name="stats_reading_empty">Nothing read in this period</string>
     <string name="stats_chapters_read">Chapters read</string>
+    <string name="streak_title">Reading streak</string>
+    <string name="streak_current">Current streak</string>
+    <string name="streak_best">Best streak</string>
+    <string name="streak_start_hint">Read today to start a streak</string>
+    <string name="streak_keep_hint">Read today to keep it going</string>
+    <string name="streak_goal_progress">%1$s of %2$s today</string>
+    <string name="streak_goal_reached">Daily goal reached</string>
+    <string name="streak_pref_daily_goal">Daily reading goal</string>
+    <string name="streak_pref_daily_goal_summary">Today\'s progress toward it shows on the Today tab</string>
     <string name="history_remove_reading_time">Its reading time leaves your statistics too.</string>
     <string name="clear_history_reading_time">All reading time and statistics are removed too.</string>
     <string name="stats_library_share">%1$d %% of the %2$s chapters in your library</string>

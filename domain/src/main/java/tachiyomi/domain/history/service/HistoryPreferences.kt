@@ -28,4 +28,7 @@ class HistoryPreferences(
         "pref_filter_history_unfinished_chapter",
         TriState.DISABLED,
     )
+
+    /** Minutes of reading a day to aim for; 0 turns the goal off. */
+    val dailyReadingGoal: Preference<Int> = preferenceStore.getInt("pref_daily_reading_goal_minutes", 0)
 }

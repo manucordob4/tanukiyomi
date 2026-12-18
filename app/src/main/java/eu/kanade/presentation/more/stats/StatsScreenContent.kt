@@ -45,6 +45,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CollectionsBookmark
 import mihon.icons.materialsymbols.rounded.LocalLibrary
 import mihon.icons.materialsymbols.rounded.Schedule
+import tachiyomi.domain.history.model.ReadingStreak
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.LocalPaperColors
@@ -52,6 +53,7 @@ import tachiyomi.presentation.core.components.PaperPanel
 import tachiyomi.presentation.core.components.SectionCard
 import tachiyomi.presentation.core.components.heavy
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.plus
@@ -93,6 +95,9 @@ fun StatsScreenContent(
             // TNK -->
             item {
                 ReadingStats(state.reading)
+            }
+            item {
+                ReadingStreakStats(state.reading.streak)
             }
             // TNK <--
         }
@@ -260,6 +265,24 @@ private fun ChaptersReadHero(
                     numberFormat.format(data.totalChapterCount),
                 ),
                 style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LazyItemScope.ReadingStreakStats(
+    streak: ReadingStreak,
+) {
+    SectionCard(TNKMR.strings.streak_title) {
+        Row {
+            StatsItem(
+                pluralStringResource(TNKMR.plurals.streak_days, streak.current, streak.current),
+                stringResource(TNKMR.strings.streak_current),
+            )
+            StatsItem(
+                pluralStringResource(TNKMR.plurals.streak_days, streak.best, streak.best),
+                stringResource(TNKMR.strings.streak_best),
             )
         }
     }

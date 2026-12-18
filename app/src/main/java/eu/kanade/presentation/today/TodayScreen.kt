@@ -128,6 +128,9 @@ fun TodayScreen(
                     }
                 }
             }
+            // TNK -->
+            item(key = "reading-streak") { ReadingStreakSection() }
+            // TNK <--
             if (state.inProgress.isNotEmpty()) {
                 item(key = "in-progress") {
                     InProgressRow(state.inProgress, onClickManga, onClickHistory)

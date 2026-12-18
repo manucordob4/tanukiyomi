@@ -33,6 +33,10 @@
         <item quantity="one">%d día con lectura</item>
         <item quantity="other">%d días con lectura</item>
     </plurals>
+    <plurals name="streak_days">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
     <plurals name="manga_progress_of_chapters">
         <item quantity="one">de %d capítulo</item>
         <item quantity="other">de %d capítulos</item>
