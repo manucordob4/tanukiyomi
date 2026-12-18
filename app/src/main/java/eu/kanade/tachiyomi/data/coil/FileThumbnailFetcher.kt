@@ -41,20 +41,27 @@ class FileThumbnailFetcher(
     private val context: Context,
     private val data: FileThumbnail,
     private val options: Options,
+    private val imageLoader: ImageLoader,
 ) : Fetcher {
 
     override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
-        val bytes = data.firstPage(context).use { it.readPage() }
-        SourceFetchResult(
-            source = ImageSource(source = bytes, fileSystem = options.fileSystem),
-            mimeType = null,
-            dataSource = DataSource.DISK,
-        )
+        val readPage = suspend { data.firstPage(context).use { it.readPage() } }
+        // Kept on disk, as finding the page means opening the whole archive; without a modified time a changed
+        // file couldn't be told apart, so those are read every time
+        if (data.modified == 0L) {
+            return@withContext SourceFetchResult(
+                source = ImageSource(source = readPage(), fileSystem = options.fileSystem),
+                mimeType = null,
+                dataSource = DataSource.DISK,
+            )
+        }
+        val diskCacheKey = options.diskCacheKey ?: Key().key(data, options)
+        cachedPage(imageLoader, options, diskCacheKey, data.name, DataSource.DISK, readPage)
     }
 
     class Factory(private val context: Context) : Fetcher.Factory<FileThumbnail> {
         override fun create(data: FileThumbnail, options: Options, imageLoader: ImageLoader): Fetcher =
-            FileThumbnailFetcher(context, data, options)
+            FileThumbnailFetcher(context, data, options, imageLoader)
     }
 
     class Key : Keyer<FileThumbnail> {
@@ -140,38 +147,13 @@ class RemoteThumbnailFetcher(
     private val imageLoader: ImageLoader,
 ) : Fetcher {
 
-    // Kept on disk, as fetching a page again goes over the network
-    private val diskCacheKey = options.diskCacheKey ?: Key().key(data, options)
-
     override suspend fun fetch(): FetchResult {
-        val diskCache = imageLoader.diskCache
-        if (options.diskCachePolicy.readEnabled) {
-            diskCache?.openSnapshot(diskCacheKey)?.let { return it.toResult(diskCache, DataSource.DISK) }
+        // Kept on disk, as fetching a page again goes over the network
+        val diskCacheKey = options.diskCacheKey ?: Key().key(data, options)
+        return cachedPage(imageLoader, options, diskCacheKey, data.name, DataSource.NETWORK) {
+            data.firstPage(library.value).use { it.readPage() }
         }
-        val bytes = data.firstPage(library.value).use { it.readPage() }
-        if (options.diskCachePolicy.writeEnabled) {
-            diskCache?.openEditor(diskCacheKey)?.let { editor ->
-                try {
-                    diskCache.fileSystem.write(editor.data) { writeAll(bytes.copy()) }
-                    editor.commitAndOpenSnapshot()?.let { return it.toResult(diskCache, DataSource.NETWORK) }
-                } catch (e: Exception) {
-                    runCatching { editor.abort() }
-                    logcat(LogPriority.WARN, e) { "Couldn't cache the thumbnail of ${data.name}" }
-                }
-            }
-        }
-        return SourceFetchResult(
-            source = ImageSource(source = bytes, fileSystem = options.fileSystem),
-            mimeType = null,
-            dataSource = DataSource.NETWORK,
-        )
     }
-
-    private fun DiskCache.Snapshot.toResult(diskCache: DiskCache, dataSource: DataSource) = SourceFetchResult(
-        source = ImageSource(file = data, fileSystem = diskCache.fileSystem, diskCacheKey = diskCacheKey, closeable = this),
-        mimeType = null,
-        dataSource = dataSource,
-    )
 
     class Factory(private val library: Lazy<RemoteComicLibrary>) : Fetcher.Factory<RemoteThumbnail> {
         override fun create(data: RemoteThumbnail, options: Options, imageLoader: ImageLoader): Fetcher =
@@ -181,4 +163,41 @@ class RemoteThumbnailFetcher(
     class Key : Keyer<RemoteThumbnail> {
         override fun key(data: RemoteThumbnail, options: Options): String = "${data.url}#${data.modified}"
     }
+}
+
+/** Serves a thumbnail's page from the image loader's disk cache, reading it with [readPage] and storing it on a miss. */
+private suspend fun Fetcher.cachedPage(
+    imageLoader: ImageLoader,
+    options: Options,
+    diskCacheKey: String,
+    name: String,
+    readSource: DataSource,
+    readPage: suspend () -> Buffer,
+): FetchResult {
+    val diskCache = imageLoader.diskCache
+    fun DiskCache.Snapshot.toResult(cache: DiskCache, dataSource: DataSource) = SourceFetchResult(
+        source = ImageSource(file = data, fileSystem = cache.fileSystem, diskCacheKey = diskCacheKey, closeable = this),
+        mimeType = null,
+        dataSource = dataSource,
+    )
+    if (options.diskCachePolicy.readEnabled) {
+        diskCache?.openSnapshot(diskCacheKey)?.let { return it.toResult(diskCache, DataSource.DISK) }
+    }
+    val bytes = readPage()
+    if (options.diskCachePolicy.writeEnabled) {
+        diskCache?.openEditor(diskCacheKey)?.let { editor ->
+            try {
+                diskCache.fileSystem.write(editor.data) { writeAll(bytes.copy()) }
+                editor.commitAndOpenSnapshot()?.let { return it.toResult(diskCache, readSource) }
+            } catch (e: Exception) {
+                runCatching { editor.abort() }
+                logcat(LogPriority.WARN, e) { "Couldn't cache the thumbnail of $name" }
+            }
+        }
+    }
+    return SourceFetchResult(
+        source = ImageSource(source = bytes, fileSystem = options.fileSystem),
+        mimeType = null,
+        dataSource = readSource,
+    )
 }
