@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
@@ -27,8 +28,8 @@ import androidx.compose.ui.unit.em
 
 /**
  * Tanukiyomi-specific file
- * The colours of a [PaperPanel]. They are fixed rather than taken from the colour scheme, so the panel reads as
- * the same sheet of paper under every app theme.
+ * The colours of a [PaperPanel]: an ink sheet on light themes and a warm dark sheet on dark ones, so the panel
+ * reads as the same paper under every app theme.
  */
 @Immutable
 data class PaperColors(
@@ -44,17 +45,21 @@ data class PaperColors(
 private val Cream = Color(0xFFF2EEE3)
 private val Ink = Color(0xFF16130F)
 
-private val PaperOnDark = PaperColors(container = Cream, content = Ink, accent = Color(0xFF2F6B12))
+private val PaperAccent = Color(0xFF9DD67D)
 
 // On a light theme cream has no contrast against the background, so the sheet turns to ink
-private val PaperOnLight = PaperColors(container = Ink, content = Cream, accent = Color(0xFF9DD67D))
+private val PaperOnLight = PaperColors(container = Ink, content = Cream, accent = PaperAccent)
 
-val LocalPaperColors = staticCompositionLocalOf { PaperOnDark }
+val LocalPaperColors = staticCompositionLocalOf { PaperOnLight }
 
 @Composable
 fun paperColors(): PaperColors {
-    val isLightTheme = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    return if (isLightTheme) PaperOnLight else PaperOnDark
+    val colorScheme = MaterialTheme.colorScheme
+    val isLightTheme = colorScheme.background.luminance() > 0.5f
+    if (isLightTheme) return PaperOnLight
+    // A cream sheet glares against a dark screen, so on dark themes the paper is a warm tint of the theme's surface
+    val warmSurface = Cream.copy(alpha = 0.12f).compositeOver(colorScheme.surfaceContainerHighest)
+    return PaperColors(container = warmSurface, content = Cream, accent = PaperAccent)
 }
 
 /**
