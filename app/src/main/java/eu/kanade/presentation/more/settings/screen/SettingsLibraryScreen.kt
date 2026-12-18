@@ -309,6 +309,12 @@ data object SettingsLibraryScreen : SearchableSettings {
                     title = stringResource(TNKMR.strings.pref_refresh_chapters_on_open),
                     subtitle = stringResource(TNKMR.strings.pref_refresh_chapters_on_open_summary),
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    tanukiyomi = true,
+                    preference = libraryPreferences.twoPane,
+                    title = stringResource(TNKMR.strings.library_two_pane_pref),
+                    subtitle = stringResource(TNKMR.strings.library_two_pane_pref_summary),
+                ),
                 // TNK <--
             ),
         )

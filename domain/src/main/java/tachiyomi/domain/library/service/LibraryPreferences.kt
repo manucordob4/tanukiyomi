@@ -203,6 +203,9 @@ class LibraryPreferences(
     /** Moves the library search from the top bar to a field at the bottom of the screen. */
     val floatingSearch: Preference<Boolean> = preferenceStore.getBoolean("library_floating_search", false)
 
+    /** On wide tablet windows, shows the picked entry's details beside the library instead of opening it. */
+    val twoPane: Preference<Boolean> = preferenceStore.getBoolean("library_two_pane", false)
+
     /** Lets pulling down refresh the library, an entry and Updates. */
     val pullToRefresh: Preference<Boolean> = preferenceStore.getBoolean("pull_to_refresh", true)
 

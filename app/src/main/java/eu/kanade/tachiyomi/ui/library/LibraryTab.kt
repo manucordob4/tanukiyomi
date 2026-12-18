@@ -2,11 +2,20 @@ package eu.kanade.tachiyomi.ui.library
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,10 +25,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
@@ -37,6 +48,7 @@ import eu.kanade.presentation.library.LibrarySavedSearchesDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.SmartCollectionsDialog
 import eu.kanade.presentation.library.components.LibraryContent
+import eu.kanade.presentation.library.components.LibraryDetailPane
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.MergeFinishedDialog
 import eu.kanade.presentation.library.components.SetTrackStatusDialog
@@ -66,6 +78,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
+import mihon.core.designsystem.utils.isExpandedWidthWindow
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
@@ -75,6 +88,7 @@ import mihon.core.navigation.SmartSearchConfig
 import mihon.core.navigation.SourcesRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
+import mihon.presentation.core.util.isTabletUi
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryGroup
@@ -111,6 +125,15 @@ fun LibraryTab() {
     val floatingSearch by remember { context.appGraph.libraryPreferences.floatingSearch }.collectAsState()
     val persistedCollapsedIds by viewModel.collapsedCategoryIds.collectAsState()
     var sessionCollapsedIds by rememberSaveable(state.groupType) { mutableStateOf(emptySet<Long>()) }
+    val twoPanePref by remember { context.appGraph.libraryPreferences.twoPane }.collectAsState()
+    // Tablets only, and only while the window is wide enough to keep the grid usable beside the pane
+    val twoPane = twoPanePref && isTabletUi() && isExpandedWidthWindow()
+    var detailMangaId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val detailManga = detailMangaId?.takeIf { twoPane }?.let { state.libraryData.favoritesById[it]?.libraryManga }
+    LaunchedEffect(detailMangaId, state.libraryData) {
+        val id = detailMangaId ?: return@LaunchedEffect
+        if (state.libraryData.isInitialized && id !in state.libraryData.favoritesById) detailMangaId = null
+    }
     // TNK <--
 
     val onClickRefresh: suspend (Category?) -> Boolean = { category ->
@@ -334,17 +357,33 @@ fun LibraryTab() {
                 )
             }
 
-            else -> {
+            // TNK -->
+            else -> Box(modifier = Modifier.fillMaxSize()) {
+                val layoutDirection = LocalLayoutDirection.current
+                val libraryPadding = if (twoPane) {
+                    PaddingValues(
+                        start = contentPadding.calculateStartPadding(layoutDirection),
+                        top = contentPadding.calculateTopPadding(),
+                        end = TwoPaneDetailWidth,
+                        bottom = contentPadding.calculateBottomPadding(),
+                    )
+                } else {
+                    contentPadding
+                }
+                // TNK <--
                 LibraryContent(
                     categories = state.displayedCategories,
                     searchQuery = state.searchQuery,
                     selection = state.selection,
-                    contentPadding = contentPadding,
+                    contentPadding = /* TNK --> */ libraryPadding /* TNK <-- */,
                     currentPage = state.coercedActiveCategoryIndex,
                     hasActiveFilters = state.hasActiveFilters,
                     showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),
                     onChangeCurrentPage = viewModel::updateActiveCategoryIndex,
-                    onClickManga = { navigator.push(MangaRoute(it)) },
+                    onClickManga = {
+                        // TNK -->
+                        if (twoPane) detailMangaId = it else /* TNK <-- */ navigator.push(MangaRoute(it))
+                    },
                     onContinueReadingClicked = { it: LibraryManga ->
                         scope.launch {
                             val chapter = viewModel.getNextUnreadChapter(it.manga)
@@ -422,6 +461,32 @@ fun LibraryTab() {
                     },
                     // TNK <--
                 )
+                // TNK -->
+                if (twoPane) {
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .fillMaxHeight()
+                            .width(TwoPaneDetailWidth)
+                            .padding(
+                                top = contentPadding.calculateTopPadding(),
+                                end = contentPadding.calculateEndPadding(layoutDirection),
+                                bottom = contentPadding.calculateBottomPadding(),
+                            ),
+                    ) {
+                        VerticalDivider()
+                        LibraryDetailPane(
+                            item = detailManga,
+                            getNextUnreadChapter = viewModel::getNextUnreadChapter,
+                            onReadChapter = { chapter ->
+                                context.startActivity(ReaderActivity.newIntent(context, chapter.mangaId, chapter.id))
+                            },
+                            onOpen = { navigator.push(MangaRoute(it)) },
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+                // TNK <--
             }
         }
     }
@@ -629,9 +694,12 @@ fun LibraryTab() {
     )
     // SY <--
 
-    BackHandler(enabled = state.selectionMode || state.searchQuery != null) {
+    BackHandler(enabled = state.selectionMode || state.searchQuery != null /* TNK --> */ || detailManga != null /* TNK <-- */) {
         when {
             state.selectionMode -> viewModel.clearSelection()
+            // TNK -->
+            detailManga != null -> detailMangaId = null
+            // TNK <--
             state.searchQuery != null -> viewModel.search(null)
         }
     }
@@ -685,3 +753,7 @@ fun LibraryTab() {
 }
 
 data class LibrarySearchEvent(val query: String)
+
+// TNK -->
+private val TwoPaneDetailWidth = 380.dp
+// TNK <--
