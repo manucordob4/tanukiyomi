@@ -39,8 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -406,7 +408,13 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
             }
             // TNK -->
             if (isError) {
-                IconButton(onClick = onRetry) {
+                val haptic = LocalHapticFeedback.current
+                IconButton(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        onRetry()
+                    },
+                ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Refresh,
                         contentDescription = stringResource(MR.strings.action_retry),
@@ -459,6 +467,9 @@ private fun DownloadQueueItemMenu(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val closeMenu = { expanded = false }
+    // TNK -->
+    val haptic = LocalHapticFeedback.current
+    // TNK <--
     Box {
         IconButton(onClick = { expanded = true }) {
             Icon(
@@ -503,6 +514,9 @@ private fun DownloadQueueItemMenu(
                 text = { Text(stringResource(MR.strings.action_cancel)) },
                 onClick = {
                     closeMenu()
+                    // TNK -->
+                    haptic.performHapticFeedback(HapticFeedbackType.Reject)
+                    // TNK <--
                     onCancel()
                 },
             )
@@ -510,6 +524,9 @@ private fun DownloadQueueItemMenu(
                 text = { Text(stringResource(MR.strings.cancel_all_for_series)) },
                 onClick = {
                     closeMenu()
+                    // TNK -->
+                    haptic.performHapticFeedback(HapticFeedbackType.Reject)
+                    // TNK <--
                     onCancelSeries()
                 },
             )

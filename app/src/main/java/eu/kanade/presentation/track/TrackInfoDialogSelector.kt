@@ -29,6 +29,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
@@ -154,6 +156,9 @@ fun TrackDateSelector(
         initialSelectedDateMillis = initialSelectedDateMillis,
         selectableDates = selectableDates,
     )
+    // TNK -->
+    val haptic = LocalHapticFeedback.current
+    // TNK <--
     AlertDialogContent(
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
         title = { Text(text = title) },
@@ -173,7 +178,14 @@ fun TrackDateSelector(
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small, Alignment.End),
                 ) {
                     if (onRemove != null) {
-                        TextButton(onClick = onRemove) {
+                        TextButton(
+                            onClick = {
+                                // TNK -->
+                                haptic.performHapticFeedback(HapticFeedbackType.Reject)
+                                // TNK <--
+                                onRemove()
+                            },
+                        ) {
                             Text(text = stringResource(MR.strings.action_remove))
                         }
                         Spacer(modifier = Modifier.weight(1f))
@@ -181,7 +193,14 @@ fun TrackDateSelector(
                     TextButton(onClick = onDismissRequest) {
                         Text(text = stringResource(MR.strings.action_cancel))
                     }
-                    TextButton(onClick = { onConfirm(pickerState.selectedDateMillis!!) }) {
+                    TextButton(
+                        onClick = {
+                            // TNK -->
+                            haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                            // TNK <--
+                            onConfirm(pickerState.selectedDateMillis!!)
+                        },
+                    ) {
                         Text(text = stringResource(MR.strings.action_ok))
                     }
                 }
@@ -201,6 +220,9 @@ private fun BaseSelector(
     confirmEnabled: Boolean = true,
     // TNK <--
 ) {
+    // TNK -->
+    val haptic = LocalHapticFeedback.current
+    // TNK <--
     AlertDialogContent(
         modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
         title = { Text(text = title) },
@@ -222,7 +244,15 @@ private fun BaseSelector(
                 TextButton(onClick = onDismissRequest) {
                     Text(text = stringResource(MR.strings.action_cancel))
                 }
-                TextButton(onClick = onConfirm, /* TNK --> */ enabled = confirmEnabled /* TNK <-- */) {
+                TextButton(
+                    onClick = {
+                        // TNK -->
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        // TNK <--
+                        onConfirm()
+                    },
+                    /* TNK --> */ enabled = confirmEnabled /* TNK <-- */,
+                ) {
                     Text(text = stringResource(MR.strings.action_ok))
                 }
             }
