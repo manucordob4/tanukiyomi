@@ -46,9 +46,10 @@ class FileThumbnailFetcher(
 
     override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
         val readPage = suspend { data.firstPage(context).use { it.readPage() } }
-        // Kept on disk, as finding the page means opening the whole archive; without a modified time a changed
-        // file couldn't be told apart, so those are read every time
-        if (data.modified == 0L) {
+        // Kept on disk, as finding the page means opening the whole archive. A file without a modified time, or a
+        // folder, whose time stays when a page in it is replaced, can't be told from its changed self, so those
+        // are read every time
+        if (data.modified == 0L || data.directory) {
             return@withContext SourceFetchResult(
                 source = ImageSource(source = readPage(), fileSystem = options.fileSystem),
                 mimeType = null,
