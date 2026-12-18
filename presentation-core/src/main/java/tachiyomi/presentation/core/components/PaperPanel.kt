@@ -62,6 +62,9 @@ fun paperColors(): PaperColors {
     return PaperColors(container = warmSurface, content = Cream, accent = PaperAccent)
 }
 
+/** The corners of Tanukiyomi's cards and panels, between the theme's medium and large shapes. */
+val CardShape = RoundedCornerShape(24.dp)
+
 /**
  * The one highlighted block of a screen: a sheet of paper with a halftone corner, holding the screen's main
  * figure or action. Use at most one per screen.
@@ -69,7 +72,7 @@ fun paperColors(): PaperColors {
 @Composable
 fun PaperPanel(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(24.dp),
+    shape: Shape = CardShape,
     contentPadding: PaddingValues = PaddingValues(20.dp),
     content: @Composable BoxScope.() -> Unit,
 ) {

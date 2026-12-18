@@ -58,6 +58,7 @@ import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.CardShape
 import tachiyomi.presentation.core.components.LocalPaperColors
 import tachiyomi.presentation.core.components.PaperPanel
 import tachiyomi.presentation.core.components.heavy
@@ -212,7 +213,7 @@ private fun ContinueReadingPanel(
 ) {
     PaperPanel(
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(CardShape)
             .clickable { onClickManga(item.mangaId) },
     ) {
         val paperColors = LocalPaperColors.current
@@ -314,7 +315,7 @@ private fun WeekCard(week: ReadingWeek, stacked: Boolean, modifier: Modifier = M
         )
     }
     val cardModifier = modifier
-        .clip(RoundedCornerShape(24.dp))
+        .clip(CardShape)
         .background(MaterialTheme.colorScheme.surfaceContainer)
         .padding(20.dp)
     if (stacked) {

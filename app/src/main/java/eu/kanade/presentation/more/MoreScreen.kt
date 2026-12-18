@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -58,6 +57,7 @@ import tachiyomi.domain.history.interactor.ReadingWeek
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.CardShape
 import tachiyomi.presentation.core.components.LocalPaperColors
 import tachiyomi.presentation.core.components.PaperPanel
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
@@ -286,7 +286,7 @@ private fun ReadingWeekPanel(week: ReadingWeek, onClickStats: () -> Unit, modifi
     PaperPanel(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(CardShape)
             .clickable(onClick = onClickStats),
     ) {
         val paperColors = LocalPaperColors.current
