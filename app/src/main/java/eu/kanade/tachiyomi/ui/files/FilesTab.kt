@@ -59,6 +59,7 @@ import kotlinx.collections.immutable.toPersistentList
 import logcat.LogPriority
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Book
+import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Folder
 import mihon.icons.materialsymbols.rounded.Image
 import mihon.icons.materialsymbols.rounded.Refresh
@@ -117,6 +118,19 @@ fun FilesTab() {
     BackHandler(enabled = state.path.size > 1, onBack = viewModel::up)
 
     val root = state.root
+    val rootAction = when (root) {
+        Root.Device -> EmptyScreenAction(
+            stringRes = TNKMR.strings.files_change_folder,
+            icon = MaterialSymbols.Rounded.Folder,
+            onClick = { pickFolder.launch(null) },
+        )
+        is Root.Share -> EmptyScreenAction(
+            stringRes = TNKMR.strings.files_edit_connection,
+            icon = MaterialSymbols.Rounded.Edit,
+            onClick = { connecting = root.protocol },
+        )
+    }
+    val rootActions = persistentListOf(rootAction)
     Scaffold(
         topBar = { scrollBehavior ->
             AppBar(
@@ -185,19 +199,12 @@ fun FilesTab() {
                     state.loading -> LoadingScreen()
                     state.error || state.path.isEmpty() -> EmptyScreen(
                         stringRes = TNKMR.strings.files_list_error,
-                        actions = if (root == Root.Device) {
-                            persistentListOf(
-                                EmptyScreenAction(
-                                    stringRes = TNKMR.strings.files_change_folder,
-                                    icon = MaterialSymbols.Rounded.Folder,
-                                    onClick = { pickFolder.launch(null) },
-                                ),
-                            )
-                        } else {
-                            null
-                        },
+                        actions = rootActions,
                     )
-                    state.items.isEmpty() -> EmptyScreen(stringRes = TNKMR.strings.files_empty)
+                    state.items.isEmpty() -> EmptyScreen(
+                        stringRes = TNKMR.strings.files_empty,
+                        actions = rootActions.takeIf { state.path.size <= 1 },
+                    )
                     else -> LazyVerticalGrid(
                         columns = GridCells.Adaptive(128.dp),
                         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
