@@ -231,6 +231,11 @@ fun MangaScreen(
     }
     // TNK -->
     val entryZoom = rememberEntryZoom()
+    val haptic = LocalHapticFeedback.current
+    val onContinueReadingWithHaptic = {
+        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+        onContinueReading()
+    }
     // TNK <--
 
     if (!isTabletUi) {
@@ -255,7 +260,7 @@ fun MangaScreen(
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
-            onContinueReading = onContinueReading,
+            onContinueReading = /* TNK --> */ onContinueReadingWithHaptic /* TNK <-- */,
             // TNK -->
             nextUnreadChapterId = nextUnreadChapterId,
             // TNK <--
@@ -312,7 +317,7 @@ fun MangaScreen(
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterButtonClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
-            onContinueReading = onContinueReading,
+            onContinueReading = /* TNK --> */ onContinueReadingWithHaptic /* TNK <-- */,
             // TNK -->
             nextUnreadChapterId = nextUnreadChapterId,
             // TNK <--

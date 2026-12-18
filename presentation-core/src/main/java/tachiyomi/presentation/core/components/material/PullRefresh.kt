@@ -10,6 +10,8 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 
 /**
@@ -29,13 +31,21 @@ fun PullRefresh(
     content: @Composable () -> Unit,
 ) {
     val state = rememberPullToRefreshState()
+    // TNK -->
+    val haptic = LocalHapticFeedback.current
+    // TNK <--
     Box(
         modifier = modifier
             .pullToRefresh(
                 isRefreshing = refreshing,
                 state = state,
                 enabled = enabled,
-                onRefresh = onRefresh,
+                onRefresh = {
+                    // TNK -->
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    // TNK <--
+                    onRefresh()
+                },
             ),
     ) {
         content()
