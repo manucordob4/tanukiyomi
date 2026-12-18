@@ -183,7 +183,14 @@ fun DownloadQueueList(
                         DownloadQueueItem(
                             download = download,
                             isDragging = isDragging,
-                            modifier = if (isDragging || download.key == lastDraggedKey) {
+                            modifier = if (isDragging) {
+                                Modifier.keepInSection(
+                                    lazyListState = lazyListState,
+                                    listCoordinates = listCoordinates,
+                                    sectionKey = section.key,
+                                    lastDownloadKey = section.downloads.last().key,
+                                )
+                            } else if (download.key == lastDraggedKey) {
                                 Modifier.keepInSection(
                                     lazyListState = lazyListState,
                                     listCoordinates = listCoordinates,
