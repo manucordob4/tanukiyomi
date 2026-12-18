@@ -389,50 +389,62 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     /** Chapters already re-paired for a spread, so differing spreads in one chapter can't flip it back and forth. */
     private val spreadPairedChapterIds = mutableSetOf<Long>()
 
-    /** The check for the pair shown, replaced when another pair is shown. */
+    /** The check for the pair shown and the next one, replaced when another pair is shown. */
     private var spreadCheckJob: Job? = null
 
     /**
-     * Shifts the double pages once per chapter when the shown pair's second page is the first half of a spread whose
-     * other half sits in the next pair.
+     * Shifts the double pages once per chapter when a pair's second page is the first half of a spread whose
+     * other half sits in the next pair. Checks the pair after the shown one too, so that pair is fixed before
+     * it's reached rather than changing in front of the reader.
      */
     private fun checkSpreadPairing(position: Int) {
         spreadCheckJob?.cancel()
         if (!config.doublePages || !config.detectSplitSpreads) return
-        val (firstItem, secondItem) = pagerItems.joinedItems.getOrNull(position) ?: return
-        val first = firstItem as? ReaderPage ?: return
-        val second = secondItem as? ReaderPage ?: return
-        if (first is InsertPage || second is InsertPage) return
-        val chapterId = first.chapter.chapter.id ?: return
-        if (chapterId in spreadPairedChapterIds) return
-        val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return
         val isR2L = (this is R2LPagerViewer) xor config.invertDoublePages
         spreadCheckJob = scope.launch {
-            // Pages still loading are checked once they're ready, as long as the pair is shown
-            combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
-                .first { statuses -> statuses.all { it == Page.State.Ready } }
-            val misPaired = withContext(Dispatchers.Default) {
-                try {
-                    PageSpreadDetector.isSpread(second, next, isR2L) &&
-                        !PageSpreadDetector.isSpread(first, second, isR2L)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // A guess that can't be made leaves the pairs as they are rather than closing the reader
-                    logcat(LogPriority.ERROR, e) { "Spread check failed" }
-                    false
-                }
-            }
-            val stillShown = pagerItems.joinedItems.getOrNull(pager.currentItem)?.first == first
-            val chapters = activity.viewModel.state.value.viewerChapters
-            if (misPaired && stillShown && chapters != null && spreadPairedChapterIds.add(chapterId)) {
-                // Rather than shifting every pair, the shown first page stands alone: nothing is skipped or shown
-                // twice, the spread comes next and other chapters keep their pairs
-                pagerItems.pagesToIsolate += first
-                // Through the tracker, so a pager still settling isn't reset under a page turn
-                setChapters(chapters)
+            // R2L keeps its pairs in reverse, so the next pair read sits before the shown one
+            for (candidate in listOf(position, position + readingStep)) {
+                if (isolateIfSplitSpreadFollows(candidate, isR2L)) break
             }
         }
+    }
+
+    private val readingStep get() = if (isReversed) -1 else 1
+
+    /** Whether the first page of the pair at [position] was shown alone because its partner starts a split spread. */
+    private suspend fun isolateIfSplitSpreadFollows(position: Int, isR2L: Boolean): Boolean {
+        val (firstItem, secondItem) = pagerItems.joinedItems.getOrNull(position) ?: return false
+        val first = firstItem as? ReaderPage ?: return false
+        val second = secondItem as? ReaderPage ?: return false
+        if (first is InsertPage || second is InsertPage) return false
+        val chapterId = first.chapter.chapter.id ?: return false
+        if (chapterId in spreadPairedChapterIds) return false
+        val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return false
+        // Pages still loading are checked once they're ready, as long as the pair is shown
+        combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
+            .first { statuses -> statuses.all { it == Page.State.Ready } }
+        val misPaired = withContext(Dispatchers.Default) {
+            try {
+                PageSpreadDetector.isSpread(second, next, isR2L) &&
+                    !PageSpreadDetector.isSpread(first, second, isR2L)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A guess that can't be made leaves the pairs as they are rather than closing the reader
+                logcat(LogPriority.ERROR, e) { "Spread check failed" }
+                false
+            }
+        }
+        val shown = pager.currentItem
+        val stillNear = listOf(shown, shown + readingStep).any { pagerItems.joinedItems.getOrNull(it)?.first == first }
+        val chapters = activity.viewModel.state.value.viewerChapters
+        if (!misPaired || !stillNear || chapters == null || !spreadPairedChapterIds.add(chapterId)) return false
+        // Rather than shifting every pair, that first page stands alone: nothing is skipped or shown twice, the
+        // spread comes right after it and other chapters keep their pairs
+        pagerItems.pagesToIsolate += first
+        // Through the tracker, so a pager still settling isn't reset under a page turn
+        setChapters(chapters)
+        return true
     }
     // TNK <--
 

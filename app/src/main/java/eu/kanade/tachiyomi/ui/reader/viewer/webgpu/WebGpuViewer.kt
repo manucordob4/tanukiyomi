@@ -168,7 +168,7 @@ open class WebGpuViewer(
     /** Chapters already re-paired for a spread, so differing spreads in one chapter can't flip it back and forth. */
     private val spreadPairedChapterIds = mutableSetOf<Long>()
 
-    /** The check for the pair shown, replaced when another pair is shown. */
+    /** The check for the pair shown and the next one, replaced when another pair is shown. */
     private var spreadCheckJob: Job? = null
     // TNK <--
 
@@ -781,42 +781,53 @@ open class WebGpuViewer(
     // TNK -->
 
     /**
-     * Shows [shown] alone, once per chapter, when its partner is the first half of a split spread whose other half
-     * comes next, as the other paged readers do.
+     * Shows a page alone, once per chapter, when its partner is the first half of a split spread whose other half
+     * comes next, as the other paged readers do. Checks the pair after [shown] too, so that pair is fixed before
+     * it's reached rather than changing in front of the reader.
      */
     private fun checkSpreadPairing(shown: ViewerPage) {
         spreadCheckJob?.cancel()
         if (!isDualPageMode() || !webgpuPaged.page.detectSplitSpreads) return
-        val anchor = shown as? ViewerReaderPage ?: return
-        val partner = spreadPartner(anchor) ?: return
-        val first = anchor.page
-        val second = partner.page
-        val chapterId = first.chapter.chapter.id ?: return
-        if (chapterId in spreadPairedChapterIds) return
-        val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return
+        val shownAnchor = shown as? ViewerReaderPage ?: return
         val isR2L = opensOnRight
         spreadCheckJob = scope.launch {
-            // Pages still loading are checked once they're ready, as long as the pair is shown
-            combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
-                .first { statuses -> statuses.all { it == Page.State.Ready } }
-            val misPaired = withContext(Dispatchers.Default) {
-                try {
-                    PageSpreadDetector.isSpread(second, next, isR2L) &&
-                        !PageSpreadDetector.isSpread(first, second, isR2L)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    // A guess that can't be made leaves the pairs as they are rather than closing the reader
-                    logcat(LogPriority.ERROR, e) { "Spread check failed" }
-                    false
-                }
-            }
-            if (misPaired && currentPage === anchor && spreadPairedChapterIds.add(chapterId)) {
-                isolatedPages += first
-                synchronized(lock) { noteIfLone(anchor) }
-                viewerState.invalidate()
+            val upcoming = nextPage(shownAnchor, 1) as? ViewerReaderPage
+            for (anchor in listOfNotNull(shownAnchor, upcoming)) {
+                if (isolateIfSplitSpreadFollows(anchor, isR2L)) break
             }
         }
+    }
+
+    /** Whether [anchor] was shown alone because its partner starts a split spread. */
+    private suspend fun isolateIfSplitSpreadFollows(anchor: ViewerReaderPage, isR2L: Boolean): Boolean {
+        val partner = spreadPartner(anchor) ?: return false
+        val first = anchor.page
+        val second = partner.page
+        val chapterId = first.chapter.chapter.id ?: return false
+        if (chapterId in spreadPairedChapterIds) return false
+        val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return false
+        // Pages still loading are checked once they're ready, as long as the pair is shown
+        combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
+            .first { statuses -> statuses.all { it == Page.State.Ready } }
+        val misPaired = withContext(Dispatchers.Default) {
+            try {
+                PageSpreadDetector.isSpread(second, next, isR2L) &&
+                    !PageSpreadDetector.isSpread(first, second, isR2L)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // A guess that can't be made leaves the pairs as they are rather than closing the reader
+                logcat(LogPriority.ERROR, e) { "Spread check failed" }
+                false
+            }
+        }
+        val current = currentPage
+        val stillNear = current === anchor || current?.let { nextPage(it, 1) } === anchor
+        if (!misPaired || !stillNear || !spreadPairedChapterIds.add(chapterId)) return false
+        isolatedPages += first
+        synchronized(lock) { noteIfLone(anchor) }
+        viewerState.invalidate()
+        return true
     }
     // TNK <--
 
