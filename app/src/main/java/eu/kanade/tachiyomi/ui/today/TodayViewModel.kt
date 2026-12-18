@@ -61,30 +61,34 @@ class TodayViewModel(
             logcat(LogPriority.ERROR, it)
             emit(emptyList())
         }
+        // Here rather than in the combine, so the week's figures or new chapters arriving don't load chapters again
+        .map { entries ->
+            val recent = entries.distinctBy { it.mangaId }
+            // A series read to its last chapter has nothing to continue, so the panel offers the next one that has
+            val resumable = recent.take(CONTINUE_CANDIDATES).firstNotNullOfOrNull { item ->
+                nextChapter(item)?.let { chapter -> item to chapter }
+            }
+            val continueReading = resumable?.first ?: recent.firstOrNull()
+            State(
+                continueReading = continueReading,
+                continueChapter = resumable?.second,
+                inProgress = recent.filter { it != continueReading }.take(IN_PROGRESS_COUNT),
+            )
+        }
 
     private val newChapters = getUpdates
-        .subscribe(read = false, after = Clock.System.now().minus(3, DateTimeUnit.MONTH, TimeZone.currentSystemDefault()))
-        .map { it.take(NEW_CHAPTERS_COUNT) }
+        .subscribe(
+            read = false,
+            after = Clock.System.now().minus(3, DateTimeUnit.MONTH, TimeZone.currentSystemDefault()),
+            limit = NEW_CHAPTERS_COUNT.toLong(),
+        )
         .catch {
             logcat(LogPriority.ERROR, it)
             emit(emptyList())
         }
 
-    val state: StateFlow<State> = combine(history, newChapters, readingWeek) { history, newChapters, week ->
-        val recent = history.distinctBy { it.mangaId }
-        // A series read to its last chapter has nothing to continue, so the panel offers the next one that has
-        val resumable = recent.take(CONTINUE_CANDIDATES).firstNotNullOfOrNull { item ->
-            nextChapter(item)?.let { chapter -> item to chapter }
-        }
-        val continueReading = resumable?.first ?: recent.firstOrNull()
-        State(
-            continueReading = continueReading,
-            continueChapter = resumable?.second,
-            inProgress = recent.filter { it != continueReading }.take(IN_PROGRESS_COUNT),
-            newChapters = newChapters,
-            readingWeek = week,
-            loaded = true,
-        )
+    val state: StateFlow<State> = combine(history, newChapters, readingWeek) { continuing, updates, week ->
+        continuing.copy(newChapters = updates, readingWeek = week, loaded = true)
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), State())
 

@@ -50,8 +50,14 @@ class GetUpdates(
         // SY <--
     }
 
-    fun subscribe(read: Boolean, after: Instant): Flow<List<UpdatesWithRelations>> {
-        return repository.subscribeWithRead(read, after, limit = 500)
+    fun subscribe(
+        read: Boolean,
+        after: Instant,
+        // TNK -->
+        limit: Long = 500,
+        // TNK <--
+    ): Flow<List<UpdatesWithRelations>> {
+        return repository.subscribeWithRead(read, after, limit = /* TNK --> */ limit /* TNK <-- */)
             // SY -->
             .catchNPE()
         // SY <--
