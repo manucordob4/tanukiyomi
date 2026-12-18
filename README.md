@@ -42,8 +42,8 @@ with its own look and the best features of the other forks.
 
 ### Pick up where you left off
 
-`Today` opens with the series you were reading, how much you read this week and the newest chapters of your
-library, on one screen.
+`Today` opens with the series you were reading and the page you left it on, your reading streak, how much you
+read this week and the newest chapters of your library, on one screen.
 
 </td>
 <td width="50%"><img src="./.github/assets/screenshots/today_dark_portrait.webp" alt="Today screen in the dark theme"/></td>
@@ -64,8 +64,8 @@ readers on MyAnimeList or AniList. It takes its colours from the cover.
 
 ### Your reading in numbers
 
-Chapters read, reading time and days with reading, counted from each reading session and kept on your device.
-Finish a completed series and the reader marks the milestone.
+Chapters read, reading time, your streak and a year of reading days, counted from each reading session and kept
+on your device. Finish a completed series and the reader marks the milestone with a card you can share.
 
 </td>
 <td width="50%"><img src="./.github/assets/screenshots/stats_portrait.webp" alt="Reading statistics"/></td>
@@ -74,8 +74,8 @@ Finish a completed series and the reader marks the milestone.
 
 ### Made for tablets too
 
-Every screen has a layout for a tablet held sideways: two panes in the entry screen and in settings, and a
-wider Today.
+Every screen has a layout for a tablet held sideways: two panes in the entry screen and in settings, a wider
+Today and, if you turn it on, the picked entry beside the library.
 
 <img src="./.github/assets/screenshots/entry.webp" alt="Entry screen on a tablet in landscape, chapters beside the details" width="49%"/> <img src="./.github/assets/screenshots/settings.webp" alt="Settings in two panes on a tablet" width="49%"/>
 <img src="./.github/assets/screenshots/library.webp" alt="Library on a tablet in landscape" width="49%"/> <img src="./.github/assets/screenshots/stats.webp" alt="Statistics on a tablet in landscape" width="49%"/>
@@ -92,7 +92,7 @@ e-ink mode and a card between chapters that tells you what comes next.
 - **Sources through extensions**, as in Mihon, plus the local source for CBZ, ZIP, CBR, RAR and EPUB files.
 - **Trackers:** MyAnimeList, AniList, Kitsu, MangaUpdates, Shikimori, Bangumi, MangaBaka, Hikka, Komga, Kavita and
   Suwayomi, and a `Local` tracker that needs no account.
-- **Backups and sync** to Google Drive or a WebDAV server.
+- **Backups and library sync** to Google Drive or a WebDAV server.
 - **Files tab** that reads comics straight from a folder, a WebDAV server or an SMB share.
 - **Spanish translation** of everything Tanukiyomi adds.
 
@@ -120,7 +120,15 @@ Every list below unfolds.
   chapters. History moves to the More tab.
 - Every reading session is recorded, so statistics count chapters, time and days with reading by day.
 - The week's reading on the More tab, and the chapters read as the headline of the statistics screen.
-- A milestone in the reader when you reach the end of a completed series, with what it took to read it.
+- A milestone in the reader when you reach the end of a completed series, with what it took to read it and a
+  card to share.
+- The page you left off on, peeking out of the cover on the continue reading card. No picture is kept in
+  incognito mode or while the app is locked.
+- Reading streak on Today and in the statistics, with an optional daily reading goal and today's progress
+  toward it.
+- A year of reading days as a heatmap in the statistics.
+- The entries expected this week on Today, from their release schedule.
+- Pin a reading list as the active one: Today shows its next series with a button to continue it.
 
 </details>
 
@@ -147,6 +155,8 @@ Every list below unfolds.
 - Link many selected entries to a tracker at once, after reviewing each suggested match.
 - `Manual` sort: drag the entries of a category into your own order.
 - `Reading lists`: ordered lists of series apart from categories, with a button to continue the first unfinished one.
+- `Smart collections`: saved library searches shown as tabs beside the categories.
+- On wide tablets, optionally show the picked entry in a pane beside the library.
 - Sticky category headers, each with its own sort and a rename action.
 - Remember the categories picked last time when adding an entry.
 - Filter the library by source, including sources that are no longer installed.
@@ -234,6 +244,8 @@ Every list below unfolds.
   and follows the page around chapter transitions, the system bars and the long strip.
 - Reader settings grouped into folding sections, with dropdowns for long lists of choices.
 - A separate reading mode for tablets and other large screens.
+- Reader profiles: save a set of reader settings under a name and pick the profile a series reads with, from the
+  reader or the entry's menu.
 - Panel-by-panel reading in the paged viewer, optionally hiding everything around the current panel.
 - The long strip remembers how far into a page it was left.
 - Page grid with thumbnails of the current chapter's pages.
@@ -316,6 +328,7 @@ Every list below unfolds.
   <summary><b>Backups</b></summary>
 
 - Upload automatic backups to Google Drive or a WebDAV server, and restore from WebDAV.
+- Sync the library between devices through a WebDAV server, with the same server as the backups.
 - Custom covers are kept in backups.
 - Sync decodes downloaded data as it arrives, so huge libraries don't run out of memory.
 - Automatic backups as often as every 3 hours, keeping up to 100.
@@ -333,7 +346,8 @@ Every list below unfolds.
 - Floating navigation bar, and Material 3 Expressive styling: lists grouped into rounded cards, pill tabs, wavy
   progress and large collapsing titles.
 - The entry screen zooms out of the tapped cover, with the cover as its background.
-- Expressive motion, haptic ticks on switches and navigation, rounder shapes and the Google Sans Flex font.
+- Expressive motion, rounder shapes and the Google Sans Flex font, with haptic ticks on switches, navigation,
+  chapter swipes, pull to refresh and the read buttons.
 - Button groups in the reader settings and step buttons beside every settings slider.
 - Blur behind sheets and dialogs.
 - Lists centred at a readable width on tablets and other wide screens.
@@ -355,7 +369,7 @@ Every list below unfolds.
 - A guide to Tanukiyomi's features on first launch.
 - Updater with resumable downloads, checksum check, daily background check and silent install.
 - Quick Settings tiles for incognito mode, updating the library and pausing downloads.
-- Home screen widget with the latest updates or the series to continue.
+- Home screen widget with the latest updates, the series to continue or the active reading list.
 - Crash log with memory use and the reasons the last processes ended.
 - The crash screen also shows after a native crash.
 - WebView and browser cookies are saved on leaving, so a login isn't lost.
