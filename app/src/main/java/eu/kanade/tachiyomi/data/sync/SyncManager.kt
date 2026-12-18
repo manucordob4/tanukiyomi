@@ -260,12 +260,10 @@ class SyncManager(
                 return SyncOutcome.FAILED
             }
 
-            // Check if it's first sync based on lastSyncTimestamp
-            if (syncPreferences.lastSyncTimestamp.get() == 0L && databaseManga.isNotEmpty()) {
-                // It's first sync no need to restore data. (just update remote data)
-                finishWithSuccess(syncStart, /* TNK --> */ context.stringResource(TNKMR.strings.sync_success_uploaded) /* TNK <-- */)
-                return SyncOutcome.COMPLETED
-            }
+            // TNK -->
+            // A first sync applies the merge too. Stamping the sync time without it made the next merge take every
+            // entry only the remote had as deleted here, and drop it for all devices.
+            // TNK <--
         }
 
         val outcome = if (nothingNew) {

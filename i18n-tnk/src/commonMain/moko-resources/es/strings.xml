@@ -459,7 +459,6 @@
     <string name="sync_error_invalid_header">La clave de la API de sincronización o el nombre del dispositivo tiene un carácter que no se puede enviar. Vuelve a escribir la clave de la API.</string>
     <string name="sync_error_invalid_extra_header">Una cabecera extra de sincronización no es un par \"Nombre: valor\" válido. Revisa las cabeceras extra en los ajustes de sincronización.</string>
     <string name="sync_error_client_header">La cabecera extra de sincronización \"%1$s\" ya la envía la propia app. Quítala de las cabeceras extra en los ajustes de sincronización.</string>
-    <string name="sync_success_uploaded">Tu biblioteca se ha subido al servidor de sincronización.</string>
     <string name="sync_success_up_to_date">Tu biblioteca está al día.</string>
     <string name="google_drive_signed_out">Inicia sesión en Google Drive en Ajustes → Datos y almacenamiento para seguir sincronizando.</string>
     <string name="sync_webdav_service">WebDAV</string>
