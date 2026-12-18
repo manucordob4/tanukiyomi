@@ -15,6 +15,8 @@ interface ReadingSessionRepository {
 
     suspend fun getByMangaId(mangaId: Long): List<ReadingSession>
 
+    suspend fun getByMangaIds(mangaIds: List<Long>): List<ReadingSession>
+
     suspend fun deleteByChapterId(chapterId: Long)
 
     suspend fun deleteByMangaId(mangaId: Long)

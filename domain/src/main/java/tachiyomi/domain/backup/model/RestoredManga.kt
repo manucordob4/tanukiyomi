@@ -30,7 +30,19 @@ data class RestoredHistory(
     val chapterUrl: String,
     val readAt: Instant?,
     val readDuration: Long,
+    // TNK -->
+    val sessions: List<RestoredReadingSession> = emptyList(),
+    // TNK <--
 )
+
+// TNK -->
+
+/** [duration] is in milliseconds. */
+data class RestoredReadingSession(
+    val startedAt: Instant,
+    val duration: Long,
+)
+// TNK <--
 
 // SY -->
 data class RestoredMergedEntry(

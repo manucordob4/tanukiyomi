@@ -40,6 +40,12 @@ class ReadingSessionRepositoryImpl(
             .awaitAsList()
     }
 
+    override suspend fun getByMangaIds(mangaIds: List<Long>): List<ReadingSession> {
+        return database.reading_sessionQueries
+            .getByMangaIds(mangaIds, ::mapReadingSession)
+            .awaitAsList()
+    }
+
     override suspend fun deleteByChapterId(chapterId: Long) {
         database.reading_sessionQueries.deleteByChapterId(chapterId)
     }

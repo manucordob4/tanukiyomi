@@ -17,12 +17,14 @@ import tachiyomi.domain.backup.model.RestoredHistory
 import tachiyomi.domain.backup.model.RestoredManga
 import tachiyomi.domain.backup.model.RestoredMergeSettings
 import tachiyomi.domain.backup.model.RestoredMergedEntry
+import tachiyomi.domain.backup.model.RestoredReadingSession
 import tachiyomi.domain.backup.repository.RestoreRepository
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.manga.interactor.FetchInterval
 import tachiyomi.domain.manga.repository.MangaRepository
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @AssistedInject
 class MangaRestorer(
@@ -91,7 +93,16 @@ class MangaRestorer(
                 },
                 history = backupManga.history.map {
                     val history = it.getHistoryImpl()
-                    RestoredHistory(it.url, history.readAt, history.readDuration)
+                    RestoredHistory(
+                        it.url,
+                        history.readAt,
+                        history.readDuration,
+                        // TNK -->
+                        sessions = it.sessions.map { session ->
+                            RestoredReadingSession(Instant.fromEpochMilliseconds(session.startedAt), session.duration)
+                        },
+                        // TNK <--
+                    )
                 },
                 tracks = backupManga.tracking.map { it.getTrackImpl() },
                 excludedScanlators = backupManga.excludedScanlators,

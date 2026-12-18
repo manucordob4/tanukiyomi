@@ -22,6 +22,14 @@ SELECT manga_id, id, :startedAt, :duration
 FROM chapter
 WHERE id = :chapterId;
 
+-- A restored session is the same one as a kept session that started at the same moment
+insertIfNew:
+INSERT INTO reading_session(manga_id, chapter_id, started_at, duration)
+SELECT manga_id, id, :startedAt, :duration
+FROM chapter
+WHERE id = :chapterId
+AND NOT EXISTS (SELECT 1 FROM reading_session WHERE started_at = :startedAt);
+
 getBetween:
 SELECT manga_id, chapter_id, started_at, duration
 FROM reading_session
@@ -32,6 +40,12 @@ getByMangaId:
 SELECT manga_id, chapter_id, started_at, duration
 FROM reading_session
 WHERE manga_id = :mangaId
+ORDER BY started_at;
+
+getByMangaIds:
+SELECT manga_id, chapter_id, started_at, duration
+FROM reading_session
+WHERE manga_id IN :mangaIds
 ORDER BY started_at;
 
 deleteByChapterId:

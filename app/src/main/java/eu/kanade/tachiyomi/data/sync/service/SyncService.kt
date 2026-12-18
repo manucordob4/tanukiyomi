@@ -5,6 +5,7 @@ import eu.kanade.domain.sync.SyncPreferences
 import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
+import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSavedSearch
@@ -219,6 +220,9 @@ abstract class SyncService(
                             "Keeping local version of ${local.title} with merged chapters."
                         }
                         local.chapters = mergeChapters(local.chapters, remote.chapters, lastSyncTime, syncOptions.chapters)
+                        // TNK -->
+                        local.history = local.history.withSessionsOf(remote.history)
+                        // TNK <--
                         updateCategories(local, localCategoriesMapByOrder)
                         local
                     } else {
@@ -226,6 +230,9 @@ abstract class SyncService(
                             "Keeping remote version of ${remote.title} with merged chapters."
                         }
                         remote.chapters = mergeChapters(local.chapters, remote.chapters, lastSyncTime, syncOptions.chapters)
+                        // TNK -->
+                        remote.history = remote.history.withSessionsOf(local.history)
+                        // TNK <--
                         updateCategories(remote, remoteCategoriesMapByOrder)
                         remote
                     }
@@ -712,3 +719,20 @@ abstract class SyncService(
         return mergedSearches
     }
 }
+
+// TNK -->
+
+/**
+ * Adds the reading sessions [other] has for the chapters this history covers, so the kept copy of an entry carries
+ * the reading time of both devices. Which chapters have history still follows the kept copy.
+ */
+internal fun List<BackupHistory>.withSessionsOf(other: List<BackupHistory>): List<BackupHistory> {
+    val otherSessionsByUrl = other.groupBy({ it.url }, { it.sessions })
+    return map { history ->
+        val otherSessions = otherSessionsByUrl[history.url].orEmpty().flatten()
+        if (otherSessions.isEmpty()) return@map history
+        // Two sessions can't start at the same moment, so the same start is the same session
+        history.copy(sessions = (history.sessions + otherSessions).distinctBy { it.startedAt })
+    }
+}
+// TNK <--

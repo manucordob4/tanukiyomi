@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupMergeSettings
 import eu.kanade.tachiyomi.data.backup.models.BackupMergedEntry
+import eu.kanade.tachiyomi.data.backup.models.BackupReadingSession
 import eu.kanade.tachiyomi.data.backup.models.toBackupChapter
 import eu.kanade.tachiyomi.data.backup.models.toBackupTracking
 import eu.kanade.tachiyomi.data.cache.CoverCache
@@ -22,6 +23,7 @@ import tachiyomi.domain.category.repository.MangaPositionRepository
 import tachiyomi.domain.chapter.repository.ChapterPageOffsetRepository
 import tachiyomi.domain.chapter.repository.ChapterRepository
 import tachiyomi.domain.history.repository.HistoryRepository
+import tachiyomi.domain.history.repository.ReadingSessionRepository
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.repository.MangaMergeRepository
 import tachiyomi.domain.manga.repository.MangaRepository
@@ -41,6 +43,7 @@ class MangaBackupCreator(
     private val coverCache: CoverCache,
     private val mangaPositionRepository: MangaPositionRepository,
     private val chapterPageOffsetRepository: ChapterPageOffsetRepository,
+    private val readingSessionRepository: ReadingSessionRepository,
     // TNK <--
 ) {
 
@@ -81,6 +84,13 @@ class MangaBackupCreator(
         }
         // SY <--
         val historyByMangaId = if (options.history) historyRepository.getHistoryByMangaIds(mangaIds) else emptyMap()
+        // TNK -->
+        val sessionsByChapterId = if (options.history) {
+            readingSessionRepository.getByMangaIds(mangaIds).groupBy { it.chapterId }
+        } else {
+            emptyMap()
+        }
+        // TNK <--
 
         return mangas.map { manga ->
             val mangaObject = manga.toBackupManga(/* SY --> */options.customInfo/* SY <-- */)
@@ -152,7 +162,16 @@ class MangaBackupCreator(
                 mangaObject.history = historyByMangaId[manga.id].orEmpty().mapNotNull { history ->
                     // A chapter removed since its history was read takes that history with it
                     val url = chapterUrlsById[history.chapterId] ?: return@mapNotNull null
-                    BackupHistory(url, history.readAt.toEpochMillisOrZero(), history.readDuration)
+                    BackupHistory(
+                        url,
+                        history.readAt.toEpochMillisOrZero(),
+                        history.readDuration,
+                        // TNK -->
+                        sessions = sessionsByChapterId[history.chapterId].orEmpty().map {
+                            BackupReadingSession(it.startedAt.toEpochMilliseconds(), it.duration)
+                        },
+                        // TNK <--
+                    )
                 }
             }
 

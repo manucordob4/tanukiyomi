@@ -373,6 +373,21 @@ class RestoreRepositoryImpl(
             // SY <--
             database.historyQueries.upsert(chapterId = chapterId, readAt = readAt, readDuration = readDuration)
         }
+        // TNK -->
+        restoredHistory.forEach { history ->
+            val chapterId = chapterIdsByUrl[history.chapterUrl] ?: return@forEach
+            if (chapterId in chapterIdsWithPendingDeletion) return@forEach
+            history.sessions
+                .filter { it.duration > 0 }
+                .forEach { session ->
+                    database.reading_sessionQueries.insertIfNew(
+                        startedAt = session.startedAt.toEpochMilliseconds(),
+                        duration = session.duration,
+                        chapterId = chapterId,
+                    )
+                }
+        }
+        // TNK <--
     }
 
     private suspend fun restoreTracking(manga: Manga, restoredTracks: List<Track>) {
