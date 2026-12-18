@@ -5,7 +5,10 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.clickable
@@ -18,13 +21,16 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
+import androidx.glance.layout.size
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.widget.util.calculateRowAndColumnCount
+import tachiyomi.presentation.core.R as CoreR
 
 @Composable
 fun UpdatesWidget(
@@ -42,10 +48,22 @@ fun UpdatesWidget(
         if (data == null) {
             CircularProgressIndicator(color = contentColor)
         } else if (data.isEmpty()) {
-            Text(
-                text = context.stringResource(MR.strings.information_no_recent),
-                style = TextStyle(color = contentColor),
-            )
+            // TNK -->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    provider = ImageProvider(CoreR.drawable.ic_tanuki),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(contentColor),
+                    modifier = GlanceModifier.size(48.dp).padding(bottom = 8.dp),
+                )
+                // TNK <--
+                Text(
+                    text = context.stringResource(MR.strings.information_no_recent),
+                    style = TextStyle(color = contentColor /* TNK --> */, textAlign = TextAlign.Center /* TNK <-- */),
+                )
+                // TNK -->
+            }
+            // TNK <--
         } else {
             val (rowCount, columnCount) = LocalSize.current.calculateRowAndColumnCount(topPadding, bottomPadding)
             Column(
