@@ -37,6 +37,10 @@ with its own look and the best features of the other forks.
 
 ## Why Tanukiyomi
 
+Tanukiyomi is a Mihon fork for readers who want a Tachiyomi alternative that shows what to read next, keeps
+reading statistics and treats tablets as well as phones. It reads the same extensions and restores Mihon and
+Tachiyomi backups.
+
 <table>
 <tr>
 <td width="50%" valign="top">
@@ -108,8 +112,9 @@ on your device. Finish a completed series and the reader marks the milestone wit
 
 ### Made for tablets too
 
-Every screen has a layout for a tablet held sideways: two panes in the entry screen and in settings, a wider
-Today and, if you turn it on, the picked entry beside the library.
+Tanukiyomi is a manga reader for tablets as much as for phones. Every screen has a layout for a tablet held
+sideways: two panes in the entry screen and in settings, a wider Today and, if you turn it on, the picked entry
+beside the library.
 
 <img src="./.github/assets/screenshots/entry.webp" alt="Entry screen on a tablet in landscape, chapters beside the details" width="49%"/> <img src="./.github/assets/screenshots/settings.webp" alt="Settings in two panes on a tablet" width="49%"/>
 <img src="./.github/assets/screenshots/library.webp" alt="Library on a tablet in landscape" width="49%"/> <img src="./.github/assets/screenshots/stats.webp" alt="Statistics on a tablet in landscape: reading activity, the reading streak and a year of reading days" width="49%"/>
