@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.reader.settings.ReaderProfileNameDialog
+import eu.kanade.presentation.util.toDurationString
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderBottomButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -28,6 +29,7 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.text.NumberFormat
+import kotlin.time.Duration.Companion.minutes
 
 @Serializable
 data object SettingsReaderScreen : SearchableSettings {
@@ -340,9 +342,32 @@ data object SettingsReaderScreen : SearchableSettings {
                     preference = readerPreferences.alwaysShowChapterTransition,
                     title = stringResource(MR.strings.pref_always_show_chapter_transition),
                 ),
+                // TNK -->
+                getDailyReadingGoalPreference(),
+                // TNK <--
             ),
         )
     }
+
+    // TNK -->
+    @Composable
+    private fun getDailyReadingGoalPreference(): Preference.PreferenceItem.ListPreference<Int> {
+        val context = LocalContext.current
+        val historyPreferences = remember { context.appGraph.historyPreferences }
+        val off = stringResource(MR.strings.off)
+        return Preference.PreferenceItem.ListPreference(
+            tanukiyomi = true,
+            preference = historyPreferences.dailyReadingGoal,
+            entries = DAILY_READING_GOALS.associateWith { minutes ->
+                minutes.minutes.toDurationString(context, fallback = off)
+            },
+            title = stringResource(TNKMR.strings.streak_pref_daily_goal),
+            subtitle = "%s\n" + stringResource(TNKMR.strings.streak_pref_daily_goal_summary),
+        )
+    }
+
+    private val DAILY_READING_GOALS = listOf(0, 10, 15, 20, 30, 45, 60, 90, 120)
+    // TNK <--
 
     @Composable
     private fun getAutoScrollGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {

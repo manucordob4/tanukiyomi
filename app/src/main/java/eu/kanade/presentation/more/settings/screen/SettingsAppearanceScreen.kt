@@ -23,7 +23,6 @@ import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.NavTabsPreferenceWidget
 import eu.kanade.presentation.util.rememberIs24HourSystem
-import eu.kanade.presentation.util.toDurationString
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaLocalDateTime
@@ -39,7 +38,6 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.minutes
 
 @Serializable
 data object SettingsAppearanceScreen : SearchableSettings {
@@ -304,27 +302,6 @@ data object SettingsAppearanceScreen : SearchableSettings {
         )
     }
 
-    // TNK -->
-    // Beside the tab list, as the goal shows on the Today tab
-    @Composable
-    private fun getDailyReadingGoalPreference(): Preference.PreferenceItem.ListPreference<Int> {
-        val context = LocalContext.current
-        val historyPreferences = remember { context.appGraph.historyPreferences }
-        val off = stringResource(MR.strings.off)
-        return Preference.PreferenceItem.ListPreference(
-            tanukiyomi = true,
-            preference = historyPreferences.dailyReadingGoal,
-            entries = DAILY_READING_GOALS.associateWith { minutes ->
-                minutes.minutes.toDurationString(context, fallback = off)
-            },
-            title = stringResource(TNKMR.strings.streak_pref_daily_goal),
-            subtitle = "%s\n" + stringResource(TNKMR.strings.streak_pref_daily_goal_summary),
-        )
-    }
-
-    private val DAILY_READING_GOALS = listOf(0, 10, 15, 20, 30, 45, 60, 90, 120)
-    // TNK <--
-
     @Composable
     fun getNavbarGroup(uiPreferences: UiPreferences): Preference.PreferenceGroup {
         // TNK -->
@@ -339,7 +316,6 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(TNKMR.strings.pref_nav_tabs),
                     content = { NavTabsPreferenceWidget(uiPreferences) },
                 ),
-                getDailyReadingGoalPreference(),
                 // TNK <--
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.bottomBarLabels,
