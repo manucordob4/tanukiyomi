@@ -21,7 +21,7 @@ with its own look and the best features of the other forks.
 
 *Android 8.0 or higher · no ads · no account needed · updates itself*
 
-<img src="./.github/assets/screenshots/today.webp" alt="Tanukiyomi's Today screen on a tablet: the manga to continue, the week's reading and the entries in progress" width="100%"/>
+<img src="./.github/assets/screenshots/today.webp" alt="Tanukiyomi's Today screen on a tablet: the manga to continue, the week's reading, the reading streak, the active reading list and the entries in progress" width="100%"/>
 
 <img src="./.github/assets/screenshots/today_portrait.webp" alt="Today screen" width="32%"/>
 <img src="./.github/assets/screenshots/entry_portrait.webp" alt="Manga entry screen with reading progress and MyAnimeList score" width="32%"/>
@@ -78,7 +78,7 @@ Every screen has a layout for a tablet held sideways: two panes in the entry scr
 Today and, if you turn it on, the picked entry beside the library.
 
 <img src="./.github/assets/screenshots/entry.webp" alt="Entry screen on a tablet in landscape, chapters beside the details" width="49%"/> <img src="./.github/assets/screenshots/settings.webp" alt="Settings in two panes on a tablet" width="49%"/>
-<img src="./.github/assets/screenshots/library.webp" alt="Library on a tablet in landscape" width="49%"/> <img src="./.github/assets/screenshots/stats.webp" alt="Statistics on a tablet in landscape" width="49%"/>
+<img src="./.github/assets/screenshots/library.webp" alt="Library on a tablet in landscape" width="49%"/> <img src="./.github/assets/screenshots/stats.webp" alt="Statistics on a tablet in landscape: reading activity, the reading streak and a year of reading days" width="49%"/>
 
 ### A reader that stays out of the way
 
