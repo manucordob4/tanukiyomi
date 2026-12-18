@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -318,10 +319,14 @@ import kotlin.time.TimeSource
             val downloadOnly by preferences.downloadedOnly.collectAsState()
             val indexing by downloadCache.isInitializing.collectAsState()
             // TNK -->
-            val libraryUpdateProgress by appJobProgress.libraryUpdate.collectAsState()
-            val restoreProgress by appJobProgress.restore.collectAsState()
+            // Read only in the banner, so a progress tick doesn't recompose the whole screen
+            val libraryUpdateProgress = appJobProgress.libraryUpdate.collectAsState()
+            val restoreProgress = appJobProgress.restore.collectAsState()
             val isSyncing by appJobProgress.sync.collectAsState()
-            val isJobRunning = libraryUpdateProgress != null || restoreProgress != null || isSyncing
+            val isProgressShown by remember {
+                derivedStateOf { libraryUpdateProgress.value != null || restoreProgress.value != null }
+            }
+            val isJobRunning = isProgressShown || isSyncing
             // TNK <--
 
             val isSystemInDarkTheme = isSystemInDarkTheme()
@@ -395,8 +400,8 @@ import kotlin.time.TimeSource
                             indexing = indexing,
                             modifier = Modifier.windowInsetsPadding(scaffoldInsets),
                             // TNK -->
-                            libraryUpdateProgress = libraryUpdateProgress,
-                            restoreProgress = restoreProgress,
+                            libraryUpdateProgress = libraryUpdateProgress.value,
+                            restoreProgress = restoreProgress.value,
                             isSyncing = isSyncing,
                             onCancelLibraryUpdate = { lifecycleScope.launch { LibraryUpdateWorker.stop(context) } },
                             // TNK <--
