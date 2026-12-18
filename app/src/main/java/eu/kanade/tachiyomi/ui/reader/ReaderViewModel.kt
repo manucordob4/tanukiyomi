@@ -1062,8 +1062,10 @@ class ReaderViewModel(
         val hidden = securityPreferences.useAuthenticator.get() ||
             securityPreferences.hideNotificationContent.get() ||
             securityPreferences.secureScreen.get() == SecurityPreferences.SecureScreenMode.ALWAYS
-        if (hidden) return
-        appScope.launch(Dispatchers.IO) { LastPageThumbnails.save(context, mangaId, stream) }
+        appScope.launch(Dispatchers.IO) {
+            // Drops the ones saved before the lock was turned on too
+            if (hidden) LastPageThumbnails.deleteAll(context) else LastPageThumbnails.save(context, mangaId, stream)
+        }
     }
 
     /** From J2K: a launcher long-press shortcut to the manga last read; the launcher caps the list. */
