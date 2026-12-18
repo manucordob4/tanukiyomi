@@ -131,8 +131,21 @@ fun TodayScreen(
                 }
             }
             // TNK -->
-            item(key = "reading-streak") { ReadingStreakSection() }
-            item(key = "active-reading-list") { ActiveReadingListSection() }
+            if (wide) {
+                // Either card takes the whole row when the other has nothing to show
+                item(key = "streak-and-active-list") {
+                    Row(
+                        modifier = Modifier.height(IntrinsicSize.Min),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        ReadingStreakSection(Modifier.weight(1f).fillMaxHeight())
+                        ActiveReadingListSection(Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            } else {
+                item(key = "reading-streak") { ReadingStreakSection() }
+                item(key = "active-reading-list") { ActiveReadingListSection() }
+            }
             // TNK <--
             if (state.inProgress.isNotEmpty()) {
                 item(key = "in-progress") {

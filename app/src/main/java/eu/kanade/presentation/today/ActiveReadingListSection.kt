@@ -44,7 +44,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The reading list marked active and the series to read next in it. Nothing while no list is active.
  */
 @Composable
-fun ActiveReadingListSection() {
+fun ActiveReadingListSection(modifier: Modifier = Modifier) {
     val viewModel = metroViewModel<ActiveReadingListViewModel>()
     val activeList by viewModel.activeList.collectAsStateWithLifecycle()
     val active = activeList ?: return
@@ -55,7 +55,7 @@ fun ActiveReadingListSection() {
     val next = nextIndex?.let(active.entries::get)
 
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(CardShape)
             .background(MaterialTheme.colorScheme.surfaceContainer)
