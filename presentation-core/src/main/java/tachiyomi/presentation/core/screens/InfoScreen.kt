@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -33,6 +35,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Newspaper
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.util.ReadableWidth
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 @Composable
@@ -64,6 +67,11 @@ fun InfoScreen(
                         )
                     }
                     .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                    // TNK -->
+                    .fillMaxWidth()
+                    .wrapContentWidth()
+                    .widthIn(max = MaxContentWidth)
+                    // TNK <--
                     .padding(
                         horizontal = MaterialTheme.padding.medium,
                         vertical = MaterialTheme.padding.small,
@@ -100,38 +108,52 @@ fun InfoScreen(
                 .height(paddingValues.calculateTopPadding()),
         )
 
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .fillMaxWidth()
-                .padding(paddingValues)
-                .padding(top = 48.dp)
-                .padding(horizontal = MaterialTheme.padding.medium),
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
+        // TNK -->
+        ReadableWidth { readablePadding ->
+            // TNK <--
+            Column(
                 modifier = Modifier
-                    .padding(bottom = MaterialTheme.padding.small)
-                    .size(48.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = headingText,
-                style = MaterialTheme.typography.headlineLarge,
-            )
-            Text(
-                text = subtitleText,
-                modifier = Modifier
-                    .secondaryItemAlpha()
-                    .padding(vertical = MaterialTheme.padding.small),
-                style = MaterialTheme.typography.titleSmall,
-            )
+                    .verticalScroll(rememberScrollState())
+                    .fillMaxWidth()
+                    .padding(paddingValues)
+                    // TNK -->
+                    .padding(readablePadding)
+                    // TNK <--
+                    .padding(top = 48.dp)
+                    .padding(horizontal = MaterialTheme.padding.medium),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(bottom = MaterialTheme.padding.small)
+                        .size(48.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = headingText,
+                    style = MaterialTheme.typography.headlineLarge,
+                )
+                Text(
+                    text = subtitleText,
+                    modifier = Modifier
+                        .secondaryItemAlpha()
+                        .padding(vertical = MaterialTheme.padding.small),
+                    style = MaterialTheme.typography.titleSmall,
+                )
 
-            content()
+                content()
+            }
+            // TNK -->
         }
+        // TNK <--
     }
 }
+
+// TNK -->
+// The width ReadableWidth gives the content above, so the buttons line up with it
+private val MaxContentWidth = 840.dp
+// TNK <--
 
 @PreviewLightDark
 @Composable
