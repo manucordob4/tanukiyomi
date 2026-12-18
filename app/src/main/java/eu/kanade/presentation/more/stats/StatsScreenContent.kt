@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.presentation.more.stats.components.ReadingHeatmap
 import eu.kanade.presentation.more.stats.components.StatsItem
 import eu.kanade.presentation.more.stats.components.StatsOverviewItem
 import eu.kanade.presentation.more.stats.data.StatsData
@@ -98,6 +99,9 @@ fun StatsScreenContent(
             }
             item {
                 ReadingStreakStats(state.reading.streak)
+            }
+            item {
+                ReadingHeatmapStats(state.reading)
             }
             // TNK <--
         }
@@ -285,6 +289,21 @@ private fun LazyItemScope.ReadingStreakStats(
                 stringResource(TNKMR.strings.streak_best),
             )
         }
+    }
+}
+
+@Composable
+private fun LazyItemScope.ReadingHeatmapStats(
+    data: StatsData.Reading,
+) {
+    val days = data.periods.getValue(StatsData.ReadingPeriod.All).days
+    // The activity card above already says nothing was read
+    if (days.isEmpty()) return
+    SectionCard(TNKMR.strings.heatmap_title) {
+        ReadingHeatmap(
+            days = days,
+            today = data.today.toJavaLocalDate(),
+        )
     }
 }
 

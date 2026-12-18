@@ -155,6 +155,7 @@ class StatsViewModel(
         return StatsData.Reading(
             periods = periods,
             streak = allDays.map { it.date }.toReadingStreak(today),
+            today = today,
         )
     }
     // TNK <--

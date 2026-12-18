@@ -315,6 +315,9 @@
     <string name="streak_goal_reached">Daily goal reached</string>
     <string name="streak_pref_daily_goal">Daily reading goal</string>
     <string name="streak_pref_daily_goal_summary">Today\'s progress toward it shows on the Today tab</string>
+    <string name="heatmap_title">Past year</string>
+    <string name="heatmap_hint">Tap a day to see how long you read</string>
+    <string name="heatmap_day">%1$s: %2$s</string>
     <string name="history_remove_reading_time">Its reading time leaves your statistics too.</string>
     <string name="clear_history_reading_time">All reading time and statistics are removed too.</string>
     <string name="stats_library_share">%1$d %% of the %2$s chapters in your library</string>

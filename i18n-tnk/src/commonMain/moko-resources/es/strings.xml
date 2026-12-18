@@ -315,6 +315,9 @@
     <string name="streak_goal_reached">Objetivo diario cumplido</string>
     <string name="streak_pref_daily_goal">Objetivo diario de lectura</string>
     <string name="streak_pref_daily_goal_summary">El progreso de hoy se muestra en la pestaña Hoy</string>
+    <string name="heatmap_title">Último año</string>
+    <string name="heatmap_hint">Toca un día para ver cuánto leíste</string>
+    <string name="heatmap_day">%1$s: %2$s</string>
     <string name="history_remove_reading_time">Su tiempo de lectura también desaparece de tus estadísticas.</string>
     <string name="clear_history_reading_time">También se borran todo el tiempo de lectura y las estadísticas.</string>
     <string name="stats_library_share">%1$d %% de los %2$s capítulos de tu biblioteca</string>
