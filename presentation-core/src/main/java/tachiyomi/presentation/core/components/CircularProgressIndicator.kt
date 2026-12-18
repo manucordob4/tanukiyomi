@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Scaffold
@@ -36,6 +38,9 @@ import androidx.compose.ui.tooling.preview.Preview
  *
  * By always rotating we give the feedback to the user that the application isn't 'stuck'.
  */
+// TNK -->
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+// TNK <--
 @Composable
 fun CombinedCircularProgressIndicator(
     progress: () -> Float,
@@ -69,7 +74,9 @@ fun CombinedCircularProgressIndicator(
                 animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
                 label = "progress",
             )
-            CircularProgressIndicator(
+            // TNK -->
+            CircularWavyProgressIndicator(
+                // TNK <--
                 progress = { animatedProgress },
                 modifier = Modifier.rotate(rotation),
             )
