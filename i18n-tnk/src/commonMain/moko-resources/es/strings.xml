@@ -383,6 +383,7 @@
     <string name="today_days_with_reading">días con lectura</string>
     <string name="today_chapter_page">Capítulo %1$s · página %2$d</string>
     <string name="today_welcome">Aún no has leído nada. Busca algo en Explorar y te esperará aquí.</string>
+    <string name="upcoming_week_title">Previstos esta semana</string>
     <string name="action_see_history">Ver historial</string>
     <string name="action_see_all">Ver todo</string>
     <string name="more_reading_week">%1$d esta semana · %2$s</string>

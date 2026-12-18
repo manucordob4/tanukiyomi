@@ -162,6 +162,9 @@ fun TodayScreen(
                     }
                 }
             }
+            // TNK -->
+            item(key = "upcoming-week") { UpcomingWeekSection() }
+            // TNK <--
         }
     }
 }
