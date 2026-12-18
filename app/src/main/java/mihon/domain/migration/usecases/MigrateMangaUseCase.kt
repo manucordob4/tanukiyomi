@@ -141,8 +141,9 @@ class MigrateMangaUseCase(
                 updateHistory.awaitAll(historyUpdates)
                 // SY <--
                 // TNK -->
-                // Moved rather than copied, so a kept old entry doesn't count the same reading twice in the stats
-                readingSessionRepository.moveToManga(current.id, target.id, sessionChapterIds)
+                // Moved rather than copied, so the stats don't count the same reading twice; a copy leaves the
+                // original entry its reading time
+                if (replace) readingSessionRepository.moveToManga(current.id, target.id, sessionChapterIds)
                 // TNK <--
             }
 
