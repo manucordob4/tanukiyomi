@@ -993,41 +993,15 @@ fun MangaScreenLargeImpl(
             },
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             floatingActionButton = {
-                val isFABVisible = state.hasUnreadChapters && !isAnySelected
                 // TNK -->
-                Column(
-                    horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.onSizeChanged { fabStackHeight = it.height },
-                ) {
-                    if (!isAnySelected) {
-                        ChapterListJumpButtons(
-                            listState = chapterListState,
-                            visibleListItems = visibleListItems,
-                            nextUnreadChapterId = nextUnreadChapterId,
-                        )
-                    }
-                    // TNK <--
-                    SmallExtendedFloatingActionButton(
-                        text = {
-                            Text(
-                                text = stringResource(
-                                    if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
-                                ),
-                            )
-                        },
-                        icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
-                        onClick = onContinueReading,
-                        expanded = chapterListState.shouldExpandFAB(),
-                        modifier = Modifier.animateFloatingActionButton(
-                            visible = isFABVisible,
-                            alignment = /* TNK --> */ if (readButtonAtStart) Alignment.BottomStart else /* TNK <-- */ Alignment.BottomEnd,
-                        )
-                            // TNK -->
-                            .draggableToSide { readButtonAtStartPref.set(it) },
-                        // TNK <--
+                // No read button: the progress panel's button does that in the side pane, which stays on screen
+                if (!isAnySelected) {
+                    ChapterListJumpButtons(
+                        listState = chapterListState,
+                        visibleListItems = visibleListItems,
+                        nextUnreadChapterId = nextUnreadChapterId,
+                        modifier = Modifier.onSizeChanged { fabStackHeight = it.height },
                     )
-                    // TNK -->
                 }
                 // TNK <--
             },

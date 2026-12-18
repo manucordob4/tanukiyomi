@@ -86,7 +86,7 @@ fun MangaReadingProgressPanel(
                 Text(text = details.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
             }
             if (nextChapter != null) {
-                ContinueButton(chapter = nextChapter, onClick = onContinueReading)
+                ContinueButton(chapter = nextChapter, resume = readCount > 0, onClick = onContinueReading)
             }
         }
     }
@@ -112,12 +112,13 @@ private fun ProgressBar(fraction: Float) {
 }
 
 @Composable
-private fun ContinueButton(chapter: Chapter, onClick: () -> Unit) {
+private fun ContinueButton(chapter: Chapter, resume: Boolean, onClick: () -> Unit) {
     val paperColors = LocalPaperColors.current
     // Sources report an unknown chapter number as -1
     val chapterLabel = if (chapter.chapterNumber >= 0) formatChapterNumber(chapter.chapterNumber) else chapter.name
+    // Same rule as the read button on phones, so the two never disagree
     val text = stringResource(
-        if (chapter.lastPageRead > 0) TNKMR.strings.action_continue_chapter else TNKMR.strings.action_start_chapter,
+        if (resume) TNKMR.strings.action_resume_chapter else TNKMR.strings.action_start_chapter,
         chapterLabel,
     )
     Button(
