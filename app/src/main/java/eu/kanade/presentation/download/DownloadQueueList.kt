@@ -12,9 +12,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +43,10 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.download.DownloadQueueSection
@@ -52,11 +56,13 @@ import kotlinx.coroutines.flow.flowOf
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.MoreVert
+import mihon.icons.materialsymbols.rounded.Refresh
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -159,15 +165,19 @@ fun DownloadQueueList(
                 }
             }
             if (!isSectionDragging) {
-                items(
+                /* TNK --> */ itemsIndexed /* TNK <-- */(
                     items = section.downloads,
-                    key = { it.key },
-                ) { download ->
+                    key = { /* TNK --> */ _, /* TNK <-- */ it -> it.key },
+                ) { /* TNK --> */ segmentIndex, /* TNK <-- */ download ->
                     ReorderableItem(
                         state = reorderableState,
                         key = download.key,
                         enabled = draggingSectionId == null || draggingSectionId == section.id,
                     ) { isDragging ->
+                        // TNK -->
+                        // Each source's downloads form one rounded card
+                        val segment = Modifier.preferenceSegment(segmentIndex, section.downloads.size)
+                        // TNK <--
                         DownloadQueueItem(
                             download = download,
                             isDragging = isDragging,
@@ -177,9 +187,9 @@ fun DownloadQueueList(
                                     listCoordinates = listCoordinates,
                                     sectionKey = section.key,
                                     lastDownloadKey = section.downloads.last().key,
-                                )
+                                ) /* TNK --> */.then(segment) /* TNK <-- */
                             } else {
-                                Modifier
+                                /* TNK --> */ segment /* TNK <-- */
                             },
                             canMoveToTop = download != firstDownload,
                             canMoveToBottom = download != lastDownload,
@@ -283,7 +293,12 @@ private fun ReorderableCollectionItemScope.DownloadQueueHeader(
     onDragStopped: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.padding(top = MaterialTheme.padding.small),
+        modifier = Modifier.padding(top = MaterialTheme.padding.small)/* TNK --> */.padding(
+            horizontal = SegmentHorizontalPadding,
+        )/* TNK <-- */,
+        // TNK -->
+        shape = MaterialTheme.shapes.large,
+        // TNK <--
         color = listItemContainerColor(isDragging),
         shadowElevation = listItemElevation(isDragging),
     ) {
@@ -323,9 +338,15 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
     val status by download.statusFlow.collectAsState()
     // TNK <--
 
+    // TNK -->
+    val isError = status == Download.State.ERROR
+    // TNK <--
     Surface(
         modifier = modifier,
-        color = listItemContainerColor(isDragging),
+        // TNK -->
+        // The segment draws the card, so only a dragged row needs its own lifted colour
+        color = if (isDragging) listItemContainerColor(isDragging) else Color.Transparent,
+        // TNK <--
         shadowElevation = listItemElevation(isDragging),
     ) {
         Row(
@@ -364,13 +385,36 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
                 )
+                // TNK -->
+                if (isError) {
+                    Text(
+                        text = stringResource(MR.strings.chapter_error),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+                // TNK <--
                 LinearProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = MaterialTheme.padding.extraSmall),
+                    // TNK -->
+                    color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    // TNK <--
                 )
             }
+            // TNK -->
+            if (isError) {
+                IconButton(onClick = onRetry) {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Refresh,
+                        contentDescription = stringResource(MR.strings.action_retry),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+            // TNK <--
             DownloadQueueItemMenu(
                 canMoveToTop = canMoveToTop,
                 canMoveToBottom = canMoveToBottom,
@@ -378,10 +422,6 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 onMoveSeries = onMoveSeries,
                 onCancel = onCancel,
                 onCancelSeries = onCancelSeries,
-                // TNK -->
-                canRetry = status == Download.State.ERROR,
-                onRetry = onRetry,
-                // TNK <--
             )
         }
     }
@@ -389,16 +429,23 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
 
 @Composable
 private fun ReorderableCollectionItemScope.DragHandle(onDragStarted: () -> Unit, onDragStopped: () -> Unit) {
-    Icon(
-        imageVector = MaterialSymbols.Rounded.DragHandle,
-        contentDescription = null,
+    // TNK -->
+    // A full touch target, so the handle isn't missed for the row's menu or a scroll
+    Box(
         modifier = Modifier
+            .size(48.dp)
             .draggableHandle(
                 onDragStarted = { onDragStarted() },
                 onDragStopped = onDragStopped,
-            )
-            .padding(MaterialTheme.padding.small),
-    )
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = MaterialSymbols.Rounded.DragHandle,
+            contentDescription = stringResource(TNKMR.strings.action_reorder),
+        )
+    }
+    // TNK <--
 }
 
 @Composable
@@ -409,10 +456,6 @@ private fun DownloadQueueItemMenu(
     onMoveSeries: (toTop: Boolean) -> Unit,
     onCancel: () -> Unit,
     onCancelSeries: () -> Unit,
-    // TNK -->
-    canRetry: Boolean,
-    onRetry: () -> Unit,
-    // TNK <--
 ) {
     var expanded by remember { mutableStateOf(false) }
     val closeMenu = { expanded = false }
@@ -424,17 +467,6 @@ private fun DownloadQueueItemMenu(
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = closeMenu) {
-            // TNK -->
-            if (canRetry) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(MR.strings.action_retry)) },
-                    onClick = {
-                        closeMenu()
-                        onRetry()
-                    },
-                )
-            }
-            // TNK <--
             if (canMoveToTop) {
                 DropdownMenuItem(
                     text = { Text(stringResource(MR.strings.action_move_to_top)) },
