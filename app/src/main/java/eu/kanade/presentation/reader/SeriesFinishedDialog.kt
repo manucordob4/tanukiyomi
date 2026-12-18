@@ -1,17 +1,13 @@
 package eu.kanade.presentation.reader
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -21,23 +17,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import eu.kanade.presentation.components.TanukiBadge
-import eu.kanade.presentation.util.toDurationString
+import eu.kanade.presentation.manga.components.FinishedFigures
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.tnk.TNKMR
 import tachiyomi.presentation.core.components.heavy
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.secondaryItemAlpha
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Tanukiyomi-specific file
@@ -48,18 +40,8 @@ fun SeriesFinishedDialog(
     dialog: ReaderViewModel.Dialog.SeriesFinished,
     onDismissRequest: () -> Unit,
     onOpenSeries: () -> Unit,
+    onShare: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val totals = dialog.totals
-    val figures = listOfNotNull(
-        dialog.chapterCount.toString() to stringResource(TNKMR.strings.stats_chapters_read),
-        // A duration under a second formats as nothing
-        totals.duration.takeIf { it >= 1000 }?.let {
-            it.milliseconds.toDurationString(context, fallback = "") to stringResource(TNKMR.strings.manga_stats_time_read)
-        },
-        totals.days.takeIf { it > 0 }?.let { it.toString() to stringResource(TNKMR.strings.stats_days_read) },
-    )
-
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = {
@@ -68,8 +50,13 @@ fun SeriesFinishedDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_close))
+            Row {
+                TextButton(onClick = onShare) {
+                    Text(text = stringResource(MR.strings.action_share))
+                }
+                TextButton(onClick = onDismissRequest) {
+                    Text(text = stringResource(MR.strings.action_close))
+                }
             }
         },
         icon = {
@@ -102,30 +89,7 @@ fun SeriesFinishedDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(text = finishedMessage(dialog.mangaTitle))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    figures.forEach { (value, label) ->
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHighest, RoundedCornerShape(16.dp))
-                                .padding(12.dp),
-                        ) {
-                            Text(
-                                text = value,
-                                style = MaterialTheme.typography.headlineSmall.heavy(),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = 26.sp),
-                                maxLines = 1,
-                            )
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 2,
-                                modifier = Modifier.secondaryItemAlpha(),
-                            )
-                        }
-                    }
-                }
+                FinishedFigures(chapterCount = dialog.chapterCount, totals = dialog.totals)
             }
         },
     )

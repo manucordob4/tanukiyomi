@@ -428,6 +428,8 @@
     <string name="series_finished_stamp">End</string>
     <string name="series_finished_open">Open series</string>
     <string name="last_page_thumbnail">Last page read</string>
+    <string name="finish_card_share">Share finished card</string>
+    <string name="finish_card_error">Couldn\'t create the card</string>
     <string name="pref_automatic_background_style">Automatic background style</string>
     <string name="background_style_solid">Edge colour</string>
     <string name="background_style_extended_edges">Extended edges</string>

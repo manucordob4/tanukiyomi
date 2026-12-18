@@ -86,6 +86,7 @@ class ReadingSessionTest {
             duration = 7_000,
             days = 2,
             firstStartedAt = madridTime("2026-01-11T09:00"),
+            lastStartedAt = madridTime("2026-01-14T09:00"),
         )
     }
 

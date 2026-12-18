@@ -35,6 +35,7 @@ data class MangaReadingTotals(
     val duration: Long,
     val days: Int,
     val firstStartedAt: Instant?,
+    val lastStartedAt: Instant?,
 )
 
 /** The days with reading, oldest first. A session counts for the day it started on in [timeZone]. */
@@ -56,5 +57,6 @@ fun List<ReadingSession>.toMangaReadingTotals(timeZone: TimeZone): MangaReadingT
         duration = sumOf { it.duration },
         days = toReadingDays(timeZone).size,
         firstStartedAt = minOfOrNull { it.startedAt },
+        lastStartedAt = maxOfOrNull { it.startedAt },
     )
 }

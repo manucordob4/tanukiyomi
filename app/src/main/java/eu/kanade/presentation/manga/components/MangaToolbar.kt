@@ -53,6 +53,7 @@ fun MangaToolbar(
     onClickAddToReadingList: (() -> Unit)?,
     onClickReaderProfile: () -> Unit,
     onClickTitle: () -> Unit,
+    onClickShareFinishedCard: (() -> Unit)?,
     // TNK <--
 
     // For action mode
@@ -189,6 +190,16 @@ fun MangaToolbar(
                             ),
                         )
                     }
+                    // TNK -->
+                    if (onClickShareFinishedCard != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(TNKMR.strings.finish_card_share),
+                                onClick = onClickShareFinishedCard,
+                            ),
+                        )
+                    }
+                    // TNK <--
                     add(
                         AppBar.OverflowAction(
                             title = stringResource(MR.strings.action_notes),

@@ -79,6 +79,7 @@ import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
 import eu.kanade.presentation.manga.components.ChapterListJumpButtons
 import eu.kanade.presentation.manga.components.ExpandableMangaDescription
+import eu.kanade.presentation.manga.components.FinishedShareCardDialog
 import eu.kanade.presentation.manga.components.JumpToChapterDialog
 import eu.kanade.presentation.manga.components.MangaActionPills
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
@@ -116,6 +117,7 @@ import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.ui.manga.MangaViewModel
 import eu.kanade.tachiyomi.ui.manga.MergedMangaData
 import eu.kanade.tachiyomi.ui.manga.PagePreviewState
+import eu.kanade.tachiyomi.ui.reader.isSeriesFinished
 import eu.kanade.tachiyomi.ui.readinglist.AddToReadingListDialog
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import exh.metadata.MetadataUtil
@@ -434,6 +436,11 @@ private fun MangaScreenSmallImpl(
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
     var showReaderProfile by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    var showFinishedCard by rememberSaveable { mutableStateOf(false) }
+    val readingTotals = state.readingTotals
+    val finished = remember(state.manga.status, state.chapters) {
+        isSeriesFinished(state.manga.status, state.chapters.map { it.chapter })
+    }
     // TNK <--
 
     val (chapters, listItem, isAnySelected) = remember(state) {
@@ -518,6 +525,7 @@ private fun MangaScreenSmallImpl(
                     // Sync and the cleanup of entries outside the library only keep library entries
                     onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
                     onClickReaderProfile = { showReaderProfile = true },
+                    onClickShareFinishedCard = { showFinishedCard = true }.takeIf { finished && readingTotals != null },
                     // TNK <--
                     actionModeCounter = state.selectedChapters.size,
                     onCancelActionMode = { onAllChapterSelected(false) },
@@ -601,6 +609,14 @@ private fun MangaScreenSmallImpl(
                     source = state.manga.source,
                     url = state.manga.url,
                     onDismissRequest = { showReaderProfile = false },
+                )
+            }
+            if (showFinishedCard && readingTotals != null) {
+                FinishedShareCardDialog(
+                    manga = state.manga,
+                    chapterCount = state.chapters.size,
+                    totals = readingTotals,
+                    onDismissRequest = { showFinishedCard = false },
                 )
             }
             if (showJumpToChapter) {
@@ -925,6 +941,11 @@ fun MangaScreenLargeImpl(
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
     var showReaderProfile by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    var showFinishedCard by rememberSaveable { mutableStateOf(false) }
+    val readingTotals = state.readingTotals
+    val finished = remember(state.manga.status, state.chapters) {
+        isSeriesFinished(state.manga.status, state.chapters.map { it.chapter })
+    }
     // TNK <--
 
     // TNK -->
@@ -979,6 +1000,7 @@ fun MangaScreenLargeImpl(
                     // Sync and the cleanup of entries outside the library only keep library entries
                     onClickAddToReadingList = { showAddToReadingList = true }.takeIf { state.manga.favorite },
                     onClickReaderProfile = { showReaderProfile = true },
+                    onClickShareFinishedCard = { showFinishedCard = true }.takeIf { finished && readingTotals != null },
                     // TNK <--
                     onCancelActionMode = { onAllChapterSelected(false) },
                     actionModeCounter = state.selectedChapters.size,
@@ -1067,6 +1089,14 @@ fun MangaScreenLargeImpl(
                     source = state.manga.source,
                     url = state.manga.url,
                     onDismissRequest = { showReaderProfile = false },
+                )
+            }
+            if (showFinishedCard && readingTotals != null) {
+                FinishedShareCardDialog(
+                    manga = state.manga,
+                    chapterCount = state.chapters.size,
+                    totals = readingTotals,
+                    onDismissRequest = { showFinishedCard = false },
                 )
             }
             if (showJumpToChapter) {

@@ -82,6 +82,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.manga.model.readingMode
+import eu.kanade.presentation.manga.components.FinishedShareCardDialog
 import eu.kanade.presentation.reader.ChapterListDialog
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
@@ -522,15 +523,27 @@ class ReaderActivity : BaseActivity() {
                     }
                 }
                 is ReaderViewModel.Dialog.SeriesFinished -> {
-                    SeriesFinishedDialog(
-                        dialog = dialog,
-                        onDismissRequest = onDismissRequest,
-                        onOpenSeries = {
-                            onDismissRequest()
-                            openMangaScreen()
-                            finish()
-                        },
-                    )
+                    var showShareCard by remember { mutableStateOf(false) }
+                    val manga = viewModel.manga
+                    if (showShareCard && manga != null) {
+                        FinishedShareCardDialog(
+                            manga = manga,
+                            chapterCount = dialog.chapterCount,
+                            totals = dialog.totals,
+                            onDismissRequest = onDismissRequest,
+                        )
+                    } else {
+                        SeriesFinishedDialog(
+                            dialog = dialog,
+                            onDismissRequest = onDismissRequest,
+                            onOpenSeries = {
+                                onDismissRequest()
+                                openMangaScreen()
+                                finish()
+                            },
+                            onShare = { showShareCard = true },
+                        )
+                    }
                 }
                 // TNK <--
                 // SY -->
