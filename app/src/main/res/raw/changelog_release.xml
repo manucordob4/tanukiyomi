@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.8.0" changeDate="December 18, 2026">
+        <changelogtext>[b]Today and statistics[/b]</changelogtext>
+        <changelogtext>A reading streak with an optional daily goal, set in the reader settings</changelogtext>
+        <changelogtext>Today shows the page you left off on, the chapters expected this week and the reading list you follow</changelogtext>
+        <changelogtext>Statistics draws a year of reading days, and reading time survives backups and migrations</changelogtext>
+        <changelogtext>[b]Library and reader[/b]</changelogtext>
+        <changelogtext>Saved library searches become smart collection tabs</changelogtext>
+        <changelogtext>A series can keep its own reader profile, picked from its menu</changelogtext>
+        <changelogtext>On wide tablets the picked entry can open beside the library; turn it on in the library settings</changelogtext>
+        <changelogtext>Finishing a completed series offers a card you can share</changelogtext>
+        <changelogtext>[b]Sync[/b]</changelogtext>
+        <changelogtext>The library syncs through a WebDAV server, and a device's first sync now applies what the other devices had</changelogtext>
+        <changelogtext>[b]Look and feel[/b]</changelogtext>
+        <changelogtext>The download queue, reading lists, tracking and update errors are grouped into cards</changelogtext>
+        <changelogtext>More actions answer with haptics, and the navigation bar is translucent again</changelogtext>
+        <changelogtext>A home screen widget can show the active reading list</changelogtext>
+        <changelogtext>Faster Today, statistics and library grid, and lighter page turns</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.7.0" changeDate="December 16, 2026">
         <changelogtext>[b]High quality renderer[/b]</changelogtext>
         <changelogtext>Follows the page layout, double page and zoom settings of the other paged readers, so one set of settings serves both; its own dual page setting is gone</changelogtext>
