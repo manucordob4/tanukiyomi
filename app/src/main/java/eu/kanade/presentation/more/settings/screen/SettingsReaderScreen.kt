@@ -3,10 +3,14 @@ package eu.kanade.presentation.more.settings.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.reader.settings.ReaderProfileNameDialog
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderBottomButton
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
@@ -93,6 +97,9 @@ data object SettingsReaderScreen : SearchableSettings {
                 title = stringResource(MR.strings.pref_load_ahead_only_over_wifi),
                 subtitle = stringResource(MR.strings.pref_load_ahead_only_over_wifi_summary),
             ),
+            // TNK -->
+            getProfilesGroup(readerPreferences = readerPref),
+            // TNK <--
             getDisplayGroup(readerPreferences = readerPref),
             getEInkGroup(readerPreferences = readerPref),
             getReadingGroup(readerPreferences = readerPref),
@@ -109,6 +116,65 @@ data object SettingsReaderScreen : SearchableSettings {
             // SY <--
         )
     }
+
+    // TNK -->
+    @Composable
+    private fun getProfilesGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {
+        val profiles by readerPreferences.readerProfiles.collectAsState()
+        val assignments by readerPreferences.readerProfileAssignments.collectAsState()
+        var showSaveDialog by rememberSaveable { mutableStateOf(false) }
+        var editedProfileId by rememberSaveable { mutableStateOf<String?>(null) }
+
+        if (showSaveDialog) {
+            ReaderProfileNameDialog(
+                title = stringResource(TNKMR.strings.reader_profile_save_current),
+                initialName = "",
+                onDismissRequest = { showSaveDialog = false },
+                onConfirm = { name ->
+                    // Outside the reader there's no series to take a reading mode or rotation from
+                    val profile = readerPreferences.captureReaderProfile(
+                        name = name,
+                        readingMode = ReadingMode.DEFAULT.flagValue,
+                        orientation = ReaderOrientation.DEFAULT.flagValue,
+                    )
+                    readerPreferences.saveReaderProfile(profile)
+                },
+            )
+        }
+        profiles.find { it.id == editedProfileId }?.let { profile ->
+            ReaderProfileNameDialog(
+                title = stringResource(TNKMR.strings.reader_profile_rename),
+                initialName = profile.name,
+                onDismissRequest = { editedProfileId = null },
+                onConfirm = { name -> readerPreferences.saveReaderProfile(profile.copy(name = name)) },
+                onDelete = { readerPreferences.deleteReaderProfile(profile.id) },
+            )
+        }
+
+        val profileItems = profiles.map { profile ->
+            Preference.PreferenceItem.TextPreference(
+                tanukiyomi = true,
+                title = profile.name,
+                subtitle = stringResource(
+                    TNKMR.strings.reader_profile_summary,
+                    assignments.count { it.value == profile.id },
+                ),
+                onClick = { editedProfileId = profile.id },
+            )
+        }
+        return Preference.PreferenceGroup(
+            title = stringResource(TNKMR.strings.reader_profile_list_title),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.TextPreference(
+                    tanukiyomi = true,
+                    title = stringResource(TNKMR.strings.reader_profile_save_current),
+                    subtitle = stringResource(TNKMR.strings.reader_profile_save_current_summary),
+                    onClick = { showSaveDialog = true },
+                ),
+            ) + profileItems,
+        )
+    }
+    // TNK <--
 
     @Composable
     private fun getDisplayGroup(readerPreferences: ReaderPreferences): Preference.PreferenceGroup {

@@ -64,6 +64,8 @@ import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
+import eu.kanade.tachiyomi.ui.reader.setting.readerProfileKey
+import eu.kanade.tachiyomi.ui.reader.setting.resolveOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.resolveReadingMode
 import eu.kanade.tachiyomi.ui.reader.viewer.Viewer
 import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerViewer
@@ -423,6 +425,9 @@ class ReaderViewModel(
     }
 
     override fun onCleared() {
+        // TNK -->
+        manga?.let { readerPreferences.closeReaderProfileSeries(readerProfileKey(it.source, it.url)) }
+        // TNK <--
         val currentChapters = state.value.viewerChapters
         if (currentChapters != null) {
             currentChapters.unref()
@@ -468,6 +473,9 @@ class ReaderViewModel(
                 }
                 val relativeTime = uiPreferences.relativeTime.get()
                 // SY <--
+                // TNK -->
+                readerPreferences.openReaderProfileSeries(readerProfileKey(manga.source, manga.url))
+                // TNK <--
                 mutableState.update {
                     it.copy(
                         manga = manga,
@@ -1171,6 +1179,7 @@ class ReaderViewModel(
         if (!resolveDefault) return manga.readingMode.toInt()
         return resolveReadingMode(
             entryMode = manga.readingMode.toInt(),
+            profileMode = readerPreferences.activeProfile.value?.readingMode ?: ReadingMode.DEFAULT.flagValue,
             sourceMode = readerPreferences.sourceReadingMode(manga.source).get(),
             detectedMode = {
                 (/* TNK --> */ stripDetectedReadingMode ?: /* TNK <-- */ manga.defaultReaderType(manga.mangaType(sourceName = source?.name)))
@@ -1193,6 +1202,7 @@ class ReaderViewModel(
         if (!readerPreferences.useAutoWebtoon.get() || stripDetectedReadingMode != null) return false
         val unset = ReadingMode.DEFAULT.flagValue
         if (manga.readingMode.toInt() != unset) return false
+        if ((readerPreferences.activeProfile.value?.readingMode ?: unset) != unset) return false
         if (readerPreferences.sourceReadingMode(manga.source).get() != unset) return false
         return ReadingMode.isPagerType(getMangaReadingMode())
     }
@@ -1235,12 +1245,25 @@ class ReaderViewModel(
      */
     fun getMangaOrientation(resolveDefault: Boolean = true): Int {
         val default = readerPreferences.defaultOrientationType.get()
-        val orientation = ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt())
-        return when {
-            resolveDefault && orientation == ReaderOrientation.DEFAULT -> default
-            else -> manga?.readerOrientation?.toInt() ?: default
-        }
+        // TNK -->
+        if (!resolveDefault) return manga?.readerOrientation?.toInt() ?: default
+        return resolveOrientation(
+            entryOrientation = ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()).flagValue,
+            profileOrientation = readerPreferences.activeProfile.value?.orientation ?: ReaderOrientation.DEFAULT.flagValue,
+            defaultOrientation = default,
+        )
+        // TNK <--
     }
+
+    // TNK -->
+
+    /** Reads this entry with the profile with [profileId] from now on, or with the global settings for none. */
+    fun setReaderProfile(profileId: String?) {
+        val manga = manga ?: return
+        readerPreferences.assignReaderProfile(readerProfileKey(manga.source, manga.url), profileId)
+        eventChannel.trySend(Event.RebuildViewer)
+    }
+    // TNK <--
 
     private var orientationJob: Job? = null
 

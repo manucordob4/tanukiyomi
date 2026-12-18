@@ -60,7 +60,8 @@ class ReaderSettingsViewModel(
                 preferences.defaultReadingMode.changes(),
                 preferences.largeScreenReadingMode.changes(),
                 sourceReadingMode,
-            ) { _, _, _ ->
+                preferences.activeProfile,
+            ) { _, _, _, _ ->
                 ReadingMode.fromPreference(readerViewModel.getMangaReadingMode())
             }
         }
@@ -417,6 +418,23 @@ class ReaderSettingsViewModel(
     fun setReadingMode(readingMode: ReadingMode) = readerViewModel.setMangaReadingMode(readingMode)
 
     fun setOrientation(orientation: ReaderOrientation) = readerViewModel.setMangaOrientationType(orientation)
+
+    // TNK -->
+    val profiles = preferences.readerProfiles.stateIn(viewModelScope)
+
+    fun setProfile(profileId: String?) = readerViewModel.setReaderProfile(profileId)
+
+    /** Saves the settings the reader uses now as a profile named [name], and reads this entry with it. */
+    fun saveAsProfile(name: String) {
+        val profile = preferences.captureReaderProfile(
+            name = name,
+            readingMode = readingMode.value.flagValue,
+            orientation = readerViewModel.getMangaOrientation(),
+        )
+        preferences.saveReaderProfile(profile)
+        setProfile(profile.id)
+    }
+    // TNK <--
 
     /**
      * Whether a viewer must show its tap zones because the reader is new to the user, which it is only once.

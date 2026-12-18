@@ -16,17 +16,27 @@ class ReadingModeResolutionTest {
 
     @Test
     fun `entry mode wins over everything`() {
-        resolveReadingMode(ltr, vertical, { webtoon }, rtl) shouldBe ltr
+        resolveReadingMode(ltr, unset, vertical, { webtoon }, rtl) shouldBe ltr
+    }
+
+    @Test
+    fun `entry mode wins over the profile's`() {
+        resolveReadingMode(ltr, webtoon, vertical, { null }, rtl) shouldBe ltr
+    }
+
+    @Test
+    fun `profile mode comes before the source, detected and global ones`() {
+        resolveReadingMode(unset, webtoon, vertical, { ltr }, rtl) shouldBe webtoon
     }
 
     @Test
     fun `source mode comes before the detected and the global one`() {
-        resolveReadingMode(unset, vertical, { webtoon }, rtl) shouldBe vertical
+        resolveReadingMode(unset, unset, vertical, { webtoon }, rtl) shouldBe vertical
     }
 
     @Test
     fun `detected mode comes before the global one`() {
-        resolveReadingMode(unset, unset, { webtoon }, rtl) shouldBe webtoon
-        resolveReadingMode(unset, unset, { null }, rtl) shouldBe rtl
+        resolveReadingMode(unset, unset, unset, { webtoon }, rtl) shouldBe webtoon
+        resolveReadingMode(unset, unset, unset, { null }, rtl) shouldBe rtl
     }
 }

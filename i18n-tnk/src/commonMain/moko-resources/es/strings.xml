@@ -215,6 +215,16 @@
     <string name="pref_library_auto_cover_size">Tamaño de portada</string>
     <string name="pref_large_screen_reading_mode">Modo de lectura en pantallas grandes</string>
     <string name="same_as_default_reading_mode">Igual que el modo por defecto</string>
+    <string name="reader_profile_title">Perfil de lectura</string>
+    <string name="reader_profile_list_title">Perfiles de lectura</string>
+    <string name="reader_profile_none">Ajustes generales</string>
+    <string name="reader_profile_save_current">Guardar los ajustes actuales como perfil</string>
+    <string name="reader_profile_save_current_summary">Diseño de página, zoom, recorte de bordes, fondo, zonas de toque, paso de página y tinta. Si lo guardas desde el lector, también guarda el modo de lectura y la rotación</string>
+    <string name="reader_profile_name">Nombre del perfil</string>
+    <string name="reader_profile_rename">Renombrar perfil</string>
+    <string name="reader_profile_edits_hint">Los cambios de aquí se guardan en el perfil %1$s</string>
+    <string name="reader_profile_summary">Series: %1$d. Toca para renombrarlo o borrarlo</string>
+    <string name="reader_profile_empty">Guarda los ajustes con los que lees un tipo de serie y elige el perfil mientras la lees o desde su menú</string>
     <string name="action_display_category_list">Mostrar las categorías en una sola lista</string>
     <string name="pref_library_floating_search">Buscar desde la parte de abajo</string>
     <string name="pref_pace_browse_loads">Espaciar la carga de páginas</string>

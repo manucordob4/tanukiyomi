@@ -215,6 +215,16 @@
     <string name="pref_library_auto_cover_size">Cover size</string>
     <string name="pref_large_screen_reading_mode">Reading mode on large screens</string>
     <string name="same_as_default_reading_mode">Same as the default</string>
+    <string name="reader_profile_title">Reader profile</string>
+    <string name="reader_profile_list_title">Reader profiles</string>
+    <string name="reader_profile_none">Global settings</string>
+    <string name="reader_profile_save_current">Save current settings as a profile</string>
+    <string name="reader_profile_save_current_summary">Page layout, zoom, crop borders, background, tap zones, page turns and ink. Saved from the reader, it also keeps the reading mode and rotation</string>
+    <string name="reader_profile_name">Profile name</string>
+    <string name="reader_profile_rename">Rename profile</string>
+    <string name="reader_profile_edits_hint">Changes here save to the profile %1$s</string>
+    <string name="reader_profile_summary">Series: %1$d. Tap to rename or delete</string>
+    <string name="reader_profile_empty">Save the settings you read a kind of series with, then pick the profile while reading it or from its overflow menu</string>
     <string name="action_display_category_list">Show categories as one list</string>
     <string name="pref_library_floating_search">Search from the bottom of the screen</string>
     <string name="pref_pace_browse_loads">Space out page loads</string>

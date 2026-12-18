@@ -1,0 +1,118 @@
+package eu.kanade.presentation.reader.settings
+
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsViewModel
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.tnk.TNKMR
+import tachiyomi.presentation.core.components.SettingsDropdown
+import tachiyomi.presentation.core.components.SettingsItemsPaddings
+import tachiyomi.presentation.core.i18n.stringResource
+
+/**
+ * Tanukiyomi-specific file
+ *
+ * The profile the open series reads with, and a way to save the current settings as a new one.
+ */
+@Composable
+internal fun ColumnScope.ReaderProfileItems(viewModel: ReaderSettingsViewModel) {
+    val profiles by viewModel.profiles.collectAsState()
+    val activeProfile by viewModel.preferences.activeProfile.collectAsState()
+    var showSaveDialog by rememberSaveable { mutableStateOf(false) }
+
+    SettingsDropdown(
+        label = stringResource(TNKMR.strings.reader_profile_title),
+        options = listOf(stringResource(TNKMR.strings.reader_profile_none)) + profiles.map { it.name },
+        selectedIndex = profiles.indexOfFirst { it.id == activeProfile?.id } + 1,
+        onSelect = { index -> viewModel.setProfile(profiles.getOrNull(index - 1)?.id) },
+    )
+    activeProfile?.let {
+        Text(
+            text = stringResource(TNKMR.strings.reader_profile_edits_hint, it.name),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal),
+        )
+    }
+    TextButton(
+        onClick = { showSaveDialog = true },
+        modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal / 2),
+    ) {
+        Text(stringResource(TNKMR.strings.reader_profile_save_current))
+    }
+
+    if (showSaveDialog) {
+        ReaderProfileNameDialog(
+            title = stringResource(TNKMR.strings.reader_profile_save_current),
+            initialName = "",
+            onDismissRequest = { showSaveDialog = false },
+            onConfirm = viewModel::saveAsProfile,
+        )
+    }
+}
+
+/**
+ * Asks for a profile's name; [onDelete], when given, also offers to delete it.
+ */
+@Composable
+fun ReaderProfileNameDialog(
+    title: String,
+    initialName: String,
+    onDismissRequest: () -> Unit,
+    onConfirm: (String) -> Unit,
+    onDelete: (() -> Unit)? = null,
+) {
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(TNKMR.strings.reader_profile_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank(),
+                onClick = {
+                    onConfirm(name.trim())
+                    onDismissRequest()
+                },
+            ) {
+                Text(stringResource(MR.strings.action_save))
+            }
+        },
+        dismissButton = {
+            if (onDelete != null) {
+                TextButton(
+                    onClick = {
+                        onDelete()
+                        onDismissRequest()
+                    },
+                ) {
+                    Text(stringResource(MR.strings.action_delete))
+                }
+            }
+            TextButton(onClick = onDismissRequest) {
+                Text(stringResource(MR.strings.action_cancel))
+            }
+        },
+    )
+}

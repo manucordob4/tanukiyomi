@@ -47,6 +47,9 @@ import java.text.NumberFormat
 
 @Composable
 internal fun ColumnScope.ReadingModePage(viewModel: ReaderSettingsViewModel) {
+    // TNK -->
+    ReaderProfileItems(viewModel)
+    // TNK <--
     val isWebGpu by viewModel.isWebGpu.collectAsState()
     if (isWebGpu) {
         WebGpuViewerSettings(viewModel)

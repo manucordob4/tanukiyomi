@@ -10,7 +10,11 @@ import eu.kanade.tachiyomi.ui.reader.viewer.pager.PagerConfig
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuShader
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuShaders
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.serialization.json.Json
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -19,6 +23,7 @@ import tachiyomi.core.common.util.system.AutomaticBackgroundStyle
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.i18n.tnk.TNKMR
+import java.util.UUID
 
 @Inject
 @SingleIn(AppScope::class)
@@ -27,12 +32,103 @@ class ReaderPreferences(
     private val /* TNK <-- */ preferenceStore: PreferenceStore,
 ) {
 
+    // TNK -->
+
+    // region Reader profiles
+
+    /** Series open in the reader, by [readerProfileKey]. */
+    private val profileSeries = MutableStateFlow<String?>(null)
+
+    private val activeProfileState = MutableStateFlow<ReaderProfile?>(null)
+
+    /** The profile of the series open in the reader, null when it has none or the reader is closed. */
+    val activeProfile: StateFlow<ReaderProfile?> = activeProfileState.asStateFlow()
+
+    /** Makes the settings a profile can hold, which the reader then reads from the [activeProfile] first. */
+    private val profileStore = ReaderProfileStore(preferenceStore, activeProfileState, ::writeActiveProfileValue)
+
+    val readerProfiles: Preference<List<ReaderProfile>> = preferenceStore.getObjectFromString(
+        "pref_reader_profiles",
+        emptyList(),
+        { profilesJson.encodeToString(it) },
+        { runCatching { profilesJson.decodeFromString<List<ReaderProfile>>(it) }.getOrDefault(emptyList()) },
+    )
+
+    /** Profile id of each series that has one, by [readerProfileKey]. */
+    val readerProfileAssignments: Preference<Map<String, String>> = preferenceStore.getObjectFromString(
+        "pref_reader_profile_assignments",
+        emptyMap(),
+        { profilesJson.encodeToString(it) },
+        { runCatching { profilesJson.decodeFromString<Map<String, String>>(it) }.getOrDefault(emptyMap()) },
+    )
+
+    /** Called when the reader opens the series with [seriesKey]. */
+    fun openReaderProfileSeries(seriesKey: String) {
+        profileSeries.value = seriesKey
+        refreshActiveProfile()
+    }
+
+    /** Called when the reader of [seriesKey] closes; a reader opened since keeps its series. */
+    fun closeReaderProfileSeries(seriesKey: String) {
+        if (profileSeries.compareAndSet(seriesKey, null)) refreshActiveProfile()
+    }
+
+    /** A new profile holding the settings the reader uses now. */
+    fun captureReaderProfile(name: String, readingMode: Int, orientation: Int) = ReaderProfile(
+        id = UUID.randomUUID().toString(),
+        name = name,
+        readingMode = readingMode,
+        orientation = orientation,
+        values = profileStore.storedValues(),
+    )
+
+    /** Adds [profile], or replaces the one with its id. */
+    fun saveReaderProfile(profile: ReaderProfile) {
+        val profiles = readerProfiles.get()
+        readerProfiles.set(
+            if (profiles.any { it.id == profile.id }) {
+                profiles.map { if (it.id == profile.id) profile else it }
+            } else {
+                profiles + profile
+            },
+        )
+        refreshActiveProfile()
+    }
+
+    fun deleteReaderProfile(profileId: String) {
+        readerProfiles.set(readerProfiles.get().filterNot { it.id == profileId })
+        readerProfileAssignments.set(readerProfileAssignments.get().filterValues { it != profileId })
+        refreshActiveProfile()
+    }
+
+    /** Assigns the profile with [profileId] to [seriesKey], or none for the global settings. */
+    fun assignReaderProfile(seriesKey: String, profileId: String?) {
+        val assignments = readerProfileAssignments.get()
+        readerProfileAssignments.set(if (profileId == null) assignments - seriesKey else assignments + (seriesKey to profileId))
+        refreshActiveProfile()
+    }
+
+    private fun refreshActiveProfile() {
+        activeProfileState.value = profileSeries.value?.let { series ->
+            readerProfiles.get().assignedTo(readerProfileAssignments.get(), series)
+        }
+    }
+
+    private fun writeActiveProfileValue(key: String, value: String?) {
+        val profile = activeProfileState.value ?: return
+        val values = if (value == null) profile.values - key else profile.values + (key to value)
+        saveReaderProfile(profile.copy(values = values))
+    }
+
+    // endregion
+    // TNK <--
+
     // region General
 
     // SY -->
-    val pageTransitionsPager: Preference<Boolean> = preferenceStore.getBoolean("pref_enable_transitions_pager_key", true)
+    val pageTransitionsPager: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("pref_enable_transitions_pager_key", true)
 
-    val pageTransitionsWebtoon: Preference<Boolean> = preferenceStore.getBoolean("pref_enable_transitions_webtoon_key", true)
+    val pageTransitionsWebtoon: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("pref_enable_transitions_webtoon_key", true)
     // SY <--
 
     val loadAheadOnlyOverWifi: Preference<Boolean> = preferenceStore.getBoolean(
@@ -77,7 +173,7 @@ class ReaderPreferences(
 
     val drawUnderCutout: Preference<Boolean> = preferenceStore.getBoolean("cutout_short", true)
 
-    val keepScreenOn: Preference<Boolean> = preferenceStore.getBoolean("pref_keep_screen_on_key", false)
+    val keepScreenOn: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("pref_keep_screen_on_key", false)
 
     val defaultReadingMode: Preference<Int> = preferenceStore.getInt(
         "pref_default_reading_mode_key",
@@ -109,22 +205,22 @@ class ReaderPreferences(
         true,
     )
 
-    val imageScaleType: Preference<Int> = preferenceStore.getInt("pref_image_scale_type_key", 1)
+    val imageScaleType: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("pref_image_scale_type_key", 1)
 
-    val zoomStart: Preference<Int> = preferenceStore.getInt("pref_zoom_start_key", 1)
+    val zoomStart: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("pref_zoom_start_key", 1)
 
-    val readerTheme: Preference<Int> = preferenceStore.getInt("pref_reader_theme_key", 1)
+    val readerTheme: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("pref_reader_theme_key", 1)
 
     val alwaysShowChapterTransition: Preference<Boolean> = preferenceStore.getBoolean(
         "always_show_chapter_transition",
         true,
     )
 
-    val cropBorders: Preference<Boolean> = preferenceStore.getBoolean("crop_borders", false)
+    val cropBorders: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("crop_borders", false)
 
-    val navigateToPan: Preference<Boolean> = preferenceStore.getBoolean("navigate_pan", true)
+    val navigateToPan: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("navigate_pan", true)
 
-    val landscapeZoom: Preference<Boolean> = preferenceStore.getBoolean("landscape_zoom", true)
+    val landscapeZoom: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("landscape_zoom", true)
 
     // TNK -->
     val panelNavigation: Preference<Boolean> = preferenceStore.getBoolean("panel_navigation", false)
@@ -132,17 +228,17 @@ class ReaderPreferences(
     val panelIsolation: Preference<Boolean> = preferenceStore.getBoolean("panel_isolation", false)
     // TNK <--
 
-    val cropBordersWebtoon: Preference<Boolean> = preferenceStore.getBoolean("crop_borders_webtoon", false)
+    val cropBordersWebtoon: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("crop_borders_webtoon", false)
 
-    val webtoonSidePadding: Preference<Int> = preferenceStore.getInt("webtoon_side_padding", /* TNK --> */ 0 /* TNK <-- */)
+    val webtoonSidePadding: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("webtoon_side_padding", /* TNK --> */ 0 /* TNK <-- */)
 
     // TNK -->
 
     /** Length of the animated page turn in ms; 0 keeps the default. */
-    val pageTransitionDuration: Preference<Int> = preferenceStore.getInt("pref_page_transition_duration", 0)
+    val pageTransitionDuration: Preference<Int> = profileStore.getInt("pref_page_transition_duration", 0)
 
     /** Turns pages like a book in the horizontal pagers instead of sliding them. */
-    val bookPageTurn: Preference<Boolean> = preferenceStore.getBoolean("pref_book_page_turn", false)
+    val bookPageTurn: Preference<Boolean> = profileStore.getBoolean("pref_book_page_turn", false)
 
     /** How far a tap scrolls the webtoon reader, as a percentage of the screen height. */
     val webtoonScrollDistance: Preference<Int> = preferenceStore.getInt("pref_webtoon_scroll_distance", 75)
@@ -173,7 +269,7 @@ class ReaderPreferences(
 
     val pagedLongPressZoom: Preference<Boolean> = preferenceStore.getBoolean("paged_long_press_zoom", false)
 
-    val webtoonScaleType: Preference<WebtoonScaleType> = preferenceStore.getEnum(
+    val webtoonScaleType: Preference<WebtoonScaleType> = profileStore.getEnum(
         "pref_webtoon_scale_type_key",
         WebtoonScaleType.FIT,
     )
@@ -183,9 +279,9 @@ class ReaderPreferences(
 
     // region Split two-page spread
 
-    val dualPageSplitPaged: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_split", false)
+    val dualPageSplitPaged: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("pref_dual_page_split", false)
 
-    val dualPageInvertPaged: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_invert", false)
+    val dualPageInvertPaged: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("pref_dual_page_invert", false)
 
     val dualPageSplitWebtoon: Preference<Boolean> = preferenceStore.getBoolean("pref_dual_page_split_webtoon", false)
 
@@ -222,18 +318,18 @@ class ReaderPreferences(
 
     val colorFilterMode: Preference<Int> = preferenceStore.getInt("color_filter_mode", 0)
 
-    val grayscale: Preference<Boolean> = preferenceStore.getBoolean("pref_grayscale", false)
+    val grayscale: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("pref_grayscale", false)
 
-    val invertedColors: Preference<Boolean> = preferenceStore.getBoolean("pref_inverted_colors", false)
+    val invertedColors: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("pref_inverted_colors", false)
 
     // TNK -->
-    val inkEffect: Preference<Boolean> = preferenceStore.getBoolean("pref_ink_effect", false)
+    val inkEffect: Preference<Boolean> = profileStore.getBoolean("pref_ink_effect", false)
 
     /** How far ink spreads into the paper, from 0 to 100. */
-    val inkBleed: Preference<Int> = preferenceStore.getInt("pref_ink_bleed", 40)
+    val inkBleed: Preference<Int> = profileStore.getInt("pref_ink_bleed", 40)
 
     /** How much ink edges stand out, from 0 to 100. */
-    val inkRelief: Preference<Int> = preferenceStore.getInt("pref_ink_relief", 40)
+    val inkRelief: Preference<Int> = profileStore.getInt("pref_ink_relief", 40)
     // TNK <--
 
     // endregion
@@ -255,22 +351,22 @@ class ReaderPreferences(
     val volumeKeysDelay: Preference<Int> = preferenceStore.getInt("reader_volume_keys_delay", 0)
     // TNK <--
 
-    val navigationModePager: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_pager", 0)
+    val navigationModePager: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("reader_navigation_mode_pager", 0)
 
-    val navigationModeWebtoon: Preference<Int> = preferenceStore.getInt("reader_navigation_mode_webtoon", 0)
+    val navigationModeWebtoon: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("reader_navigation_mode_webtoon", 0)
 
-    val pagerNavInverted: Preference<TappingInvertMode> = preferenceStore.getEnum(
+    val pagerNavInverted: Preference<TappingInvertMode> = /* TNK --> */ profileStore /* TNK <-- */.getEnum(
         "reader_tapping_inverted",
         TappingInvertMode.NONE,
     )
 
-    val webtoonNavInverted: Preference<TappingInvertMode> = preferenceStore.getEnum(
+    val webtoonNavInverted: Preference<TappingInvertMode> = /* TNK --> */ profileStore /* TNK <-- */.getEnum(
         "reader_tapping_inverted_webtoon",
         TappingInvertMode.NONE,
     )
 
     // TNK -->
-    val smallerTapZone: Preference<Boolean> = preferenceStore.getBoolean("reader_navigation_smaller_tap_zone", false)
+    val smallerTapZone: Preference<Boolean> = profileStore.getBoolean("reader_navigation_smaller_tap_zone", false)
     // TNK <--
 
     val showNavigationOverlayNewUser: Preference<Boolean> = preferenceStore.getBoolean(
@@ -364,25 +460,25 @@ class ReaderPreferences(
 
     val continuousVerticalTappingByPage: Preference<Boolean> = preferenceStore.getBoolean("continuous_vertical_tapping_by_page", false)
 
-    val cropBordersContinuousVertical: Preference<Boolean> = preferenceStore.getBoolean("crop_borders_continues_vertical", false)
+    val cropBordersContinuousVertical: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("crop_borders_continues_vertical", false)
 
     val readerBottomButtons: Preference<Set<String>> = preferenceStore.getStringSet("reader_bottom_buttons", ReaderBottomButton.BUTTONS_DEFAULTS)
 
-    val pageLayout: Preference<Int> = preferenceStore.getInt("page_layout", PagerConfig.PageLayout.AUTOMATIC)
+    val pageLayout: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("page_layout", PagerConfig.PageLayout.AUTOMATIC)
 
-    val invertDoublePages: Preference<Boolean> = preferenceStore.getBoolean("invert_double_pages", false)
+    val invertDoublePages: Preference<Boolean> = /* TNK --> */ profileStore /* TNK <-- */.getBoolean("invert_double_pages", false)
 
     // TNK -->
-    val firstPageAlone: Preference<Boolean> = preferenceStore.getBoolean("first_page_alone", false)
+    val firstPageAlone: Preference<Boolean> = profileStore.getBoolean("first_page_alone", false)
 
     /** Re-pairs double pages when a spread cut in two would otherwise show split across two screens. */
-    val detectSplitSpreads: Preference<Boolean> = preferenceStore.getBoolean("detect_split_spreads", true)
+    val detectSplitSpreads: Preference<Boolean> = profileStore.getBoolean("detect_split_spreads", true)
 
     /** How two pages shown together and wide pages are scaled, as a [ScaleType] value, or 0 to follow [imageScaleType]. */
-    val doublePageScaleType: Preference<Int> = preferenceStore.getInt("double_page_scale_type", 0)
+    val doublePageScaleType: Preference<Int> = profileStore.getInt("double_page_scale_type", 0)
 
     /** Where two pages shown together and wide pages start zoomed, as a [ZoomStartType] value, or 0 to follow [zoomStart]. */
-    val doublePageZoomStart: Preference<Int> = preferenceStore.getInt("double_page_zoom_start", 0)
+    val doublePageZoomStart: Preference<Int> = profileStore.getInt("double_page_zoom_start", 0)
 
     /** Space in dp kept above and below each page in the paged viewers. */
     val pagerVerticalInset: Preference<Int> = preferenceStore.getInt("pager_vertical_inset", 0)
@@ -409,10 +505,10 @@ class ReaderPreferences(
 
     /** How the automatic background fills the space around a page. */
     val automaticBackgroundStyle: Preference<AutomaticBackgroundStyle> =
-        preferenceStore.getEnum("pref_automatic_background_style", AutomaticBackgroundStyle.SOLID)
+        profileStore.getEnum("pref_automatic_background_style", AutomaticBackgroundStyle.SOLID)
 
     /** Whether the automatic background turns white into a softer paper tone in dark mode. */
-    val dimPaperAtNight: Preference<Boolean> = preferenceStore.getBoolean("pref_dim_paper_at_night", true)
+    val dimPaperAtNight: Preference<Boolean> = profileStore.getBoolean("pref_dim_paper_at_night", true)
 
     val sharpenSavedPages: Preference<Boolean> = preferenceStore.getBoolean("sharpen_saved_pages", false)
 
@@ -421,7 +517,7 @@ class ReaderPreferences(
         preferenceStore.getStringSet(Preference.appStateKey("series_finished_shown"), emptySet())
     // TNK <--
 
-    val centerMarginType: Preference<Int> = preferenceStore.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)
+    val centerMarginType: Preference<Int> = /* TNK --> */ profileStore /* TNK <-- */.getInt("center_margin_type", PagerConfig.CenterMarginType.NONE)
 
     val archiveReaderMode: Preference<Int> = preferenceStore.getInt("archive_reader_mode", ArchiveReaderMode.LOAD_FROM_FILE)
     // SY <--
@@ -599,6 +695,10 @@ class ReaderPreferences(
         const val MILLI_CONVERSION = 100
 
         val AUTO_SCROLL_INTERVALS = 1..30
+
+        // TNK -->
+        private val profilesJson = Json { ignoreUnknownKeys = true }
+        // TNK <--
 
         val TapZones = listOf(
             MR.strings.label_default,
