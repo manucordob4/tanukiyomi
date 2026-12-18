@@ -178,7 +178,7 @@ fun BrowseSourceScreen(
     var isFloatingSearchOpen by rememberSaveable { mutableStateOf(false) }
     var showEntryFilter by rememberSaveable { mutableStateOf(false) }
     var showJumpToPage by rememberSaveable { mutableStateOf(false) }
-    // EH keys its pages by gallery and the local source and snapshots have a single one
+    // EH keys its pages by gallery, the local source has a single one and a snapshot's are only how it loads
     val canJumpToPage = !source.isEhBasedSource() && source !is LocalSource && state.listing != Listing.Snapshot
     val hasSnapshot by viewModel.hasSnapshot.collectAsState()
     val hasAnchor by viewModel.hasAnchor.collectAsState()
