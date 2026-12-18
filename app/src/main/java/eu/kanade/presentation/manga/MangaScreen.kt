@@ -422,6 +422,7 @@ private fun MangaScreenSmallImpl(
     val chapterListState = rememberLazyListState()
     // TNK -->
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
+    var fabStackHeight by remember { mutableIntStateOf(0) }
     var collapsedVolumes by rememberCollapsedVolumes(state.manga.id)
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -541,6 +542,7 @@ private fun MangaScreenSmallImpl(
                 Column(
                     horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.onSizeChanged { fabStackHeight = it.height },
                 ) {
                     if (!isAnySelected) {
                         ChapterListJumpButtons(
@@ -616,7 +618,8 @@ private fun MangaScreenSmallImpl(
                         contentPadding = PaddingValues(
                             start = contentPadding.calculateStartPadding(layoutDirection),
                             end = contentPadding.calculateEndPadding(layoutDirection),
-                            bottom = contentPadding.calculateBottomPadding(),
+                            bottom = contentPadding.calculateBottomPadding() /* TNK --> */ +
+                                fabStackSpace(fabStackHeight) /* TNK <-- */,
                         ),
                     ) {
                         item(
@@ -899,6 +902,7 @@ fun MangaScreenLargeImpl(
     val chapterListState = rememberLazyListState()
     // TNK -->
     var showJumpToChapter by rememberSaveable { mutableStateOf(false) }
+    var fabStackHeight by remember { mutableIntStateOf(0) }
     var collapsedVolumes by rememberCollapsedVolumes(state.manga.id)
     val visibleListItems = remember(listItem, collapsedVolumes) { listItem.withoutCollapsedVolumes(collapsedVolumes) }
     var showAddToReadingList by rememberSaveable { mutableStateOf(false) }
@@ -994,6 +998,7 @@ fun MangaScreenLargeImpl(
                 Column(
                     horizontalAlignment = if (readButtonAtStart) Alignment.Start else Alignment.End,
                     verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.onSizeChanged { fabStackHeight = it.height },
                 ) {
                     if (!isAnySelected) {
                         ChapterListJumpButtons(
@@ -1166,7 +1171,8 @@ fun MangaScreenLargeImpl(
                                 state = chapterListState,
                                 contentPadding = PaddingValues(
                                     top = contentPadding.calculateTopPadding(),
-                                    bottom = contentPadding.calculateBottomPadding(),
+                                    bottom = contentPadding.calculateBottomPadding() /* TNK --> */ +
+                                        fabStackSpace(fabStackHeight) /* TNK <-- */,
                                 ),
                             ) {
                                 item(
@@ -1218,6 +1224,13 @@ fun MangaScreenLargeImpl(
 }
 
 // TNK -->
+
+/**
+ * Room under the last chapter so it can scroll clear of the floating buttons, which would cover its download button.
+ */
+@Composable
+private fun fabStackSpace(fabStackHeightPx: Int): Dp =
+    with(LocalDensity.current) { fabStackHeightPx.toDp() } + 16.dp
 
 /**
  * Lets the read button be dragged to the other side of the screen, which [onMoved] gets once it's dropped.
