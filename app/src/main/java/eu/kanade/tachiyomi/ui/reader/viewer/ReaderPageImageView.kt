@@ -368,12 +368,22 @@ open class ReaderPageImageView @JvmOverloads constructor(
 
     // TNK -->
 
-    /** Where the image is drawn within this view, or null unless it's a still image that's ready. */
+    // Reused because a page turn asks for the bounds on every frame it draws
+    private val imageCorner = PointF()
+    private val imageRect = RectF()
+
+    /**
+     * Where the image is drawn within this view, or null unless it's a still image that's ready. The returned rect is
+     * reused by the next call, so copy it to keep it.
+     */
     fun imageBounds(): RectF? {
         val view = (pageView as? SubsamplingScaleImageView)?.takeIf { it.isReady } ?: return null
-        val topLeft = view.sourceToViewCoord(0f, 0f) ?: return null
-        val bottomRight = view.sourceToViewCoord(view.sWidth.toFloat(), view.sHeight.toFloat()) ?: return null
-        val bounds = RectF(topLeft.x, topLeft.y, bottomRight.x, bottomRight.y)
+        val topLeft = view.sourceToViewCoord(0f, 0f, imageCorner) ?: return null
+        val left = topLeft.x
+        val top = topLeft.y
+        val bottomRight = view.sourceToViewCoord(view.sWidth.toFloat(), view.sHeight.toFloat(), imageCorner)
+            ?: return null
+        val bounds = imageRect.apply { set(left, top, bottomRight.x, bottomRight.y) }
         // The image view sits inside this view's padding
         bounds.offset(view.left.toFloat(), view.top.toFloat())
         return bounds.takeIf { it.intersect(0f, 0f, width.toFloat(), height.toFloat()) }

@@ -118,7 +118,8 @@ private class PaperShade(private val page: View) : Drawable() {
     private val paint = Paint().apply { color = Color.BLACK }
 
     override fun draw(canvas: Canvas) {
-        canvas.drawRect(page.paperBounds() ?: RectF(bounds), paint)
+        val paper = page.paperBounds()
+        if (paper != null) canvas.drawRect(paper, paint) else canvas.drawRect(bounds, paint)
     }
 
     override fun setAlpha(alpha: Int) {
