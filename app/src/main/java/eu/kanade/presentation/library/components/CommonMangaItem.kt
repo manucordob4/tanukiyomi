@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,6 +77,18 @@ private val ContinueReadingButtonListSpacing = 8.dp
 private val BadgeReferenceCoverWidth = 128.dp
 private const val BADGE_SCALE_MIN = 0.8f
 private const val BADGE_SCALE_MAX = 1.5f
+
+private val GridItemPadding = 4.dp
+
+/** The badge scale of every cover in a grid, which the grid works out once instead of each cover measuring itself. */
+internal val LocalGridBadgeScale = compositionLocalOf<Float?> { null }
+
+/** The badge scale for covers in grid cells [cellWidthPx] wide. */
+internal fun Density.gridBadgeScale(cellWidthPx: Int): Float =
+    badgeScale((cellWidthPx - GridItemPadding.roundToPx() * 2).toDp())
+
+private fun badgeScale(coverWidth: Dp): Float =
+    (coverWidth / BadgeReferenceCoverWidth).coerceIn(BADGE_SCALE_MIN, BADGE_SCALE_MAX)
 // TNK <--
 
 private const val GRID_SELECTED_COVER_ALPHA = 0.76f
@@ -272,8 +285,10 @@ private fun MangaGridCover(
     content: @Composable (BoxScope.() -> Unit)? = null,
 ) {
     // TNK -->
-    // Without badges there's nothing to scale, so skip the subcomposition BoxWithConstraints costs every item
-    if (badgesStart == null && badgesEnd == null) {
+    // Measuring the cover costs a subcomposition per item, so only covers outside a library grid, without a known
+    // badge scale, do it
+    val gridBadgeScale = LocalGridBadgeScale.current
+    if (gridBadgeScale != null || (badgesStart == null && badgesEnd == null)) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -281,6 +296,7 @@ private fun MangaGridCover(
         ) {
             cover()
             content?.invoke(this)
+            if (gridBadgeScale != null) CoverBadges(gridBadgeScale, badgesStart, badgesEnd)
         }
         return
     }
@@ -293,33 +309,41 @@ private fun MangaGridCover(
         cover()
         content?.invoke(this)
         // TNK -->
-        // Scaling the density sizes the badges' text, icons and padding with the cover, whatever the column count
-        val density = LocalDensity.current
-        val badgeScale = (maxWidth / BadgeReferenceCoverWidth).coerceIn(BADGE_SCALE_MIN, BADGE_SCALE_MAX)
-        CompositionLocalProvider(LocalDensity provides Density(density.density * badgeScale, density.fontScale)) {
-            // TNK <--
-            if (badgesStart != null) {
-                BadgeGroup(
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .align(Alignment.TopStart),
-                    content = badgesStart,
-                )
-            }
-
-            if (badgesEnd != null) {
-                BadgeGroup(
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .align(Alignment.TopEnd),
-                    content = badgesEnd,
-                )
-            }
-            // TNK -->
-        }
+        CoverBadges(badgeScale(maxWidth), badgesStart, badgesEnd)
         // TNK <--
     }
 }
+
+// TNK -->
+@Composable
+private fun BoxScope.CoverBadges(
+    scale: Float,
+    badgesStart: (@Composable RowScope.() -> Unit)?,
+    badgesEnd: (@Composable RowScope.() -> Unit)?,
+) {
+    // Scaling the density sizes the badges' text, icons and padding with the cover, whatever the column count
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density * scale, density.fontScale)) {
+        if (badgesStart != null) {
+            BadgeGroup(
+                modifier = Modifier
+                    .padding(4.dp)
+                    .align(Alignment.TopStart),
+                content = badgesStart,
+            )
+        }
+
+        if (badgesEnd != null) {
+            BadgeGroup(
+                modifier = Modifier
+                    .padding(4.dp)
+                    .align(Alignment.TopEnd),
+                content = badgesEnd,
+            )
+        }
+    }
+}
+// TNK <--
 
 @Composable
 private fun GridItemTitle(
@@ -360,7 +384,7 @@ private fun GridItemSelectable(
                 onLongClick = onLongClick,
             )
             .selectedOutline(isSelected = isSelected, color = MaterialTheme.colorScheme.secondary)
-            .padding(4.dp),
+            .padding(/* TNK --> */ GridItemPadding /* TNK <-- */),
     ) {
         val contentColor = if (isSelected) {
             MaterialTheme.colorScheme.onSecondary
