@@ -3,7 +3,7 @@
 package eu.kanade.tachiyomi.ui.library
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -20,6 +20,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.manga.components.BaseMangaListItem
+import eu.kanade.presentation.more.settings.widget.SegmentHorizontalPadding
+import eu.kanade.presentation.more.settings.widget.preferenceSegment
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -39,6 +41,8 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.util.ReadableWidth
+import tachiyomi.presentation.core.util.plus
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -84,16 +88,26 @@ fun LibraryUpdateErrorsScreen() {
                 stringRes = TNKMR.strings.information_no_library_update_errors,
                 modifier = Modifier.padding(contentPadding),
             )
-            else -> FastScrollLazyColumn(contentPadding = contentPadding) {
-                groups.forEach { group ->
-                    item(key = "header-${group.message}") {
-                        ListGroupHeader(text = "${group.message} (${group.entries.size})")
-                    }
-                    items(items = group.entries, key = { "${group.message}-${it.id}" }) { manga ->
-                        BaseMangaListItem(
-                            manga = manga,
-                            onClickItem = { navigator.push(MangaRoute(manga.id)) },
-                        )
+            else -> ReadableWidth { readablePadding ->
+                FastScrollLazyColumn(contentPadding = contentPadding + readablePadding) {
+                    // Each error's entries form one rounded card
+                    groups.forEach { group ->
+                        item(key = "header-${group.message}") {
+                            ListGroupHeader(
+                                text = "${group.message} (${group.entries.size})",
+                                modifier = Modifier.padding(horizontal = SegmentHorizontalPadding),
+                            )
+                        }
+                        itemsIndexed(
+                            items = group.entries,
+                            key = { _, manga -> "${group.message}-${manga.id}" },
+                        ) { index, manga ->
+                            BaseMangaListItem(
+                                manga = manga,
+                                modifier = Modifier.preferenceSegment(index, group.entries.size),
+                                onClickItem = { navigator.push(MangaRoute(manga.id)) },
+                            )
+                        }
                     }
                 }
             }
