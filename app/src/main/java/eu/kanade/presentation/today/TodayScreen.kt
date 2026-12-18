@@ -115,7 +115,7 @@ fun TodayScreen(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             ContinueReadingPanel(continueReading, state.continueChapter, onClickResume, onClickManga, Modifier.weight(3f))
-                            WeekCard(week, Modifier.weight(2f).fillMaxHeight())
+                            WeekCard(week, stacked = true, modifier = Modifier.weight(2f).fillMaxHeight())
                         }
                     }
                 } else {
@@ -123,7 +123,7 @@ fun TodayScreen(
                         ContinueReadingPanel(continueReading, state.continueChapter, onClickResume, onClickManga, Modifier.fillMaxWidth())
                     }
                     if (week != null) {
-                        item(key = "week") { WeekCard(week, Modifier.fillMaxWidth()) }
+                        item(key = "week") { WeekCard(week, stacked = false, modifier = Modifier.fillMaxWidth()) }
                     }
                 }
             }
@@ -279,33 +279,62 @@ private fun progressText(item: HistoryWithRelations): String? {
     }
 }
 
+/**
+ * The week in figures. [stacked] puts today's figure above the other two, to fill the tall card beside the entry
+ * to resume on a wide screen.
+ */
 @Composable
-private fun WeekCard(week: ReadingWeek, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(20.dp),
-        horizontalArrangement = Arrangement.spacedBy(28.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun WeekCard(week: ReadingWeek, stacked: Boolean, modifier: Modifier = Modifier) {
+    // A full-width card on a tablet has room for bigger figures
+    val large = stacked || isTabletUi()
+    val today: @Composable (Modifier) -> Unit = {
         Figure(
             value = week.chaptersToday.toString(),
             caption = pluralStringResource(TNKMR.plurals.today_chapters_today, week.chaptersToday),
+            large = large,
             highlighted = true,
-            modifier = Modifier.weight(1f),
+            modifier = it,
         )
+    }
+    val thisWeek: @Composable (Modifier) -> Unit = {
         Figure(
             value = week.chaptersThisWeek.toString(),
             caption = stringResource(TNKMR.strings.today_chapters_this_week),
-            modifier = Modifier.weight(1f),
+            large = large,
+            modifier = it,
         )
+    }
+    val daysWithReading: @Composable (Modifier) -> Unit = {
         Figure(
             value = week.daysWithReading.toString(),
             suffix = "/7",
             caption = stringResource(TNKMR.strings.today_days_with_reading),
-            modifier = Modifier.weight(1f),
+            large = large,
+            modifier = it,
         )
+    }
+    val cardModifier = modifier
+        .clip(RoundedCornerShape(24.dp))
+        .background(MaterialTheme.colorScheme.surfaceContainer)
+        .padding(20.dp)
+    if (stacked) {
+        Column(modifier = cardModifier, verticalArrangement = Arrangement.SpaceBetween) {
+            today(Modifier)
+            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                thisWeek(Modifier.weight(1f))
+                daysWithReading(Modifier.weight(1f))
+            }
+        }
+    } else {
+        Row(
+            modifier = cardModifier,
+            horizontalArrangement = Arrangement.spacedBy(28.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            today(Modifier.weight(1f))
+            thisWeek(Modifier.weight(1f))
+            daysWithReading(Modifier.weight(1f))
+        }
     }
 }
 
@@ -313,22 +342,24 @@ private fun WeekCard(week: ReadingWeek, modifier: Modifier = Modifier) {
 private fun Figure(
     value: String,
     caption: String,
+    large: Boolean,
     modifier: Modifier = Modifier,
     suffix: String? = null,
     highlighted: Boolean = false,
 ) {
+    val typography = MaterialTheme.typography
     Column(modifier = modifier) {
         Row {
             Text(
                 text = value,
-                style = MaterialTheme.typography.displaySmall.heavy(),
+                style = (if (large) typography.displayMedium else typography.displaySmall).heavy(),
                 color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.alignByBaseline(),
             )
             if (suffix != null) {
                 Text(
                     text = suffix,
-                    style = MaterialTheme.typography.titleMedium.heavy(),
+                    style = (if (large) typography.titleLarge else typography.titleMedium).heavy(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.alignByBaseline(),
                 )
@@ -336,7 +367,7 @@ private fun Figure(
         }
         Text(
             text = caption,
-            style = MaterialTheme.typography.bodySmall,
+            style = if (large) typography.bodyMedium else typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
