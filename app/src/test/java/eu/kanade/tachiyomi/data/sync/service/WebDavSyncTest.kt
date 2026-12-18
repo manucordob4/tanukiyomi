@@ -19,71 +19,57 @@ class WebDavSyncTest {
     private val remote = SyncData(backup = Backup(listOf(BackupManga(source = 1, url = "remote"))))
     private val merged = SyncData(backup = Backup(emptyList()))
 
-    private class Server(private val answers: ArrayDeque<String?>, private val file: RemoteSyncFile) {
-        val downloads = mutableListOf<String>()
+    private class Server(private val accepted: ArrayDeque<Boolean>, private val file: RemoteSyncFile) {
+        var downloads = 0
         val uploads = mutableListOf<Pair<SyncData, Pair<String, String>?>>()
 
-        suspend fun download(ifNoneMatch: String): RemoteSyncFile = file.also { downloads += ifNoneMatch }
+        suspend fun download(): RemoteSyncFile = file.also { downloads++ }
 
-        suspend fun upload(data: SyncData, precondition: Pair<String, String>?): String? {
+        suspend fun upload(data: SyncData, precondition: Pair<String, String>?): Boolean {
             uploads += data to precondition
-            return answers.removeFirst()
+            return accepted.removeFirst()
         }
     }
 
-    private suspend fun Server.sync(lastEtag: String) =
-        syncThroughFile(local, lastEtag, ::download, ::upload, merge = { _, _ -> merged })
+    private suspend fun Server.sync() = syncThroughFile(local, ::download, ::upload, merge = { _, _ -> merged })
 
     @Test
-    fun `merges a file another device wrote and uploads it on its ETag`() = runTest {
-        val server = Server(ArrayDeque(listOf("\"2\"")), RemoteSyncFile.Found(remote, "\"1\""))
+    fun `merges the remote file and uploads it on its ETag`() = runTest {
+        val server = Server(ArrayDeque(listOf(true)), RemoteSyncFile.Found(remote, "\"1\""))
 
-        val outcome = server.sync(lastEtag = "\"0\"")!!
+        val outcome = server.sync()!!
 
         outcome.data shouldBe merged
         outcome.changed shouldBe true
-        outcome.etag shouldBe "\"2\""
         server.uploads.single() shouldBe (merged to ("If-Match" to "\"1\""))
     }
 
     @Test
     fun `creates a missing file only if it is still missing`() = runTest {
-        val server = Server(ArrayDeque(listOf("\"1\"")), RemoteSyncFile.Missing)
+        val server = Server(ArrayDeque(listOf(true)), RemoteSyncFile.Missing)
 
-        val outcome = server.sync(lastEtag = "")!!
+        val outcome = server.sync()!!
 
         outcome.changed shouldBe false
         server.uploads.single() shouldBe (local to ("If-None-Match" to "*"))
     }
 
     @Test
-    fun `uploads the local library unmerged over the file this device wrote last`() = runTest {
-        val unchanged = Server(ArrayDeque(listOf("\"2\"")), RemoteSyncFile.Unchanged)
-        unchanged.sync(lastEtag = "\"1\"")!!.changed shouldBe false
-        unchanged.downloads.single() shouldBe "\"1\""
-        unchanged.uploads.single() shouldBe (local to ("If-Match" to "\"1\""))
-
-        // A server that ignores If-None-Match
-        val ignoring = Server(ArrayDeque(listOf("\"2\"")), RemoteSyncFile.Found(remote, "\"1\""))
-        ignoring.sync(lastEtag = "\"1\"")!!.data shouldBe local
-    }
-
-    @Test
     fun `starts over after a failed precondition and gives up after the last attempt`() = runTest {
-        val retried = Server(ArrayDeque(listOf(null, "\"3\"")), RemoteSyncFile.Found(remote, "\"1\""))
-        retried.sync(lastEtag = "")!!.etag shouldBe "\"3\""
-        retried.downloads.size shouldBe 2
+        val retried = Server(ArrayDeque(listOf(false, true)), RemoteSyncFile.Found(remote, "\"1\""))
+        retried.sync()!!.data shouldBe merged
+        retried.downloads shouldBe 2
 
-        val lost = Server(ArrayDeque(List(MAX_SYNC_ATTEMPTS) { null }), RemoteSyncFile.Found(remote, "\"1\""))
-        lost.sync(lastEtag = "") shouldBe null
+        val lost = Server(ArrayDeque(List(MAX_SYNC_ATTEMPTS) { false }), RemoteSyncFile.Found(remote, "\"1\""))
+        lost.sync() shouldBe null
         lost.uploads.size shouldBe MAX_SYNC_ATTEMPTS
     }
 
     @Test
     fun `uploads without a condition when the server only has a weak ETag`() = runTest {
-        val server = Server(ArrayDeque(listOf("")), RemoteSyncFile.Found(remote, "W/\"1\""))
+        val server = Server(ArrayDeque(listOf(true)), RemoteSyncFile.Found(remote, "W/\"1\""))
 
-        server.sync(lastEtag = "")
+        server.sync()
 
         server.uploads.single().second shouldBe null
     }

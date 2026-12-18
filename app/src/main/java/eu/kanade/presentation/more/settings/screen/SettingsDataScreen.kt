@@ -1008,7 +1008,7 @@ data object SettingsDataScreen : SearchableSettings {
                     showPurgeDialog = false
                     scope.launch {
                         try {
-                            val deleted = deleteWebDavSyncFile(context.appGraph.webDavBackupClient, backupPreferences, syncPreferences)
+                            val deleted = deleteWebDavSyncFile(context.appGraph.webDavBackupClient, backupPreferences)
                             context.toast(if (deleted) TNKMR.strings.sync_webdav_purged else TNKMR.strings.sync_webdav_not_found)
                         } catch (e: Exception) {
                             if (e is CancellationException) throw e

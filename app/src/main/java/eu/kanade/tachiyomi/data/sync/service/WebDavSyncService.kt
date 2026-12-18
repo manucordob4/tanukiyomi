@@ -55,13 +55,11 @@ class WebDavSyncService(
                 val url = webDavSyncFileUrl(webDav, backupPreferences)
                 syncThroughFile(
                     local = syncData,
-                    lastEtag = syncPreferences.webDavSyncEtag.get(),
-                    download = { download(url, it) },
+                    download = { download(url) },
                     upload = { data, precondition -> upload(url, data, precondition) },
                     merge = ::mergeSyncData,
                 ) ?: throw UserFacingException(context.stringResource(TNKMR.strings.sync_webdav_error_conflict))
             }
-            syncPreferences.webDavSyncEtag.set(outcome.etag)
             SyncResult(outcome.data.backup, changed = outcome.changed, protocolV2 = false)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
@@ -74,12 +72,9 @@ class WebDavSyncService(
         }
     }
 
-    private suspend fun download(url: HttpUrl, ifNoneMatch: String): RemoteSyncFile = with(webDav) {
+    private suspend fun download(url: HttpUrl): RemoteSyncFile = with(webDav) {
         // Keeps OkHttp from unzipping the file when a server labels the .gz with Content-Encoding.
-        val request = request(url).get()
-            .header("Accept-Encoding", "identity")
-            .apply { if (ifNoneMatch.isNotEmpty()) header("If-None-Match", ifNoneMatch) }
-            .build()
+        val request = request(url).get().header("Accept-Encoding", "identity").build()
         execute(request).use { response ->
             when (response.code) {
                 404 -> {
@@ -87,7 +82,6 @@ class WebDavSyncService(
                     listFiles(folderUrl(serverUrl(), folderName)) ?: createFolder(serverUrl(), folderName)
                     RemoteSyncFile.Missing
                 }
-                304 -> RemoteSyncFile.Unchanged
                 else -> {
                     response.requireSuccess()
                     val tooLarge = { UserFacingException(context.stringResource(TNKMR.strings.sync_webdav_error_too_large)) }
@@ -105,8 +99,8 @@ class WebDavSyncService(
         }
     }
 
-    /** @return the new ETag, empty when the server gives none, or null when the precondition failed. */
-    private suspend fun upload(url: HttpUrl, data: SyncData, precondition: Pair<String, String>?): String? = with(webDav) {
+    /** @return false when the precondition failed. */
+    private suspend fun upload(url: HttpUrl, data: SyncData, precondition: Pair<String, String>?): Boolean = with(webDav) {
         val backup = checkNotNull(data.backup)
         val body = BackupRequestBody(backup, protoBuf, gzip = true)
         if (body.metaBytes.isEmpty() && backup.backupManga.isEmpty()) {
@@ -119,14 +113,11 @@ class WebDavSyncService(
             val request = request(url).put(file.asRequestBody(SYNC_MEDIA_TYPE))
                 .apply { precondition?.let { (name, value) -> header(name, value) } }
                 .build()
-            val etag = execute(request).use { response ->
-                if (response.code == 412) return null
+            execute(request).use { response ->
+                if (response.code == 412) return false
                 response.requireSuccess()
-                response.header("ETag")
+                true
             }
-            // shortcut: another device could write between the PUT and this HEAD; only servers that answer a PUT
-            // without an ETag get here.
-            etag ?: execute(request(url).head().build()).use { it.header("ETag").orEmpty() }
         } finally {
             file.delete()
         }
@@ -136,42 +127,34 @@ class WebDavSyncService(
 internal sealed interface RemoteSyncFile {
     data object Missing : RemoteSyncFile
 
-    /** The file is still the one this device last wrote. */
-    data object Unchanged : RemoteSyncFile
-
     class Found(val data: SyncData, val etag: String) : RemoteSyncFile
 }
 
-internal class SyncFileOutcome(val data: SyncData, val changed: Boolean, val etag: String)
+internal class SyncFileOutcome(val data: SyncData, val changed: Boolean)
 
 /**
- * Downloads the sync file, merges it into [local] unless this device wrote it last, and uploads the result on the
- * condition that the file is still the one downloaded. When another device wrote in between, starts over, up to
+ * Downloads the sync file, merges it into [local] and uploads the result on the condition that the file is still
+ * the one downloaded. Always merges, even over a file this device wrote: the device may not have applied that
+ * file's data to itself. When another device wrote in between, starts over, up to
  * [MAX_SYNC_ATTEMPTS] times.
  *
- * @param upload returns the new ETag, or null when the server refused the precondition.
+ * @param upload returns false when the server refused the precondition.
  * @return null when every attempt lost the race.
  */
 internal suspend fun syncThroughFile(
     local: SyncData,
-    lastEtag: String,
-    download: suspend (ifNoneMatch: String) -> RemoteSyncFile,
-    upload: suspend (SyncData, precondition: Pair<String, String>?) -> String?,
+    download: suspend () -> RemoteSyncFile,
+    upload: suspend (SyncData, precondition: Pair<String, String>?) -> Boolean,
     merge: (SyncData, SyncData) -> SyncData,
 ): SyncFileOutcome? {
     repeat(MAX_SYNC_ATTEMPTS) {
-        val remote = download(lastEtag)
-        // A server that ignores If-None-Match still sends the ETag of the file this device wrote.
-        val writtenHere = remote is RemoteSyncFile.Unchanged ||
-            (remote is RemoteSyncFile.Found && lastEtag.isNotEmpty() && remote.etag == lastEtag)
-        val toUpload = if (remote is RemoteSyncFile.Found && !writtenHere) merge(local, remote.data) else local
+        val remote = download()
+        val toUpload = if (remote is RemoteSyncFile.Found) merge(local, remote.data) else local
         val precondition = when (remote) {
             RemoteSyncFile.Missing -> "If-None-Match" to "*"
-            RemoteSyncFile.Unchanged -> ifMatch(lastEtag)
             is RemoteSyncFile.Found -> ifMatch(remote.etag)
         }
-        val etag = upload(toUpload, precondition)
-        if (etag != null) return SyncFileOutcome(toUpload, changed = toUpload !== local, etag = etag)
+        if (upload(toUpload, precondition)) return SyncFileOutcome(toUpload, changed = toUpload !== local)
     }
     return null
 }
@@ -201,11 +184,9 @@ internal fun webDavSyncFileUrl(webDav: WebDavBackupClient, backupPreferences: Ba
 suspend fun deleteWebDavSyncFile(
     webDav: WebDavBackupClient,
     backupPreferences: BackupPreferences,
-    syncPreferences: SyncPreferences,
 ): Boolean = withContext(Dispatchers.IO) {
     with(webDav) {
         execute(request(webDavSyncFileUrl(webDav, backupPreferences)).delete().build()).use { response ->
-            syncPreferences.webDavSyncEtag.delete()
             if (response.code == 404) return@withContext false
             response.requireSuccess()
             true
