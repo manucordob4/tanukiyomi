@@ -39,7 +39,9 @@ internal object PageSpreadDetector {
             ImageDecoder.open(stream()).use { decoder ->
                 // Its frames are 16-bit per channel, which the 8-bit copy below can't take
                 if (decoder.isHdr || decoder.width <= 0 || decoder.height <= 0) return null
-                val sampleSize = max(1, max(decoder.width, decoder.height) / MAX_DECODE_SIZE)
+                // The decoder averages as it samples down. Scaling a full page in one step instead aliases
+                // screentone into edge noise that hides the seam
+                val sampleSize = max(1, max(decoder.height / SCORING_HEIGHT, decoder.width / MAX_DECODE_WIDTH))
                 decoder.decode(null, sampleSize).use { it.toBitmap() }
             }
         } catch (_: Exception) {
@@ -66,8 +68,8 @@ internal object PageSpreadDetector {
         return PageSpreadScorer.Image(width, height, pixels)
     }
 
-    private const val MAX_DECODE_SIZE = 1024
     private const val SCORING_HEIGHT = 384
+    private const val MAX_DECODE_WIDTH = 1024
     private const val MIN_SCORING_HEIGHT = 96
     private const val MIN_SCORING_WIDTH = 48
     private const val MAX_HALF_ASPECT_RATIO = 1.7f

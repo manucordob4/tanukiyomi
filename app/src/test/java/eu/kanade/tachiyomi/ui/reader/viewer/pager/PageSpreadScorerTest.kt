@@ -52,6 +52,17 @@ class PageSpreadScorerTest {
     }
 
     @Test
+    fun `recognizes halves that lost a few columns at the gutter`() {
+        val (left, right) = split(createTexturedImage(seed = 7))
+        val trimmedRight = dropLeadingColumns(right, columns = 5)
+
+        val result = PageSpreadScorer.score(left, trimmedRight, isR2L = false)
+
+        assertTrue(result.seamJump > 1.2f, result.toString())
+        assertTrue(result.isSpread, result.toString())
+    }
+
+    @Test
     fun `rejects unrelated textured images`() {
         val (left, _) = split(createTexturedImage(seed = 13))
         val (_, unrelatedRight) = split(createTexturedImage(seed = 97))
@@ -186,6 +197,15 @@ class PageSpreadScorerTest {
             )
         }
         return half(0) to half(halfWidth)
+    }
+
+    private fun dropLeadingColumns(image: PageSpreadScorer.Image, columns: Int): PageSpreadScorer.Image {
+        val width = image.width - columns
+        return PageSpreadScorer.Image(
+            width,
+            image.height,
+            IntArray(width * image.height) { index -> image.pixel(columns + index % width, index / width) },
+        )
     }
 
     private fun transform(

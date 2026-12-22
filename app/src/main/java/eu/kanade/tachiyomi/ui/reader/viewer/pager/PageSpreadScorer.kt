@@ -88,7 +88,7 @@ internal object PageSpreadScorer {
                     verticalOffset = offset,
                     isSpread = edgeSpread >= MIN_EDGE_SPREAD &&
                         correlation >= MIN_CORRELATION &&
-                        seamJump <= MAX_SEAM_JUMP,
+                        seamJump <= if (correlation >= STRONG_CORRELATION) MAX_STRONG_SEAM_JUMP else MAX_SEAM_JUMP,
                 )
             }
         }
@@ -122,12 +122,15 @@ internal object PageSpreadScorer {
         return sqrt(values.fold(0f) { sum, value -> sum + (value - mean) * (value - mean) } / values.size)
     }
 
-    // Measured on real manga at the detector's 384-row scale: halves of one image correlate 0.72-0.97 with a
-    // seam jump of 0.5-1.2, while consecutive unrelated pages rarely pass both
+    // Measured on real manga at the detector's 384-row scale: halves of one image correlate 0.87-0.99 with a
+    // seam jump of 0.9-1.7, the high jumps coming from slanted line art, while consecutive unrelated pages
+    // stayed under 0.5. The lower pair of limits keeps weaker matches to a clean seam
     private const val VERTICAL_MARGIN_PERCENT = 8
     private const val MAX_VERTICAL_OFFSET_PERCENT = 3
     private const val MIN_ROWS = 24
     private const val MIN_EDGE_SPREAD = 15f
     private const val MIN_CORRELATION = 0.7f
     private const val MAX_SEAM_JUMP = 1.2f
+    private const val STRONG_CORRELATION = 0.85f
+    private const val MAX_STRONG_SEAM_JUMP = 2f
 }
