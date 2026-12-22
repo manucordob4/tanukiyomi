@@ -172,6 +172,9 @@ class PagerItems(
         return setJoinedItems(
             currentPosition,
             oldSecondPage == current || (current.index + 1) < (oldPage?.index ?: 0),
+            // TNK -->
+            chaptersSet = false,
+            // TNK <--
         )
     }
 
@@ -179,7 +182,13 @@ class PagerItems(
      * Pairs [subItems] for double pages, or not when they're off, and returns the position of the item the pager was
      * at, or null to stay.
      */
-    private fun setJoinedItems(currentPosition: Int, useSecondPage: Boolean = false): Int? {
+    private fun setJoinedItems(
+        currentPosition: Int,
+        useSecondPage: Boolean = false,
+        // TNK -->
+        chaptersSet: Boolean = true,
+        // TNK <--
+    ): Int? {
         val oldCurrent = joinedItems.getOrNull(currentPosition)
         if (!config.doublePages) {
             // If not in double mode, set up items like before
@@ -299,7 +308,10 @@ class PagerItems(
         // We will however shift to the first page of the new chapter if the last page we were are
         // on is not in the new chapter that has loaded
         val newPage = when {
-            oldCurrent?.first is ReaderPage &&
+            // TNK: a wide page found in an adjacent chapter pairs its pages again before that chapter becomes the
+            // current one, and the pager must stay on it rather than go back to the chapter it left
+            /* TNK --> */ chaptersSet && /* TNK <-- */
+                oldCurrent?.first is ReaderPage &&
                 (oldCurrent.first as ReaderPage).chapter != currentChapter &&
                 (oldCurrent.second as? ChapterTransition)?.from != currentChapter ->
                 subItems.find { it is ReaderPage && it.chapter == currentChapter }

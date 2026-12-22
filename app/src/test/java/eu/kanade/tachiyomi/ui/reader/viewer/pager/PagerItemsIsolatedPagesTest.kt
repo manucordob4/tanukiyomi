@@ -106,4 +106,22 @@ class PagerItemsIsolatedPagesTest {
 
         items.pagesToIsolate shouldBe emptySet()
     }
+
+    @Test
+    fun `wide page of the previous chapter keeps the pager on it`() {
+        val previous = ReaderChapter(Chapter.create().copy(id = 1, chapterNumber = 1.0))
+        val current = ReaderChapter(Chapter.create().copy(id = 2, chapterNumber = 2.0))
+        listOf(previous, current).forEach { chapter ->
+            chapter.state = ReaderChapter.State.Loaded((0..3).map { ReaderPage(it).apply { this.chapter = chapter } })
+        }
+        val items = PagerItems(isReversed = false, config = config(firstPageAlone = false))
+        items.setChapters(ViewerChapters(current, previous, null), forceTransition = false, currentPosition = 0)
+        val lastOfPrevious = previous.pages!!.last()
+        val shown = items.joinedItems.indexOfFirst { it.second == lastOfPrevious }
+
+        lastOfPrevious.fullPage = true
+        val position = items.splitDoublePages(lastOfPrevious, shown)
+
+        items.joinedItems[position!!].first shouldBe lastOfPrevious
+    }
 }

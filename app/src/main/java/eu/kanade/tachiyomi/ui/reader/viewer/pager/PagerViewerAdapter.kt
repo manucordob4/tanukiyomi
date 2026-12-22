@@ -102,8 +102,14 @@ class PagerViewerAdapter(
     // SY -->
     fun splitDoublePages(current: ReaderPage) {
         val position = pagerItems.splitDoublePages(current, viewer.pager.currentItem)
+        // TNK -->
+        val pairedItems = pagerItems.joinedItems
+        // TNK <--
         notifyDataSetChanged()
-        position?.let { viewer.pager.setCurrentItem(it, false) }
+        // TNK: the change can end a page turn, and the pager then sets the chapters it held until idle, which
+        // leaves the position pointing into the items they replaced
+        position/* TNK --> */?.takeIf { pagerItems.joinedItems === pairedItems } /* TNK <-- */
+            ?.let { viewer.pager.setCurrentItem(it, false) }
 
         // The listener may be removed when we split a page, so the ui may not have updated properly
         // This case usually happens when we load a new chapter and the first 2 pages need to split og
