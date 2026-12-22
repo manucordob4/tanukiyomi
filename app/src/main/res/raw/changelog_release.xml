@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.8.2" changeDate="December 22, 2026">
+        <changelogtext>[b]Double pages[/b]</changelogtext>
+        <changelogtext>Reading backwards no longer skips a page or shows one twice, in the paged readers and the high quality renderer</changelogtext>
+        <changelogtext>Going back into a chapter that ends on a wide page opens its last page instead of its first</changelogtext>
+        <changelogtext>A split spread reached reading backwards is joined too</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.8.1" changeDate="December 22, 2026">
         <changelogtext>[b]Double pages[/b]</changelogtext>
         <changelogtext>Every split spread in a chapter is joined, not only the first one</changelogtext>
