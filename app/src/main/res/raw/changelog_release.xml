@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
     <!-- TNK -->
+    <changelogversion versionName="1.8.1" changeDate="December 22, 2026">
+        <changelogtext>[b]Double pages[/b]</changelogtext>
+        <changelogtext>Every split spread in a chapter is joined, not only the first one</changelogtext>
+        <changelogtext>Split spreads over screentone or slanted line art are found more reliably</changelogtext>
+    </changelogversion>
     <changelogversion versionName="1.8.0" changeDate="December 18, 2026">
         <changelogtext>[b]Today and statistics[/b]</changelogtext>
         <changelogtext>A reading streak with an optional daily goal, set in the reader settings</changelogtext>
