@@ -392,7 +392,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
     /**
      * Shows a pair's first page alone when its second page is the first half of a spread whose other half sits
      * in the next pair. Checks the pair after the shown one too, so that pair is fixed before
-     * it's reached rather than changing in front of the reader.
+     * it's reached rather than changing in front of the reader, and the pair before it, which reading backwards
+     * reaches without having shown it.
      */
     private fun checkSpreadPairing(position: Int) {
         spreadCheckJob?.cancel()
@@ -400,7 +401,7 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         val isR2L = (this is R2LPagerViewer) xor config.invertDoublePages
         spreadCheckJob = scope.launch {
             // R2L keeps its pairs in reverse, so the next pair read sits before the shown one
-            for (candidate in listOf(position, position + readingStep)) {
+            for (candidate in listOf(position, position + readingStep, position - readingStep)) {
                 if (isolateIfSplitSpreadFollows(candidate, isR2L)) break
             }
         }
@@ -431,7 +432,8 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
             }
         }
         val shown = pager.currentItem
-        val stillNear = listOf(shown, shown + readingStep).any { pagerItems.joinedItems.getOrNull(it)?.first == first }
+        val stillNear = listOf(shown, shown + readingStep, shown - readingStep)
+            .any { pagerItems.joinedItems.getOrNull(it)?.first == first }
         val chapters = activity.viewModel.state.value.viewerChapters
         if (!misPaired || !stillNear || chapters == null) return false
         // Rather than shifting every pair, that first page stands alone: nothing is skipped or shown twice, the
