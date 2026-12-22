@@ -169,14 +169,36 @@ class PagerItems(
         val oldFirstPage = oldCurrent?.first as? ReaderPage
         val oldPage = oldSecondPage ?: oldFirstPage
 
-        return setJoinedItems(
+        /* TNK --> */ val position = /* TNK <-- */ setJoinedItems(
             currentPosition,
             oldSecondPage == current || (current.index + 1) < (oldPage?.index ?: 0),
             // TNK -->
             chaptersSet = false,
             // TNK <--
         )
+        // TNK -->
+        return keepShownPair(oldFirstPage, oldSecondPage, current) ?: position
+        // TNK <--
     }
+
+    // TNK -->
+
+    /**
+     * Pairs the pages so [first] and [second], the pair that was shown, stay together when a page before them
+     * turned out wide and moved every pair after it by a page: reading backwards, that showed a page twice. The
+     * page after the wide one stands alone instead. Returns where the pair is, or null when nothing changed.
+     */
+    private fun keepShownPair(first: ReaderPage?, second: ReaderPage?, found: ReaderPage): Int? {
+        if (first == null || second == null || first.chapter != found.chapter || found.index >= first.index) return null
+        if (joinedItems.any { it.first == first && it.second == second }) return null
+        val pages = first.chapter.pages ?: return null
+        val wide = pages.take(first.index).lastOrNull { it.fullPage } ?: return null
+        if ((first.index - wide.index) % 2 != 0) return null
+        pagesToIsolate += pages[wide.index + 1]
+        setJoinedItems(currentPosition = -1, chaptersSet = false)
+        return joinedItems.indexOfFirst { it.first == first || it.second == first }.takeIf { it != -1 }
+    }
+    // TNK <--
 
     /**
      * Pairs [subItems] for double pages, or not when they're off, and returns the position of the item the pager was

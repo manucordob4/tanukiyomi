@@ -124,4 +124,22 @@ class PagerItemsIsolatedPagesTest {
 
         items.joinedItems[position!!].first shouldBe lastOfPrevious
     }
+
+    @Test
+    fun `wide page found before the shown pair leaves that pair together`() {
+        val chapter = ReaderChapter(Chapter.create().copy(id = 1, chapterNumber = 1.0))
+        val pages = (0..7).map { ReaderPage(it).apply { this.chapter = chapter } }
+        chapter.state = ReaderChapter.State.Loaded(pages)
+        val items = PagerItems(isReversed = false, config = config(firstPageAlone = false))
+        items.setChapters(ViewerChapters(chapter, null, null), forceTransition = false, currentPosition = 0)
+        val shown = items.joinedItems.indexOfFirst { it.first == pages[4] }
+
+        pages[0].fullPage = true
+        val position = items.splitDoublePages(pages[0], shown)
+
+        items.joinedItems[position!!] shouldBe (pages[4] to pages[5])
+        items.joinedItems.filter { it.first is ReaderPage }
+            .map { (it.first as ReaderPage).index to (it.second as? ReaderPage)?.index } shouldBe
+            listOf(0 to null, 1 to null, 2 to 3, 4 to 5, 6 to 7)
+    }
 }

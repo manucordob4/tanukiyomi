@@ -728,11 +728,38 @@ open class WebGpuViewer(
         return lone + 1
     }
 
-    /** Registers whether [page] stands alone, for [spreadStartIndex]. Must hold [lock]. */
-    private fun noteIfLone(page: ViewerReaderPage) {
+    /**
+     * Registers whether [page] stands alone, for [spreadStartIndex]. Must hold [lock].
+     * TNK: returns whether it was just found to.
+     */
+    private fun noteIfLone(page: ViewerReaderPage)/* TNK --> */: Boolean /* TNK <-- */ {
         val indices = loneIndices.getOrPut(page.page.chapter.chapter.id) { TreeSet() }
-        if (page.standsAlone) indices.add(page.page.index) else indices.remove(page.page.index)
+        // TNK -->
+        if (page.standsAlone) return indices.add(page.page.index)
+        indices.remove(page.page.index)
+        return false
+        // TNK <--
     }
+
+    // TNK -->
+
+    /**
+     * Keeps the shown spread when [lone], a page before it, turns out to stand alone and moves every spread after
+     * it by a page: reading backwards, that skipped a page. The page after [lone], just found, stands alone instead.
+     * Must hold [lock].
+     */
+    private fun keepShownSpread(lone: ViewerReaderPage) {
+        val shown = currentPage as? ViewerReaderPage ?: return
+        val chapter = lone.page.chapter
+        if (shown.page.chapter != chapter || shown.page.index <= lone.page.index + 1) return
+        if (loneIndices[chapter.chapter.id]?.lower(shown.page.index) != lone.page.index) return
+        // The shown page opens its spread until the pages before it pair another way
+        if (shown.spreadPosition != partnerPosition) return
+        val after = chapter.pages?.getOrNull(lone.page.index + 1) ?: return
+        isolatedPages += after
+        loneIndices.getOrPut(chapter.chapter.id) { TreeSet() }.add(after.index)
+    }
+    // TNK <--
 
     /**
      * Whether these two may share a spread, beyond their positions agreeing. Both tagged is taken
@@ -1724,7 +1751,10 @@ open class WebGpuViewer(
                             }
                         }
                     }
-                    noteIfLone(page)
+                    /* TNK --> */ val foundLone = /* TNK <-- */ noteIfLone(page)
+                    // TNK -->
+                    if (foundLone) keepShownSpread(page)
+                    // TNK <--
                     viewerState.invalidate()
                 }
             }
