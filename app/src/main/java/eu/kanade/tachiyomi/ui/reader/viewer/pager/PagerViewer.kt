@@ -386,15 +386,12 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
 
     // TNK -->
 
-    /** Chapters already re-paired for a spread, so differing spreads in one chapter can't flip it back and forth. */
-    private val spreadPairedChapterIds = mutableSetOf<Long>()
-
     /** The check for the pair shown and the next one, replaced when another pair is shown. */
     private var spreadCheckJob: Job? = null
 
     /**
-     * Shifts the double pages once per chapter when a pair's second page is the first half of a spread whose
-     * other half sits in the next pair. Checks the pair after the shown one too, so that pair is fixed before
+     * Shows a pair's first page alone when its second page is the first half of a spread whose other half sits
+     * in the next pair. Checks the pair after the shown one too, so that pair is fixed before
      * it's reached rather than changing in front of the reader.
      */
     private fun checkSpreadPairing(position: Int) {
@@ -417,8 +414,6 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         val first = firstItem as? ReaderPage ?: return false
         val second = secondItem as? ReaderPage ?: return false
         if (first is InsertPage || second is InsertPage) return false
-        val chapterId = first.chapter.chapter.id ?: return false
-        if (chapterId in spreadPairedChapterIds) return false
         val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return false
         // Pages still loading are checked once they're ready, as long as the pair is shown
         combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
@@ -438,9 +433,9 @@ abstract class PagerViewer(val activity: ReaderActivity) : Viewer {
         val shown = pager.currentItem
         val stillNear = listOf(shown, shown + readingStep).any { pagerItems.joinedItems.getOrNull(it)?.first == first }
         val chapters = activity.viewModel.state.value.viewerChapters
-        if (!misPaired || !stillNear || chapters == null || !spreadPairedChapterIds.add(chapterId)) return false
+        if (!misPaired || !stillNear || chapters == null) return false
         // Rather than shifting every pair, that first page stands alone: nothing is skipped or shown twice, the
-        // spread comes right after it and other chapters keep their pairs
+        // spread comes right after it, and the pairs before it stay, so a chapter can hold several split spreads
         pagerItems.pagesToIsolate += first
         // Through the tracker, so a pager still settling isn't reset under a page turn
         setChapters(chapters)

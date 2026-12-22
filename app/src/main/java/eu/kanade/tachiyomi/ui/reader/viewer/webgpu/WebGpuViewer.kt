@@ -165,9 +165,6 @@ open class WebGpuViewer(
     /** Pages shown alone so the split spread after them pairs - see [checkSpreadPairing]. */
     private val isolatedPages: MutableSet<ReaderPage> = ConcurrentHashMap.newKeySet()
 
-    /** Chapters already re-paired for a spread, so differing spreads in one chapter can't flip it back and forth. */
-    private val spreadPairedChapterIds = mutableSetOf<Long>()
-
     /** The check for the pair shown and the next one, replaced when another pair is shown. */
     private var spreadCheckJob: Job? = null
     // TNK <--
@@ -781,7 +778,7 @@ open class WebGpuViewer(
     // TNK -->
 
     /**
-     * Shows a page alone, once per chapter, when its partner is the first half of a split spread whose other half
+     * Shows a page alone when its partner is the first half of a split spread whose other half
      * comes next, as the other paged readers do. Checks the pair after [shown] too, so that pair is fixed before
      * it's reached rather than changing in front of the reader.
      */
@@ -803,8 +800,6 @@ open class WebGpuViewer(
         val partner = spreadPartner(anchor) ?: return false
         val first = anchor.page
         val second = partner.page
-        val chapterId = first.chapter.chapter.id ?: return false
-        if (chapterId in spreadPairedChapterIds) return false
         val next = first.chapter.pages?.getOrNull(second.index + 1) ?: return false
         // Pages still loading are checked once they're ready, as long as the pair is shown
         combine(first.statusFlow, second.statusFlow, next.statusFlow) { statuses -> statuses }
@@ -823,7 +818,7 @@ open class WebGpuViewer(
         }
         val current = currentPage
         val stillNear = current === anchor || current?.let { nextPage(it, 1) } === anchor
-        if (!misPaired || !stillNear || !spreadPairedChapterIds.add(chapterId)) return false
+        if (!misPaired || !stillNear) return false
         isolatedPages += first
         synchronized(lock) { noteIfLone(anchor) }
         viewerState.invalidate()
